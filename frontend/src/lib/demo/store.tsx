@@ -26,7 +26,10 @@ import { useSession } from "@/lib/session";
 import { COMPETENCIES, DECISIONS, MEMBERS, NOW, PROJECTS, TASKS } from "./seed";
 import type { Assignment, Competency, Decision, Member, HrRequest, PerformanceConfig, PerformanceReview, Project, Task, TaskDna, TaskStatus } from "./types";
 
+import type { Announcement } from "./hub";
+
 export interface DemoState {
+  announcements?: Announcement[];
   tasks: Task[];
   members: Member[];
   divisions?: string[];
@@ -44,6 +47,8 @@ export interface DemoState {
 }
 
 type Action =
+  | { type: "saveAnnouncement"; post: Announcement }
+  | { type: "withdrawAnnouncement"; id: string }
   | { type: "workflow"; id: string; stage: WorkStage; actor: string; at: string; reason?: string; actualHours?: number }
   | { type: "comment"; id: string; comment: NonNullable<Task["comments"]>[number] }
   | { type: "load"; state: DemoState }
@@ -106,6 +111,10 @@ const mapTask = (s: DemoState, id: string, fn: (t: Task) => Task) => ({
 
 function reducer(s: DemoState, a: Action): DemoState {
   switch (a.type) {
+    case "saveAnnouncement":
+      return { ...s, announcements: [a.post, ...(s.announcements ?? []).filter(post => post.id !== a.post.id)].sort((x, y) => y.at.localeCompare(x.at)) };
+    case "withdrawAnnouncement":
+      return { ...s, announcements: (s.announcements ?? []).filter(post => post.id !== a.id) };
     case "workflow":
       return mapTask(s, a.id, task => transitionTask(task, a.stage, a.actor, a.at, a.reason, a.actualHours));
     case "comment":
