@@ -7,7 +7,7 @@
 Jika kamu AI yang belum pernah bekerja di projek ini, baca **seluruh** file di `docs/` (00 sampai 08, plus `AI-PRIMITIVES.md`) secara berurutan satu kali, lalu ikuti aturannya. Setelah itu cukup rujuk file ini.
 
 ## Aplikasi
-PANTARA: sistem pendukung keputusan penugasan untuk PM software house/agensi kecil. Alur inti: buat tugas → Task DNA (dikoreksi manajer) → Top 3 kandidat + alasan → simulasi what-if → manajer menetapkan → kapasitas diperbarui. AI hanya mengurai tugas; pemilihan oleh kode deterministik + manusia. Fase sekarang: **M0 mockup frontend dengan data contoh, tenggat 22 Okt 2026**. Di luar scope: time tracking, penilaian kinerja, kanban, chat, integrasi Jira/HRIS. Ide asli di `docs/00-BRIEF.md`.
+PANTARA: sistem pendukung keputusan penugasan untuk PM software house/agensi kecil. Alur inti: buat tugas → Task DNA (dikoreksi manajer) → Top 3 kandidat + alasan → simulasi what-if → manajer menetapkan → kapasitas diperbarui. AI hanya mengurai tugas; pemilihan oleh kode deterministik + manusia. Fase sekarang: **M0 mockup frontend dengan data contoh, tenggat 22 Okt 2026**. Batasan M0 historis mencakup time tracking, penilaian kinerja, kanban, chat, dan integrasi Jira/HRIS. Arah corporate-first berikutnya mengacu ke docs/CORPORATE-FIRST.md. Board empat status telah masuk rencana pengembangan frontend berikutnya bersama List, komentar tugas, dan Kalender. Ide asli di `docs/00-BRIEF.md`.
 
 ## Stack & Perintah Verifikasi
 - **Stack:** Next.js App Router + TS + Tailwind v4 + lucide-react + shell template Soft Op (port persis K-DASP, tanpa shadcn/sidebar-21st) (`frontend/`); nanti Django + DRF, PostgreSQL, OR-Tools, LLM (`backend/`).
@@ -46,3 +46,7 @@ PANTARA: sistem pendukung keputusan penugasan untuk PM software house/agensi kec
 - Ragu scope → `docs/01-PRD.md`
 - Membuat/mengubah halaman → "Peta Halaman" di `docs/01-PRD.md` + `docs/08-DESIGN.md`
 - Konflik aturan → prioritas: 07-RULES > instruksi user > 00-BRIEF > 01-PRD > 08-DESIGN (untuk UI) > 06-WORKFLOW > 03-ARCHITECTURE > 02-AGENT
+
+## Resource desain frontend
+
+Baca [katalog resource desain](docs/DESIGN-RESOURCES.md) saat memilih komponen. Gunakan primitive Pantara yang sudah ada, lalu cari source resmi sesuai kebutuhan fitur dan ikuti docs/08-DESIGN.md. Registry React Bits tersedia melalui frontend/components.json. Jalankan CLI dari frontend/. Konektor 21st.dev dan React Bits mengikuti konfigurasi lingkungan Codex pengguna. Periksa lisensi item saat mengadopsi source.

@@ -445,3 +445,7 @@ Shell & komponen memakai kelas CSS template di `globals.css` yang membaca token 
 | 2026-10-16 | Shell area aplikasi diganti port persis K-DASP (sidebar, top bar, footer, placeholder, drawer dialog); shadcn & sidebar-21st dilepas |
 | 2026-10-16 | Logo final "Tepat" ditambahkan di Shapes |
 | 2026-10-16 | Dokumen awal dari template Soft Op Dashboard + warna teal "Selaras"; kemiripan belum diukur (tanpa preview); Area Landing sementara |
+
+## Resource implementasi
+
+Rujuk [katalog resource desain](DESIGN-RESOURCES.md) untuk pemetaan kebutuhan ke 21st.dev, React Bits, shadcn/ui, Kibo, coss dan sumber lainnya. Pertahankan token, komponen yang sudah ada, serta pembagian area aplikasi dan marketing pada panduan ini. Registry CLI tersedia di frontend/components.json.
