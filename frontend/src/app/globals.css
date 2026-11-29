@@ -1411,3 +1411,20 @@ html, body, * { scrollbar-width: none; }
 .hub-participant-copy { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 4px; overflow-wrap: anywhere; }
 .hub-participant-copy strong { font-size: 14px; font-weight: 600; }
 .hub-participant-copy small { font-size: 12px; color: var(--color-on-surface-muted); }
+
+.daily-decision-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 20px; }
+.daily-decision-card { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--color-border); border-radius: 18px; padding: 16px; background: var(--color-canvas); }
+.daily-decision-heading { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.daily-decision-heading h3 { flex: 1; margin: 0; font-size: 14px; }
+.daily-decision-icon { display: grid; place-items: center; flex: 0 0 34px; height: 34px; border-radius: 11px; background: var(--color-accent-soft); color: var(--color-primary); }
+.daily-decision-count { display: grid; place-items: center; min-width: 28px; height: 28px; padding: 0 8px; border-radius: 999px; background: var(--color-surface); color: var(--color-primary); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.daily-decision-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.daily-decision-task { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; border-radius: 12px; background: var(--color-surface); border: 1px solid var(--color-border); text-decoration: none; min-height: 48px; }
+.daily-decision-task:hover { border-color: var(--color-primary); }
+.daily-decision-task > span { min-width: 0; display: grid; gap: 4px; overflow-wrap: anywhere; }
+.daily-decision-task strong { font-size: 13px; font-weight: 500; }
+.daily-decision-task small, .daily-decision-empty { color: var(--color-on-surface-muted); font-size: 12px; }
+.daily-decision-task > svg { flex-shrink: 0; color: var(--color-primary); }
+.daily-decision-card .daily-decision-more { align-self: flex-start; margin-top: 12px; gap: 8px; }
+.daily-decision-empty { margin: 8px 0; }
+@media (max-width: 650px) { .daily-decision-grid { grid-template-columns: 1fr; } }

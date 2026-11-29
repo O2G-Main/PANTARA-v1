@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import { ArrowUpRight, CheckCircle2, ChevronDown, ChevronUp, ClipboardList } from "lucide-react";
 import { useDemo } from "@/lib/demo/store";
 import { useSession } from "@/lib/session";
 import { deadlineAt, replanRisks } from "@/lib/engine/capacity";
@@ -24,6 +25,25 @@ export function DailyWork() {
   const capacity = member && capacityBreakdown(member, allocatedHours(member.id, tasks), settings.reserveRatio);
   return <section className="card spaced"><h2>{mine ? "Prioritas hari ini" : "Perlu keputusan"}</h2>
     {capacity && <p className="muted">{capacity.available} jam tersedia · {capacity.reserve} jam cadangan · {capacity.allocated} jam teralokasi · {capacity.ordinary} jam tersisa untuk tugas biasa.{capacity.allocated + capacity.reserve > capacity.available && <> {capacity.allocated + capacity.reserve - capacity.available} jam di atas kapasitas biasa.</>}</p>}
-    <div className="hr-overview-grid spaced">{groups.map(group => <section key={group.label}><h3>{group.label} · {group.items.length}</h3>{group.items.slice(0, expanded.includes(group.label) ? undefined : 3).map(task => <p className="spaced" key={task.id}><Link className="inline-link" href={(mine ? "/saya/tugas/" : "/tugas/") + task.id}>{task.title}</Link>{task.proposal && <small> · Tawaran menunggu jawaban</small>}</p>)}{!group.items.length && <p className="muted">Tidak ada tugas.</p>}{group.items.length > 3 && <button type="button" className="inline-link" aria-expanded={expanded.includes(group.label)} onClick={() => setExpanded(expanded.includes(group.label) ? expanded.filter(label => label !== group.label) : [...expanded, group.label])}>{expanded.includes(group.label) ? "Tampilkan lebih sedikit" : "Lihat semua tugas"}</button>}</section>)}</div>
+    <div className="daily-decision-grid">{groups.map(group => {
+      const isExpanded = expanded.includes(group.label);
+      return <section key={group.label} className="daily-decision-card">
+        <header className="daily-decision-heading">
+          <span className="daily-decision-icon" aria-hidden="true">{group.items.length ? <ClipboardList size={18} /> : <CheckCircle2 size={18} />}</span>
+          <h3>{group.label}</h3>
+          <span className="daily-decision-count" aria-label={group.items.length + " tugas"}>{group.items.length}</span>
+        </header>
+        {group.items.length > 0 ? <ul className="daily-decision-list">{group.items.slice(0, isExpanded ? undefined : 3).map(task => <li key={task.id}>
+          <Link href={(mine ? "/saya/tugas/" : "/tugas/") + task.id} className="daily-decision-task">
+            <span><strong>{task.title}</strong>{task.proposal && <small>Tawaran menunggu jawaban</small>}</span>
+            <ArrowUpRight size={16} aria-hidden="true" />
+          </Link>
+        </li>)}</ul> : <p className="daily-decision-empty">Tidak ada tugas dalam kategori ini.</p>}
+        {group.items.length > 3 && <button type="button" className="button secondary daily-decision-more" aria-expanded={isExpanded} onClick={() => setExpanded(isExpanded ? expanded.filter(label => label !== group.label) : [...expanded, group.label])}>
+          {isExpanded ? "Tampilkan lebih sedikit" : "Lihat semua " + group.items.length + " tugas"}
+          {isExpanded ? <ChevronUp size={16} aria-hidden="true" /> : <ChevronDown size={16} aria-hidden="true" />}
+        </button>}
+      </section>;
+    })}</div>
   </section>;
 }

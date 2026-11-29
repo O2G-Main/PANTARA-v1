@@ -263,3 +263,8 @@
 - [x] Tombol perluas area konten di topbar menyembunyikan sidebar dan menyediakan tombol untuk menampilkannya kembali.
 - [x] Avatar peserta, daftar peserta per baris, keterangan akses otomatis, dan pencarian nama/email.
 - Verifikasi: 141 tes lulus, typecheck, lint, knip dan build lulus. Browser memastikan sidebar tersembunyi, scrollbar none, avatar grid dan baris peserta flex. Tampilan 390 piksel tidak meluap horizontal.
+
+### Kartu prioritas dan keputusan
+- [x] Kategori memakai kartu, badge jumlah, tautan tugas satu baris kartu, dan tombol perluas daftar.
+- [x] Susunan responsif dua kolom pada desktop dan satu kolom pada ponsel, berlaku juga pada Prioritas hari ini.
+- Verifikasi: 141 tes, typecheck, lint, knip dan build lulus. Server dev dimuat ulang karena CSS lama tersaji. Verifikasi visual akhir browser masih terkendala respons CDP lokal.
