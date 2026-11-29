@@ -9,7 +9,7 @@ Tautan berikut adalah titik masuk resmi. Pilih bagian gratis pada katalog yang m
 | Sumber | Pemakaian di PANTARA | Cara mengambil |
 | --- | --- | --- |
 | [21st.dev](https://21st.dev/) | Board, tabel, form, kartu, alert | Cari lewat konektor Codex atau CLI 21st. Ambil registry URL dari hasil resmi. Lisensi mengikuti komponen pembuatnya. |
-| [React Bits](https://reactbits.dev/) | Count Up dan interaksi singkat, animasi landing | Source TS-TW dari registry resmi `@react-bits` atau tab Code. Periksa [lisensi repository](https://github.com/DavidHDev/react-bits) beserta ketentuan Commons Clause jika berlaku. |
+| [React Bits](https://reactbits.dev/) | Count Up dan interaksi singkat, animasi landing | Source TS-TW dari registry resmi `@react-bits` atau tab Code. Periksa [lisensi repository](https://github.com/DavidHDev/react-bits/blob/main/LICENSE.md) dengan ketentuan MIT + Commons Clause. |
 | [shadcn/ui](https://ui.shadcn.com/) | Pola tombol, dialog, sheet, tabel, tab, chart | Source dari dokumentasi atau CLI shadcn. Adaptasi token Pantara. |
 | [Magic UI](https://magicui.design/) | Number Ticker, marquee, diagram landing | Ambil source komponen gratis melalui dokumentasi resmi. |
 | [Aceternity UI](https://ui.aceternity.com/) | Kartu fitur dan animasi landing | Pilih komponen gratis, periksa dependency dan ketentuan item. |
@@ -73,3 +73,14 @@ npx shadcn@latest add @react-bits/SplitText-TS-TW
 Gunakan registry dari reactbits.dev milik DavidHDev. Dokumentasi instalasi resmi menjelaskan empat varian JS/TS dan CSS/TW. [Instalasi React Bits](https://reactbits.dev/get-started/installation)
 
 `components.json` memetakan registry, jalur komponen, dan CSS. CLI shadcn mendukung pemasangan source berdasarkan konfigurasi ini. Pantara tetap membutuhkan penyesuaian token saat mengambil source baru. [Konfigurasi shadcn](https://ui.shadcn.com/docs/components-json)
+
+## Verifikasi akses 29 November 2026
+
+- CLI shadcn berhasil membaca Next.js 16.4.6, TypeScript, Tailwind v4, alias dan CSS dari konfigurasi frontend.
+- CLI `view @react-bits/CountUp-TS-TW` berhasil mengambil metadata dan source registry tanpa memasang komponen.
+- Konektor React Bits mengenali `@shadcn` serta `@react-bits`. Pencarian CountUp berhasil mengembalikan varian komponen.
+- Konektor 21st.dev berhasil mencari Kanban dan mengembalikan contoh Kanban Board dari arihantcodes_1f7b8c4d serta Kanban dari TomIsLoading.
+- HTTP langsung melalui Python mendapat 403 pada registry React Bits dan Aceternity di lingkungan ini. CLI shadcn berhasil mengakses item React Bits melalui konfigurasi lokal.
+- Halaman Magic UI, coss ui, ReUI, Tailark, Cult UI, shadcn dan Kibo dapat diakses saat pengecekan. Lisensi source React Bits terkonfirmasi MIT + Commons Clause melalui LICENSE.md resmi.
+- Alias `utils` menunjukkan lokasi helper yang lazim dipakai source shadcn. File helper belum tersedia di Pantara. Saat item membutuhkan `cn`, sesuaikan dengan helper proyek atau tambahkan dependency/helper yang benar-benar diperlukan oleh item tersebut.
+- Katalog dan konfigurasi diperiksa tanpa memasang komponen aplikasi. Build dan tes UI tidak diperlukan untuk perubahan dokumentasi serta metadata registry ini.
