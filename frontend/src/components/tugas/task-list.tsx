@@ -1,5 +1,6 @@
 "use client";
 
+import { Choice } from "@/components/hr/filter-combobox";
 import { TaskViews } from "./task-views";
 import { updateQuery } from "@/lib/hr/query";
 import { WORK_STAGES, workStage, assignmentLabel } from "@/lib/demo/workflow";
@@ -13,7 +14,7 @@ import { Badge, Icon, Modal } from "@/components/ui";
 import { api, ApiError, DATA_MODE } from "@/lib/api";
 import { parseTaskCsv, TASK_CSV_HEADER, type ImportRow } from "@/lib/demo/import-tasks";
 import { useDemo } from "@/lib/demo/store";
-import type { Priority, TaskStatus } from "@/lib/demo/types";
+import type { TaskStatus } from "@/lib/demo/types";
 import { date, hours, shortDate } from "@/lib/format";
 
 const FILTERS: { value: TaskStatus | "semua"; label: string }[] = [
@@ -60,15 +61,11 @@ export function TaskList() {
       <div className="toggle" role="group" aria-label="Tampilan tugas">{[["list", "Daftar"], ["board", "Board"], ["calendar", "Kalender"]].map(([key, label]) => <button key={key} aria-pressed={view === key} className={view === key ? "selected" : ""} onClick={() => updateQuery({ view: key })}>{label}</button>)}</div>
       <div className="toolbar spaced">
         <label className="search-field"><Icon icon={Search} size={16} /><span className="sr-only">Cari tugas</span><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Cari nama tugas atau deskripsi" /></label>
-        <label className="filter-select"><span className="sr-only">Prioritas</span>
-          <select value={priority} onChange={e => setPriority(e.target.value as Priority | "semua")}>
-            <option value="semua">Semua prioritas</option><option value="tinggi">Tinggi</option><option value="normal">Normal</option><option value="rendah">Rendah</option>
-          </select>
-        </label>
-        <label className="field">PIC<select className="select" value={pic} onChange={event => updateQuery({ pic: event.target.value })}><option value="">Semua anggota</option>{members.map(member => <option key={member.id} value={member.id}>{member.name}</option>)}</select></label>
-        <label className="field">Divisi<select className="select" value={division} onChange={event => updateQuery({ division: event.target.value })}><option value="">Semua divisi</option>{[...new Set(members.map(m => m.division).filter(Boolean))].map(name => <option key={name}>{name}</option>)}</select></label>
-        <label className="field">Tim<select className="select" value={team} onChange={event => updateQuery({ team: event.target.value })}><option value="">Semua tim</option>{[...new Set(members.map(m => m.team).filter(Boolean))].map(name => <option key={name}>{name}</option>)}</select></label>
-        <label className="field">Progres<select className="select" value={stage} onChange={event => updateQuery({ stage: event.target.value })}><option value="">Semua progres</option>{Object.entries(WORK_STAGES).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
+        <Choice label="Prioritas" choices={{ semua: "Semua prioritas", tinggi: "Tinggi", normal: "Normal", rendah: "Rendah" }} value={priority} onChange={setPriority} />
+        <Choice label="PIC" choices={{ "": "Semua anggota", ...Object.fromEntries(members.map(member => [member.id, member.name])) }} value={pic} onChange={pic => updateQuery({ pic })} />
+        <Choice label="Divisi" choices={{ "": "Semua divisi", ...Object.fromEntries(members.filter(member => member.division).map(member => [member.division!, member.division!])) }} value={division} onChange={division => updateQuery({ division })} />
+        <Choice label="Tim" choices={{ "": "Semua tim", ...Object.fromEntries(members.filter(member => member.team).map(member => [member.team!, member.team!])) }} value={team} onChange={team => updateQuery({ team })} />
+        <Choice label="Progres" choices={{ "": "Semua progres", ...WORK_STAGES }} value={stage} onChange={stage => updateQuery({ stage })} />
       </div>
       <div className="toggle" role="group" aria-label="Filter status">
         {FILTERS.filter(f => f.value === "semua" || count(f.value)).map(f => <button key={f.value} className={status === f.value ? "selected" : ""} aria-pressed={status === f.value} onClick={() => updateQuery({ status: f.value })}>{f.label} ({count(f.value)})</button>)}

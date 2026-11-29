@@ -1,4 +1,5 @@
 "use client";
+import { useState } from "react";
 import Link from "next/link";
 import { useDemo } from "@/lib/demo/store";
 import { useSession } from "@/lib/session";
@@ -9,6 +10,7 @@ import { allocatedHours } from "@/lib/engine/score";
 export function DailyWork() {
   const { tasks, members, now, today, settings } = useDemo();
   const account = useSession();
+  const [expanded, setExpanded] = useState<string[]>([]);
   const mine = account?.memberId;
   const active = tasks.filter(task => task.status !== "selesai" && task.status !== "draf" && (!mine || task.assignments.some(a => a.memberId === mine)));
   const sorted = [...active].sort((a, b) => deadlineAt(a) - deadlineAt(b));
@@ -21,7 +23,7 @@ export function DailyWork() {
   const member = members.find(member => member.id === mine);
   const capacity = member && capacityBreakdown(member, allocatedHours(member.id, tasks), settings.reserveRatio);
   return <section className="card spaced"><h2>{mine ? "Prioritas hari ini" : "Perlu keputusan"}</h2>
-    {capacity && <p className="muted">{capacity.available} jam tersedia − {capacity.reserve} jam cadangan − {capacity.allocated} jam teralokasi = {capacity.ordinary} jam untuk tugas biasa.</p>}
-    <div className="hr-overview-grid spaced">{groups.map(group => <section key={group.label}><h3>{group.label} · {group.items.length}</h3>{group.items.slice(0, 3).map(task => <p className="spaced" key={task.id}><Link className="inline-link" href={(mine ? "/saya/tugas/" : "/tugas/") + task.id}>{task.title}</Link>{task.proposal && <small> · Tawaran menunggu jawaban</small>}</p>)}{!group.items.length && <p className="muted">Tidak ada tugas.</p>}{group.items.length > 3 && <Link href={mine ? "/saya" : "/tugas"}>Lihat semua tugas</Link>}</section>)}</div>
+    {capacity && <p className="muted">{capacity.available} jam tersedia · {capacity.reserve} jam cadangan · {capacity.allocated} jam teralokasi · {capacity.ordinary} jam tersisa untuk tugas biasa.{capacity.allocated + capacity.reserve > capacity.available && <> {capacity.allocated + capacity.reserve - capacity.available} jam di atas kapasitas biasa.</>}</p>}
+    <div className="hr-overview-grid spaced">{groups.map(group => <section key={group.label}><h3>{group.label} · {group.items.length}</h3>{group.items.slice(0, expanded.includes(group.label) ? undefined : 3).map(task => <p className="spaced" key={task.id}><Link className="inline-link" href={(mine ? "/saya/tugas/" : "/tugas/") + task.id}>{task.title}</Link>{task.proposal && <small> · Tawaran menunggu jawaban</small>}</p>)}{!group.items.length && <p className="muted">Tidak ada tugas.</p>}{group.items.length > 3 && <button type="button" className="inline-link" aria-expanded={expanded.includes(group.label)} onClick={() => setExpanded(expanded.includes(group.label) ? expanded.filter(label => label !== group.label) : [...expanded, group.label])}>{expanded.includes(group.label) ? "Tampilkan lebih sedikit" : "Lihat semua tugas"}</button>}</section>)}</div>
   </section>;
 }

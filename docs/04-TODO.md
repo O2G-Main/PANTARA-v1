@@ -226,3 +226,14 @@
 - [x] Kerja saya, antrean keputusan manajer, dan rekap HR per tim/divisi.
 - [x] Uji browser progres terhambat, komentar setelah refresh, mention lintas akun demo, kembali ke Board, penolakan tawaran, serta tampilan rekap ponsel.
 - [ ] Keputusan produk lanjutan mengenai pemicu tambahan jam berdasarkan akhir jadwal kerja.
+
+### Revisi audit workspace — 29 November 2026
+- [x] Penyelesaian dari detail dan Kerja saya memakai transisi yang sama, mencatat jam aktual, tanggal selesai dan aktivitas.
+- [x] Detail tugas anggota dibatasi untuk PIC dan penerima mention. Aksi freelancer memerlukan kepemilikan tugas.
+- [x] Pengajuan tambahan jam karyawan mengikuti asumsi Senin–Jumat 15.00–17.00 WIB, tidak aktif saat cuti. Freelancer memakai pengajuan perubahan.
+- [x] Kategori beranda bisa diperluas di tempat, dengan daftar yang mengikuti jumlah kategori.
+- [x] Filter status penilaian berlaku pada rekap tim dan divisi.
+- [x] Ringkasan kapasitas menampilkan jumlah kelebihan alokasi secara eksplisit.
+- [x] Kontrol progres, mention dan filter tugas memakai Choice yang juga dipakai HR.
+- [ ] Jadwal kerja per organisasi/anggota perlu tersedia sebelum asumsi pukul 17.00 WIB dapat digantikan jadwal aktual.
+- [ ] Pengujian pengguna baru dan pengujian lintas peran menyeluruh masih perlu dilakukan.

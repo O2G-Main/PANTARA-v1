@@ -52,7 +52,7 @@ export default function HrHistory() {
     {!selected && <MonthlySummary rows={scoped} tasks={scopedTasks} status={status} select={status => updateQuery({ status })} />}
     {selected ? <><Link className="button spaced" href={href("")}>Kembali ke ringkasan</Link>
       <PerformanceDetail member={selected.member} month={month} reviews={performanceReviews} tasks={tasks} /></> :
-    group === "team" || group === "division" ? <GroupPerformance rows={scoped} tasks={tasks} by={group} month={month} /> : <section className="card spaced"><SectionTitle title="Ringkasan anggota" subtitle={shown.length + " anggota · " + monthName(month)} />
+    group === "team" || group === "division" ? <GroupPerformance rows={shown} tasks={tasks} by={group} month={month} /> : <section className="card spaced"><SectionTitle title="Ringkasan anggota" subtitle={shown.length + " anggota · " + monthName(month)} />
       {shown.length ? <div className="hr-people-grid">
         {shown.map(({ member, status, score }) => <Link key={member.id} className="hr-person-card" href={href(member.id)}>
           <Person member={member} /><p className="muted">{member.employmentType === "freelancer" ? "Freelancer" : "Karyawan"} · {member.division || "Divisi belum diisi"}</p>
