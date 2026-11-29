@@ -23,7 +23,7 @@ export function hubActivity(account: Account, tasks: Task[], decisions: Decision
     add("created", "baru", task.createdAt, "Tugas dibuat");
     for (const decision of decisions) {
       if (decision.taskId === task.id && !decision.rejected && decision.memberIds.length) {
-        add("decision/" + decision.id, "penugasan", decision.decidedAt, "Penugasan dicatat");
+        add("decision/" + decision.id, "penugasan", decision.decidedAt, decision.offer ? "Tawaran dikirim" : "Penugasan dicatat");
       }
     }
     for (const [index, change] of (task.activity ?? []).entries()) add("progress/" + index + "/" + change.id, "progres", change.at, change.actor + " · " + change.text);

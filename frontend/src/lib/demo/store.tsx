@@ -143,7 +143,7 @@ function reducer(s: DemoState, a: Action): DemoState {
       const freelancer = s.members.find(member => member.id === a.assignments[0].memberId)?.employmentType === "freelancer";
       return {
         ...mapTask(s, a.id, (t) => ({ ...t, status: freelancer ? "menunggu" : "berjalan", workStage: "todo", proposal: freelancer, responseReason: undefined, assignments: a.assignments })),
-        decisions: [a.decision, ...s.decisions.filter((d) => d.id !== a.decision.id)],
+        decisions: [{ ...a.decision, offer: freelancer }, ...s.decisions.filter((d) => d.id !== a.decision.id)],
       };
     }
     case "setStatus":

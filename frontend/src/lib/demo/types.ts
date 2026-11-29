@@ -146,6 +146,7 @@ export interface Task {
 }
 
 export interface Decision {
+  offer?: boolean;
   id: string;
   taskId: string;
   memberIds: string[];
