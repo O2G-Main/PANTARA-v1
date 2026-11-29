@@ -33,9 +33,9 @@ function Guard({ account, ready, children }: { account: Account | null | undefin
   const allowed = !!account && canAccess(account.role, pathname);
   useEffect(() => {
     if (!ready) return;
-    if (account === null) router.replace("/masuk");
+    if (account === null) router.replace("/masuk?next=" + encodeURIComponent(pathname + window.location.search + window.location.hash));
     else if (account && !allowed) router.replace(account.role === "karyawan" || account.role === "anggota" ? "/403" : account.home);
-  }, [account, ready, allowed, router]);
+  }, [account, ready, allowed, router, pathname]);
   return allowed ? children : null;
 }
 
@@ -81,7 +81,7 @@ function Shell({ account, children }: { account: Account; children: ReactNode })
   function renderNavigation(mobile = false) {
     return <>
       <div className="brand-row">
-        <Link href={account.home} className="brand" aria-label="Pantara, ke beranda ruang kerja" onClick={closeDrawer}>
+        <Link href="/hub" className="brand" aria-label="Pantara, ke beranda ruang kerja" onClick={closeDrawer}>
           <BrandLockup />
         </Link>
         {mobile && <button className="icon-button" aria-label="Tutup menu" onClick={closeDrawer}><Icon icon={X} /></button>}
@@ -112,7 +112,7 @@ function Shell({ account, children }: { account: Account; children: ReactNode })
             <Icon icon={collapsed === false ? ChevronsLeft : ChevronsRight} />
           </button>
           <button ref={menuButton} className="icon-button mobile-menu" aria-label="Buka menu" aria-expanded={drawer} aria-controls="mobile-navigation" onClick={() => setDrawer(true)}><Icon icon={Menu} /></button>
-          <Link href={account.home} className="mobile-brand" aria-label="Pantara, ke beranda ruang kerja">
+          <Link href="/hub" className="mobile-brand" aria-label="Pantara, ke beranda ruang kerja">
             <BrandWordmark />
           </Link>
           <Suspense fallback={<span className="breadcrumb">Ruang kerja</span>}>

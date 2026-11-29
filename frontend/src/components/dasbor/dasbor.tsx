@@ -59,7 +59,7 @@ export function Dasbor() {
   return (
     <div className="page-enter">
       <PageHeading
-        title="Dashboard"
+        title="Ringkasan tim"
         subtitle={`${dayDate(now)} · Gambaran kerja semua karyawan, sebelum keputusan berikutnya.`}
         actions={
           <Link className="button primary" href="/tugas/baru">

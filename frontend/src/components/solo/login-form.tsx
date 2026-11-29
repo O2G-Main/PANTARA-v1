@@ -5,11 +5,25 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AlertCircle, ArrowRight, Eye, EyeOff, LoaderCircle } from "lucide-react";
 import { Icon } from "@/components/ui";
+import { canAccess, matchPage } from "@/lib/nav";
+import type { Account } from "@/lib/session";
 import { ApiError, DATA_MODE } from "@/lib/api";
 import { authenticate, clearSession, loginWithApi, logoutSession, saveSession } from "@/lib/session";
 
 const MAX_TRIES = 5;
 const EMAIL = /^\S+@\S+\.\S+$/;
+
+function destination(account: Account) {
+  const next = new URLSearchParams(window.location.search).get("next");
+  if (!next?.startsWith("/")) return "/hub";
+  try {
+    const url = new URL(next, window.location.origin);
+    if (url.origin === window.location.origin && matchPage(url.pathname) && canAccess(account.role, url.pathname)) {
+      return url.pathname + url.search + url.hash;
+    }
+  } catch { /* Invalid bookmark. */ }
+  return "/hub";
+}
 
 export function LoginForm() {
   const router = useRouter();
@@ -48,7 +62,7 @@ export function LoginForm() {
       setBusy(true);
       try {
         const account = await loginWithApi(email, password, remember);
-        router.push(account.home, { transitionTypes: ["auth-in"] });
+        router.push(destination(account), { transitionTypes: ["auth-in"] });
       } catch (err) {
         setBusy(false);
         setPassword("");
@@ -81,7 +95,7 @@ export function LoginForm() {
     }
     setBusy(true);
     saveSession(account.email, remember);
-    setTimeout(() => router.push(account.home, { transitionTypes: ["auth-in"] }), 450);
+    setTimeout(() => router.push(destination(account), { transitionTypes: ["auth-in"] }), 450);
   };
 
   return (

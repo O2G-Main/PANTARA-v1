@@ -18,7 +18,7 @@ export default function HrPage() {
   const freelancers = members.filter(member => member.employmentType === "freelancer").length;
 
   return <div className="page-enter">
-    <PageHeading title="Dashboard HR" subtitle="Pantau pengajuan dan tindak lanjut anggota." />
+    <PageHeading title="Ringkasan HR" subtitle="Pantau pengajuan dan tindak lanjut anggota." />
     <section className="card"><SectionTitle title="Pengajuan menunggu" subtitle={queue.length + " pengajuan perlu ditinjau"} action={<Link className="inline-link" href="/hr/inbox">Buka inbox</Link>} />
       {queue.length ? queue.slice(0, 3).map(request => <div className="hr-team-member" key={request.id}>
         <div><strong>{request.title}</strong><p className="muted">{request.sender} · {new Date(request.createdAt).toLocaleString("id-ID")}</p></div>

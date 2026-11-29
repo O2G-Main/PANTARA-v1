@@ -46,6 +46,7 @@ export interface PageInfo {
 }
 
 const PAGE_MAP = {
+  "/hub": { id: "HUB", label: "Collaboration Hub", group: "Ruang kerja", icon: Network, description: "Pengumuman dan aktivitas tugas." },
   "/mulai": { id: "P9", label: "Siapkan ruang kerja", group: "Ruang kerja", icon: Rocket, description: "Mengisi periode, jam kerja, dan data karyawan lewat impor CSV." },
   "/pengajuan-hr": { id: "HRQ", label: "Pengajuan ke HR", group: "Akun", icon: Inbox, description: "Kirim pengajuan kepada HR." },
   "/hr/inbox": { id: "HRI", label: "Inbox", group: "HR", icon: Inbox, description: "Lihat pengajuan untuk HR." },
@@ -54,8 +55,8 @@ const PAGE_MAP = {
   "/hr/anggota": { id: "HR2", label: "Anggota", group: "HR", icon: Users, description: "Kelola profil anggota." },
   "/hr/tim": { id: "HR3", label: "Tim & divisi", group: "HR", icon: Building2, description: "Lihat anggota menurut tim dan divisi." },
   "/hr/riwayat": { id: "HR4", label: "Riwayat & performa", group: "HR", icon: History, description: "Tinjau riwayat pekerjaan anggota." },
-  "/hr": { id: "HR", label: "Dashboard HR", group: "Ruang kerja", icon: Users, description: "Meninjau data dan riwayat kerja karyawan." },
-  "/dashboard": { id: "P10", label: "Dashboard", group: "Ruang kerja", icon: LayoutDashboard, description: "Melihat apa yang perlu diputuskan sekarang." },
+  "/hr": { id: "HR", label: "Ringkasan HR", group: "Ruang kerja", icon: Users, description: "Meninjau data dan riwayat kerja karyawan." },
+  "/dashboard": { id: "P10", label: "Ringkasan tim", group: "Ruang kerja", icon: LayoutDashboard, description: "Melihat apa yang perlu diputuskan sekarang." },
   "/tugas": { id: "P11", label: "Tugas", group: "Ruang kerja", icon: ListTodo, description: "Mengelola daftar tugas, alokasi kerja karyawan, dan status penugasan." },
   "/tugas/baru": { id: "P12", label: "Buat tugas", group: "Tugas", icon: FilePlus2, description: "Memasukkan tugas baru: judul, deskripsi, tenggat, dan prioritas." },
   "/tugas/[id]": { id: "P16", label: "Detail tugas", group: "Tugas", icon: ClipboardCheck, description: "Melihat status, penanggung jawab, dan riwayat keputusan tugas." },
@@ -93,7 +94,7 @@ export const PAGES: Record<PageRoute, PageInfo> = PAGE_MAP;
 
 /** Menu sidebar admin (01-PRD §5b). */
 const ADMIN_NAVIGATION: { group: string; routes: PageRoute[] }[] = [
-  { group: "Ruang kerja", routes: ["/dashboard", "/tugas", "/tim", "/kapasitas", "/pengajuan-hr"] },
+  { group: "Ruang kerja", routes: ["/hub", "/dashboard", "/tugas", "/tim", "/kapasitas", "/pengajuan-hr"] },
   { group: "Perencanaan", routes: ["/proyek", "/tugas/massal"] },
   { group: "Analisis", routes: ["/keputusan", "/laporan", "/penilaian"] },
   { group: "Sistem", routes: ["/pengaturan"] },
@@ -101,26 +102,26 @@ const ADMIN_NAVIGATION: { group: string; routes: PageRoute[] }[] = [
 
 /** Menu sidebar manajer operasional (tanpa pengaturan ruang kerja admin). */
 const NAVIGATION: { group: string; routes: PageRoute[] }[] = [
-  { group: "Ruang kerja", routes: ["/dashboard", "/tugas", "/tim", "/kapasitas", "/pengajuan-hr"] },
+  { group: "Ruang kerja", routes: ["/hub", "/dashboard", "/tugas", "/tim", "/kapasitas", "/pengajuan-hr"] },
   { group: "Perencanaan", routes: ["/proyek", "/tugas/massal"] },
   { group: "Analisis", routes: ["/keputusan", "/laporan", "/penilaian"] },
 ];
 
 /** Menu sidebar karyawan: hanya halaman miliknya sendiri. */
 export const EMPLOYEE_NAVIGATION: { group: string; routes: PageRoute[] }[] = [
-  { group: "Anggota tim", routes: ["/saya", "/saya/ketersediaan", "/saya/cuti", "/saya/profil", "/pengajuan-hr"] },
+  { group: "Anggota tim", routes: ["/hub", "/saya", "/saya/ketersediaan", "/saya/cuti", "/saya/profil", "/pengajuan-hr"] },
 ];
 
 export type AccessRole = "admin" | "manajer" | "anggota" | "karyawan" | "hr";
 
 export function navigationForRole(role: AccessRole): { group: string; routes: PageRoute[] }[] {
-  if (role === "hr") return [{ group: "HR", routes: ["/hr", "/hr/anggota", "/hr/tim", "/hr/riwayat", "/hr/inbox", "/hr/pengaturan"] }];
+  if (role === "hr") return [{ group: "HR", routes: ["/hub", "/hr", "/hr/anggota", "/hr/tim", "/hr/riwayat", "/hr/inbox", "/hr/pengaturan"] }];
   if (role === "anggota" || role === "karyawan") return EMPLOYEE_NAVIGATION;
   if (role === "admin") return ADMIN_NAVIGATION;
   return NAVIGATION;
 }
 
-const SHARED_ROUTES = ["/pengajuan-hr", "/akun", "/notifikasi", "/bantuan", "/403"];
+const SHARED_ROUTES = ["/hub", "/pengajuan-hr", "/akun", "/notifikasi", "/bantuan", "/403"];
 const ADMIN_ONLY_ROUTES = ["/pengaturan", "/mulai"];
 
 /** Hak akses per peran: anggota hanya /saya; manajer operasi; admin penuh kecuali /saya. */
