@@ -41,7 +41,7 @@ function memberShare(task: Task, memberId: string): number {
 /** Sisa jam yang sudah dijanjikan karyawan pada tugas aktif yang jatuh tempo paling lambat `dueDate`. */
 export function committedUntil(memberId: string, dueDate: string, tasks: Task[], excludeTaskId?: string): number {
   return tasks
-    .filter(t => t.id !== excludeTaskId && ACTIVE.has(t.status) && t.dueDate <= dueDate)
+    .filter(t => t.id !== excludeTaskId && (!t.proposal && ACTIVE.has(t.status)) && t.dueDate <= dueDate)
     .reduce((s, t) => s + memberShare(t, memberId), 0);
 }
 
@@ -103,7 +103,7 @@ export interface ReplanRisk { task: Task; member: Member; kind: "cuti" | "kurang
 /** Tugas aktif yang perlu dijadwal ulang: penanggung jawab cuti sampai tenggat, atau jam kosongnya tidak cukup. */
 export function replanRisks(tasks: Task[], members: Member[], today: string): ReplanRisk[] {
   const risks: ReplanRisk[] = [];
-  for (const task of tasks.filter(t => ACTIVE.has(t.status) && t.dueDate >= today)) {
+  for (const task of tasks.filter(t => (!t.proposal && ACTIVE.has(t.status)) && t.dueDate >= today)) {
     for (const a of task.assignments) {
       const member = members.find(m => m.id === a.memberId);
       if (!member || member.availableHours === null) continue;

@@ -1,5 +1,6 @@
 "use client";
 
+import { TaskWorkspace } from "./task-workspace";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { use, useState } from "react";
@@ -333,7 +334,7 @@ export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
           </span>
         </div>
       )}
-      <div className="split-detail">
+      <TaskWorkspace task={task} /><div className="split-detail">
         <div className="stack">
           <section className="card">
             <SectionTitle title="Deskripsi" />

@@ -19,6 +19,8 @@ import {
   type ServerNotice,
   type WorkPeriod,
 } from "@/lib/api";
+import { withWorkPolicy } from "@/lib/engine/work-capacity";
+import { transitionTask, type WorkStage } from "./workflow";
 import { DEFAULT_SETTINGS, type EngineSettings } from "@/lib/engine/score";
 import { useSession } from "@/lib/session";
 import { COMPETENCIES, DECISIONS, MEMBERS, NOW, PROJECTS, TASKS } from "./seed";
@@ -42,6 +44,8 @@ export interface DemoState {
 }
 
 type Action =
+  | { type: "workflow"; id: string; stage: WorkStage; actor: string; at: string; reason?: string }
+  | { type: "comment"; id: string; comment: NonNullable<Task["comments"]>[number] }
   | { type: "load"; state: DemoState }
   | { type: "createTask"; task: Task }
   | { type: "updateTask"; id: string; patch: Partial<Task> }
@@ -102,6 +106,10 @@ const mapTask = (s: DemoState, id: string, fn: (t: Task) => Task) => ({
 
 function reducer(s: DemoState, a: Action): DemoState {
   switch (a.type) {
+    case "workflow":
+      return mapTask(s, a.id, task => transitionTask(task, a.stage, a.actor, a.at, a.reason));
+    case "comment":
+      return mapTask(s, a.id, task => ({ ...task, comments: [...(task.comments ?? []).filter(comment => comment.id !== a.comment.id), a.comment] }));
     case "load":
       return a.state;
     case "createTask":
@@ -121,15 +129,20 @@ function reducer(s: DemoState, a: Action): DemoState {
       return mapTask(s, a.id, (t) => ({ ...t, dna: a.dna, remainingHours: a.dna.effortHours }));
     case "reject":
       return { ...s, decisions: [a.decision, ...s.decisions.filter((d) => d.id !== a.decision.id)] };
-    case "assign":
+    case "assign": {
+      if (a.assignments.length !== 1) return s;
+      const freelancer = s.members.find(member => member.id === a.assignments[0].memberId)?.employmentType === "freelancer";
       return {
-        ...mapTask(s, a.id, (t) => ({ ...t, status: "menunggu", assignments: a.assignments })),
+        ...mapTask(s, a.id, (t) => ({ ...t, status: freelancer ? "menunggu" : "berjalan", workStage: "todo", proposal: freelancer, responseReason: undefined, assignments: a.assignments })),
         decisions: [a.decision, ...s.decisions.filter((d) => d.id !== a.decision.id)],
       };
+    }
     case "setStatus":
       return mapTask(s, a.id, (t) => ({
         ...t,
         status: a.status,
+        proposal: false,
+        workStage: a.status === "selesai" ? "done" : a.status === "berjalan" ? "doing" : "todo",
         responseReason: a.reason ?? t.responseReason,
         assignments: a.status === "belum" ? [] : t.assignments,
         remainingHours: a.status === "selesai" ? 0 : t.remainingHours,
@@ -438,8 +451,9 @@ export function useDemo() {
   if (!ctx) throw new Error("useDemo harus dipakai di dalam DemoProvider");
   const { state, dispatch, meta } = ctx;
   const names = useMemo(() => Object.fromEntries(state.competencies.map((c) => [c.id, c.name])), [state.competencies]);
-  const memberById = useCallback((id: string) => state.members.find((m) => m.id === id), [state.members]);
+  const members = useMemo(() => state.members.map(member => withWorkPolicy(member, state.hrSettings)), [state.members, state.hrSettings]);
+  const memberById = useCallback((id: string) => members.find((m) => m.id === id), [members]);
   const taskById = useCallback((id: string) => state.tasks.find((t) => t.id === id), [state.tasks]);
   const projectById = useCallback((id: string) => state.projects.find((p) => p.id === id), [state.projects]);
-  return { ...state, ...meta, dispatch, names, memberById, taskById, projectById };
+  return { ...state, members, ...meta, dispatch, names, memberById, taskById, projectById };
 }

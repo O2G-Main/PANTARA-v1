@@ -1,3 +1,4 @@
+import { capacityBreakdown } from "./work-capacity";
 import { NOW } from "@/lib/demo/seed";
 import type { CompetencySource, Level, Member, PresetId, Requirement, Task, Weights } from "@/lib/demo/types";
 import { committedUntil, hoursUntil, loadScore, overrunFactor, workdays } from "./capacity";
@@ -62,7 +63,7 @@ type Filtered = FilteredOut;
 /** Jam teralokasi karyawan di periode aktif (tugas yang sudah ditugaskan). */
 export function allocatedHours(memberId: string, tasks: Task[]): number {
   return tasks
-    .filter(t => t.status !== "draf" && t.status !== "belum")
+    .filter(t => !t.proposal && t.status !== "draf" && t.status !== "belum")
     .flatMap(t => t.assignments)
     .filter(a => a.memberId === memberId)
     .reduce((sum, a) => sum + a.hours, 0);
@@ -82,7 +83,7 @@ export function nearbyDeadlines(memberId: string, dueDate: string, tasks: Task[]
   const due = new Date(dueDate).getTime();
   return tasks.filter(t =>
     t.id !== excludeTaskId &&
-    (t.status === "berjalan" || t.status === "menunggu") &&
+    (!t.proposal && (t.status === "berjalan" || t.status === "menunggu")) &&
     t.assignments.some(a => a.memberId === memberId) &&
     Math.abs(new Date(t.dueDate).getTime() - due) <= DAY,
   );
@@ -91,7 +92,7 @@ export function nearbyDeadlines(memberId: string, dueDate: string, tasks: Task[]
 /** Tenggat paling awal dari dua tugas aktif karyawan yang tenggatnya berdekatan (≤ 1 hari), bila ada. */
 export function clashingDeadline(memberId: string, tasks: Task[]): string | undefined {
   return tasks
-    .filter(t => (t.status === "berjalan" || t.status === "menunggu") && t.assignments.some(a => a.memberId === memberId))
+    .filter(t => (!t.proposal && (t.status === "berjalan" || t.status === "menunggu")) && t.assignments.some(a => a.memberId === memberId))
     .filter(t => nearbyDeadlines(memberId, t.dueDate, tasks, t.id).length)
     .map(t => t.dueDate)
     .sort()[0];
@@ -130,7 +131,7 @@ export function rankCandidates(task: Task, members: Member[], tasks: Task[], set
   const overrun = overrunFactor(tasks).factor;
   const label = (id: string) => names[id] ?? id;
   // Kapasitas cadangan hanya terbuka untuk tugas prioritas tinggi.
-  const open = 1 - (task.priority === "tinggi" ? 0 : settings.reserveRatio ?? 0);
+
   const candidates: Candidate[] = [];
   const filtered: Filtered[] = [];
 
@@ -141,6 +142,8 @@ export function rankCandidates(task: Task, members: Member[], tasks: Task[], set
       filtered.push({ member, failures: ["Ketersediaan periode ini belum diisi"] });
       continue;
     }
+    const reserve = capacityBreakdown(member, 0, settings.reserveRatio).reserve;
+    const open = task.priority === "tinggi" || !member.availableHours ? 1 : 1 - reserve / member.availableHours;
     const available = member.availableHours * open;
     const window = workdays(today, task.dueDate);
     const leaveDays = window.filter(d => member.leaveDates.includes(d)).length;

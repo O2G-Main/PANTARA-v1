@@ -36,6 +36,7 @@ export interface Member {
   weeklyLimit: number;
   workHoursOverride?: number;
   reserveHoursOverride?: number;
+  effectiveReserveHours?: number;
   competencies: MemberCompetency[];
   /** Kompetensi yang disukai / dihindari (faktor preferensi di R). */
   prefers: string[];
@@ -137,6 +138,11 @@ export interface Task {
   extraTime?: ExtraTimeRequest;
   /** Catatan hasil dari manajer (teks, tanpa skor, tidak dipakai rekomendasi). */
   resultNote?: string;
+  workStage?: import("./workflow").WorkStage;
+  /** New freelancer offers reserve no active capacity until accepted. */
+  proposal?: boolean;
+  comments?: { id: string; author: string; text: string; mentions: string[]; at: string }[];
+  activity?: { id: string; actor: string; text: string; at: string }[];
 }
 
 export interface Decision {
