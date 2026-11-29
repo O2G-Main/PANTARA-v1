@@ -59,8 +59,3 @@ export function simulate(task: Task, scenario: Assignment[], members: Member[], 
   };
 }
 
-/** Pembagian jam saat tugas dibagi ke dua orang (proporsi utama:pendamping). */
-export function splitHours(effort: number, primaryShare = 0.5): [number, number] {
-  const first = Math.round(effort * primaryShare);
-  return [first, effort - first];
-}

@@ -9,6 +9,7 @@ import { Badge, Icon } from "@/components/ui";
 import { api, ApiError, DATA_MODE } from "@/lib/api";
 import { PERIOD } from "@/lib/demo/seed";
 import { useDemo } from "@/lib/demo/store";
+import { capacityBreakdown } from "@/lib/engine/work-capacity";
 import { weeklyLoad } from "@/lib/engine/capacity";
 import { decideLeave } from "@/lib/engine/leave";
 import { allocatedHours } from "@/lib/engine/score";
@@ -68,6 +69,8 @@ export function Capacity() {
   });
   const filled = rows.filter((r) => r.m.availableHours !== null);
   const capacity = filled.reduce((s, r) => s + (r.m.availableHours ?? 0), 0);
+  const reserved = filled.reduce((sum, row) => sum + capacityBreakdown(row.m, row.allocated, reserve).reserve, 0);
+  const ordinary = filled.reduce((sum, row) => sum + capacityBreakdown(row.m, row.allocated, reserve).ordinary, 0);
   const allocated = filled.reduce((s, r) => s + r.allocated, 0);
   const missing = rows.filter((r) => r.group === "belum");
   const count = (f: Filter) => (f === "semua" ? rows.length : rows.filter((r) => r.group === f).length);
@@ -89,7 +92,7 @@ export function Capacity() {
           label="Total teralokasi"
           value={number(allocated)}
           unit={`/ ${number(capacity)} jam · ${capacity ? percent(allocated / capacity, 1) : "0%"}`}
-          note={`Sisa ${number(Math.max(0, capacity * (1 - reserve) - allocated))} jam untuk penugasan biasa, cadangan ${number(capacity * reserve)} jam`}
+          note={`Sisa ${number(ordinary)} jam untuk penugasan biasa, cadangan ${number(reserved)} jam`}
           tone="brand"
         />
         <MetricCard
@@ -138,7 +141,7 @@ export function Capacity() {
           subtitle="Porsi jam tersedia tiap karyawan yang disisakan untuk tugas mendadak. Rekomendasi tugas prioritas normal dan rendah tidak memakainya; tugas prioritas tinggi boleh."
         />
         <label className="field">
-          <span className="field-label">Cadangan: {Math.round(reserve * 100)}% ({number(capacity * reserve)} jam tim)</span>
+          <span className="field-label">Cadangan: {Math.round(reserve * 100)}% ({number(reserved)} jam tim)</span>
           <input
             type="range"
             min={0}

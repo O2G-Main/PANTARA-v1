@@ -14,7 +14,7 @@ import { OVERRIDE_REASONS } from "@/lib/demo/reasons";
 import { useDemo } from "@/lib/demo/store";
 import type { Assignment, PresetId } from "@/lib/demo/types";
 import { PRESETS, rankCandidates } from "@/lib/engine/score";
-import { simulate, splitHours } from "@/lib/engine/whatif";
+import { simulate } from "@/lib/engine/whatif";
 import { elapsedSince, hours, number, percent, shortDate } from "@/lib/format";
 
 interface Scenario {
@@ -73,17 +73,6 @@ export function Simulation({ params }: { params: Promise<{ id: string }> }) {
       key: chosen,
       label: `${memberById(chosen)!.name.split(" ")[0]} (pilihanmu)`,
       assignments: [{ memberId: chosen, hours: effort }],
-    });
-  }
-  if (top.length >= 2) {
-    const [a, b] = splitHours(effort);
-    scenarios.push({
-      key: "bagi",
-      label: `Bagi ${top[0].member.name.split(" ")[0]} + ${top[1].member.name.split(" ")[0]}`,
-      assignments: [
-        { memberId: top[0].member.id, hours: a },
-        { memberId: top[1].member.id, hours: b },
-      ],
     });
   }
   const current = scenarios.find((s) => s.key === (active ?? chosen ?? scenarios[0]?.key)) ?? scenarios[0];

@@ -2,6 +2,7 @@
 
 import { ExtraTimeModal } from "./extra-time-modal";
 import { TaskWorkspace } from "@/components/tugas/task-workspace";
+import { DailyWork } from "@/components/tugas/daily-work";
 import { Paged } from "@/components/ui/pager";
 import { DatePicker } from "@/components/ui/date-picker";
 import Link from "next/link";
@@ -117,7 +118,8 @@ export function MyHome() {
 
   return (
     <div className="page-enter">
-      <PageHeading title="Beranda saya" subtitle={`Halo, ${me.name.split(" ")[0]}. Penugasan baru, tugas berjalan, dan kapasitasmu periode ${periodLabel}.`} />
+      <PageHeading title="Kerja saya" subtitle={`Halo, ${me.name.split(" ")[0]}. Penugasan baru, tugas berjalan, dan kapasitasmu periode ${periodLabel}.`} />
+      <DailyWork />
       <div className="split-main">
         <div className="stack">
           <section className="card">

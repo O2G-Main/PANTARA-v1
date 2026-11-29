@@ -1,5 +1,6 @@
 "use client";
 
+import { GroupPerformance } from "@/components/hr/group-performance";
 import { MonthlySummary } from "@/components/hr/monthly-summary";
 import { MonthPicker } from "@/components/hr/month-picker";
 import { Choice, FilterCombobox } from "@/components/hr/filter-combobox";
@@ -20,6 +21,7 @@ export default function HrHistory() {
   const query = params.get("q") ?? "";
   const division = params.get("division") ?? "";
   const status = params.get("status") ?? "";
+  const group = params.get("group") ?? "individual";
   const divisions = [...new Set(members.map(member => member.division?.trim()).filter((name): name is string => Boolean(name)))];
   const results = monthlyResults(members, performanceReviews, month);
   const selected = results.find(row => row.member.id === params.get("member"));
@@ -46,10 +48,11 @@ export default function HrHistory() {
         <FilterCombobox label="Divisi" placeholder="Semua divisi" options={divisions.map(label => ({ label }))} value={division} onChange={division => updateQuery({ division })} />
         <Choice label="Status penilaian" choices={{ "": "Semua status", ...statuses }} value={status} onChange={status => updateQuery({ status })} /></>}
     </div></section>
+    {!selected && <div className="toggle spaced" role="group" aria-label="Tingkat rekap">{[["individual", "Individu"], ["team", "Tim"], ["division", "Divisi"]].map(([key, label]) => <button key={key} aria-pressed={group === key} className={group === key ? "selected" : ""} onClick={() => updateQuery({ group: key })}>{label}</button>)}</div>}
     {!selected && <MonthlySummary rows={scoped} tasks={scopedTasks} status={status} select={status => updateQuery({ status })} />}
     {selected ? <><Link className="button spaced" href={href("")}>Kembali ke ringkasan</Link>
       <PerformanceDetail member={selected.member} month={month} reviews={performanceReviews} tasks={tasks} /></> :
-    <section className="card spaced"><SectionTitle title="Ringkasan anggota" subtitle={shown.length + " anggota · " + monthName(month)} />
+    group === "team" || group === "division" ? <GroupPerformance rows={scoped} tasks={tasks} by={group} month={month} /> : <section className="card spaced"><SectionTitle title="Ringkasan anggota" subtitle={shown.length + " anggota · " + monthName(month)} />
       {shown.length ? <div className="hr-people-grid">
         {shown.map(({ member, status, score }) => <Link key={member.id} className="hr-person-card" href={href(member.id)}>
           <Person member={member} /><p className="muted">{member.employmentType === "freelancer" ? "Freelancer" : "Karyawan"} · {member.division || "Divisi belum diisi"}</p>

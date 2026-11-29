@@ -1,5 +1,6 @@
 "use client";
 
+import { DailyWork } from "@/components/tugas/daily-work";
 import Link from "next/link";
 import { AlertTriangle, ArrowRight, ArrowUpRight, CalendarClock, ClipboardList, Hourglass, Inbox, Plus, UserCheck } from "lucide-react";
 import { CapacityBar, DataBadge, MetricCard, PageHeading, Person, PriorityBadge, SectionTitle } from "@/components/app/parts";
@@ -67,6 +68,7 @@ export function Dasbor() {
           </Link>
         }
       />
+      <DailyWork />
       <div className="metrics-grid">
         <MetricCard
           icon={ClipboardList}
