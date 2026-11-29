@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowUpRight, Bell, CalendarDays, ChevronDown, ChevronLeft, ChevronsLeft, ChevronsRight, CircleHelp, Menu, X } from "lucide-react";
+import { ArrowUpRight, Bell, CalendarDays, ChevronDown, ChevronLeft, ChevronsLeft, ChevronsRight, CircleHelp, Maximize2, Minimize2, Menu, X } from "lucide-react";
 import { lockScroll } from "@/lib/scroll-lock";
 import { navigationForRole, PAGES, SUBNAV, activeNav, activeSub, canAccess, trailOf, type PageRoute } from "@/lib/nav";
 import { Badge, Icon, Modal } from "@/components/ui";
@@ -42,6 +42,7 @@ function Guard({ account, ready, children }: { account: Account | null | undefin
 function Shell({ account, children }: { account: Account; children: ReactNode }) {
   const router = useRouter();
   const [collapsed, setCollapsed] = useState<boolean | null>(null);
+  const [contentFull, setContentFull] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const [panel, setPanel] = useState<Panel | null>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -102,15 +103,16 @@ function Shell({ account, children }: { account: Account; children: ReactNode })
     </>;
   }
 
-  return <div className={`app-frame ${collapsed === null ? "auto-sidebar" : collapsed ? "collapsed" : "expanded"}`}>
+  return <div className={`app-frame ${collapsed === null ? "auto-sidebar" : collapsed ? "collapsed" : "expanded"} ${contentFull ? "content-full" : ""}`}>
     <a className="skip-link" href="#main-content">Lewati ke konten</a>
-    <aside className="sidebar" id="desktop-navigation">{renderNavigation()}</aside>
+    <aside className="sidebar" id="desktop-navigation" inert={contentFull}>{renderNavigation()}</aside>
     <div className="workspace">
       <header className="topbar">
         <div className="topbar-start">
-          <button className="icon-button desktop-toggle" aria-label="Buka atau ciutkan sidebar" aria-expanded={collapsed === null ? undefined : !collapsed} aria-controls="desktop-navigation" onClick={() => setCollapsed(collapsed === null ? window.innerWidth >= 1200 : !collapsed)}>
+          <button className="icon-button desktop-toggle" aria-label="Buka atau ciutkan sidebar" aria-expanded={collapsed === null ? undefined : !collapsed} aria-controls="desktop-navigation" onClick={() => { setContentFull(false); setCollapsed(collapsed === null ? window.innerWidth >= 1200 : !collapsed); }}>
             <Icon icon={collapsed === false ? ChevronsLeft : ChevronsRight} />
           </button>
+          <button className="icon-button desktop-toggle" aria-label={contentFull ? "Tampilkan sidebar" : "Perluas area konten"} aria-pressed={contentFull} aria-controls="desktop-navigation" onClick={() => setContentFull(!contentFull)}><Icon icon={contentFull ? Minimize2 : Maximize2} /></button>
           <button ref={menuButton} className="icon-button mobile-menu" aria-label="Buka menu" aria-expanded={drawer} aria-controls="mobile-navigation" onClick={() => setDrawer(true)}><Icon icon={Menu} /></button>
           <Link href="/hub" className="mobile-brand" aria-label="Pantara, ke beranda ruang kerja">
             <BrandWordmark />

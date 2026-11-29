@@ -19,6 +19,7 @@ export function DepartmentHub({ account }: { account: Account }) {
   const { departments = [], members, decisions, tasks, dispatch } = useDemo();
   const params = useSearchParams();
   const [manage, setManage] = useState("");
+  const [participantSearch, setParticipantSearch] = useState("");
   const [limit, setLimit] = useState(10);
   const hubs = departments.filter(h => participates(account, h, members));
   const selected = hubs.find(h => h.id === params.get("dept")) ?? hubs[0];
@@ -45,7 +46,7 @@ export function DepartmentHub({ account }: { account: Account }) {
     </>} />
     <section className="card"><div className="toolbar">
       {hubs.length > 1 && <Choice label="Hub departemen" value={selected!.id} choices={Object.fromEntries(hubs.map(h => [h.id,h.name]))} onChange={dept => { setLimit(10); updateQuery({ dept, q:"", pic:"", priority:"" }); }} />}
-      {selected && <div className="toolbar" aria-label="Peserta Hub">{participants.slice(0,4).map(([email,name]) => <span className="hub-avatar" title={name} key={email}>{name.split(" ").slice(0,2).map(n => n[0]).join("")}</span>)}<span>{participants.length} peserta</span></div>}
+      {selected && <div className="hub-participant-summary" aria-label="Peserta Hub">{participants.slice(0,4).map(([email,name]) => <span className="hub-avatar" title={name} key={email}>{name.split(" ").slice(0,2).map(n => n[0]).join("")}</span>)}<span>{participants.length} peserta</span></div>}
       {canManage && departments.length > 0 && <button className="button secondary" onClick={() => setManage(selected?.id ?? departments[0].id)}>Kelola peserta</button>}
       {!selected && <p className="muted">Kamu belum bergabung di Hub departemen.</p>}
       {account.role === "hr" && !departments.length && <Link href="/hr/tim">Tambah divisi</Link>}
@@ -63,8 +64,9 @@ export function DepartmentHub({ account }: { account: Account }) {
       {events.slice(0,limit).map(e => <article key={e.id} className="workspace-comment"><Link href={e.href}>{e.title}</Link><p>{e.label}</p><small>{new Date(e.at).toLocaleString("id-ID")}</small></article>)}
       {!events.length && <p className="muted">Belum ada aktivitas yang dapat dilihat.</p>}{events.length > limit && <button className="button" onClick={() => setLimit(limit+10)}>Muat lagi</button>}</section>}
     {editing && canManage && <Modal title="Kelola peserta Hub" onClose={() => setManage("")}><Choice label="Departemen" choices={Object.fromEntries(departments.map(h => [h.id,h.name]))} value={manage} onChange={setManage}/>
-      {[...directory].map(([email,name]) => { const automatic = members.some(m => m.email === email && m.division?.trim() === editing.name);
-        return <label className="hub-participant" key={email}><input type="checkbox" disabled={automatic} checked={automatic || editing.guests.includes(email)} onChange={e => dispatch({type:"hubGuest",id:editing.id,email,add:e.target.checked})}/>{name}{automatic && <small>Anggota divisi</small>}</label>;
-      })}</Modal>}
+      <label className="field spaced">Cari peserta<input value={participantSearch} onChange={e => setParticipantSearch(e.target.value)} placeholder="Nama atau email" /></label>
+      <div className="hub-participant-list">{[...directory].filter(([email,name]) => (name + " " + email).toLowerCase().includes(participantSearch.trim().toLowerCase())).map(([email,name]) => { const automatic = members.some(m => m.email === email && m.division?.trim() === editing.name);
+        return <label className="hub-participant" key={email}><input type="checkbox" disabled={automatic} checked={automatic || editing.guests.includes(email)} onChange={e => dispatch({type:"hubGuest",id:editing.id,email,add:e.target.checked})}/><span className="hub-avatar" aria-hidden="true">{name.split(" ").slice(0,2).map(n => n[0]).join("")}</span><span className="hub-participant-copy"><strong>{name}</strong><small>{automatic ? "Anggota divisi · Akses otomatis" : email}</small></span></label>;
+      })}</div></Modal>}
   </div>;
 }
