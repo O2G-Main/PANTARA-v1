@@ -237,3 +237,5 @@
 - [x] Kontrol progres, mention dan filter tugas memakai Choice yang juga dipakai HR.
 - [ ] Jadwal kerja per organisasi/anggota perlu tersedia sebelum asumsi pukul 17.00 WIB dapat digantikan jadwal aktual.
 - [ ] Pengujian pengguna baru dan pengujian lintas peran menyeluruh masih perlu dilakukan.
+- [x] Jalur penyelesaian manajer juga memakai transisi yang sama dan mempertahankan nilai kualitas opsional.
+- Verifikasi revisi: 136 tes pada 19 file lulus, typecheck/lint/knip/build produksi lulus. Uji browser kontrol progres mencatat status selesai, jam aktual 10, tanggal selesai, dan sisa jam 0 ke penyimpanan demo.

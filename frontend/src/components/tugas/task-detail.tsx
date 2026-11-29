@@ -10,6 +10,7 @@ import { Badge, Icon, Modal } from "@/components/ui";
 import { DatePicker } from "@/components/ui/date-picker";
 import { api, ApiError, DATA_MODE } from "@/lib/api";
 import { REASON_LABEL } from "@/lib/demo/reasons";
+import { useSession } from "@/lib/session";
 import { useDemo } from "@/lib/demo/store";
 import type { Priority, TaskStatus } from "@/lib/demo/types";
 import { decideExtraTime } from "@/lib/engine/capacity";
@@ -20,9 +21,10 @@ const NEXT_STATUS: Partial<Record<TaskStatus, TaskStatus[]>> = { menunggu: ["ber
 
 export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
+  const account = useSession();
   const search = useSearchParams();
   const router = useRouter();
-  const { taskById, projects, memberById, projectById, decisions, names, today, loading, dispatch } = useDemo();
+  const { taskById, projects, memberById, projectById, decisions, names, today, now, loading, dispatch } = useDemo();
   const [finishing, setFinishing] = useState(false);
   const [editing, setEditing] = useState(false);
   const [editForm, setEditForm] = useState({ title: "", description: "", projectId: "", dueDate: "", dueTime: "17:00", priority: "normal" as Priority });
@@ -109,8 +111,12 @@ export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
       }
       return;
     }
-    if (actualHours !== undefined) dispatch({ type: "updateTask", id, patch: { actualHours, completedAt: today, qualityScore: parsedQuality } });
-    dispatch({ type: "setStatus", id, status });
+    if (status === "selesai") {
+      dispatch({ type: "workflow", id, stage: "done", actor: account?.name ?? "Manajer", at: now, actualHours });
+      if (parsedQuality !== undefined) dispatch({ type: "updateTask", id, patch: { qualityScore: parsedQuality } });
+    } else {
+      dispatch({ type: "setStatus", id, status });
+    }
     setFinishing(false);
   };
 
