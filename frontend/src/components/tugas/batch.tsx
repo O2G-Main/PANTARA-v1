@@ -67,7 +67,7 @@ export function BatchAllocation() {
           }));
         await api.tasks.batchCommit({ preset: settings.preset, items });
         await reload();
-        router.push("/tugas?status=menunggu");
+        router.push("/tugas");
       } catch (err) {
         setBusy(false);
         setError(err instanceof ApiError ? err.message : "Gagal menyimpan penugasan massal.");
@@ -96,7 +96,7 @@ export function BatchAllocation() {
         },
       });
     }
-    router.push("/tugas?status=menunggu");
+    router.push("/tugas");
   }
 
   return (

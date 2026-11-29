@@ -551,7 +551,7 @@ export function IncomingAssignment({ params }: { params: Promise<{ id: string }>
     if (reason.trim().length < 10) {
       return setError("Tulis alasan minimal 10 karakter supaya manajer bisa menyesuaikan.");
     }
-    if (isFreelancer) {
+    if (isFreelancer && task.status !== "menunggu") {
       dispatch({ type: "requestTaskChange", id, memberId, reason: reason.trim(), request: { id: crypto.randomUUID(), sender: me?.name ?? "Anggota", senderRole: "Freelancer", title: `Permintaan perubahan: ${task.title}`, description: reason.trim(), createdAt: new Date().toISOString(), read: false } });
       setRejecting(false);
       setReason("");
@@ -584,7 +584,7 @@ export function IncomingAssignment({ params }: { params: Promise<{ id: string }>
               {canReject && (
                 <button className="button secondary" disabled={busy} onClick={() => setRejecting(true)}>
                   <Icon icon={X} size={16} />
-                  {isFreelancer ? "Minta perubahan" : "Tolak dengan alasan"}
+                  {isFreelancer ? "Tolak tawaran" : "Tolak dengan alasan"}
                 </button>
               )}
               <button className="button primary" disabled={busy} onClick={() => void accept()}>
@@ -660,7 +660,7 @@ export function IncomingAssignment({ params }: { params: Promise<{ id: string }>
         <p className="small muted spaced">Bila jam kerja ternyata kurang, minta tambahan waktu dari Beranda saya saat tenggat sudah dekat.</p>
       )}
       {rejecting && canReject && (
-        <Modal title={isFreelancer ? "Minta perubahan" : "Tolak penugasan"} onClose={() => setRejecting(false)}>
+        <Modal title={isFreelancer ? "Tolak tawaran" : "Tolak penugasan"} onClose={() => setRejecting(false)}>
           <form onSubmit={(e) => void reject(e)}>
             <p className="dialog-summary">{isFreelancer ? "Jelaskan perubahan waktu atau beban yang kamu perlukan. Manajer akan meninjau permintaanmu." : "Tugas kembali ke manajer untuk dicarikan kandidat lain. Alasanmu ditampilkan di detail tugas."}</p>
             <label className="field">

@@ -22,13 +22,14 @@ export function TaskWorkspace({ task }: { task: Task }) {
   const mine = task.assignments.some(a => a.memberId === account?.memberId);
   const manager = account?.role === "admin" || account?.role === "manajer";
   const writable = DATA_MODE === "mock" && (mine || manager);
+  const canDiscuss = DATA_MODE === "mock" && (writable || (task.comments ?? []).some(comment => comment.mentions.includes(account?.memberId ?? "")));
   const stage = workStage(task);
   const [nextStage, setNextStage] = useState<WorkStage>(stage);
   const selectedStage = nextStage === stage ? stage : nextStage;
 
   function comment(event: React.FormEvent) {
     event.preventDefault();
-    if (!text.trim() || !writable) return;
+    if (!text.trim() || !canDiscuss) return;
     dispatch({ type: "comment", id: task.id, comment: { id: crypto.randomUUID(), author: actor, text: text.trim(), mentions, at: now } });
     setText(""); setMentions([]); setFeedback("Komentar dikirim.");
   }
@@ -51,7 +52,7 @@ export function TaskWorkspace({ task }: { task: Task }) {
     <h3 className="spaced">Komentar</h3>
     {(task.comments ?? []).map(item => <article className="workspace-comment" key={item.id}><strong>{item.author}</strong><small> · {new Date(item.at).toLocaleString("id-ID")}</small><p style={{ whiteSpace: "pre-wrap" }}>{item.text}</p>{item.mentions.length > 0 && <small>Ditandai · {item.mentions.map(id => members.find(member => member.id === id)?.name ?? id).join(", ")}</small>}</article>)}
     {!task.comments?.length && <p className="muted">Belum ada komentar.</p>}
-    {writable && <form className="spaced" onSubmit={comment}><label className="field">Tulis komentar<textarea required maxLength={4000} value={text} onChange={event => setText(event.target.value)} placeholder="Tulis perkembangan atau pertanyaan tentang tugas ini" /></label>
+    {canDiscuss && <form className="spaced" onSubmit={comment}><label className="field">Tulis komentar<textarea required maxLength={4000} value={text} onChange={event => setText(event.target.value)} placeholder="Tulis perkembangan atau pertanyaan tentang tugas ini" /></label>
       <div className="toolbar"><label className="field">@mention<select className="select" value={mention} onChange={event => {
         const id = event.target.value; setMention("");
         if (id && !mentions.includes(id)) { setMentions([...mentions, id]); setText(text + " @" + members.find(member => member.id === id)?.name); }

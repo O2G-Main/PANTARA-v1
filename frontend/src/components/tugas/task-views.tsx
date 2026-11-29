@@ -31,7 +31,7 @@ export function TaskViews({ tasks, view }: { tasks: Task[]; view: string }) {
     return <section className="workspace-column" key={stage}><h3>{label} <span className="muted">{items.length}</span></h3>
       {items.map(task => <TaskCard task={task} key={task.id} />)}{!items.length && <p className="muted">Belum ada tugas.</p>}</section>;
   })}</div>;
-  return <><div className="spaced"><MonthPicker value={month} onChange={month => updateQuery({ month })} /></div>
+  return <><div className="spaced"><MonthPicker label="Bulan tenggat" value={month} onChange={month => updateQuery({ month })} /></div>
     <div className="workspace-calendar spaced">{WEEKDAYS.map(label => <strong key={label}>{label}</strong>)}{monthGrid(month + "-01").map(day => {
       const items = tasks.filter(task => task.dueDate.slice(0, 10) === day);
       return <section className={day.startsWith(month) ? "" : "muted"} key={day} aria-label={day}><time dateTime={day}>{Number(day.slice(-2))}</time>{items.map(task => <Link key={task.id} href={"/tugas/" + task.id + "?returnTo=" + encodeURIComponent("/tugas?" + params.toString())}><small>{task.dueTime ?? "17:00"} · {task.title}</small></Link>)}</section>;

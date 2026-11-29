@@ -5,7 +5,7 @@ import { updateQuery } from "@/lib/hr/query";
 import { WORK_STAGES, workStage } from "@/lib/demo/workflow";
 import { Paged } from "@/components/ui/pager";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Download, FileUp, Layers, Plus, Search, SearchX, ShieldAlert } from "lucide-react";
 import { EmptyState, PageHeading, Person, PriorityBadge, StatusBadge } from "@/components/app/parts";
@@ -28,7 +28,6 @@ const FILTERS: { value: TaskStatus | "semua"; label: string }[] = [
 export function TaskList() {
   const { tasks, members, names, memberById, projectById, period, now } = useDemo();
   const params = useSearchParams();
-  const router = useRouter();
   const status = (params.get("status") ?? "semua") as TaskStatus | "semua";
   const query = params.get("q") ?? "";
   const setQuery = (q: string) => updateQuery({ q });
@@ -80,16 +79,16 @@ export function TaskList() {
           const assignees = t.assignments.map(a => memberById(a.memberId)).filter(m => m !== undefined);
           const need = t.dna ? t.dna.requirements.map(r => names[r.competencyId]).join(", ") : t.competencyIds.map(c => names[c]).join(", ") || "Belum dianalisis";
           return <tr key={t.id}>
-            <td><Link href={`/tugas/${t.id}`}><strong>{t.title}</strong></Link><span className="table-sub"><span className="mono">{t.id}</span> · {projectById(t.projectId)?.name}{t.externalSource ? ` · dikelola di ${t.externalSource}` : ""}</span><span className="table-sub">Kebutuhan: {need}</span></td>
+            <td><Link href={`/tugas/${t.id}?returnTo=${encodeURIComponent("/tugas?" + params.toString())}`}><strong>{t.title}</strong></Link><span className="table-sub"><span className="mono">{t.id}</span> · {projectById(t.projectId)?.name}{t.externalSource ? ` · dikelola di ${t.externalSource}` : ""}</span><span className="table-sub">Kebutuhan: {need}</span></td>
             <td data-label="Prioritas"><PriorityBadge priority={t.priority} /></td>
             <td data-label="Status"><span>{WORK_STAGES[workStage(t)]}</span><span className="table-sub"><StatusBadge status={t.status} /></span></td>
             <td data-label="Penanggung jawab">{assignees.length ? assignees.map(m => <Person key={m.id} member={m} />) : <span className="muted">Belum ada penanggung jawab</span>}</td>
             <td data-label="Sisa estimasi" className="numeric">{t.status === "selesai" ? <span className="muted">0 jam ({hours(t.assignments.reduce((s, a) => s + a.hours, 0))})</span> : t.status === "berjalan" ? `${hours(t.remainingHours)} tersisa` : hours(t.dna?.effortHours ?? t.remainingHours)}</td>
             <td data-label="Tenggat" title={date(t.dueDate)}>{shortDate(t.dueDate)}</td>
-            <td className="numeric">{t.status === "belum" ? <Link className="row-link accent" href={t.dna?.confirmed ? `/tugas/${t.id}/kandidat` : `/tugas/${t.id}/kebutuhan`}>Cari kandidat</Link> : t.status === "draf" ? <Link className="row-link" href={`/tugas/${t.id}/kebutuhan`}>Lanjutkan</Link> : <Link className="row-link" href={`/tugas/${t.id}`}>Buka tugas</Link>}</td>
+            <td className="numeric">{t.status === "belum" ? <Link className="row-link accent" href={t.dna?.confirmed ? `/tugas/${t.id}/kandidat` : `/tugas/${t.id}/kebutuhan`}>Cari kandidat</Link> : t.status === "draf" ? <Link className="row-link" href={`/tugas/${t.id}/kebutuhan`}>Lanjutkan</Link> : <Link className="row-link" href={`/tugas/${t.id}?returnTo=${encodeURIComponent("/tugas?" + params.toString())}`}>Buka tugas</Link>}</td>
           </tr>;
         })}</tbody>
-      </table></div></>}</Paged> : <EmptyState icon={SearchX} title="Tidak ada tugas yang cocok" text="Ubah kata kunci atau filter status dan prioritas." action={<button className="button secondary" onClick={() => { setQuery(""); setPriority("semua"); router.replace("/tugas"); }}>Hapus filter</button>} />}
+      </table></div></>}</Paged> : <EmptyState icon={SearchX} title="Tidak ada tugas yang cocok" text="Ubah kata kunci atau filter status dan prioritas." action={<button className="button secondary" onClick={() => { updateQuery({ q: "", priority: "", status: "", pic: "", team: "", division: "", stage: "" }); }}>Hapus filter</button>} />}
       <div className="table-footer"><span>Menampilkan {shown.length} dari {current.length} tugas {period ? `(${period.label})` : "periode ini"}</span><span>Diperbarui {now ? new Date(now).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) : "09.15"} WIB</span></div>
     </section>
     {importing && <ImportTasks onClose={() => setImporting(false)} />}

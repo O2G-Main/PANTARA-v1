@@ -153,7 +153,7 @@ export function Simulation({ params }: { params: Promise<{ id: string }> }) {
     );
   }
 
-  const sim = remoteSim ?? simulate(task, current.assignments, members, tasks, settings.overloadAt);
+  const sim = remoteSim ?? simulate(task, current.assignments, members, tasks, settings.overloadAt, settings.reserveRatio);
   const people = current.assignments.map((a) => memberById(a.memberId)!).filter(Boolean);
   const firstRank = top.findIndex((c) => c.member.id === current.assignments[0].memberId);
   const isOverride = current.key !== "bagi" && firstRank < 0;
@@ -252,7 +252,7 @@ export function Simulation({ params }: { params: Promise<{ id: string }> }) {
               }}
             >
               <Icon icon={CheckCheck} />
-              Tetapkan ke {names2}
+              {current?.assignments.length === 1 && memberById(current.assignments[0].memberId)?.employmentType === "freelancer" ? "Kirim tawaran ke" : "Tetapkan ke"} {names2}
             </button>
           </>
         }
@@ -368,7 +368,7 @@ export function Simulation({ params }: { params: Promise<{ id: string }> }) {
       </div>
 
       {dialog && (
-        <Modal title="Tetapkan penugasan" onClose={() => setDialog(false)}>
+        <Modal title={current?.assignments.length === 1 && memberById(current.assignments[0].memberId)?.employmentType === "freelancer" ? "Kirim tawaran freelancer" : "Tetapkan penugasan"} onClose={() => setDialog(false)}>
           <form onSubmit={(e) => void submit(e)}>
             <p className="dialog-summary">
               <strong>{task.title}</strong> ditugaskan ke{" "}
@@ -426,7 +426,7 @@ export function Simulation({ params }: { params: Promise<{ id: string }> }) {
               </button>
               <button type="submit" className="button primary" disabled={busy}>
                 <Icon icon={CheckCheck} />
-                {busy ? "Menetapkan..." : `Tetapkan ke ${names2}`}
+                {busy ? "Menetapkan..." : `${current?.assignments.length === 1 && memberById(current.assignments[0].memberId)?.employmentType === "freelancer" ? "Kirim tawaran ke" : "Tetapkan ke"} ${names2}`}
               </button>
             </div>
             <p className="small muted spaced">Dicatat di Riwayat keputusan atas nama manajer, dengan preset {PRESETS[preset].label} dan lama keputusan untuk Laporan dampak.</p>

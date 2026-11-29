@@ -15,6 +15,7 @@ import { shortDate } from "@/lib/format";
 export default function HrInbox() {
   const { hrRequests = [], members, dispatch } = useDemo();
   const leaveQueue = members.flatMap((m) => (m.leaveRequests ?? []).filter((r) => r.hr === "menunggu" && leaveStatus(r) === "menunggu").map((r) => ({ m, r })));
+  const waitingManager = members.flatMap(member => (member.leaveRequests ?? []).filter(request => request.hr === "disetujui" && request.manager === "menunggu").map(request => ({ member, request })));
   const [filter, setFilter] = useState<"all" | "unread">("all");
   const [busyReqId, setBusyReqId] = useState<string | null>(null);
   const [busyLeaveId, setBusyLeaveId] = useState<string | null>(null);
@@ -90,5 +91,6 @@ export default function HrInbox() {
           <button type="button" className="button primary" disabled={busyLeaveId === r.id} onClick={() => void decideHrLeave(m, r.id, true)}>Setujui</button>
         </span></div>)}
     </section>}
+    {waitingManager.length > 0 && <section className="card spaced"><SectionTitle title="Menunggu manajer" subtitle="HR sudah menyetujui pengajuan ini." />{waitingManager.map(({ member, request }) => <p key={request.id}>{member.name} · {shortDate(request.start)} – {shortDate(request.end)} · Menunggu manajer</p>)}</section>}
   </div>;
 }

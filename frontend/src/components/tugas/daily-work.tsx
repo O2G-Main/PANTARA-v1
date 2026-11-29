@@ -20,7 +20,7 @@ export function DailyWork() {
     : [{ label: "Belum ada PIC", items: active.filter(task => !task.assignments.length) }, { label: "Terhambat", items: active.filter(task => task.workStage === "blocked") }, { label: "Tambahan jam menunggu", items: active.filter(task => task.extraTime?.status === "menunggu") }, { label: "Risiko kapasitas", items: [...new Map(risks.map(risk => [risk.task.id, risk.task])).values()] }];
   const member = members.find(member => member.id === mine);
   const capacity = member && capacityBreakdown(member, allocatedHours(member.id, tasks), settings.reserveRatio);
-  return <section className="card spaced"><h2>{mine ? "Kerja saya" : "Perlu keputusan"}</h2>
+  return <section className="card spaced"><h2>{mine ? "Prioritas hari ini" : "Perlu keputusan"}</h2>
     {capacity && <p className="muted">{capacity.available} jam tersedia − {capacity.reserve} jam cadangan − {capacity.allocated} jam teralokasi = {capacity.ordinary} jam untuk tugas biasa.</p>}
     <div className="hr-overview-grid spaced">{groups.map(group => <section key={group.label}><h3>{group.label} · {group.items.length}</h3>{group.items.slice(0, 3).map(task => <p className="spaced" key={task.id}><Link className="inline-link" href={(mine ? "/saya/tugas/" : "/tugas/") + task.id}>{task.title}</Link>{task.proposal && <small> · Tawaran menunggu jawaban</small>}</p>)}{!group.items.length && <p className="muted">Tidak ada tugas.</p>}{group.items.length > 3 && <Link href={mine ? "/saya" : "/tugas"}>Lihat semua tugas</Link>}</section>)}</div>
   </section>;

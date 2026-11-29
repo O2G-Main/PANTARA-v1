@@ -1378,3 +1378,6 @@ html:active-view-transition-type(leave-login)::view-transition-old(login-visual)
 .workspace-calendar a {display:block;overflow-wrap:anywhere;margin-top:.3rem;background:var(--color-accent-soft);border-radius:.3rem;padding:.25rem;color:var(--color-on-surface)}
 .workspace-comment {border-bottom:1px solid var(--color-border);padding:1rem 0;overflow-wrap:anywhere}
 @media(max-width:650px){.workspace-calendar {font-size:.75rem}.workspace-calendar>section {padding:.2rem}.workspace-board {grid-template-columns:repeat(4,minmax(14rem,1fr))}}
+.workspace-calendar,.workspace-board {max-width:100%;min-width:0}
+.toolbar>.field {min-width:0;max-width:100%}
+@media(max-width:650px){.toolbar>.field{flex:1 1 100%}.workspace-calendar a{word-break:break-word}}
