@@ -1,6 +1,6 @@
 "use client";
 
-import { canReadMemberTask } from "@/lib/demo/workflow";
+import { canReadMemberTask, validActualHours } from "@/lib/demo/workflow";
 import { ExtraTimeModal } from "./extra-time-modal";
 import { TaskWorkspace } from "@/components/tugas/task-workspace";
 import { DailyWork } from "@/components/tugas/daily-work";
@@ -79,7 +79,7 @@ export function MyHome() {
     setProgErr("");
     if (complete) {
       const a = Number(actHours);
-      if (!Number.isFinite(a) || a <= 0) return setProgErr("Isi jam aktual lebih dari 0.");
+      if (!validActualHours(a)) return setProgErr("Isi jam aktual lebih dari 0.");
       if (DATA_MODE === "api") {
         setBusy(true);
         try {
@@ -179,7 +179,7 @@ export function MyHome() {
             ) : (
               <p className="small muted">Belum ada tugas berjalan.</p>
             )}
-            {running.length > 0 && <p className="small muted spaced">Tombol tambahan waktu muncul saat tenggat tinggal 2 jam atau kurang.</p>}
+            {running.length > 0 && me.employmentType !== "freelancer" && <p className="small muted spaced">Pengajuan tambahan jam tersedia pada hari kerja pukul 15.00–17.00 WIB, di luar tanggal cuti.</p>}
           </section>
           <section className="card">
             <SectionTitle title="Riwayat kerja saya" subtitle="Tugas yang sudah kamu selesaikan." />
@@ -228,7 +228,7 @@ export function MyHome() {
             {complete ? (
               <label className="field spaced">
                 <span className="field-label">Jam aktual dikerjakan</span>
-                <input className="input" type="number" step="0.5" min="0.5" value={actHours} onChange={(e) => setActHours(e.target.value)} />
+                <input className="input" type="number" step="any" min="0" value={actHours} onChange={(e) => setActHours(e.target.value)} />
               </label>
             ) : (
               <label className="field spaced">
@@ -659,7 +659,7 @@ export function IncomingAssignment({ params }: { params: Promise<{ id: string }>
         </section>
       </div>
       {task.status === "menunggu" && mine && !canReject && (
-        <p className="small muted spaced">Bila jam kerja ternyata kurang, minta tambahan waktu dari Beranda saya saat tenggat sudah dekat.</p>
+        <p className="small muted spaced">Bila jam kerja ternyata kurang, minta tambahan waktu dari Kerja saya pada hari kerja pukul 15.00–17.00 WIB, di luar tanggal cuti.</p>
       )}
       {rejecting && canReject && (
         <Modal title={isFreelancer ? "Tolak tawaran" : "Tolak penugasan"} onClose={() => setRejecting(false)}>

@@ -239,3 +239,9 @@
 - [ ] Pengujian pengguna baru dan pengujian lintas peran menyeluruh masih perlu dilakukan.
 - [x] Jalur penyelesaian manajer juga memakai transisi yang sama dan mempertahankan nilai kualitas opsional.
 - Verifikasi revisi: 136 tes pada 19 file lulus, typecheck/lint/knip/build produksi lulus. Uji browser kontrol progres mencatat status selesai, jam aktual 10, tanggal selesai, dan sisa jam 0 ke penyimpanan demo.
+
+### Tindak lanjut audit revisi — 29 November 2026
+- [x] Manajer tidak bisa memulai tawaran freelancer dari detail tugas. Pemeriksaan berlaku pada tombol dan handler, termasuk data lama berdasarkan jenis anggota.
+- [x] Jam aktual harus berupa angka terhingga lebih dari nol pada seluruh formulir penyelesaian dan transisi workflow. Desimal positif didukung.
+- [x] Petunjuk tambahan jam mengikuti jendela hari kerja 15.00–17.00 WIB dan ditampilkan untuk karyawan.
+- Verifikasi: 138 tes lulus, typecheck, lint, knip dan build produksi lulus. Browser menampilkan tawaran menunggu jawaban freelancer tanpa tombol mulai dari manajer.

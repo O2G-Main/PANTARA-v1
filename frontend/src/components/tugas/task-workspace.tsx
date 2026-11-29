@@ -4,7 +4,7 @@ import { Choice } from "@/components/hr/filter-combobox";
 import { useState } from "react";
 import { useDemo } from "@/lib/demo/store";
 import { useSession } from "@/lib/session";
-import { WORK_STAGES, workStage, type WorkStage } from "@/lib/demo/workflow";
+import { WORK_STAGES, workStage, validActualHours, type WorkStage } from "@/lib/demo/workflow";
 import type { Task } from "@/lib/demo/types";
 import { DATA_MODE } from "@/lib/api";
 import { canRequestExtraTime } from "@/lib/engine/capacity";
@@ -42,11 +42,11 @@ export function TaskWorkspace({ task }: { task: Task }) {
       event.preventDefault();
       if (selectedStage === "blocked" && reason.trim().length < 10) { setFeedback("Tulis alasan hambatan minimal 10 karakter."); return; }
       const actual = Number(actualHours);
-      if (selectedStage === "done" && (!actualHours.trim() || !Number.isFinite(actual) || actual < 0)) { setFeedback("Isi jam aktual dengan angka nol atau lebih."); return; }
+      if (selectedStage === "done" && (!actualHours.trim() || !validActualHours(actual))) { setFeedback("Isi jam aktual lebih dari 0."); return; }
       dispatch({ type: "workflow", id: task.id, stage: selectedStage, actor, at: now, reason, actualHours: selectedStage === "done" ? actual : undefined });
       setFeedback("Progres diperbarui."); setReason("");
     }}><div className="toolbar"><Choice label="Status pekerjaan" choices={WORK_STAGES} value={selectedStage} onChange={value => setNextStage(value as WorkStage)} /><button type="submit" className="button primary">Simpan progres</button></div>
-      {selectedStage === "done" && <label className="field">Jam aktual<input type="number" min="0" step="0.25" required value={actualHours} onChange={event => setActualHours(event.target.value)} /></label>}
+      {selectedStage === "done" && <label className="field">Jam aktual<input type="number" min="0" step="any" required value={actualHours} onChange={event => setActualHours(event.target.value)} /></label>}
       {selectedStage === "blocked" && <label className="field">Alasan hambatan<textarea required minLength={10} value={reason} onChange={event => setReason(event.target.value)} /></label>}</form>}
     {writable && mine && canRequestExtraTime(task, now, members.find(member => member.id === account?.memberId)) && <button type="button" className="button secondary spaced" onClick={() => setExtra(true)}>Minta tambahan jam</button>}
     {extra && <ExtraTimeModal task={task} onClose={() => setExtra(false)} onSubmit={(hours, reason) => {

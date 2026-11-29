@@ -1,4 +1,4 @@
-import type { Task } from "./types";
+import type { Member, Task } from "./types";
 
 export const WORK_STAGES = {
   todo: "Akan dikerjakan",
@@ -16,7 +16,7 @@ export function workStage(task: Task): WorkStage {
 export function transitionTask(task: Task, stage: WorkStage, actor: string, at: string, reason = "", actualHours?: number): Task {
   if (stage === workStage(task)) return task;
   if (task.status === "selesai" || task.status === "draf" || task.status === "menunggu" || !task.assignments.length) return task;
-  if (stage === "done" && actualHours !== undefined && (!Number.isFinite(actualHours) || actualHours < 0)) return task;
+  if (stage === "done" && !validActualHours(actualHours)) return task;
   if (stage === "blocked" && reason.trim().length < 10) return task;
   const status = stage === "done" ? "selesai" : stage === "todo" ? "belum" : "berjalan";
   return {
@@ -41,4 +41,13 @@ export function assignmentLabel(task: Task) {
 export function canReadMemberTask(task: Task, memberId: string): boolean {
   return Boolean(memberId) && (task.assignments.some(assignment => assignment.memberId === memberId) ||
     (task.comments ?? []).some(comment => comment.mentions.includes(memberId)));
+}
+
+export function validActualHours(hours: number | undefined): boolean {
+  return hours !== undefined && Number.isFinite(hours) && hours > 0;
+}
+
+export function canManagerStartTask(task: Task, members: Member[]): boolean {
+  return task.status === "menunggu" && !task.proposal &&
+    !task.assignments.some(assignment => members.find(member => member.id === assignment.memberId)?.employmentType === "freelancer");
 }

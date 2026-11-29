@@ -10,6 +10,7 @@ import { Badge, Icon, Modal } from "@/components/ui";
 import { DatePicker } from "@/components/ui/date-picker";
 import { api, ApiError, DATA_MODE } from "@/lib/api";
 import { REASON_LABEL } from "@/lib/demo/reasons";
+import { canManagerStartTask, validActualHours } from "@/lib/demo/workflow";
 import { useSession } from "@/lib/session";
 import { useDemo } from "@/lib/demo/store";
 import type { Priority, TaskStatus } from "@/lib/demo/types";
@@ -24,7 +25,7 @@ export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
   const account = useSession();
   const search = useSearchParams();
   const router = useRouter();
-  const { taskById, projects, memberById, projectById, decisions, names, today, now, loading, dispatch } = useDemo();
+  const { taskById, projects, members, memberById, projectById, decisions, names, today, now, loading, dispatch } = useDemo();
   const [finishing, setFinishing] = useState(false);
   const [editing, setEditing] = useState(false);
   const [editForm, setEditForm] = useState({ title: "", description: "", projectId: "", dueDate: "", dueTime: "17:00", priority: "normal" as Priority });
@@ -94,6 +95,7 @@ export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
 
   const handleSetStatus = async (status: TaskStatus, actualHours?: number) => {
     if (busy) return;
+    if (status === "berjalan" && task && !canManagerStartTask(task, members)) return;
     setActionError("");
     const parsedQuality = quality.trim() === "" ? undefined : Number(quality);
     if (DATA_MODE === "api") {
@@ -270,7 +272,7 @@ export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
                 Lanjutkan analisis
               </Link>
             )}
-            {NEXT_STATUS[task.status]?.map((s) => (
+            {NEXT_STATUS[task.status]?.filter(status => status !== "berjalan" || canManagerStartTask(task, members)).map((s) => (
               <button
                 key={s}
                 className="button primary"
@@ -522,7 +524,7 @@ export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
             onSubmit={(e) => {
               e.preventDefault();
               const value = Number(actual.replace(",", "."));
-              if (!actual.trim() || !Number.isFinite(value) || value <= 0) {
+              if (!actual.trim() || !validActualHours(value)) {
                 return setActualError("Isi perkiraan jam aktual, lebih dari 0.");
               }
               if (quality.trim() && (!Number.isFinite(Number(quality)) || Number(quality) < 0 || Number(quality) > 100)) {
@@ -538,8 +540,8 @@ export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
                 className="input"
                 type="number"
                 inputMode="decimal"
-                min="0.5"
-                step="0.5"
+                min="0"
+                step="any"
                 value={actual}
                 onChange={(e) => {
                   setActual(e.target.value);

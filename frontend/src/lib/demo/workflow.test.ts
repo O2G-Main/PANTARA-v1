@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { TASKS, MEMBERS } from "./seed";
-import { transitionTask, canReadMemberTask } from "./workflow";
+import { transitionTask, canReadMemberTask, validActualHours, canManagerStartTask } from "./workflow";
 import { allocatedHours } from "@/lib/engine/score";
 import { capacityBreakdown, withWorkPolicy } from "@/lib/engine/work-capacity";
 
@@ -9,7 +9,7 @@ describe("workspace transitions", () => {
   it("retains allocation while blocked and records completion once", () => {
     const blocked = transitionTask(task, "blocked", "Bima", "2026-09-29", "Menunggu konfirmasi klien");
     expect(blocked.assignments).toEqual(task.assignments);
-    const done = transitionTask(blocked, "done", "Bima", "2026-09-30");
+    const done = transitionTask(blocked, "done", "Bima", "2026-09-30", "", 8);
     expect(done.remainingHours).toBe(0);
     expect(done.completedAt).toBe("2026-09-30");
     expect(transitionTask(done, "done", "Bima", "2026-10-01")).toBe(done);
@@ -63,4 +63,22 @@ it("allows task readers only through assignment or mention", () => {
   expect(canReadMemberTask(task, "reviewer")).toBe(true);
   expect(canReadMemberTask(task, "unrelated")).toBe(false);
   expect(canReadMemberTask(task, "")).toBe(false);
+});
+
+describe("completion validation and freelancer consent", () => {
+  it("rejects empty, zero, negative and non-finite actual hours", () => {
+    for (const value of [undefined, 0, -1, NaN, Infinity]) {
+      expect(validActualHours(value)).toBe(false);
+      const task = { ...TASKS[0], status: "berjalan" as const, assignments: [{ memberId: "pic", hours: 8 }] };
+      expect(transitionTask(task, "done", "PIC", "2026-09-30", "", value)).toBe(task);
+    }
+    expect(validActualHours(0.25)).toBe(true);
+  });
+  it("keeps freelancer offers waiting for their recipient including legacy offers", () => {
+    const member = { ...MEMBERS[0], employmentType: "freelancer" as const };
+    const offer = { ...TASKS[0], status: "menunggu" as const, assignments: [{ memberId: member.id, hours: 8 }] };
+    expect(canManagerStartTask({ ...offer, proposal: true }, [member])).toBe(false);
+    expect(canManagerStartTask(offer, [member])).toBe(false);
+    expect(canManagerStartTask(offer, [{ ...member, employmentType: "karyawan" }])).toBe(true);
+  });
 });
