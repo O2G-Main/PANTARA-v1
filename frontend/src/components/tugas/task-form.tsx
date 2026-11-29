@@ -1,7 +1,7 @@
 "use client";
 
 import { DatePicker } from "@/components/ui/date-picker";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { CircleAlert, Save, Sparkles } from "lucide-react";
 import { FlowSteps, PageHeading } from "@/components/app/parts";
@@ -23,7 +23,9 @@ interface Errors {
 const TIME_OPTIONS = Array.from({ length: 48 }, (_, i) => `${String(Math.floor(i / 2)).padStart(2, "0")}:${i % 2 ? "30" : "00"}`);
 
 export function TaskForm() {
-  const { projects, tasks, period, today, dispatch } = useDemo();
+  const params = useSearchParams();
+  const [department, setDepartment] = useState<string | null>(null);
+  const { departments = [], projects, tasks, period, today, dispatch } = useDemo();
   const router = useRouter();
   const defaultDue = period?.end && period.end >= today ? period.end : today;
   const [form, setForm] = useState({
@@ -101,7 +103,7 @@ export function TaskForm() {
       competencyIds: [],
       dna: draft ? undefined : mockDna(form.title, form.description, form.priority),
     };
-    dispatch({ type: "createTask", task });
+    dispatch({ type: "createTask", task: { ...task, departmentId: departments.find(h => h.id === (department ?? params.get("dept")))?.id } });
     dispatch({ type: "startFlow", id, at: Date.now() });
     router.push(draft ? "/tugas?status=draf" : `/tugas/${id}/kebutuhan`);
   }
@@ -123,6 +125,7 @@ export function TaskForm() {
           void submit(false);
         }}
       >
+        {DATA_MODE === "mock" && <label className="field">Departemen pemilik<select value={department ?? params.get("dept") ?? ""} onChange={event => setDepartment(event.target.value)}><option value="">Belum ditempatkan</option>{departments.map(h => <option key={h.id} value={h.id}>{h.name}</option>)}</select></label>}
         {errors.form && (
           <p className="login-alert spaced" role="alert">
             <Icon icon={CircleAlert} size={16} />

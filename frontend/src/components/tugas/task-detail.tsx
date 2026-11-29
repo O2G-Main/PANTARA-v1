@@ -343,7 +343,7 @@ export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
           </span>
         </div>
       )}
-      {returnTo?.startsWith("/tugas?") && <Link className="button secondary" href={returnTo}>Kembali ke tampilan tugas</Link>}<TaskWorkspace task={task} /><div className="split-detail">
+      {(returnTo?.startsWith("/tugas?") || returnTo?.startsWith("/hub?")) && <Link className="button secondary" href={returnTo}>{returnTo.startsWith("/hub?") ? "Kembali ke Hub" : "Kembali ke tampilan tugas"}</Link>}<TaskWorkspace task={task} /><div className="split-detail">
         <div className="stack">
           <section className="card">
             <SectionTitle title="Deskripsi" />

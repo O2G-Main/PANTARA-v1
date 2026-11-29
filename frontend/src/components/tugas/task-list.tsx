@@ -27,7 +27,7 @@ const FILTERS: { value: TaskStatus | "semua"; label: string }[] = [
 ];
 
 export function TaskList() {
-  const { tasks, members, names, memberById, projectById, period, now } = useDemo();
+  const { tasks, departments = [], members, names, memberById, projectById, period, now } = useDemo();
   const params = useSearchParams();
   const status = (params.get("status") ?? "semua") as TaskStatus | "semua";
   const query = params.get("q") ?? "";
@@ -43,7 +43,7 @@ export function TaskList() {
   const current = tasks.filter(t => t.status !== "selesai" || t.assignments.some(a => a.hours > 0));
   const shown = current.filter(t =>
     (!pic || t.assignments.some(a => a.memberId === pic)) &&
-    (!division || t.assignments.some(a => memberById(a.memberId)?.division === division)) &&
+    (!division || (departments.length ? departments.find(h => h.id === t.departmentId)?.name === division : t.assignments.some(a => memberById(a.memberId)?.division === division))) &&
     (!team || t.assignments.some(a => memberById(a.memberId)?.team === team)) &&
     (!stage || workStage(t) === stage) &&
     (status === "semua" || t.status === status) &&
@@ -63,7 +63,7 @@ export function TaskList() {
         <label className="search-field"><Icon icon={Search} size={16} /><span className="sr-only">Cari tugas</span><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Cari nama tugas atau deskripsi" /></label>
         <Choice label="Prioritas" choices={{ semua: "Semua prioritas", tinggi: "Tinggi", normal: "Normal", rendah: "Rendah" }} value={priority} onChange={setPriority} />
         <Choice label="PIC" choices={{ "": "Semua anggota", ...Object.fromEntries(members.map(member => [member.id, member.name])) }} value={pic} onChange={pic => updateQuery({ pic })} />
-        <Choice label="Divisi" choices={{ "": "Semua divisi", ...Object.fromEntries(members.filter(member => member.division).map(member => [member.division!, member.division!])) }} value={division} onChange={division => updateQuery({ division })} />
+        <Choice label="Divisi" choices={{ "": "Semua divisi", ...Object.fromEntries(departments.length ? departments.map(h => [h.name,h.name]) : members.filter(member => member.division).map(member => [member.division!, member.division!])) }} value={division} onChange={division => updateQuery({ division })} />
         <Choice label="Tim" choices={{ "": "Semua tim", ...Object.fromEntries(members.filter(member => member.team).map(member => [member.team!, member.team!])) }} value={team} onChange={team => updateQuery({ team })} />
         <Choice label="Progres" choices={{ "": "Semua progres", ...WORK_STAGES }} value={stage} onChange={stage => updateQuery({ stage })} />
       </div>

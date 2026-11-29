@@ -1382,3 +1382,16 @@ html:active-view-transition-type(leave-login)::view-transition-old(login-visual)
 .toolbar>.field {min-width:0;max-width:100%}
 @media(max-width:650px){.toolbar>.field{flex:1 1 100%}.workspace-calendar a{word-break:break-word}}
 @media(max-width:650px){.workspace-tasks .page-heading .page-actions{flex-wrap:wrap;min-width:0;max-width:100%}}
+
+.workspace-column[data-stage] {min-height:18rem;border:1px solid color-mix(in srgb,var(--stage-color) 22%,transparent);background:color-mix(in srgb,var(--stage-color) 9%,var(--color-surface))}
+.workspace-column[data-stage=todo]{--stage-color:#677888}
+.workspace-column[data-stage=doing]{--stage-color:#3675ae}
+.workspace-column[data-stage=blocked]{--stage-color:#a67116}
+.workspace-column[data-stage=done]{--stage-color:#307d60}
+.workspace-column h3{display:flex;align-items:center;gap:.5rem}
+.workspace-column h3::before{content:"";width:.55rem;height:.55rem;border-radius:50%;background:var(--stage-color)}
+.workspace-column h3 small{margin-left:auto}
+.workspace-column button.workspace-task{width:100%;text-align:start;color:inherit;background:var(--color-surface,#fff)}
+.workspace-task[draggable=true]{cursor:grab}
+.hub-avatar {display:inline-grid;place-items:center;width:2rem;height:2rem;border-radius:50%;background:#deece8;color:#234b42;font-weight:600;font-size:.75rem}
+.hub-participant {display:flex;align-items:center;gap:.75rem;padding:.6rem 0}
