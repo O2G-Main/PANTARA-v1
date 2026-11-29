@@ -1,6 +1,7 @@
 "use client";
 
 import { Choice } from "@/components/hr/filter-combobox";
+import { sortBoard } from "@/lib/demo/departments";
 import { TaskViews } from "./task-views";
 import { updateQuery } from "@/lib/hr/query";
 import { WORK_STAGES, workStage, assignmentLabel } from "@/lib/demo/workflow";
@@ -37,6 +38,7 @@ export function TaskList() {
   const division = params.get("division") ?? "";
   const team = params.get("team") ?? "";
   const stage = params.get("stage") ?? "";
+  const sort = params.get("sort") ?? "due";
   const priority = params.get("priority") ?? "semua";
   const setPriority = (priority: string) => updateQuery({ priority });
   const [importing, setImporting] = useState(false);
@@ -62,6 +64,7 @@ export function TaskList() {
       <div className="toolbar spaced">
         <label className="search-field"><Icon icon={Search} size={16} /><span className="sr-only">Cari tugas</span><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Cari nama tugas atau deskripsi" /></label>
         <Choice label="Prioritas" choices={{ semua: "Semua prioritas", tinggi: "Tinggi", normal: "Normal", rendah: "Rendah" }} value={priority} onChange={setPriority} />
+        {view === "board" && <Choice label="Urutan" choices={{due:"Tenggat terdekat",priority:"Prioritas tertinggi"}} value={sort} onChange={sort => updateQuery({sort})}/>}
         <Choice label="PIC" choices={{ "": "Semua anggota", ...Object.fromEntries(members.map(member => [member.id, member.name])) }} value={pic} onChange={pic => updateQuery({ pic })} />
         <Choice label="Divisi" choices={{ "": "Semua divisi", ...Object.fromEntries(departments.length ? departments.map(h => [h.name,h.name]) : members.filter(member => member.division).map(member => [member.division!, member.division!])) }} value={division} onChange={division => updateQuery({ division })} />
         <Choice label="Tim" choices={{ "": "Semua tim", ...Object.fromEntries(members.filter(member => member.team).map(member => [member.team!, member.team!])) }} value={team} onChange={team => updateQuery({ team })} />
@@ -70,7 +73,7 @@ export function TaskList() {
       <div className="toggle" role="group" aria-label="Filter status">
         {FILTERS.filter(f => f.value === "semua" || count(f.value)).map(f => <button key={f.value} className={status === f.value ? "selected" : ""} aria-pressed={status === f.value} onClick={() => updateQuery({ status: f.value })}>{f.label} ({count(f.value)})</button>)}
       </div>
-      {view !== "list" ? <TaskViews tasks={shown} view={view} /> : shown.length ? <Paged items={shown} unit="tugas">{(paged) => <><div className="table-scroll stack-table spaced"><table>
+      {view !== "list" ? <TaskViews tasks={view === "board" ? sortBoard(shown, sort) : shown} view={view} /> : shown.length ? <Paged items={shown} unit="tugas">{(paged) => <><div className="table-scroll stack-table spaced"><table>
         <thead><tr><th>Tugas & kebutuhan</th><th>Prioritas</th><th>Status</th><th>Penanggung jawab</th><th className="numeric">Sisa estimasi</th><th>Tenggat</th><th className="numeric">Aksi</th></tr></thead>
         <tbody>{paged.map(t => {
           const assignees = t.assignments.map(a => memberById(a.memberId)).filter(m => m !== undefined);

@@ -6,7 +6,7 @@ import { useSearchParams } from "next/navigation";
 import type { Account } from "@/lib/session";
 import { DATA_MODE } from "@/lib/api";
 import { useDemo } from "@/lib/demo/store";
-import { participates } from "@/lib/demo/departments";
+import { participates, sortBoard } from "@/lib/demo/departments";
 import { hubActivity } from "@/lib/demo/hub";
 import { Choice } from "@/components/hr/filter-combobox";
 import { Modal } from "@/components/ui";
@@ -14,7 +14,6 @@ import { PageHeading } from "@/components/app/parts";
 import { Announcements } from "./announcements";
 import { Kanban } from "@/components/tugas/kanban";
 import { updateQuery } from "@/lib/hr/query";
-import { deadlineAt } from "@/lib/engine/capacity";
 
 export function DepartmentHub({ account }: { account: Account }) {
   const { departments = [], members, decisions, tasks, dispatch } = useDemo();
@@ -32,9 +31,7 @@ export function DepartmentHub({ account }: { account: Account }) {
   const pic = params.get("pic") ?? "";
   const priority = params.get("priority") ?? "";
   const sort = params.get("sort") ?? "due";
-  const weights = { tinggi: 0, normal: 1, rendah: 2 };
-  const cards = scoped.filter(t => t.title.toLowerCase().includes(query.trim().toLowerCase()) && (!pic || t.assignments.some(a => a.memberId === pic)) && (!priority || t.priority === priority))
-    .sort((a,b) => (sort === "priority" ? weights[a.priority] - weights[b.priority] : 0) || deadlineAt(a) - deadlineAt(b));
+  const cards = sortBoard(scoped.filter(t => t.title.toLowerCase().includes(query.trim().toLowerCase()) && (!pic || t.assignments.some(a => a.memberId === pic)) && (!priority || t.priority === priority)), sort);
   const kind = params.get("kind") ?? "";
   const events = activeTab === "activity" ? hubActivity(account, scoped, decisions).filter(e => !kind || kind === e.kind) : [];
   const directory = new Map(members.map(m => [m.email, m.name]));

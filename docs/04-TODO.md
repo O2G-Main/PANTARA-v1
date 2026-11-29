@@ -251,3 +251,9 @@
 - [x] Pengumuman organisasi dan feed aktivitas yang mengikuti akses detail tugas.
 - [x] Uji browser mode demo untuk pengumuman HR, pembacaan anggota, penerimaan tawaran contoh oleh freelancer, perubahan progres, dan pembacaan hasil oleh manajer. Halaman muat pada lebar 390 piksel.
 - Penyimpanan pengumuman demo berlaku pada sesi tab yang sama. Sinkronisasi antarperangkat memerlukan backend.
+
+### Papan departemen di Collaboration Hub
+- [x] Peserta dapat memilih departemen, membuka kartu, serta melihat aktivitas yang sesuai. HR dan admin dapat mengelola peserta.
+- [x] Hub dan halaman Tugas memakai papan yang sama, dengan pilihan urutan prioritas atau tenggat.
+- [x] Perubahan progres mengikuti hak pengguna. Tugas terhambat memerlukan alasan dan penyelesaian memerlukan jam aktual positif.
+- Verifikasi browser demo meliputi akses baca HR, pengelolaan peserta, perpindahan kartu lewat panel, validasi jam dan tata letak pada layar 390 piksel.

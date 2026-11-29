@@ -1,4 +1,5 @@
 import type { Member, Task } from "./types";
+import { deadlineAt } from "../engine/capacity";
 import type { Account } from "../session";
 
 export interface Department { id: string; name: string; guests: string[] }
@@ -24,4 +25,12 @@ export function inferDepartment(task: Task, members: Member[], hubs: Department[
 export function participates(account: Account, hub: Department, members: Member[]) {
   const member = members.find(person => person.id === account.memberId || person.email === account.email);
   return member?.division?.trim() === hub.name || hub.guests.includes(account.email);
+}
+
+export function sortBoard(tasks: Task[], order: string) {
+  const weights = { tinggi: 0, normal: 1, rendah: 2 };
+  return [...tasks].sort((a, b) => {
+    const priority = order === "priority" ? weights[a.priority] - weights[b.priority] : 0;
+    return priority || deadlineAt(a) - deadlineAt(b) || a.title.localeCompare(b.title, "id");
+  });
 }
