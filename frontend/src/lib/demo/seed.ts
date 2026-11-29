@@ -41,6 +41,7 @@ const PHOTOS: Record<string, string> = {
 const person = (m: Seed): Member => ({
   leaveDates: [], prefers: [], avoids: [], access: "anggota",
   ...(PHOTOS[m.id] && { photo: `https://randomuser.me/api/portraits/${PHOTOS[m.id]}.jpg` }),
+  division: ["nadia", "hana"].includes(m.id) ? "Desain" : "Teknis",
   ...m,
   initials: m.name.split(" ").map(w => w[0]).slice(0, 2).join(""),
   email: `${m.id}@pantara.id`,

@@ -111,6 +111,7 @@ export interface Assignment {
 }
 
 export interface Task {
+  departmentId?: string;
   id: string;
   projectId: string;
   title: string;

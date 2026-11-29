@@ -28,7 +28,10 @@ import type { Assignment, Competency, Decision, Member, HrRequest, PerformanceCo
 
 import type { Announcement } from "./hub";
 
+import { inferDepartment, syncDepartments, type Department } from "./departments";
+
 export interface DemoState {
+  departments?: Department[];
   announcements?: Announcement[];
   tasks: Task[];
   members: Member[];
@@ -47,6 +50,7 @@ export interface DemoState {
 }
 
 type Action =
+  | { type: "hubGuest"; id: string; email: string; add: boolean }
   | { type: "saveAnnouncement"; post: Announcement }
   | { type: "withdrawAnnouncement"; id: string }
   | { type: "workflow"; id: string; stage: WorkStage; actor: string; at: string; reason?: string; actualHours?: number }
@@ -102,7 +106,16 @@ const API_EMPTY: DemoState = {
   flowStart: {},
 };
 
-const INITIAL: DemoState = DATA_MODE === "api" ? API_EMPTY : MOCK_INITIAL;
+function migrateHubs(state: DemoState): DemoState {
+  const departments = syncDepartments(state.departments ?? [], state.divisions ?? [], state.members);
+  if (state.departments) return { ...state, departments };
+  return { ...state, departments, tasks: state.tasks.map(task => ({ ...task, departmentId: task.departmentId ?? inferDepartment(task, state.members, departments) })) };
+}
+
+const INITIAL: DemoState = DATA_MODE === "api" ? API_EMPTY : migrateHubs(MOCK_INITIAL);
+if (DATA_MODE === "mock") {
+  for (const hub of INITIAL.departments ?? []) hub.guests = ["hr@pantara.id", "krisna@pantara.id", "manajer@pantara.id"];
+}
 
 const mapTask = (s: DemoState, id: string, fn: (t: Task) => Task) => ({
   ...s,
@@ -111,6 +124,8 @@ const mapTask = (s: DemoState, id: string, fn: (t: Task) => Task) => ({
 
 function reducer(s: DemoState, a: Action): DemoState {
   switch (a.type) {
+    case "hubGuest":
+      return { ...s, departments: s.departments?.map(hub => hub.id !== a.id ? hub : { ...hub, guests: a.add ? [...new Set([...hub.guests, a.email])] : hub.guests.filter(email => email !== a.email) }) };
     case "saveAnnouncement":
       return { ...s, announcements: [a.post, ...(s.announcements ?? []).filter(post => post.id !== a.post.id)].sort((x, y) => y.at.localeCompare(x.at)) };
     case "withdrawAnnouncement":
@@ -120,7 +135,7 @@ function reducer(s: DemoState, a: Action): DemoState {
     case "comment":
       return mapTask(s, a.id, task => ({ ...task, comments: [...(task.comments ?? []).filter(comment => comment.id !== a.comment.id), a.comment] }));
     case "load":
-      return a.state;
+      return migrateHubs(a.state);
     case "createTask":
       return { ...s, tasks: [a.task, ...s.tasks.filter((t) => t.id !== a.task.id)] };
     case "upsertTask":
@@ -161,6 +176,7 @@ function reducer(s: DemoState, a: Action): DemoState {
       return {
         ...s,
         divisions: [...divisions, a.name],
+        departments: s.departments?.map(hub => hub.name === a.previous ? { ...hub, name: a.name } : hub),
         members: a.previous ? s.members.map((member) => member.division?.trim() === a.previous ? { ...member, division: a.name } : member) : s.members,
       };
     }
@@ -216,6 +232,14 @@ function reducer(s: DemoState, a: Action): DemoState {
   }
 }
 
+function reduceWorkspace(state: DemoState, action: Action) {
+  const next = reducer(state, action);
+  if (next.members !== state.members || next.divisions !== state.divisions) {
+    return { ...next, departments: syncDepartments(next.departments ?? [], next.divisions ?? [], next.members) };
+  }
+  return next;
+}
+
 const KEY = "pantara-workspace-v1";
 
 interface WorkspaceMeta {
@@ -241,7 +265,7 @@ const DemoContext = createContext<{
 
 export function DemoProvider({ children }: { children: ReactNode }) {
   const session = useSession();
-  const [state, dispatch] = useReducer(reducer, INITIAL);
+  const [state, dispatch] = useReducer(reduceWorkspace, INITIAL);
   const [organization, setOrganization] = useState<Organization | null>(null);
   const [period, setPeriodState] = useState<WorkPeriod | null>(null);
   const [periods, setPeriods] = useState<WorkPeriod[]>([]);
