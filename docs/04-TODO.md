@@ -245,3 +245,9 @@
 - [x] Jam aktual harus berupa angka terhingga lebih dari nol pada seluruh formulir penyelesaian dan transisi workflow. Desimal positif didukung.
 - [x] Petunjuk tambahan jam mengikuti jendela hari kerja 15.00–17.00 WIB dan ditampilkan untuk karyawan.
 - Verifikasi: 138 tes lulus, typecheck, lint, knip dan build produksi lulus. Browser menampilkan tawaran menunggu jawaban freelancer tanpa tombol mulai dari manajer.
+
+### Collaboration Hub
+- [x] Beranda bersama, pintasan peran, dan tujuan login untuk bookmark yang diizinkan.
+- [x] Pengumuman organisasi dan feed aktivitas yang mengikuti akses detail tugas.
+- [x] Uji browser mode demo untuk pengumuman HR, pembacaan anggota, penerimaan tawaran contoh oleh freelancer, perubahan progres, dan pembacaan hasil oleh manajer. Halaman muat pada lebar 390 piksel.
+- Penyimpanan pengumuman demo berlaku pada sesi tab yang sama. Sinkronisasi antarperangkat memerlukan backend.
