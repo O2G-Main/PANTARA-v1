@@ -1,5 +1,6 @@
 "use client";
 
+import { Choice } from "@/components/hr/filter-combobox";
 import { useState } from "react";
 import { useDemo } from "@/lib/demo/store";
 import { useSession } from "@/lib/session";
@@ -12,6 +13,7 @@ import { ExtraTimeModal } from "@/components/saya/extra-time-modal";
 export function TaskWorkspace({ task }: { task: Task }) {
   const { members, dispatch, now } = useDemo();
   const account = useSession();
+  const [actualHours, setActualHours] = useState(String(task.actualHours ?? task.assignments.reduce((sum, assignment) => sum + assignment.hours, 0)));
   const [text, setText] = useState("");
   const [reason, setReason] = useState("");
   const [mention, setMention] = useState("");
@@ -39,13 +41,16 @@ export function TaskWorkspace({ task }: { task: Task }) {
     {writable && task.status === "berjalan" && <form className="spaced" onSubmit={event => {
       event.preventDefault();
       if (selectedStage === "blocked" && reason.trim().length < 10) { setFeedback("Tulis alasan hambatan minimal 10 karakter."); return; }
-      dispatch({ type: "workflow", id: task.id, stage: selectedStage, actor, at: now, reason });
+      const actual = Number(actualHours);
+      if (selectedStage === "done" && (!actualHours.trim() || !Number.isFinite(actual) || actual < 0)) { setFeedback("Isi jam aktual dengan angka nol atau lebih."); return; }
+      dispatch({ type: "workflow", id: task.id, stage: selectedStage, actor, at: now, reason, actualHours: selectedStage === "done" ? actual : undefined });
       setFeedback("Progres diperbarui."); setReason("");
-    }}><div className="toolbar"><label className="field">Status pekerjaan<select className="select" value={selectedStage} onChange={event => setNextStage(event.target.value as WorkStage)}>{Object.entries(WORK_STAGES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label><button type="submit" className="button primary">Simpan progres</button></div>
+    }}><div className="toolbar"><Choice label="Status pekerjaan" choices={WORK_STAGES} value={selectedStage} onChange={value => setNextStage(value as WorkStage)} /><button type="submit" className="button primary">Simpan progres</button></div>
+      {selectedStage === "done" && <label className="field">Jam aktual<input type="number" min="0" step="0.25" required value={actualHours} onChange={event => setActualHours(event.target.value)} /></label>}
       {selectedStage === "blocked" && <label className="field">Alasan hambatan<textarea required minLength={10} value={reason} onChange={event => setReason(event.target.value)} /></label>}</form>}
-    {writable && mine && canRequestExtraTime(task, now) && <button type="button" className="button secondary spaced" onClick={() => setExtra(true)}>Minta tambahan jam</button>}
+    {writable && mine && canRequestExtraTime(task, now, members.find(member => member.id === account?.memberId)) && <button type="button" className="button secondary spaced" onClick={() => setExtra(true)}>Minta tambahan jam</button>}
     {extra && <ExtraTimeModal task={task} onClose={() => setExtra(false)} onSubmit={(hours, reason) => {
-      if (!mine || !canRequestExtraTime(task, now) || !account?.memberId) return;
+      if (!mine || !canRequestExtraTime(task, now, members.find(member => member.id === account?.memberId)) || !account?.memberId) return;
       dispatch({ type: "updateTask", id: task.id, patch: { extraTime: { memberId: account.memberId, hours, reason, requestedAt: now, status: "menunggu" } } });
       setExtra(false); setFeedback("Permintaan tambahan jam dikirim.");
     }} />}
@@ -53,10 +58,10 @@ export function TaskWorkspace({ task }: { task: Task }) {
     {(task.comments ?? []).map(item => <article className="workspace-comment" key={item.id}><strong>{item.author}</strong><small> · {new Date(item.at).toLocaleString("id-ID")}</small><p style={{ whiteSpace: "pre-wrap" }}>{item.text}</p>{item.mentions.length > 0 && <small>Ditandai · {item.mentions.map(id => members.find(member => member.id === id)?.name ?? id).join(", ")}</small>}</article>)}
     {!task.comments?.length && <p className="muted">Belum ada komentar.</p>}
     {canDiscuss && <form className="spaced" onSubmit={comment}><label className="field">Tulis komentar<textarea required maxLength={4000} value={text} onChange={event => setText(event.target.value)} placeholder="Tulis perkembangan atau pertanyaan tentang tugas ini" /></label>
-      <div className="toolbar"><label className="field">@mention<select className="select" value={mention} onChange={event => {
-        const id = event.target.value; setMention("");
+      <div className="toolbar"><Choice label="@mention" choices={{ "": "Tandai anggota", ...Object.fromEntries(members.map(member => [member.id, member.name])) }} value={mention} onChange={id => {
+        setMention("");
         if (id && !mentions.includes(id)) { setMentions([...mentions, id]); setText(text + " @" + members.find(member => member.id === id)?.name); }
-      }}><option value="">Tandai anggota</option>{members.map(member => <option key={member.id} value={member.id}>{member.name}</option>)}</select></label><button type="submit" className="button primary">Kirim komentar</button></div>
+      }} /><button type="submit" className="button primary">Kirim komentar</button></div>
       {mentions.length > 0 && <button className="inline-link" type="button" onClick={() => setMentions([])}>Hapus penerima mention</button>}
     </form>}
     {DATA_MODE === "api" && <p className="muted">Progres workspace dan komentar tersedia pada mode demo.</p>}

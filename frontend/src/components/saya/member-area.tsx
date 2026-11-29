@@ -1,5 +1,6 @@
 "use client";
 
+import { canReadMemberTask } from "@/lib/demo/workflow";
 import { ExtraTimeModal } from "./extra-time-modal";
 import { TaskWorkspace } from "@/components/tugas/task-workspace";
 import { DailyWork } from "@/components/tugas/daily-work";
@@ -92,7 +93,7 @@ export function MyHome() {
         }
         return;
       }
-      dispatch({ type: "updateTask", id: progTask.id, patch: { actualHours: a, status: "selesai", remainingHours: 0 } });
+      dispatch({ type: "workflow", id: progTask.id, stage: "done", actor: me.name, at: now, actualHours: a });
       setProgTask(null);
       return;
     }
@@ -164,7 +165,7 @@ export function MyHome() {
                   </div>
                   <div className="page-actions">
                     <StatusBadge status={t.status} />
-                    {canRequestExtraTime(t, now) && (
+                    {canRequestExtraTime(t, now, me) && (
                       <button type="button" className="row-link accent" onClick={() => setExtraTask(t)}>
                         Minta tambahan jam
                       </button>
@@ -252,6 +253,7 @@ export function MyHome() {
           task={extraTask}
           onClose={() => setExtraTask(null)}
           onSubmit={async (h, reason) => {
+            if (!canRequestExtraTime(extraTask, now, me)) return;
             if (DATA_MODE === "api") {
               const res = await api.self.requestExtraTime(extraTask.id, { hours: h, reason });
               dispatch({ type: "upsertTask", task: res.task });
@@ -497,7 +499,7 @@ export function IncomingAssignment({ params }: { params: Promise<{ id: string }>
       </section>
     );
   }
-  if (!task) {
+  if (!task || !canReadMemberTask(task, memberId)) {
     return (
       <EmptyState
         icon={CircleAlert}
@@ -514,7 +516,7 @@ export function IncomingAssignment({ params }: { params: Promise<{ id: string }>
 
   const mine = task.assignments.find((a) => a.memberId === memberId);
   // CORPORATE-FIRST: karyawan tidak menolak penugasan (pakai tambahan waktu); freelancer tetap boleh menolak.
-  const canReject = me?.employmentType === "freelancer";
+  const canReject = Boolean(mine) && me?.employmentType === "freelancer";
   const why = rankCandidates(
     { ...task, status: "belum", assignments: [] },
     members,
@@ -576,7 +578,7 @@ export function IncomingAssignment({ params }: { params: Promise<{ id: string }>
   return (
     <div className="page-enter">
       <PageHeading
-        title="Penugasan masuk"
+        title={task.status === "menunggu" ? "Tawaran masuk" : "Detail pekerjaan"}
         subtitle={task.title}
         actions={
           task.status === "menunggu" && mine ? (
@@ -609,7 +611,7 @@ export function IncomingAssignment({ params }: { params: Promise<{ id: string }>
         <div className="decision-banner">
           <Icon icon={CircleCheck} />
           <span>
-            <strong>Penugasan sudah dijawab</strong>
+            <strong>Status pekerjaan</strong>
             <span>Status sekarang: {task.status === "belum" ? "dikembalikan ke manajer" : task.status}.</span>
           </span>
         </div>

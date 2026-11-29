@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { TASKS, MEMBERS } from "./seed";
-import { transitionTask } from "./workflow";
+import { transitionTask, canReadMemberTask } from "./workflow";
 import { allocatedHours } from "@/lib/engine/score";
 import { capacityBreakdown, withWorkPolicy } from "@/lib/engine/work-capacity";
 
@@ -33,4 +33,34 @@ describe("HR queue", () => {
     expect(hrQueue([{ ...MEMBERS[0], leaveRequests: [request] }], [])).toHaveLength(1);
     expect(hrQueue([{ ...MEMBERS[0], leaveRequests: [{ ...request, hr: "disetujui" }] }], [])).toHaveLength(0);
   });
+});
+
+describe("completion and workday policy regressions", () => {
+  const task = { ...TASKS[0], status: "berjalan" as const, assignments: [{ memberId: MEMBERS[0].id, hours: 8 }] };
+  it("records actual hours, completion date and activity together", () => {
+    const done = transitionTask(task, "done", "PIC", "2026-09-30T09:00:00+07:00", "", 6);
+    expect(done.actualHours).toBe(6);
+    expect(done.completedAt).toBe("2026-09-30");
+    expect(done.activity?.at(-1)?.actor).toBe("PIC");
+    expect(allocatedHours(MEMBERS[0].id, [done])).toBe(8);
+    expect(transitionTask(task, "done", "PIC", "2026-09-30", "", -1)).toBe(task);
+  });
+  it("limits extra hours to the employee workday window", async () => {
+    const { canRequestExtraTime } = await import("@/lib/engine/capacity");
+    const employee = { ...MEMBERS[0], employmentType: "karyawan" as const, leaveDates: [] };
+    expect(canRequestExtraTime(task, "2026-09-30T16:00:00+07:00", employee)).toBe(true);
+    expect(canRequestExtraTime(task, "2026-09-30T14:00:00+07:00", employee)).toBe(false);
+    expect(canRequestExtraTime(task, "2026-09-30T18:00:00+07:00", employee)).toBe(false);
+    expect(canRequestExtraTime(task, "2026-10-03T16:00:00+07:00", employee)).toBe(false);
+    expect(canRequestExtraTime(task, "2026-09-30T16:00:00+07:00", { ...employee, employmentType: "freelancer" })).toBe(false);
+    expect(canRequestExtraTime(task, "2026-09-30T16:00:00+07:00", { ...employee, leaveDates: ["2026-09-30"] })).toBe(false);
+  });
+});
+
+it("allows task readers only through assignment or mention", () => {
+  const task = { ...TASKS[0], assignments: [{ memberId: "pic", hours: 8 }], comments: [{ id: "c", author: "PIC", text: "Bantu review", mentions: ["reviewer"], at: "2026-09-30" }] };
+  expect(canReadMemberTask(task, "pic")).toBe(true);
+  expect(canReadMemberTask(task, "reviewer")).toBe(true);
+  expect(canReadMemberTask(task, "unrelated")).toBe(false);
+  expect(canReadMemberTask(task, "")).toBe(false);
 });

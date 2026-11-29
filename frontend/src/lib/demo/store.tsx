@@ -44,7 +44,7 @@ export interface DemoState {
 }
 
 type Action =
-  | { type: "workflow"; id: string; stage: WorkStage; actor: string; at: string; reason?: string }
+  | { type: "workflow"; id: string; stage: WorkStage; actor: string; at: string; reason?: string; actualHours?: number }
   | { type: "comment"; id: string; comment: NonNullable<Task["comments"]>[number] }
   | { type: "load"; state: DemoState }
   | { type: "createTask"; task: Task }
@@ -107,7 +107,7 @@ const mapTask = (s: DemoState, id: string, fn: (t: Task) => Task) => ({
 function reducer(s: DemoState, a: Action): DemoState {
   switch (a.type) {
     case "workflow":
-      return mapTask(s, a.id, task => transitionTask(task, a.stage, a.actor, a.at, a.reason));
+      return mapTask(s, a.id, task => transitionTask(task, a.stage, a.actor, a.at, a.reason, a.actualHours));
     case "comment":
       return mapTask(s, a.id, task => ({ ...task, comments: [...(task.comments ?? []).filter(comment => comment.id !== a.comment.id), a.comment] }));
     case "load":

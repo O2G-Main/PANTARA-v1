@@ -64,7 +64,15 @@ export function deadlineAt(task: Pick<Task, "dueDate" | "dueTime">): number {
 }
 
 /** Anggota boleh minta tambahan waktu: tugas berjalan, belum ada permintaan menunggu, tenggat ≤ 2 jam lagi (atau lewat). */
-export function canRequestExtraTime(task: Task, now: string): boolean {
+export function canRequestExtraTime(task: Task, now: string, member?: Member): boolean {
+  if (member) {
+    if (member.employmentType === "freelancer" || !task.assignments.some(assignment => assignment.memberId === member.id)) return false;
+    const local = new Date(Date.parse(now) + 7 * 3_600_000);
+    const weekday = local.getUTCDay();
+    const date = local.toISOString().slice(0, 10);
+    const remaining = Date.parse(date + "T17:00:00+07:00") - Date.parse(now);
+    return weekday > 0 && weekday < 6 && !member.leaveDates.includes(date) && remaining >= 0 && remaining <= EXTRA_TIME_WINDOW_MS && task.status === "berjalan" && task.extraTime?.status !== "menunggu";
+  }
   return task.status === "berjalan" && task.extraTime?.status !== "menunggu" && deadlineAt(task) - new Date(now).getTime() <= EXTRA_TIME_WINDOW_MS;
 }
 
