@@ -215,3 +215,14 @@
 | 2026-11-20 | Pengajuan cuti dipisah jadi halaman sendiri `/saya/cuti` (P42, menu sidebar anggota "Pengajuan cuti", disetujui user): form + riwayat pengajuan; /saya/ketersediaan kini hanya tampilan baca + tautan Ajukan cuti dan jumlah pengajuan menunggu. PRD Peta Halaman diperbarui (P25, P42) |
 | 2026-11-20 | Perbaikan UI: tombol "Ketersediaan & cuti" di box Kapasitas saya dihapus. Daftar pilihan (select) memakai gaya kaca resmi `select.select` di `/saya/cuti` (sebelumnya jatuh ke daftar bawaan browser: latar coklat, teks putih, radius 16px). Ditambah `:root { color-scheme: light }` agar daftar bawaan select/tanggal/scrollbar tidak ikut tema gelap OS saat aplikasi hanya punya tema terang |
 | 2026-11-21 | Bersih-bersih: hapus dead code (`ui/demo.tsx`, `ui/skeleton.tsx`, Avatar penyedia git, dependency `csstype` dan `tailwind-merge`); jam mode mock dikunci ke `NOW` seed (sebelumnya jam perangkat membuat tugas contoh kedaluwarsa dan kandidat kosong); picker bulan di `/penilaian` dan filter HR memakai gaya kaca; jam tenggat jadi select kaca (bukan input waktu bawaan); T28 pintasan keyboard kandidat; persetujuan cuti HR di inbox; ENDPOINTS-CORPORATE-FIRST ditulis ulang sesuai kode. Backend tidak disentuh. |
+
+## Workspace frontend 29 November 2026
+
+- [x] Daftar, Board empat tahap, dan Kalender berbagi data tugas serta filter URL.
+- [x] PIC tunggal baru, tawaran freelancer sebelum alokasi aktif, data lama tetap terbaca.
+- [x] Detail progres, hambatan, komentar, mention dan aktivitas tugas pada mode mock.
+- [x] Antrean HR mencakup cuti dan pengajuan umum, dengan status menunggu manajer.
+- [x] Kapasitas cadangan HR/anggota tersambung ke rekomendasi dan simulasi frontend.
+- [x] Kerja saya, antrean keputusan manajer, dan rekap HR per tim/divisi.
+- [x] Uji browser progres terhambat, komentar setelah refresh, mention lintas akun demo, kembali ke Board, penolakan tawaran, serta tampilan rekap ponsel.
+- [ ] Keputusan produk lanjutan mengenai pemicu tambahan jam berdasarkan akhir jadwal kerja.

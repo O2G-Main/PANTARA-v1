@@ -1381,3 +1381,4 @@ html:active-view-transition-type(leave-login)::view-transition-old(login-visual)
 .workspace-calendar,.workspace-board {max-width:100%;min-width:0}
 .toolbar>.field {min-width:0;max-width:100%}
 @media(max-width:650px){.toolbar>.field{flex:1 1 100%}.workspace-calendar a{word-break:break-word}}
+@media(max-width:650px){.workspace-tasks .page-heading .page-actions{flex-wrap:wrap;min-width:0;max-width:100%}}

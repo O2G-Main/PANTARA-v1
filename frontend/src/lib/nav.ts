@@ -73,7 +73,7 @@ const PAGE_MAP = {
   "/kapasitas": { id: "P21", label: "Kapasitas", group: "Ruang kerja", icon: Gauge, description: "Alokasi waktu dan ketersediaan semua karyawan dalam periode aktif. Jam kerja, bukan ukuran produktivitas." },
   "/keputusan": { id: "P22", label: "Riwayat keputusan", group: "Analisis", icon: History, description: "Meninjau keputusan dan override untuk mengkalibrasi rekomendasi." },
   "/laporan": { id: "P23", label: "Laporan dampak", group: "Analisis", icon: BarChart3, description: "Mengukur dampak pilot: waktu keputusan, konflik terdeteksi, penerimaan, dan override." },
-  "/saya": { id: "P24", label: "Beranda saya", group: "Karyawan", icon: Inbox, description: "Melihat penugasan baru, tugas berjalan, dan kapasitas sendiri." },
+  "/saya": { id: "P24", label: "Kerja saya", group: "Karyawan", icon: Inbox, description: "Melihat penugasan baru, tugas berjalan, dan kapasitas sendiri." },
   "/saya/ketersediaan": { id: "P25", label: "Ketersediaan saya", group: "Karyawan", icon: CalendarRange, description: "Melihat jam tersedia, batas mingguan, dan cuti terjadwal (diatur HR)." },
   "/saya/cuti": { id: "P42", label: "Pengajuan cuti", group: "Karyawan", icon: CalendarOff, description: "Mengajukan cuti dan memantau persetujuan manajer dan HR." },
   "/saya/tugas/[id]": { id: "P26", label: "Penugasan masuk", group: "Karyawan", icon: ClipboardCheck, description: "Menerima penugasan atau meminta tambahan waktu dengan alasan." },
@@ -108,7 +108,7 @@ const NAVIGATION: { group: string; routes: PageRoute[] }[] = [
 
 /** Menu sidebar karyawan: hanya halaman miliknya sendiri. */
 export const EMPLOYEE_NAVIGATION: { group: string; routes: PageRoute[] }[] = [
-  { group: "Karyawan", routes: ["/saya", "/saya/ketersediaan", "/saya/cuti", "/saya/profil", "/pengajuan-hr"] },
+  { group: "Anggota tim", routes: ["/saya", "/saya/ketersediaan", "/saya/cuti", "/saya/profil", "/pengajuan-hr"] },
 ];
 
 export type AccessRole = "admin" | "manajer" | "anggota" | "karyawan" | "hr";

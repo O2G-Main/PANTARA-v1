@@ -31,3 +31,19 @@ Satu pengguna dapat memegang beberapa peran sesuai tanggung jawabnya. Sebagai op
 2. **Tambahan waktu dan cadangan.** Bedakan perpanjangan tenggat, lembur, dan cadangan jam reguler. Tetapkan ambang ketersediaan tombol, aturan persetujuan, dan perhitungan cadangan.
 3. **Freelancer.** Tentukan cara merespons penugasan dan menghitung kapasitas berdasarkan ketersediaan atau kontrak.
 4. **Impor dan pekerjaan eksternal.** Tentukan format impor, penanganan duplikat dan baris bermasalah, serta cara pencatatan dan perhitungan beban dari pekerjaan eksternal.
+
+## Workspace frontend — implementasi 29 November 2026
+
+Branch pengembangan memakai `byluckyra/design-resources`. Fitur berikut berjalan pada mode mock frontend.
+
+- Halaman Tugas memiliki Daftar, Board empat kolom dan Kalender tenggat, dengan filter URL bersama untuk teks, prioritas, PIC, tim, divisi, status penugasan, dan progres.
+- Progres pekerjaan terpisah dari status penugasan. Tugas lama tetap dapat dibaca. Status Terhambat mempertahankan alokasi, meminta alasan, dan dicatat dalam aktivitas. Penyelesaian mencatat tanggal selesai serta mengosongkan sisa jam.
+- Penetapan baru memakai satu PIC. Karyawan langsung ditetapkan, freelancer menerima tawaran terlebih dahulu. Tawaran baru belum memakai kapasitas aktif sampai diterima. Penolakan membebaskan usulan penugasan. Pembagian lama tetap terbaca.
+- Detail tugas memuat komentar dan mention eksplisit melalui pemilih anggota. Notifikasi mention dan penugasan memiliki identitas kejadian stabil. Catatan dan notifikasi demo bertahan dalam sesi browser. Penerima mention dapat membalas komentar.
+- Tambahan jam dapat diajukan dari detail tugas. Ambang tetap dua jam sebelum tenggat. Perubahan ke akhir jadwal kerja masih membutuhkan keputusan produk.
+- Dashboard HR menghitung pengajuan umum dan cuti yang perlu keputusan HR. Inbox juga memperlihatkan cuti yang sudah disetujui HR dan menunggu manajer.
+- Jam kerja serta cadangan standar HR diterapkan pada representasi anggota yang dipakai tampilan dan mesin frontend. Nilai khusus anggota didahulukan. Cadangan efektif adalah nilai terbesar antara cadangan anggota/HR dan rasio cadangan operasional, dibatasi jam tersedia, sehingga cadangan yang sama dikurangi satu kali. Tugas prioritas tinggi dapat memakai cadangan.
+- Beranda manajer menampilkan daftar perlu keputusan. Kerja saya mengurutkan tugas berdasarkan tenggat dan menampilkan rincian kapasitas. HR dapat melihat rekap individu, tim, dan divisi beserta cakupan penilaiannya.
+- Komponen tampilan menggunakan primitive dan token Pantara. Pilihan bulan memakai komponen bersama. Board menyediakan perubahan progres melalui detail tugas dengan kontrol keyboard.
+
+Fitur progres workspace dan komentar yang baru memakai state demo. Integrasi backend, email, sinkronisasi lintas akun/perangkat, dan pembatasan cakupan tim pada server menjadi pekerjaan integrasi berikutnya. Pengujian akun bergantian pada browser demo menggunakan workspace sesi yang sama.

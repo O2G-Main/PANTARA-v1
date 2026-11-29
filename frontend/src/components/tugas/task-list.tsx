@@ -2,13 +2,13 @@
 
 import { TaskViews } from "./task-views";
 import { updateQuery } from "@/lib/hr/query";
-import { WORK_STAGES, workStage } from "@/lib/demo/workflow";
+import { WORK_STAGES, workStage, assignmentLabel } from "@/lib/demo/workflow";
 import { Paged } from "@/components/ui/pager";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Download, FileUp, Layers, Plus, Search, SearchX, ShieldAlert } from "lucide-react";
-import { EmptyState, PageHeading, Person, PriorityBadge, StatusBadge } from "@/components/app/parts";
+import { EmptyState, PageHeading, Person, PriorityBadge } from "@/components/app/parts";
 import { Badge, Icon, Modal } from "@/components/ui";
 import { api, ApiError, DATA_MODE } from "@/lib/api";
 import { parseTaskCsv, TASK_CSV_HEADER, type ImportRow } from "@/lib/demo/import-tasks";
@@ -20,7 +20,7 @@ const FILTERS: { value: TaskStatus | "semua"; label: string }[] = [
   { value: "semua", label: "Semua status" },
   { value: "belum", label: "Belum ditugaskan" },
   { value: "menunggu", label: "Menunggu jawaban" },
-  { value: "berjalan", label: "Berjalan" },
+  { value: "berjalan", label: "PIC ditetapkan" },
   { value: "selesai", label: "Selesai" },
   { value: "draf", label: "Draf" },
 ];
@@ -50,7 +50,7 @@ export function TaskList() {
     `${t.title} ${t.description} ${t.id}`.toLowerCase().includes(query.toLowerCase()),
   );
   const count = (s: TaskStatus | "semua") => s === "semua" ? current.length : current.filter(t => t.status === s).length;
-  return <div className="page-enter">
+  return <div className="page-enter workspace-tasks">
     <PageHeading title="Tugas" subtitle="Kelola daftar tugas, alokasi kerja karyawan, dan status penugasan adaptif." actions={<>
       <button type="button" className="button secondary" onClick={() => setImporting(true)}><Icon icon={FileUp} />Impor daftar tugas</button>
       <Link className="button secondary" href="/tugas/massal"><Icon icon={Layers} />Bagikan tugas</Link>
@@ -81,7 +81,7 @@ export function TaskList() {
           return <tr key={t.id}>
             <td><Link href={`/tugas/${t.id}?returnTo=${encodeURIComponent("/tugas?" + params.toString())}`}><strong>{t.title}</strong></Link><span className="table-sub"><span className="mono">{t.id}</span> · {projectById(t.projectId)?.name}{t.externalSource ? ` · dikelola di ${t.externalSource}` : ""}</span><span className="table-sub">Kebutuhan: {need}</span></td>
             <td data-label="Prioritas"><PriorityBadge priority={t.priority} /></td>
-            <td data-label="Status"><span>{WORK_STAGES[workStage(t)]}</span><span className="table-sub"><StatusBadge status={t.status} /></span></td>
+            <td data-label="Status"><span>{WORK_STAGES[workStage(t)]}</span><span className="table-sub">{assignmentLabel(t)}</span></td>
             <td data-label="Penanggung jawab">{assignees.length ? assignees.map(m => <Person key={m.id} member={m} />) : <span className="muted">Belum ada penanggung jawab</span>}</td>
             <td data-label="Sisa estimasi" className="numeric">{t.status === "selesai" ? <span className="muted">0 jam ({hours(t.assignments.reduce((s, a) => s + a.hours, 0))})</span> : t.status === "berjalan" ? `${hours(t.remainingHours)} tersisa` : hours(t.dna?.effortHours ?? t.remainingHours)}</td>
             <td data-label="Tenggat" title={date(t.dueDate)}>{shortDate(t.dueDate)}</td>

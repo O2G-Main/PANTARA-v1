@@ -8,7 +8,7 @@ import { DatePicker } from "@/components/ui/date-picker";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { use, useState } from "react";
-import { CalendarOff, Check, CircleAlert, CircleCheck, Clock3, History, Inbox, MessageSquareWarning, ShieldCheck, X } from "lucide-react";
+import { CalendarOff, Check, CircleAlert, CircleCheck, History, Inbox, MessageSquareWarning, ShieldCheck, X } from "lucide-react";
 import { CapacityBar, EmptyState, PageHeading, PriorityBadge, SectionTitle, StatusBadge } from "@/components/app/parts";
 import { Badge, Icon, Modal } from "@/components/ui";
 import { api, ApiError, DATA_MODE } from "@/lib/api";
@@ -166,7 +166,7 @@ export function MyHome() {
                     <StatusBadge status={t.status} />
                     {canRequestExtraTime(t, now) && (
                       <button type="button" className="row-link accent" onClick={() => setExtraTask(t)}>
-                        Minta tambahan waktu
+                        Minta tambahan jam
                       </button>
                     )}
                     <button type="button" className="row-link" onClick={() => openProgress(t)}>

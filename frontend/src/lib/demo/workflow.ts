@@ -28,3 +28,10 @@ export function transitionTask(task: Task, stage: WorkStage, actor: string, at: 
     activity: [...(task.activity ?? []), { id: at + stage, actor, at, text: WORK_STAGES[stage] + (reason ? " · " + reason.trim() : "") }],
   };
 }
+
+export function assignmentLabel(task: Task) {
+  if (task.status === "draf") return "Draf";
+  if (!task.assignments.length) return "Belum ada PIC";
+  if (task.status === "menunggu") return task.proposal ? "Menunggu jawaban freelancer" : "Menunggu jawaban";
+  return "PIC ditetapkan";
+}

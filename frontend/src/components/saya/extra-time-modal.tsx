@@ -11,7 +11,7 @@ export function ExtraTimeModal({ task, onClose, onSubmit }: { task: Task; onClos
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   return (
-    <Modal title="Minta tambahan waktu" onClose={onClose}>
+    <Modal title="Minta tambahan jam" onClose={onClose}>
       <form
         noValidate
         onSubmit={async (e) => {
