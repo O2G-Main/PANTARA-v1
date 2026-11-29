@@ -1,5 +1,8 @@
 "use client";
 
+import { TaskViews } from "./task-views";
+import { updateQuery } from "@/lib/hr/query";
+import { WORK_STAGES, workStage } from "@/lib/demo/workflow";
 import { Paged } from "@/components/ui/pager";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -23,15 +26,26 @@ const FILTERS: { value: TaskStatus | "semua"; label: string }[] = [
 ];
 
 export function TaskList() {
-  const { tasks, names, memberById, projectById, period, now } = useDemo();
+  const { tasks, members, names, memberById, projectById, period, now } = useDemo();
   const params = useSearchParams();
   const router = useRouter();
   const status = (params.get("status") ?? "semua") as TaskStatus | "semua";
-  const [query, setQuery] = useState("");
-  const [priority, setPriority] = useState<Priority | "semua">("semua");
+  const query = params.get("q") ?? "";
+  const setQuery = (q: string) => updateQuery({ q });
+  const view = params.get("view") ?? "list";
+  const pic = params.get("pic") ?? "";
+  const division = params.get("division") ?? "";
+  const team = params.get("team") ?? "";
+  const stage = params.get("stage") ?? "";
+  const priority = params.get("priority") ?? "semua";
+  const setPriority = (priority: string) => updateQuery({ priority });
   const [importing, setImporting] = useState(false);
   const current = tasks.filter(t => t.status !== "selesai" || t.assignments.some(a => a.hours > 0));
   const shown = current.filter(t =>
+    (!pic || t.assignments.some(a => a.memberId === pic)) &&
+    (!division || t.assignments.some(a => memberById(a.memberId)?.division === division)) &&
+    (!team || t.assignments.some(a => memberById(a.memberId)?.team === team)) &&
+    (!stage || workStage(t) === stage) &&
     (status === "semua" || t.status === status) &&
     (priority === "semua" || t.priority === priority) &&
     `${t.title} ${t.description} ${t.id}`.toLowerCase().includes(query.toLowerCase()),
@@ -39,23 +53,28 @@ export function TaskList() {
   const count = (s: TaskStatus | "semua") => s === "semua" ? current.length : current.filter(t => t.status === s).length;
   return <div className="page-enter">
     <PageHeading title="Tugas" subtitle="Kelola daftar tugas, alokasi kerja karyawan, dan status penugasan adaptif." actions={<>
-      <button type="button" className="button secondary" onClick={() => setImporting(true)}><Icon icon={FileUp} />Impor tugas</button>
-      <Link className="button secondary" href="/tugas/massal"><Icon icon={Layers} />Penugasan massal</Link>
+      <button type="button" className="button secondary" onClick={() => setImporting(true)}><Icon icon={FileUp} />Impor daftar tugas</button>
+      <Link className="button secondary" href="/tugas/massal"><Icon icon={Layers} />Bagikan tugas</Link>
       <Link className="button primary" href="/tugas/baru"><Icon icon={Plus} />Buat tugas</Link>
     </>} />
     <section className="card">
-      <div className="toolbar">
+      <div className="toggle" role="group" aria-label="Tampilan tugas">{[["list", "Daftar"], ["board", "Board"], ["calendar", "Kalender"]].map(([key, label]) => <button key={key} aria-pressed={view === key} className={view === key ? "selected" : ""} onClick={() => updateQuery({ view: key })}>{label}</button>)}</div>
+      <div className="toolbar spaced">
         <label className="search-field"><Icon icon={Search} size={16} /><span className="sr-only">Cari tugas</span><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Cari nama tugas atau deskripsi" /></label>
         <label className="filter-select"><span className="sr-only">Prioritas</span>
           <select value={priority} onChange={e => setPriority(e.target.value as Priority | "semua")}>
             <option value="semua">Semua prioritas</option><option value="tinggi">Tinggi</option><option value="normal">Normal</option><option value="rendah">Rendah</option>
           </select>
         </label>
+        <label className="field">PIC<select className="select" value={pic} onChange={event => updateQuery({ pic: event.target.value })}><option value="">Semua anggota</option>{members.map(member => <option key={member.id} value={member.id}>{member.name}</option>)}</select></label>
+        <label className="field">Divisi<select className="select" value={division} onChange={event => updateQuery({ division: event.target.value })}><option value="">Semua divisi</option>{[...new Set(members.map(m => m.division).filter(Boolean))].map(name => <option key={name}>{name}</option>)}</select></label>
+        <label className="field">Tim<select className="select" value={team} onChange={event => updateQuery({ team: event.target.value })}><option value="">Semua tim</option>{[...new Set(members.map(m => m.team).filter(Boolean))].map(name => <option key={name}>{name}</option>)}</select></label>
+        <label className="field">Progres<select className="select" value={stage} onChange={event => updateQuery({ stage: event.target.value })}><option value="">Semua progres</option>{Object.entries(WORK_STAGES).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
       </div>
       <div className="toggle" role="group" aria-label="Filter status">
-        {FILTERS.filter(f => f.value === "semua" || count(f.value)).map(f => <button key={f.value} className={status === f.value ? "selected" : ""} aria-pressed={status === f.value} onClick={() => router.replace(f.value === "semua" ? "/tugas" : `/tugas?status=${f.value}`, { scroll: false })}>{f.label} ({count(f.value)})</button>)}
+        {FILTERS.filter(f => f.value === "semua" || count(f.value)).map(f => <button key={f.value} className={status === f.value ? "selected" : ""} aria-pressed={status === f.value} onClick={() => updateQuery({ status: f.value })}>{f.label} ({count(f.value)})</button>)}
       </div>
-      {shown.length ? <Paged items={shown} unit="tugas">{(paged) => <><div className="table-scroll stack-table spaced"><table>
+      {view !== "list" ? <TaskViews tasks={shown} view={view} /> : shown.length ? <Paged items={shown} unit="tugas">{(paged) => <><div className="table-scroll stack-table spaced"><table>
         <thead><tr><th>Tugas & kebutuhan</th><th>Prioritas</th><th>Status</th><th>Penanggung jawab</th><th className="numeric">Sisa estimasi</th><th>Tenggat</th><th className="numeric">Aksi</th></tr></thead>
         <tbody>{paged.map(t => {
           const assignees = t.assignments.map(a => memberById(a.memberId)).filter(m => m !== undefined);
@@ -63,7 +82,7 @@ export function TaskList() {
           return <tr key={t.id}>
             <td><Link href={`/tugas/${t.id}`}><strong>{t.title}</strong></Link><span className="table-sub"><span className="mono">{t.id}</span> · {projectById(t.projectId)?.name}{t.externalSource ? ` · dikelola di ${t.externalSource}` : ""}</span><span className="table-sub">Kebutuhan: {need}</span></td>
             <td data-label="Prioritas"><PriorityBadge priority={t.priority} /></td>
-            <td data-label="Status"><StatusBadge status={t.status} /></td>
+            <td data-label="Status"><span>{WORK_STAGES[workStage(t)]}</span><span className="table-sub"><StatusBadge status={t.status} /></span></td>
             <td data-label="Penanggung jawab">{assignees.length ? assignees.map(m => <Person key={m.id} member={m} />) : <span className="muted">Belum ada penanggung jawab</span>}</td>
             <td data-label="Sisa estimasi" className="numeric">{t.status === "selesai" ? <span className="muted">0 jam ({hours(t.assignments.reduce((s, a) => s + a.hours, 0))})</span> : t.status === "berjalan" ? `${hours(t.remainingHours)} tersisa` : hours(t.dna?.effortHours ?? t.remainingHours)}</td>
             <td data-label="Tenggat" title={date(t.dueDate)}>{shortDate(t.dueDate)}</td>

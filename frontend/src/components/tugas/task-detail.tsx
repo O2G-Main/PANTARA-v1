@@ -33,6 +33,7 @@ export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
 
+  const returnTo = search.get("returnTo");
   const task = taskById(id);
   if (loading && !task) return <section className="card"><div className="answer-skeleton" aria-busy="true"><div /><div /><div /></div></section>;
   if (!task) {
@@ -334,7 +335,7 @@ export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
           </span>
         </div>
       )}
-      <TaskWorkspace task={task} /><div className="split-detail">
+      {returnTo?.startsWith("/tugas?") && <Link className="button secondary" href={returnTo}>Kembali ke tampilan tugas</Link>}<TaskWorkspace task={task} /><div className="split-detail">
         <div className="stack">
           <section className="card">
             <SectionTitle title="Deskripsi" />

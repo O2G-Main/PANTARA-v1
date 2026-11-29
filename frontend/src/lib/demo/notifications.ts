@@ -1,6 +1,8 @@
 import { replanRisks, type ReplanRisk } from "@/lib/engine/capacity";
 import { clashingDeadline } from "@/lib/engine/score";
 import { shortDate } from "@/lib/format";
+import { hrQueue } from "@/lib/hr/queue";
+import { deadlineAt } from "@/lib/engine/capacity";
 import { NOW } from "./seed";
 import type { Account } from "@/lib/session";
 import type { DemoState } from "./store";
@@ -17,8 +19,28 @@ export function replanMessage(r: ReplanRisk): string {
 
 /** Notifikasi sesuai peran akun yang masuk. */
 export function noticesFor(s: DemoState, account: Account): Notice[] {
-  if (account.role === "hr") return (s.hrRequests ?? []).filter((request) => !request.read).map((request) => ({ id: `hr-request-${request.id}`, title: request.title, subtitle: `Pengajuan dari ${request.sender}`, href: "/hr/inbox" }));
-  return account.memberId ? memberNotices(s, account.memberId) : managerNotices(s);
+  const own = account.role === "hr"
+    ? hrQueue(s.members, s.hrRequests ?? []).map(item => ({ id: item.id, title: item.title, subtitle: item.sender, href: item.href }))
+    : account.memberId ? memberNotices(s, account.memberId) : managerNotices(s);
+  const memberId = account.memberId ?? s.members.find(member => member.email === account.email)?.id;
+  const extra: Notice[] = [];
+  for (const task of s.tasks) {
+    const href = account.memberId ? "/saya/tugas/" + task.id : "/tugas/" + task.id;
+    for (const comment of task.comments ?? []) {
+      if (memberId && comment.mentions.includes(memberId) && comment.author !== account.name) extra.push({
+        id: "mention-" + comment.id + "-" + memberId, title: comment.author + " menandaimu", subtitle: task.title + " · " + comment.text, href,
+      });
+    }
+    const assigned = memberId && task.assignments.some(a => a.memberId === memberId);
+    if (assigned && !task.proposal && task.status === "berjalan") {
+      const decision = s.decisions.find(item => item.taskId === task.id && item.memberIds.includes(memberId));
+      extra.push({ id: "assigned-" + task.id + "-" + memberId + "-" + (decision?.id ?? task.createdAt), title: "Tugas untukmu: " + task.title, subtitle: "Buka untuk melihat pekerjaan", href });
+      const remaining = deadlineAt(task) - Date.parse(NOW);
+      if (remaining <= 86400000) extra.push({ id: "due-" + task.id + "-" + memberId + "-" + task.dueDate, title: remaining < 0 ? "Tenggat terlewat" : "Tenggat mendekat", subtitle: task.title, href });
+    }
+    if (!account.memberId && (account.role === "manajer" || account.role === "admin") && task.workStage === "blocked" && task.status !== "selesai") extra.push({ id: "blocked-" + task.id, title: "Pekerjaan terhambat", subtitle: task.title, href });
+  }
+  return [...new Map([...extra, ...own].map(item => [item.id, item])).values()];
 }
 
 /** Notifikasi karyawan: penugasan yang menunggu jawabannya. */
