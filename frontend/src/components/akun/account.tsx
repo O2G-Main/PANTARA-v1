@@ -269,25 +269,25 @@ export function Help() {
               <p>Tulis judul, deskripsi, tenggat, dan prioritas.</p>
             </li>
             <li>
-              <strong>Tinjau Analisis kebutuhan</strong>
-              <p>AI mengurai kompetensi, level, estimasi, dan dependensi. Isian ragu ditandai dan wajib dicek.</p>
+              <strong>Periksa kebutuhan</strong>
+              <p>Periksa keahlian, perkiraan jam, dan pekerjaan yang perlu ditunggu. Bagian bertanda Perlu dicek harus kamu tinjau.</p>
             </li>
             <li>
-              <strong>Bandingkan kandidat</strong>
-              <p>Karyawan yang gagal syarat wajib dibuang; tiga teratas ditampilkan dengan skor dan alasan.</p>
+              <strong>Pilih penerima</strong>
+              <p>Bandingkan anggota yang disarankan, alasan kecocokannya, dan sisa waktu mereka.</p>
             </li>
             <li>
-              <strong>Simulasi lalu tetapkan</strong>
-              <p>Lihat akibatnya ke beban karyawan. Memilih di luar tiga teratas boleh, dengan alasan.</p>
+              <strong>Cek dampak dan tetapkan</strong>
+              <p>Periksa tambahan jam dan benturan tenggat. Kamu tetap bisa memilih orang lain dengan memberikan alasan.</p>
             </li>
             <li>
-              <strong>Karyawan menjawab</strong>
+              <strong>Anggota menjawab</strong>
               <p>Karyawan menerima atau meminta tambahan waktu dengan alasan; freelancer bisa meminta perubahan. Kapasitas langsung diperbarui.</p>
             </li>
           </ol>
         </section>
         <section className="card">
-          <SectionTitle title="Cara skor dihitung" />
+          <SectionTitle title="Kenapa orang ini disarankan?" /><p>Sistem memeriksa keahlian, waktu tersedia, pengalaman terkait, dan potensi benturan. Gunakan alasan serta dampaknya untuk menentukan pilihan.</p><details className="disclosure spaced"><summary>Cara skor dihitung</summary>
           <p className="mono">S = w1·K + w2·C + w3·A + w4·R − w5·F</p>
           <ul className="factor-list spaced">
             {[
@@ -310,6 +310,7 @@ export function Help() {
             <Icon icon={ShieldAlert} size={13} />
             AI tidak pernah memilih penerima tugas. Keputusan akhir selalu di manajer.
           </p>
+          </details>
         </section>
       </div>
     </div>

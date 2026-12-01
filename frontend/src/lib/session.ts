@@ -2,8 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { api, DATA_MODE, type AuthUser, type NotifyPrefs } from "@/lib/api";
-
-type Role = "admin" | "manajer" | "anggota" | "karyawan" | "hr";
+import { ROLE_LABELS, roleFromAccess, type AccessRole } from "./roles";
 
 export interface Account {
   id?: string;
@@ -12,7 +11,7 @@ export interface Account {
   name: string;
   title: string;
   initials: string;
-  role: Role;
+  role: AccessRole;
   home: "/dashboard" | "/saya" | "/hr";
   memberId?: string;
   notifyPrefs?: NotifyPrefs;
@@ -21,46 +20,46 @@ export interface Account {
 const KEY = "pantara.session.email";
 
 const MOCK_ACCOUNTS: Record<string, Account> = {
-  "krisna@pantara.id": {
-    email: "krisna@pantara.id",
+  "manager@pantara.id": {
+    email: "manager@pantara.id",
     name: "Krisna Panca",
-    title: "Kepala Divisi Teknis",
+    title: "Manager",
     initials: "KP",
-    role: "admin",
-    home: "/dashboard",
-  },
-  "manajer@pantara.id": {
-    email: "manajer@pantara.id",
-    name: "Nadia Kusuma",
-    title: "Manajer Proyek",
-    initials: "NK",
-    role: "manajer",
+    role: "manager",
     home: "/dashboard",
   },
   "hr@pantara.id": {
     email: "hr@pantara.id",
     name: "Nadia Putri",
-    title: "Human Resources",
+    title: "HR",
     initials: "NP",
     role: "hr",
     home: "/hr",
   },
-  "bima@pantara.id": {
-    email: "bima@pantara.id",
+  "karyawan@pantara.id": {
+    email: "karyawan@pantara.id",
     name: "Bima Pradana",
-    title: "Pengembang backend",
+    title: "Karyawan",
     initials: "BP",
-    role: "anggota",
+    role: "karyawan",
     home: "/saya",
     memberId: "bima",
   },
+  "freelance@pantara.id": {
+    email: "freelance@pantara.id",
+    name: "Hana Kurniawati",
+    title: "Freelance",
+    initials: "HK",
+    role: "freelance",
+    home: "/saya",
+    memberId: "hana",
+  },
 };
 
-const PASSWORDS: Record<string, string> = {
-  "krisna@pantara.id": "pantara2026",
-  "manajer@pantara.id": "pantara2026",
-  "bima@pantara.id": "pantara2026",
-  "hr@pantara.id": "pantara2026",
+const MOCK_ALIASES: Record<string, string> = {
+  "krisna@pantara.id": "manager@pantara.id",
+  "manajer@pantara.id": "manager@pantara.id",
+  "bima@pantara.id": "karyawan@pantara.id",
 };
 
 const listeners = new Set<() => void>();
@@ -95,22 +94,16 @@ function initialsOf(name: string): string {
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
-function defaultTitle(role: AuthUser["role"]): string {
-  if (role === "admin") return "Admin Ruang Kerja";
-  if (role === "manajer") return "Manajer Proyek";
-  if (role === "hr") return "Human Resources";
-  return "Anggota Tim";
-}
-
 export function authUserToAccount(user: AuthUser): Account {
+  const role = roleFromAccess(user.role);
   return {
     id: user.id,
     organizationId: user.organizationId,
     email: user.email,
     name: user.name,
-    title: defaultTitle(user.role),
+    title: ROLE_LABELS[role],
     initials: initialsOf(user.name),
-    role: user.role,
+    role,
     home: user.home,
     memberId: user.memberId,
     notifyPrefs: user.notifyPrefs,
@@ -214,14 +207,14 @@ export async function logoutSession(): Promise<void> {
 
 export function authenticate(email: string, password: string): Account | null {
   const key = email.trim().toLowerCase();
-  if (PASSWORDS[key] !== password) return null;
-  return MOCK_ACCOUNTS[key] ?? null;
+  if (password !== "pantara2026") return null;
+  return MOCK_ACCOUNTS[MOCK_ALIASES[key] ?? key] ?? null;
 }
 
 function readMockAccount(): Account | null {
   if (typeof window === "undefined") return null;
   const email = localStorage.getItem(KEY) ?? sessionStorage.getItem(KEY);
-  return email ? MOCK_ACCOUNTS[email] ?? null : null;
+  return email ? MOCK_ACCOUNTS[MOCK_ALIASES[email] ?? email] ?? null : null;
 }
 
 export function saveSession(email: string, remember: boolean): void {

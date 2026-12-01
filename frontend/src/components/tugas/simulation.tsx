@@ -39,6 +39,7 @@ export function Simulation({ params }: { params: Promise<{ id: string }> }) {
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [showAllMembers, setShowAllMembers] = useState(false);
 
   useEffect(() => {
     if (DATA_MODE !== "api" || !task?.dna?.confirmed) return;
@@ -246,7 +247,7 @@ export function Simulation({ params }: { params: Promise<{ id: string }> }) {
   return (
     <div className="page-enter">
       <PageHeading
-        title="Simulasi what-if"
+        title="Cek dampak penugasan"
         subtitle={`${task.title} · ${hours(effort)} · tenggat ${shortDate(task.dueDate)}`}
         actions={
           <>
@@ -280,7 +281,7 @@ export function Simulation({ params }: { params: Promise<{ id: string }> }) {
         <span className="small muted">Simulasi tidak mengubah data sampai kamu menetapkan.</span>
       </div>
 
-      <section className="highlight-card" aria-label="Ringkasan simulasi">
+      <section className="highlight-card" aria-label="Ringkasan dampak penugasan">
         <FluidArt className="highlight-art" style="streak" seed={19} w={720} h={360} />
         <div className="highlight-top">
           <span>Kalau ditugaskan ke {names2}</span>
@@ -288,30 +289,34 @@ export function Simulation({ params }: { params: Promise<{ id: string }> }) {
             {crit ? "Ada konflik kritis" : sim.conflicts.length ? `${sim.conflicts.length} perlu diperhatikan` : "Aman"}
           </Badge>
         </div>
-        <div className="comparison-grid">
+        <h2>{names2} menerima tambahan {hours(effort)}</h2>
+        {mainRow && <p>{mainRow.after <= mainRow.available ? `Setelah penugasan, sisa waktunya ${hours(mainRow.available - mainRow.after)} dari ${hours(mainRow.available)} yang tersedia.` : `Beban melebihi waktu tersedia sebanyak ${hours(mainRow.after - mainRow.available)}. Pertimbangkan penerima lain atau pembagian tugas.`}</p>}
+        <div className="comparison-grid decision-comparison">
           {mainRow && (
             <Metric
               label={`Beban ${mainRow.member.name.split(" ")[0]}`}
-              before={percent(mainRow.before / Math.max(mainRow.available, 1))}
-              after={percent(mainRow.after / Math.max(mainRow.available, 1))}
+              before={hours(mainRow.before)}
+              after={hours(mainRow.after)}
             />
           )}
-          <Metric label="Beban tertinggi karyawan" before={percent(sim.peakBefore)} after={percent(sim.peakAfter)} />
-          <Metric label="Rata-rata semua karyawan" before={percent(sim.teamBefore, 1)} after={percent(sim.teamAfter, 1)} />
           <Metric label="Konflik terdeteksi" before="0" after={String(sim.conflicts.length)} />
         </div>
+        <details className="disclosure spaced"><summary>Dampak pada seluruh tim</summary><div className="comparison-grid decision-comparison spaced">
+          <Metric label="Beban tertinggi anggota" before={percent(sim.peakBefore)} after={percent(sim.peakAfter)} />
+          <Metric label="Rata-rata seluruh anggota" before={percent(sim.teamBefore, 1)} after={percent(sim.teamAfter, 1)} />
+        </div></details>
       </section>
 
       <div className="split-detail spaced">
         <section className="card">
-          <SectionTitle title="Sebaran beban karyawan" subtitle="Batang atas sebelum, batang bawah sesudah penugasan." />
-          <Paged items={sim.rows} unit="karyawan">
+          <SectionTitle title="Anggota yang menerima tugas" subtitle="Batang atas sebelum, batang bawah sesudah penugasan." action={<button className="row-link" aria-expanded={showAllMembers} onClick={() => setShowAllMembers(value => !value)}>{showAllMembers ? "Hanya penerima tugas" : "Lihat seluruh tim"}</button>} />
+          <Paged items={showAllMembers ? sim.rows : sim.rows.filter(row => row.added > 0)} unit="anggota">
             {(paged) => (
               <div className="table-scroll stack-table">
                 <table>
                   <thead>
                     <tr>
-                      <th>Karyawan</th>
+                      <th>Anggota</th>
                       <th>Sebelum → sesudah</th>
                       <th className="numeric">Perubahan</th>
                     </tr>
@@ -379,7 +384,7 @@ export function Simulation({ params }: { params: Promise<{ id: string }> }) {
       </div>
 
       {dialog && (
-        <Modal title="Tetapkan penugasan" onClose={() => setDialog(false)}>
+        <Modal title="Periksa dan tetapkan penugasan" onClose={() => setDialog(false)}>
           <form onSubmit={(e) => void submit(e)}>
             <p className="dialog-summary">
               <strong>{task.title}</strong> ditugaskan ke{" "}
