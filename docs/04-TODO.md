@@ -273,3 +273,14 @@
 - [x] Kategori memakai kartu, badge jumlah, tautan tugas satu baris kartu, dan tombol perluas daftar.
 - [x] Susunan responsif dua kolom pada desktop dan satu kolom pada ponsel, berlaku juga pada Prioritas hari ini.
 - Verifikasi: 141 tes, typecheck, lint, knip dan build lulus. Server dev dimuat ulang karena CSS lama tersaji. Verifikasi visual akhir browser masih terkendala respons CDP lokal.
+
+### Sinkronisasi development — 1 Desember 2026
+- [x] Gabungkan origin/hadooyy d219cd9 ke byluckyra/design-resources, termasuk penyederhanaan Manager dari dewa.
+- [x] Terapkan empat peran tampilan dan pertahankan Hub sebagai beranda bersama, Kanban, pemilik departemen, sidebar layar penuh dan kartu keputusan.
+- [x] Pertahankan alias akun demo lama dan normalisasi undangan serta penulis pengumuman dari identitas Manager lama.
+- [x] Jenis Freelance pada sesi API mengikuti employmentType anggota dari bootstrap.
+- [x] Perbarui backend ke origin/main 538a2f8 dan selaraskan izin administrasi Manager dengan pengujian RBAC.
+- Verifikasi frontend: 151 tes, typecheck, lint, knip dan build produksi lulus.
+- Verifikasi backend: go test ./... lulus dengan Go 1.24.0 yang disiapkan di cache lokal.
+- Browser demo: login alias lama ke Hub, buat tugas sampai penetapan ke Bima, kepemilikan departemen Teknis, perpindahan ke Terhambat, kartu baca HR, larangan pengaturan karyawan, penerimaan tawaran freelancer pada fixture sesi pengujian, serta layar 390 piksel tanpa overflow horizontal.
+- Server lokal memakai NEXT_PUBLIC_DATA_MODE=mock dan Turbopack port 3012. Cache dev lama dipindahkan setelah panic internal Turbopack.
