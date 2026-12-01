@@ -15,6 +15,7 @@
 .axis {
   position: relative;
   height: var(--plot-height);
+  margin-block: 6px;
   color: var(--color-on-surface-muted);
   font-size: 11px;
   text-align: right;
@@ -22,7 +23,7 @@
 .axis span { position: absolute; right: 0; transform: translateY(-50%); }
 .axis span:nth-child(2) { top: 50%; }
 .axis span:last-child { top: 100%; }
-.plot { position: relative; min-width: 0; }
+.plot { position: relative; min-width: 0; margin-block: 6px; }
 .lines { position: absolute; top: 0; width: 100%; height: var(--plot-height); overflow: visible; }
 .gridline, .segment { vector-effect: non-scaling-stroke; }
 .gridline { stroke: var(--color-border); stroke-width: 1px; stroke-dasharray: 3 4; }

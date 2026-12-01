@@ -37,7 +37,6 @@ export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
 
-  const returnTo = search.get("returnTo");
   const task = taskById(id);
   if (loading && !task) return <section className="card"><div className="answer-skeleton" aria-busy="true"><div /><div /><div /></div></section>;
   if (!task) {
@@ -246,21 +245,41 @@ export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
         subtitle={`${task.id} · ${project?.name ?? ""}`}
         actions={
           <>
-            <button type="button" className="button secondary" disabled={busy} onClick={openEdit}>
-              <Icon icon={Pencil} size={16} />
-              Ubah
-            </button>
-            {canDelete && (
-              <button type="button" className="button secondary destructive" disabled={busy} onClick={() => { setActionError(""); setRemoving(true); }}>
-                <Icon icon={Trash2} size={16} />
-                Hapus tugas
-              </button>
-            )}
-            {(task.status === "menunggu" || task.status === "berjalan") && (
-              <button className="button secondary" disabled={busy} onClick={() => void handleUnassign()}>
-                <Icon icon={RotateCcw} size={16} />
-                Tugaskan ulang
-              </button>
+            {(task.status === "belum" || task.status === "draf" || NEXT_STATUS[task.status]?.some(status => status !== "berjalan" || canManagerStartTask(task, members))) ? (
+              <details className="disclosure ux-options">
+                <summary>Opsi lainnya</summary>
+                <div className="page-actions spaced">
+                  <button type="button" className="button secondary" disabled={busy} onClick={openEdit}>
+                    <Icon icon={Pencil} size={16} />
+                    Ubah
+                  </button>
+                  {canDelete && (
+                    <button type="button" className="button secondary destructive" disabled={busy} onClick={() => { setActionError(""); setRemoving(true); }}>
+                      <Icon icon={Trash2} size={16} />
+                      Hapus tugas
+                    </button>
+                  )}
+                  {(task.status === "menunggu" || task.status === "berjalan") && (
+                    <button type="button" className="button secondary" disabled={busy} onClick={() => void handleUnassign()}>
+                      <Icon icon={RotateCcw} size={16} />
+                      Tugaskan ulang
+                    </button>
+                  )}
+                </div>
+              </details>
+            ) : (
+              <>
+                <button type="button" className="button secondary" disabled={busy} onClick={openEdit}>
+                  <Icon icon={Pencil} size={16} />
+                  Ubah
+                </button>
+                {canDelete && (
+                  <button type="button" className="button secondary destructive" disabled={busy} onClick={() => { setActionError(""); setRemoving(true); }}>
+                    <Icon icon={Trash2} size={16} />
+                    Hapus tugas
+                  </button>
+                )}
+              </>
             )}
             {task.status === "belum" && (
               <Link className="button primary" href={task.dna?.confirmed ? `/tugas/${id}/kandidat` : `/tugas/${id}/kebutuhan`}>
@@ -315,7 +334,20 @@ export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
           <span className="page-actions"><Link className="row-link" href={`/tugas?proyek=${encodeURIComponent(task.projectId)}&status=belum`}>Bagikan tugas berikutnya</Link><Link className="row-link" href="/kapasitas">Lihat beban kerja</Link></span>
         </div>
       )}
-      {task.changeRequest?.status === "pending" && <div className="decision-banner warn"><span><strong>Permintaan perubahan freelancer</strong><span>{memberById(task.changeRequest.memberId)?.name ?? "Anggota"}: {task.changeRequest.reason}</span><button className="button" type="button" disabled={busy} onClick={() => void handleReviewChange()}>Tandai sudah ditinjau</button></span></div>}
+      {task.changeRequest?.status === "pending" && (
+        <div className="decision-banner warn" role="status">
+          <Icon icon={CircleAlert} />
+          <span>
+            <strong>Permintaan perubahan freelancer</strong>
+            <span>{memberById(task.changeRequest.memberId)?.name ?? "Anggota"}: {task.changeRequest.reason}</span>
+          </span>
+          <span className="page-actions">
+            <button className="button secondary" type="button" disabled={busy} onClick={() => void handleReviewChange()}>
+              Tandai sudah ditinjau
+            </button>
+          </span>
+        </div>
+      )}
       {task.extraTime?.status === "menunggu" && (
         <div className="decision-banner warn" role="status">
           <Icon icon={Clock3} />
@@ -346,7 +378,7 @@ export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
           </span>
         </div>
       )}
-      {(returnTo?.startsWith("/tugas?") || returnTo?.startsWith("/hub?")) && <Link className="button secondary" href={returnTo}>{returnTo.startsWith("/hub?") ? "Kembali ke Hub" : "Kembali ke tampilan tugas"}</Link>}<TaskWorkspace task={task} /><div className="split-detail">
+      <div className="split-detail">
         <div className="stack">
           <section className="card">
             <SectionTitle title="Deskripsi" />
@@ -520,6 +552,7 @@ export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
           )}
         </section>
       </div>
+      <TaskWorkspace task={task} />
       {finishing && (
         <Modal title="Tandai selesai" onClose={() => setFinishing(false)}>
           <form

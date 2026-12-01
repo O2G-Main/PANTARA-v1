@@ -1,7 +1,7 @@
 .total { display: flex; align-items: baseline; gap: 7px; margin-top: 18px; line-height: 1; font-size: 34px; }
 .total span:last-child { color: var(--color-on-surface-muted); font-size: 13px; }
 .track { height: 10px; margin-block: 16px 8px; overflow: hidden; display: flex; border-radius: var(--radius-full); }
-.track [data-part="ontime"], .legend [data-part="ontime"] { background: var(--color-primary); }
+.track [data-part="ontime"], .legend [data-part="ontime"] { background: var(--color-status-ok); }
 .track [data-part="late"], .legend [data-part="late"] { background: var(--color-status-warn); }
 .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin-bottom: 12px; }
 .legend a { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; font-size: 13px; }

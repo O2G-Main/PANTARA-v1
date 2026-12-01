@@ -116,7 +116,12 @@ export function BatchAllocation() {
           </button>
         }
       />
-      {DATA_MODE === "api" && localFallbackFor === `${settings.preset}:${tasks.length}` && <p className="decision-banner warn spaced" role="status">Pratinjau dihitung di browser karena server tidak merespons. Alokasi lokal memakai urutan prioritas dan tenggat, bukan optimasi server.</p>}
+      {DATA_MODE === "api" && localFallbackFor === `${settings.preset}:${tasks.length}` && (
+        <div className="decision-banner warn spaced" role="status">
+          <Icon icon={CircleAlert} />
+          <span><strong>Mode fallback lokal</strong><span>Pratinjau dihitung di browser karena server tidak merespons. Alokasi lokal memakai urutan prioritas dan tenggat, bukan optimasi server.</span></span>
+        </div>
+      )}
       {error && (
         <p className="login-alert spaced" role="alert">
           <Icon icon={CircleAlert} size={16} />

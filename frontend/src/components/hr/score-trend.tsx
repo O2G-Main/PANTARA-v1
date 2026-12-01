@@ -48,8 +48,8 @@ export function ScoreTrend({ points, label }: { points: MonthPoint[]; label: str
         </div>
       </div>
     </div>
-    <figcaption className={styles.detail} id={detailId} aria-live="polite" aria-atomic="true">
-      <div className={styles.value}><strong>{monthName(selected.period)}</strong>
+    <figcaption className={styles.detail} id={detailId}>
+      <div className={styles.value} aria-live="polite" aria-atomic="true"><strong>{monthName(selected.period)}</strong>
         <span>{selected.score === null ? "Belum ada skor lengkap" : Math.round(selected.score) + " / 100"}</span>
       </div>
       {selected.detail}

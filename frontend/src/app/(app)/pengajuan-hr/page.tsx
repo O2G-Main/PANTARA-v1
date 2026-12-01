@@ -47,9 +47,9 @@ export default function SubmitHrRequest() {
     <section className="card"><SectionTitle title="Buat pengajuan" />
       <form className="form-grid" onSubmit={(e) => void submit(e)}>
         <label className="field full"><span className="field-label">Judul</span><input className="input" required maxLength={120} value={title} onChange={(event) => setTitle(event.target.value)} /></label>
-        <label className="field full"><span className="field-label">Rincian</span><textarea className="input" required rows={5} value={description} onChange={(event) => setDescription(event.target.value)} /></label>
+        <label className="field full"><span className="field-label">Rincian</span><textarea required rows={5} value={description} onChange={(event) => setDescription(event.target.value)} /></label>
         {message && <p className="full" role="status">{message}</p>}
-        <button className="button primary" type="submit" disabled={busy}>{busy ? "Mengirim..." : "Kirim pengajuan"}</button>
+        <div className="form-actions full"><button className="button primary" type="submit" disabled={busy}>{busy ? "Mengirim..." : "Kirim pengajuan"}</button></div>
       </form>
     </section>
   </div>;

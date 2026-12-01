@@ -8,7 +8,7 @@ import { useSession } from "@/lib/session";
 export function Forbidden() {
   const account = useSession();
   const home = account?.home ?? "/masuk";
-  const label = home === "/saya" ? "Kembali ke Beranda saya" : home === "/dashboard" ? "Kembali ke Dashboard" : "Masuk";
+  const label = home === "/saya" ? "Kembali ke Kerja saya" : home === "/dashboard" ? "Kembali ke Dashboard" : "Masuk";
   return (
     <section className="card">
       <EmptyState

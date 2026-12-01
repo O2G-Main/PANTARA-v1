@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { inferDepartment, participates, syncDepartments } from "./departments";
+import { inferDepartment, isDivisionMember, participates, syncDepartments } from "./departments";
 import { MEMBERS, TASKS } from "./seed";
 import { authenticate } from "../session";
 
@@ -25,4 +25,10 @@ it("preserves legacy manager invitations after account aliases are merged", () =
   const account = authenticate("krisna@pantara.id", "pantara2026")!;
   expect(account.email).toBe("manager@pantara.id");
   expect(participates(account, { id: "d", name: "Desain", guests: ["manajer@pantara.id"] }, MEMBERS)).toBe(true);
+});
+
+it("matches division members consistently across hub email aliases", () => {
+  const members = [{ ...MEMBERS[0], email: "krisna@pantara.id", division: "Teknis" }];
+  expect(isDivisionMember("manager@pantara.id", "Teknis", members)).toBe(true);
+  expect(isDivisionMember("manager@pantara.id", "Desain", members)).toBe(false);
 });

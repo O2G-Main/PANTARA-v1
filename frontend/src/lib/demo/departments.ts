@@ -26,8 +26,13 @@ export function hubEmail(email: string) {
   return email === "krisna@pantara.id" || email === "manajer@pantara.id" ? "manager@pantara.id" : email;
 }
 
+export function isDivisionMember(email: string, divisionName: string, members: Member[]) {
+  const normalized = hubEmail(email);
+  return members.some(member => hubEmail(member.email) === normalized && member.division?.trim() === divisionName);
+}
+
 export function participates(account: Account, hub: Department, members: Member[]) {
-  const member = members.find(person => person.id === account.memberId || person.email === account.email);
+  const member = members.find(person => person.id === account.memberId || hubEmail(person.email) === hubEmail(account.email));
   return member?.division?.trim() === hub.name || hub.guests.some(email => hubEmail(email) === hubEmail(account.email));
 }
 

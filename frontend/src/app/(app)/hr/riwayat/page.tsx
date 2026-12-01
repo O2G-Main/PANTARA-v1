@@ -11,10 +11,11 @@ import { Choice, FilterCombobox } from "@/components/hr/filter-combobox";
 import { PerformanceDetail } from "@/components/hr/performance-detail";
 import { ContractFollowUp, DevelopmentFollowUp } from "@/components/hr/review-follow-up";
 import { PageHeading, Person, SectionTitle } from "@/components/app/parts";
-import { DATA_MODE } from "@/lib/api";
+import { api, DATA_MODE } from "@/lib/api";
 import { date } from "@/lib/format";
 import { PERIOD } from "@/lib/demo/seed";
 import { useDemo } from "@/lib/demo/store";
+import { useSession } from "@/lib/session";
 import { emptyFollowUps, employmentKind, employmentLabels } from "@/lib/hr/follow-up";
 import { monthlyResults, monthName, statuses } from "@/lib/hr/overview";
 import { finishedForPeople } from "@/lib/hr/division-report";
@@ -25,6 +26,7 @@ const overview = { groupKey: "", teamKey: "", section: "", segment: "" };
 const clearFilters = { q: "", division: "", team: "", status: "", employment: "" };
 
 export default function HrHistory() {
+  const account = useSession();
   const { members, tasks, competencies, performanceReviews = [], period, hrDemoHistoryReady, hrFollowUps = emptyFollowUps, dispatch } = useDemo();
   const params = historyParams(useSearchParams());
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -38,7 +40,7 @@ export default function HrHistory() {
   const group = params.get("group") === "division" ? "division" : "individual";
   const groupKey = params.get("groupKey") ?? "";
   const contractView = params.get("contracts") === "1";
-  const editable = DATA_MODE === "mock";
+  const editable = DATA_MODE === "mock" || account?.role === "hr";
   const divisions = [...new Set(members.flatMap(member => member.division?.trim() || []))].sort();
   const teams = [...new Set(members.flatMap(member => (!division || member.division?.trim() === division) && member.team?.trim() || []))].sort();
   const results = monthlyResults(members, performanceReviews, month);
@@ -101,7 +103,7 @@ export default function HrHistory() {
           {filter.label} · {filter.value}<X size={13} />
         </button>)}
       </div>}
-      {editable && !hrDemoHistoryReady && <aside className={styles.demo}>
+      {DATA_MODE === "mock" && !hrDemoHistoryReady && <aside className={styles.demo}>
         <p>Tambahkan contoh riwayat Juli sampai September 2026 ke sesi ini.</p>
         <button className="button secondary" onClick={() => dispatch({ type: "completeHrDemoHistory" })}>Lengkapi data demo</button>
       </aside>}
@@ -114,13 +116,30 @@ export default function HrHistory() {
         member={selected.member} profile={hrFollowUps.contracts[selected.member.id]}
         draft={hrFollowUps.renewals[JSON.stringify([selected.member.id, month])]}
         tasks={completed.filter(task => task.assignments.some(a => a.memberId === selected.member.id))}
-        saveProfile={draft => dispatch({ type: "hrFollowUp", section: "contracts", key: selected.member.id, draft })}
-        saveDraft={draft => dispatch({ type: "hrFollowUp", section: "renewals", key: JSON.stringify([selected.member.id, month]), draft })}
+        saveProfile={async draft => {
+          if (DATA_MODE === "api") {
+            await api.hr.saveContractFollowUp(selected.member.id, draft);
+          }
+          dispatch({ type: "hrFollowUp", section: "contracts", key: selected.member.id, draft });
+        }}
+        saveDraft={async draft => {
+          const key = JSON.stringify([selected.member.id, month]);
+          if (DATA_MODE === "api") {
+            await api.hr.saveRenewalFollowUp(key, draft);
+          }
+          dispatch({ type: "hrFollowUp", section: "renewals", key, draft });
+        }}
       />}
       {editable && selected.member.employmentType !== "freelancer" && <DevelopmentFollowUp
         key={JSON.stringify(["individual", selected.member.id, month])} competencies={competencies}
         draft={hrFollowUps.development[JSON.stringify(["individual", selected.member.id, month])]}
-        save={draft => dispatch({ type: "hrFollowUp", section: "development", key: JSON.stringify(["individual", selected.member.id, month]), draft })}
+        save={async draft => {
+          const key = JSON.stringify(["individual", selected.member.id, month]);
+          if (DATA_MODE === "api") {
+            await api.hr.saveDevelopmentFollowUp(key, draft);
+          }
+          dispatch({ type: "hrFollowUp", section: "development", key, draft });
+        }}
       />}
     </> : <>
       {group === "individual" && <MonthlySummary rows={scoped} members={members} tasks={scopedTasks} status={status} segment={params.get("segment") ?? ""} href={href} />}
@@ -132,7 +151,12 @@ export default function HrHistory() {
           const draftKey = JSON.stringify([by, key, month]);
           return editable && <DevelopmentFollowUp key={draftKey} people={people} competencies={competencies}
             draft={hrFollowUps.development[draftKey]}
-            save={draft => dispatch({ type: "hrFollowUp", section: "development", key: draftKey, draft })} />;
+            save={async draft => {
+              if (DATA_MODE === "api") {
+                await api.hr.saveDevelopmentFollowUp(draftKey, draft);
+              }
+              dispatch({ type: "hrFollowUp", section: "development", key: draftKey, draft });
+            }} />;
         }}
       /> : <section className="card spaced">
         <SectionTitle title={contractView ? "Tinjauan kontrak" : "Ringkasan anggota"} subtitle={shown.length + " anggota · " + monthName(month)} />

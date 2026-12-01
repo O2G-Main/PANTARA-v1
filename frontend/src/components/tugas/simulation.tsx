@@ -174,7 +174,7 @@ export function Simulation({ params }: { params: Promise<{ id: string }> }) {
   const sim = remoteSim ?? simulate(task, current.assignments, members, tasks, settings.overloadAt, settings.reserveRatio);
   const people = current.assignments.map((a) => memberById(a.memberId)!).filter(Boolean);
   const firstRank = top.findIndex((c) => c.member.id === current.assignments[0].memberId);
-  const isOverride = current.key !== "bagi" && firstRank < 0;
+  const isOverride = firstRank < 0;
   const mainRow = sim.rows.find((r) => r.member.id === current.assignments[0].memberId);
   const crit = sim.conflicts.filter((c) => c.tone === "crit").length;
   const hoursPerWeek = organization?.hoursPerWeek ?? 32;
@@ -252,8 +252,18 @@ export function Simulation({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <div className="page-enter">
-      {DATA_MODE === "api" && candidateFallbackFor === candidateKey && <p className="decision-banner warn spaced" role="status">Kandidat dihitung di browser karena server tidak merespons.</p>}
-      {DATA_MODE === "api" && current && simulationFallbackFor === simulationKey && <p className="decision-banner warn spaced" role="status">Simulasi dihitung di browser karena server tidak merespons.</p>}
+      {DATA_MODE === "api" && candidateFallbackFor === candidateKey && (
+        <div className="decision-banner warn spaced" role="status">
+          <Icon icon={CircleAlert} />
+          <span><strong>Mode fallback lokal</strong><span>Kandidat dihitung di browser karena server tidak merespons.</span></span>
+        </div>
+      )}
+      {DATA_MODE === "api" && current && simulationFallbackFor === simulationKey && (
+        <div className="decision-banner warn spaced" role="status">
+          <Icon icon={CircleAlert} />
+          <span><strong>Mode fallback lokal</strong><span>Simulasi dihitung di browser karena server tidak merespons.</span></span>
+        </div>
+      )}
       <PageHeading
         title="Cek dampak penugasan"
         subtitle={`${task.title} · ${hours(effort)} · tenggat ${shortDate(task.dueDate)}`}
@@ -298,7 +308,7 @@ export function Simulation({ params }: { params: Promise<{ id: string }> }) {
           </Badge>
         </div>
         <h2>{names2} menerima tambahan {hours(effort)}</h2>
-        {mainRow && <p>{mainRow.after <= mainRow.available ? `Setelah penugasan, sisa waktunya ${hours(mainRow.available - mainRow.after)} dari ${hours(mainRow.available)} yang tersedia.` : `Beban melebihi waktu tersedia sebanyak ${hours(mainRow.after - mainRow.available)}. Pertimbangkan penerima lain atau pembagian tugas.`}</p>}
+        {mainRow && <p>{mainRow.after <= mainRow.available ? `Setelah penugasan, sisa waktunya ${hours(mainRow.available - mainRow.after)} dari ${hours(mainRow.available)} yang tersedia.` : `Beban melebihi waktu tersedia sebanyak ${hours(mainRow.after - mainRow.available)}. Pertimbangkan penerima lain atau penjadwalan ulang.`}</p>}
         <div className="comparison-grid decision-comparison">
           {mainRow && (
             <Metric

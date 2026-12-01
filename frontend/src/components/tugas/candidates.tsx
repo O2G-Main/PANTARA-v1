@@ -208,7 +208,12 @@ export function Candidates({ params }: { params: Promise<{ id: string }> }) {
           </div></details>
         </>}
       />
-      {DATA_MODE === "api" && localFallbackFor === candidateKey && <p className="decision-banner warn spaced" role="status">Hasil kandidat dihitung di browser karena server tidak merespons.</p>}
+      {DATA_MODE === "api" && localFallbackFor === candidateKey && (
+        <div className="decision-banner warn spaced" role="status">
+          <Icon icon={CircleAlert} />
+          <span><strong>Mode fallback lokal</strong><span>Hasil kandidat dihitung di browser karena server tidak merespons.</span></span>
+        </div>
+      )}
       <FlowSteps current={2} />
       <details className="disclosure card spaced"><summary>Prioritas penugasan dan rincian perhitungan</summary>
       <p className="small muted spaced">Prioritas {PRESETS[preset].label} sudah diterapkan. Ubah hanya bila ada pertimbangan lain.</p>
@@ -248,7 +253,10 @@ export function Candidates({ params }: { params: Promise<{ id: string }> }) {
                   {best.member.role} · beban {number(best.allocated)} → {number(best.allocated + effort)} dari {number(best.available)} jam
                 </p>
               </div>
-              <div><strong className="metric-value">{hours(Math.abs(best.available - best.allocated - effort))}</strong><p>{best.available - best.allocated - effort >= 0 ? "Sisa waktu setelah penugasan" : "Melebihi jam tersedia"}</p></div>
+              <div>
+                <strong className="highlight-score">{score(best.score)}</strong>
+                <p>{hours(Math.abs(best.available - best.allocated - effort))} {best.available - best.allocated - effort >= 0 ? "tersisa setelah penugasan" : "melebihi jam tersedia"}</p>
+              </div>
             </div>
             {top[1]?.tiedWithPrev && (
               <p>
@@ -263,7 +271,12 @@ export function Candidates({ params }: { params: Promise<{ id: string }> }) {
                 </li>
               ))}
             </ul>
-
+            <div>
+              <Link className="button inverse" href={simHref(best.member.id)}>
+                <span>Cek dampak ke {best.member.name.split(" ")[0]}</span>
+                <span className="button-circle"><Icon icon={ArrowUpRight} size={15} /></span>
+              </Link>
+            </div>
           </section>
           <SectionTitle
             title={top.length === 1 ? "Satu kandidat lolos syarat" : `${top.length} kandidat teratas`}
@@ -278,24 +291,15 @@ export function Candidates({ params }: { params: Promise<{ id: string }> }) {
                     <span className="rank">{i + 1}</span>
                     <Person member={c.member} />
                   </span>
-                  {i === 0 && <Badge tone="ok">Disarankan</Badge>}
+                  <strong className="score-value" aria-label={`Skor kecocokan ${score(c.score)}`}>{score(c.score)}</strong>
                 </div>
-                {c.tiedWithPrev && <Badge>Praktis setara dengan #{i}</Badge>}
-                <details className="disclosure spaced"><summary>Rincian kecocokan</summary><p className="small muted spaced">Skor kecocokan tugas {score(c.score)} dari 1,00.</p><ul className="reason-list">{c.reasons.map(reason => <li key={reason}>{reason}</li>)}</ul><div className="factor-bars">
-                  {FACTORS.map((f) => (
-                    <div key={f.key} className={`factor-bar ${f.minus ? "minus" : ""}`}>
-                      <span>{f.label}</span>
-                      <div>
-                        <span style={{ width: `${c.factors[f.key] * 100}%` }} />
-                      </div>
-                      <strong>
-                        {f.minus ? "-" : ""}
-                        {score(c.factors[f.key])}
-                      </strong>
-                    </div>
-                  ))}
-                </div>
-                </details><CapacityBar allocated={c.allocated} available={c.available} added={effort} />
+                {(i === 0 || c.tiedWithPrev) && (
+                  <div className="chips">
+                    {i === 0 && <Badge tone="ok">Disarankan</Badge>}
+                    {c.tiedWithPrev && <Badge>Praktis setara dengan #{i}</Badge>}
+                  </div>
+                )}
+                <CapacityBar allocated={c.allocated} available={c.available} added={effort} />
                 <ul className="reason-list">
                   {c.reasons.slice(0, 2).map((r) => (
                     <li key={r} className="ok-text">
@@ -310,53 +314,70 @@ export function Candidates({ params }: { params: Promise<{ id: string }> }) {
                     </li>
                   ))}
                 </ul>
-                <button type="button" className="button secondary" aria-label={`Lihat konteks ${c.member.name}`} onClick={() => setContextMember(c.member)}><Icon icon={Network} size={16} />Lihat konteks</button>
-                <Link className="button secondary" href={simHref(c.member.id)}>
-                  <Icon icon={GitCompareArrows} size={16} />
-                  Cek dampak ke {c.member.name.split(" ")[0]}
-                </Link>
+                <details className="disclosure">
+                  <summary>Rincian faktor kecocokan</summary>
+                  <div className="factor-bars spaced">
+                    {FACTORS.map((f) => (
+                      <div key={f.key} className={`factor-bar ${f.minus ? "minus" : ""}`}>
+                        <span>{f.label}</span>
+                        <div>
+                          <span style={{ width: `${c.factors[f.key] * 100}%` }} />
+                        </div>
+                        <strong>
+                          {f.minus ? "-" : ""}
+                          {score(c.factors[f.key])}
+                        </strong>
+                      </div>
+                    ))}
+                  </div>
+                </details>
+                <div className="candidate-actions">
+                  <button type="button" className="button secondary" aria-label={`Lihat konteks ${c.member.name}`} onClick={() => setContextMember(c.member)}><Icon icon={Network} size={16} />Lihat konteks</button>
+                  <Link className="button secondary" href={simHref(c.member.id)}>
+                    <Icon icon={GitCompareArrows} size={16} />
+                    Cek dampak ke {c.member.name.split(" ")[0]}
+                  </Link>
+                </div>
               </section>
             ))}
           </div>
         </>
       )}
 
-      <section className="card">
-        <details className="disclosure" open={!best}>
-          <summary>Tidak lolos syarat wajib ({filtered.length})</summary>
-          <Paged items={filtered} unit="anggota">
-            {(paged) => (
-              <div className="table-scroll stack-table">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Anggota</th>
-                      <th>Syarat yang tidak terpenuhi</th>
+      <details className="card disclosure spaced" open={!best}>
+        <summary>Tidak lolos syarat wajib ({filtered.length})</summary>
+        <Paged items={filtered} unit="anggota">
+          {(paged) => (
+            <div className="table-scroll stack-table">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Anggota</th>
+                    <th>Syarat yang tidak terpenuhi</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {paged.map((f) => (
+                    <tr key={f.member.id}>
+                      <td>
+                        <Person member={f.member} />
+                      </td>
+                      <td data-label="Alasan">{f.failures.join(" · ")}</td>
                     </tr>
-                  </thead>
-                  <tbody>
-                    {paged.map((f) => (
-                      <tr key={f.member.id}>
-                        <td>
-                          <Person member={f.member} />
-                        </td>
-                        <td data-label="Alasan">{f.failures.join(" · ")}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </Paged>
-          <p className="small muted spaced">
-            Syarat wajib: ketersediaan terisi, sisa kapasitas ≥ separuh estimasi, level kompetensi ≥ level dibutuhkan − {settings.levelTolerance}, tidak melewati batas kerja mingguan, tidak cuti sebelum tenggat. Atur di{" "}
-            <Link className="inline-link" href="/pengaturan/rekomendasi">
-              Aturan rekomendasi
-            </Link>
-            .
-          </p>
-        </details>
-      </section>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Paged>
+        <p className="small muted spaced">
+          Syarat wajib: ketersediaan terisi, sisa kapasitas ≥ separuh estimasi, level kompetensi ≥ level dibutuhkan − {settings.levelTolerance}, tidak melewati batas kerja mingguan, tidak cuti sebelum tenggat. Atur di{" "}
+          <Link className="inline-link" href="/pengaturan/rekomendasi">
+            Aturan rekomendasi
+          </Link>
+          .
+        </p>
+      </details>
 
       {contextMember && <CandidateContext key={contextMember.id} member={contextMember} current={task} onClose={() => setContextMember(null)} />}
       {other && (

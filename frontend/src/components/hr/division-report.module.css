@@ -1,6 +1,6 @@
 .report, .surface {
-  --report-complete: var(--color-primary);
-  --report-ontime: var(--color-primary);
+  --report-complete: var(--color-status-ok);
+  --report-ontime: var(--color-status-ok);
   --report-incomplete: var(--color-status-warn);
   --report-late: var(--color-status-warn);
   --report-pending: var(--color-on-surface-muted);
@@ -29,11 +29,11 @@
 .barTitle:hover strong, .barTitle:focus-visible strong { color: var(--color-primary); text-decoration: underline; text-underline-offset: 3px; }
 .barTitle span { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; color: var(--color-on-surface-muted); font-variant-numeric: tabular-nums; font-size: 12px; }
 .track { width: 100%; display: flex; align-items: stretch; min-height: 24px; background: var(--color-surface-muted); border-radius: 6px; }
-.barSegment { position: relative; display: grid; place-items: center; background: var(--data-color); color: var(--color-on-primary); font-size: 12px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+.barSegment { position: relative; display: grid; place-items: center; min-width: 1.75ch; padding-inline: 4px; background: var(--data-color); color: var(--color-on-primary); font-size: 12px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
 .barSegment:first-child { border-radius: 6px 0 0 6px; }
 .barSegment:last-child { border-radius: 0 6px 6px 0; }
 .barSegment:only-child { border-radius: 6px; }
-.barSegment + .barSegment { box-shadow: inset 1px 0 rgba(255,255,255,.7); }
+.barSegment + .barSegment { box-shadow: inset 1px 0 color-mix(in oklab, var(--color-surface) 70%, transparent); }
 .barSegment:hover, .barSegment:focus-visible { z-index: 1; outline: 2px solid var(--color-surface-inverse); outline-offset: 2px; }
 .barSegment span { max-width: 100%; overflow: hidden; }
 .detailHeader { position: relative; z-index: 2; }

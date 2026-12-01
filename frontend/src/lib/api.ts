@@ -24,6 +24,10 @@ import type { Graph } from "@/lib/engine/graph";
 import type { AtRiskSkill } from "@/lib/engine/skills";
 import type { Candidate, EngineSettings, FilteredOut } from "@/lib/engine/score";
 import type { Tone } from "@/lib/engine/whatif";
+import type { Department } from "@/lib/demo/departments";
+import type { Announcement } from "@/lib/demo/hub";
+import type { WorkStage } from "@/lib/demo/workflow";
+import type { ContractDraft, ContractProfile, DevelopmentDraft, HrFollowUps } from "@/lib/hr/follow-up";
 
 export const DATA_MODE: "api" | "mock" = process.env.NEXT_PUBLIC_DATA_MODE === "mock" ? "mock" : "api";
 
@@ -71,6 +75,13 @@ export interface Organization {
   onboardingDone: boolean;
 }
 
+export interface HubDirectoryEntry {
+  email: string;
+  name: string;
+  role: string;
+  memberId?: string;
+}
+
 export interface BootstrapPayload {
   organization: Organization;
   period: WorkPeriod;
@@ -80,10 +91,14 @@ export interface BootstrapPayload {
   competencies: Competency[];
   members: Member[];
   divisions?: string[];
+  departments?: Department[];
+  announcements?: Announcement[];
+  hubDirectory?: HubDirectoryEntry[];
   projects: Project[];
   tasks: Task[];
   decisions: Decision[];
   hrRequests?: HrRequest[];
+  hrFollowUps?: HrFollowUps;
   performanceConfig?: PerformanceConfig;
   performanceReviews?: PerformanceReview[];
   today: string;
@@ -402,6 +417,7 @@ export const api = {
     get: (id: string) => request<{ task: Task; decisions: Decision[] }>(`/tasks/${encodeURIComponent(id)}`),
     create: (body: {
       projectId: string;
+      departmentId?: string;
       title: string;
       description: string;
       dueDate: string;
@@ -413,6 +429,7 @@ export const api = {
       id: string,
       body: Partial<{
         projectId: string;
+        departmentId: string;
         title: string;
         description: string;
         dueDate: string;
@@ -421,6 +438,13 @@ export const api = {
         status: TaskStatus;
       }>,
     ) => request<{ task: Task }>(`/tasks/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify(body) }),
+    workflow: (id: string, body: { stage: WorkStage; reason?: string; actualHours?: number }) =>
+      request<{ task: Task }>(`/tasks/${encodeURIComponent(id)}/workflow`, { method: "PATCH", body: JSON.stringify(body) }),
+    addComment: (id: string, body: { text: string; mentions: string[] }) =>
+      request<{ task: Task; comment: NonNullable<Task["comments"]>[number] }>(`/tasks/${encodeURIComponent(id)}/comments`, {
+        method: "POST",
+        body: JSON.stringify(body),
+      }),
     importCsv: (body: { csv: string; dryRun: boolean }) =>
       request<{ rows: { line: number; task?: Task; error?: string }[] }>("/tasks/import", {
         method: "POST",
@@ -538,6 +562,36 @@ export const api = {
         method: "POST",
         body: JSON.stringify(body),
       }),
+    getFollowUps: () => request<{ followUps: HrFollowUps }>("/hr/follow-ups"),
+    saveContractFollowUp: (memberId: string, body: ContractProfile) =>
+      request<{ followUps: HrFollowUps }>(`/hr/follow-ups/contracts/${encodeURIComponent(memberId)}`, {
+        method: "PUT",
+        body: JSON.stringify(body),
+      }),
+    saveRenewalFollowUp: (key: string, body: ContractDraft) =>
+      request<{ followUps: HrFollowUps }>("/hr/follow-ups/renewals", {
+        method: "PUT",
+        body: JSON.stringify({ key, ...body }),
+      }),
+    saveDevelopmentFollowUp: (key: string, body: DevelopmentDraft) =>
+      request<{ followUps: HrFollowUps }>("/hr/follow-ups/development", {
+        method: "PUT",
+        body: JSON.stringify({ key, ...body }),
+      }),
+  },
+  hub: {
+    overview: () => request<{ departments: Department[]; announcements: Announcement[]; directory: HubDirectoryEntry[] }>("/hub"),
+    createAnnouncement: (body: { id?: string; title: string; body: string }) =>
+      request<{ announcement: Announcement }>("/hub/announcements", { method: "POST", body: JSON.stringify(body) }),
+    updateAnnouncement: (id: string, body: { title: string; body: string }) =>
+      request<{ announcement: Announcement }>(`/hub/announcements/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify(body) }),
+    deleteAnnouncement: (id: string) =>
+      request<{ ok: boolean }>(`/hub/announcements/${encodeURIComponent(id)}`, { method: "DELETE" }),
+    setGuest: (id: string, email: string, add: boolean) =>
+      request<{ department: Department }>(`/hub/departments/${encodeURIComponent(id)}/guests`, {
+        method: "PUT",
+        body: JSON.stringify({ email, add }),
+      }),
   },
   analytics: {
     decisions: () => request<{ decisions: Decision[] }>("/decisions"),
@@ -548,8 +602,10 @@ export const api = {
       request<CapacityPayload>(`/capacity${periodId ? `?periodId=${encodeURIComponent(periodId)}` : ""}`),
     skillMap: () => request<{ competencies: Competency[]; members: Member[]; atRisk: AtRiskSkill[] }>("/skill-map"),
     relationGraph: () => request<Graph>("/relation-graph"),
-    notifications: () => request<{ notifications: ServerNotice[] }>("/notifications"),
+    notifications: (periodId?: string) =>
+      request<{ notifications: ServerNotice[] }>(`/notifications${periodId ? `?periodId=${encodeURIComponent(periodId)}` : ""}`),
     markNotificationRead: (id: string) => request<{ ok: boolean }>(`/notifications/${encodeURIComponent(id)}/read`, { method: "POST" }),
-    markAllNotificationsRead: () => request<{ ok: boolean }>("/notifications/read-all", { method: "POST" }),
+    markAllNotificationsRead: (periodId?: string) =>
+      request<{ ok: boolean }>(`/notifications/read-all${periodId ? `?periodId=${encodeURIComponent(periodId)}` : ""}`, { method: "POST" }),
   },
 };

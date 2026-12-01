@@ -140,8 +140,8 @@ export function AddDivisionMembers({ division, onClose }: { division: string; on
   }
 
   return <Modal title={`Tambah anggota · ${division}`} onClose={onClose}>
-    {step === "choose" && <div className="form-grid">
-      <button type="button" className="button" onClick={() => setStep("existing")}>Pilih anggota yang sudah ada</button>
+    {step === "choose" && <div className="stack">
+      <button type="button" className="button secondary" onClick={() => setStep("existing")}>Pilih anggota yang sudah ada</button>
       <button type="button" className="button primary" onClick={() => setStep("new")}>Buat anggota baru</button>
     </div>}
     {step === "existing" && <div>
@@ -158,13 +158,13 @@ export function AddDivisionMembers({ division, onClose }: { division: string; on
       <p className="muted">{chosen.length} anggota dipilih</p>
       <label className="field spaced"><span className="field-label">Tim (opsional)</span><input className="input" value={team} onChange={(event) => setTeam(event.target.value)} placeholder="Kosongkan untuk mempertahankan tim saat ini" /></label>
       {error && <p role="alert" className="field-error">{error}</p>}
-      <div className="toolbar spaced"><button className="button" onClick={() => { setError(""); setStep("choose"); }}>Kembali</button><button className="button primary" disabled={busy} onClick={() => { if (!chosen.length) setError("Pilih setidaknya satu anggota."); else if (transfers.length) { setError(""); setStep("confirm"); } else void placeMembers(); }}>Tambahkan</button></div>
+      <div className="dialog-actions"><button type="button" className="button secondary" onClick={() => { setError(""); setStep("choose"); }}>Kembali</button><button type="button" className="button primary" disabled={busy} onClick={() => { if (!chosen.length) setError("Pilih setidaknya satu anggota."); else if (transfers.length) { setError(""); setStep("confirm"); } else void placeMembers(); }}>Tambahkan</button></div>
     </div>}
     {step === "confirm" && <div>
       <p>Anggota berikut akan dipindahkan ke {division}:</p>
       <ul className="spaced">{transfers.map((member) => <li key={member.id}>{member.name} · {member.division}</li>)}</ul>
       {error && <p role="alert" className="field-error">{error}</p>}
-      <div className="toolbar spaced"><button className="button" onClick={() => setStep("existing")}>Kembali</button><button className="button primary" disabled={busy} onClick={() => void placeMembers()}>{busy ? "Menyimpan..." : "Konfirmasi perpindahan"}</button></div>
+      <div className="dialog-actions"><button type="button" className="button secondary" onClick={() => setStep("existing")}>Kembali</button><button type="button" className="button primary" disabled={busy} onClick={() => void placeMembers()}>{busy ? "Menyimpan..." : "Konfirmasi perpindahan"}</button></div>
     </div>}
     {step === "new" && <form onSubmit={(e) => void createMember(e)} className="form-grid">
       <div className="field full">
@@ -183,7 +183,7 @@ export function AddDivisionMembers({ division, onClose }: { division: string; on
       <Choice label="Jenis hubungan kerja" choices={employmentChoices} value={profile.employmentType} onChange={value => setProfile({ ...profile, employmentType: value as "karyawan" | "freelancer" })} />
       <label className="field"><span className="field-label">Jam kerja per minggu</span><input className="input" type="number" min="0" max="168" required value={profile.weeklyLimit} onChange={(event) => setProfile({ ...profile, weeklyLimit: Number(event.target.value) })} /></label>
       {error && <p className="full field-error" role="alert">{error}</p>}
-      <div className="toolbar full"><button className="button" type="button" onClick={() => { setError(""); setStep("choose"); }}>Kembali</button><button className="button primary" type="submit" disabled={reading || busy}>{busy ? "Menyimpan..." : "Simpan anggota"}</button></div>
+      <div className="dialog-actions full"><button className="button secondary" type="button" onClick={() => { setError(""); setStep("choose"); }}>Kembali</button><button className="button primary" type="submit" disabled={reading || busy}>{busy ? "Menyimpan..." : "Simpan anggota"}</button></div>
     </form>}
   </Modal>;
 }

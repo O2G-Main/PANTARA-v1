@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AlertCircle, ArrowRight, Eye, EyeOff, LoaderCircle } from "lucide-react";
@@ -101,7 +102,12 @@ export function LoginForm() {
       {errors.form && (
         <p id="login-form-err" className="login-alert" role="alert">
           <Icon icon={AlertCircle} size={16} />
-          {errors.form}
+          <span>
+            {errors.form}
+            {(locked || errors.form.toLowerCase().includes("lupa sandi")) && (
+              <>{" "}<Link className="inline-link" href="/lupa-sandi">Lupa sandi?</Link></>
+            )}
+          </span>
         </p>
       )}
       <label className="field">

@@ -67,8 +67,10 @@ export function TaskForm({ initialProjectId }: { initialProjectId?: string }) {
     if (DATA_MODE === "api") {
       setBusy(true);
       try {
+        const selectedDept = departments.find((h) => h.id === (department ?? params.get("dept")))?.id;
         const res = await api.tasks.create({
           projectId,
+          departmentId: selectedDept,
           title: form.title.trim(),
           description: form.description.trim(),
           dueDate,
@@ -125,14 +127,14 @@ export function TaskForm({ initialProjectId }: { initialProjectId?: string }) {
           void submit(false);
         }}
       >
-        {DATA_MODE === "mock" && <label className="field"><span className="field-label" id="task-department-label">Departemen pemilik</span><select className="select" aria-labelledby="task-department-label" value={department ?? params.get("dept") ?? ""} onChange={event => setDepartment(event.target.value)}><option value="">Belum ditempatkan</option>{departments.map(h => <option key={h.id} value={h.id}>{h.name}</option>)}</select></label>}
+        <label className="field"><span className="field-label" id="task-department-label">Departemen pemilik</span><select className="select" aria-labelledby="task-department-label" value={department ?? params.get("dept") ?? ""} onChange={event => setDepartment(event.target.value)}><option value="">Belum ditempatkan</option>{departments.map(h => <option key={h.id} value={h.id}>{h.name}</option>)}</select></label>
         {errors.form && (
           <p className="login-alert spaced" role="alert">
             <Icon icon={CircleAlert} size={16} />
             {errors.form}
           </p>
         )}
-        <div className={DATA_MODE === "mock" ? "form-grid spaced" : "form-grid"}>
+        <div className="form-grid spaced">
           <label className="field full">
             <span className="field-label" id="task-title-label">Judul tugas</span>
             <input
