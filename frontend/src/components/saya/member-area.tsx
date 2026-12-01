@@ -179,7 +179,7 @@ export function MyHome() {
             ) : (
               <p className="small muted">Belum ada tugas berjalan.</p>
             )}
-            {running.length > 0 && me.employmentType !== "freelancer" && <p className="small muted spaced">Pengajuan tambahan jam tersedia pada hari kerja pukul 15.00–17.00 WIB, di luar tanggal cuti.</p>}
+            {running.length > 0 && me.employmentType !== "freelancer" && <p className="small muted spaced">Pengajuan tambahan jam tersedia pada hari kerja pukul 15.00 sampai 17.00 WIB, di luar tanggal cuti.</p>}
           </section>
           <section className="card">
             <SectionTitle title="Riwayat kerja saya" subtitle="Tugas yang sudah kamu selesaikan." />
@@ -661,7 +661,7 @@ export function IncomingAssignment({ params }: { params: Promise<{ id: string }>
         </section>
       </div>
       {task.status === "menunggu" && mine && !canReject && (
-        <p className="small muted spaced">Bila jam kerja ternyata kurang, minta tambahan waktu dari Kerja saya pada hari kerja pukul 15.00–17.00 WIB, di luar tanggal cuti.</p>
+        <p className="small muted spaced">Bila jam kerja ternyata kurang, minta tambahan waktu dari Kerja saya pada hari kerja pukul 15.00 sampai 17.00 WIB, di luar tanggal cuti.</p>
       )}
       {rejecting && canReject && (
         <Modal title={isFreelancer ? "Tolak tawaran" : "Tolak penugasan"} onClose={() => setRejecting(false)}>

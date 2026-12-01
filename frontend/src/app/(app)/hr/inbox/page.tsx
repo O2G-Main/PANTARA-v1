@@ -91,6 +91,6 @@ export default function HrInbox() {
           <button type="button" className="button primary" disabled={busyLeaveId === r.id} onClick={() => void decideHrLeave(m, r.id, true)}>Setujui</button>
         </span></div>)}
     </section>}
-    {waitingManager.length > 0 && <section className="card spaced"><SectionTitle title="Menunggu manajer" subtitle="HR sudah menyetujui pengajuan ini." />{waitingManager.map(({ member, request }) => <p key={request.id}>{member.name} · {shortDate(request.start)} – {shortDate(request.end)} · Menunggu manajer</p>)}</section>}
+    {waitingManager.length > 0 && <section className="card spaced"><SectionTitle title="Menunggu manajer" subtitle="HR sudah menyetujui pengajuan ini." />{waitingManager.map(({ member, request }) => <p key={request.id}>{member.name} · {shortDate(request.start)} sampai {shortDate(request.end)} · Menunggu manajer</p>)}</section>}
   </div>;
 }

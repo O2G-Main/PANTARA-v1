@@ -34,6 +34,8 @@ export function Simulation({ params }: { params: Promise<{ id: string }> }) {
   const [active, setActive] = useState<string | null>(null);
   const [remoteCands, setRemoteCands] = useState<CandidatesPayload | null>(null);
   const [remoteSim, setRemoteSim] = useState<SimulationPayload | null>(null);
+  const [candidateFallbackFor, setCandidateFallbackFor] = useState("");
+  const [simulationFallbackFor, setSimulationFallbackFor] = useState("");
   const [dialog, setDialog] = useState(false);
   const [reason, setReason] = useState("");
   const [note, setNote] = useState("");
@@ -41,21 +43,29 @@ export function Simulation({ params }: { params: Promise<{ id: string }> }) {
   const [busy, setBusy] = useState(false);
   const [showAllMembers, setShowAllMembers] = useState(false);
 
+  const candidateKey = `${id}:${preset}`;
+
   useEffect(() => {
     if (DATA_MODE !== "api" || !task?.dna?.confirmed) return;
     let mounted = true;
     api.tasks
       .candidates(id, preset)
       .then((res) => {
-        if (mounted) setRemoteCands(res);
+        if (mounted) {
+          setRemoteCands(res);
+          setCandidateFallbackFor("");
+        }
       })
       .catch(() => {
-        if (mounted) setRemoteCands(null);
+        if (mounted) {
+          setRemoteCands(null);
+          setCandidateFallbackFor(candidateKey);
+        }
       });
     return () => {
       mounted = false;
     };
-  }, [id, preset, task?.dna?.confirmed]);
+  }, [candidateKey, id, preset, task?.dna?.confirmed]);
 
   const localRanked = task?.dna?.confirmed
     ? rankCandidates(task, members, tasks, { ...settings, preset }, names, today)
@@ -80,6 +90,7 @@ export function Simulation({ params }: { params: Promise<{ id: string }> }) {
 
   const taskStatus = task?.status;
   const scenarioKey = current?.assignments.map((a) => `${a.memberId}:${a.hours}`).join(",") ?? "";
+  const simulationKey = `${id}:${scenarioKey}`;
   useEffect(() => {
     if (DATA_MODE !== "api" || taskStatus !== "belum" || !scenarioKey) return;
     const assignments = scenarioKey.split(",").map((entry) => {
@@ -90,15 +101,21 @@ export function Simulation({ params }: { params: Promise<{ id: string }> }) {
     api.tasks
       .simulate(id, assignments)
       .then((res) => {
-        if (mounted) setRemoteSim(res.simulation);
+        if (mounted) {
+          setRemoteSim(res.simulation);
+          setSimulationFallbackFor("");
+        }
       })
       .catch(() => {
-        if (mounted) setRemoteSim(null);
+        if (mounted) {
+          setRemoteSim(null);
+          setSimulationFallbackFor(simulationKey);
+        }
       });
     return () => {
       mounted = false;
     };
-  }, [id, scenarioKey, taskStatus]);
+  }, [id, scenarioKey, simulationKey, taskStatus]);
 
   if (loading && !task) {
     return (
@@ -235,6 +252,8 @@ export function Simulation({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <div className="page-enter">
+      {DATA_MODE === "api" && candidateFallbackFor === candidateKey && <p className="decision-banner warn spaced" role="status">Kandidat dihitung di browser karena server tidak merespons.</p>}
+      {DATA_MODE === "api" && current && simulationFallbackFor === simulationKey && <p className="decision-banner warn spaced" role="status">Simulasi dihitung di browser karena server tidak merespons.</p>}
       <PageHeading
         title="Cek dampak penugasan"
         subtitle={`${task.title} · ${hours(effort)} · tenggat ${shortDate(task.dueDate)}`}

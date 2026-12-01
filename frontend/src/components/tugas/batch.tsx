@@ -15,9 +15,10 @@ import { allocatedHours } from "@/lib/engine/score";
 import { hours, score, shortDate } from "@/lib/format";
 
 export function BatchAllocation() {
-  const { tasks, members, settings, names, memberById, decisions, dispatch, reload } = useDemo();
+  const { tasks, members, settings, names, today, memberById, decisions, dispatch, reload } = useDemo();
   const router = useRouter();
   const [remotePairs, setRemotePairs] = useState<BatchPair[] | null>(null);
+  const [localFallbackFor, setLocalFallbackFor] = useState("");
   const [picked, setPicked] = useState<string[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -30,10 +31,14 @@ export function BatchAllocation() {
       .then((res) => {
         if (!active) return;
         setRemotePairs(res.pairs ?? []);
+        setLocalFallbackFor("");
         setPicked((res.pairs ?? []).filter((p) => p.memberId).map((p) => p.task.id));
       })
       .catch(() => {
-        if (active) setRemotePairs(null);
+        if (active) {
+          setRemotePairs(null);
+          setLocalFallbackFor(`${settings.preset}:${tasks.length}`);
+        }
       });
     return () => {
       active = false;
@@ -42,7 +47,7 @@ export function BatchAllocation() {
 
   const open = tasks.filter((t) => t.status === "belum" && t.dna?.confirmed);
   const unconfirmed = tasks.filter((t) => t.status === "belum" && !t.dna?.confirmed);
-  const pairs = remotePairs ?? allocateBatch(open, members, tasks, settings, names);
+  const pairs = remotePairs ?? allocateBatch(open, members, tasks, settings, names, today);
   const selectedIds = picked ?? pairs.filter((p) => p.memberId).map((p) => p.task.id);
 
   const added: Record<string, number> = {};
@@ -111,6 +116,7 @@ export function BatchAllocation() {
           </button>
         }
       />
+      {DATA_MODE === "api" && localFallbackFor === `${settings.preset}:${tasks.length}` && <p className="decision-banner warn spaced" role="status">Pratinjau dihitung di browser karena server tidak merespons. Alokasi lokal memakai urutan prioritas dan tenggat, bukan optimasi server.</p>}
       {error && (
         <p className="login-alert spaced" role="alert">
           <Icon icon={CircleAlert} size={16} />

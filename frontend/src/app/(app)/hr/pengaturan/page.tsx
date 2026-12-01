@@ -23,7 +23,7 @@ export default function HrSettings() {
     event.preventDefault();
     if (busySettings) return;
     if (!Number.isFinite(weekly) || !Number.isFinite(buffer) || weekly < 0 || weekly > 168 || buffer < 0 || buffer > weekly) {
-      setMessage("Pastikan jam kerja antara 0–168 dan cadangan tidak melebihi jam kerja.");
+      setMessage("Pastikan jam kerja antara 0 sampai 168 dan cadangan tidak melebihi jam kerja.");
       return;
     }
     if (DATA_MODE === "api") {
@@ -51,7 +51,7 @@ export default function HrSettings() {
     if (busyPerf) return;
     const active = config.criteria.filter((criterion) => criterion.active);
     if (!active.length || active.some((criterion) => !criterion.name.trim() || criterion.weight < 0) || !active.some((criterion) => criterion.weight > 0) || config.automaticWeight < 0 || config.automaticWeight > 100) {
-      setPerformanceMessage("Isi nama dan bobot kriteria aktif, serta porsi otomatis 0–100.");
+      setPerformanceMessage("Isi nama dan bobot kriteria aktif, serta porsi otomatis 0 sampai 100.");
       return;
     }
     if (DATA_MODE === "api") {

@@ -155,7 +155,7 @@ function GraphCanvas({ graph, hidden, picked, onPick }: { graph: Graph; hidden: 
   </svg></div>;
 }
 
-/** P41: graf relasi gaya Obsidian — node karyawan, kompetensi, tugas, proyek yang saling terhubung. */
+/** P41: graf relasi gaya Obsidian: node karyawan, kompetensi, tugas, proyek yang saling terhubung. */
 export function RelationGraph() {
   const graph = useRelationGraph();
   const [hidden, setHidden] = useState<Set<NodeKind>>(new Set());

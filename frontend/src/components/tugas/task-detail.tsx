@@ -549,7 +549,7 @@ export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
                 aria-describedby={actualError ? "actual-error" : undefined}
               />
             </label>
-            <label className="field spaced"><span className="field-label">Kualitas hasil (0–100, opsional)</span><input className="input" type="number" min="0" max="100" value={quality} onChange={(event) => setQuality(event.target.value)} /></label>
+            <label className="field spaced"><span className="field-label">Kualitas hasil (0 sampai 100, opsional)</span><input className="input" type="number" min="0" max="100" value={quality} onChange={(event) => setQuality(event.target.value)} /></label>
             {actualError && (
               <p id="actual-error" className="field-error spaced" role="alert">
                 {actualError}

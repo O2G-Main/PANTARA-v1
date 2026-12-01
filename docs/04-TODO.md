@@ -8,6 +8,19 @@
 
 ## Task
 
+### Tindak lanjut mapping FE, 1 Desember 2026
+
+Scope disetujui: poin 1-4 `MAPPING-FRONTEND.md`, branch `hadooyy`. Backend tidak disentuh. Status: implementasi tersedia, verifikasi belum lengkap.
+
+- [x] Pemberitahuan fallback lokal setelah request kandidat, simulasi, atau batch gagal. Memakai `decision-banner warn` dan `role="status"`.
+- [x] Batch meneruskan `today` store ke ranking; test regresi tanggal seed dan tanggal sesudah tenggat lulus.
+- [x] Rapikan tanda baca source frontend, nilai kosong grafik tetap `-`, bukan angka nol.
+- [x] Hapus deklarasi global `any` dan pengecualian ESLint pada `src/types/next.d.ts`; `npm run typecheck` memakai `next typegen && tsc --noEmit`.
+- [ ] Verifikasi browser alur inti, fallback API gagal/pulih, keyboard, kontras dan viewport 375/768/1440. Tool browser tidak tersedia; runner Playwright/Puppeteer tidak ditemukan pada dependency proyek. Tidak menambah dependency tanpa izin.
+- [ ] Pemeriksaan dead code: `npm run knip` gagal dengan `RangeError: Array buffer allocation failed` pada `oxc-parser`, Node 24.19.0. Belum ada hasil analisis.
+- Poin 5 (keputusan produk penilaian individu) dan 6 (persistence fitur mock-only) tetap ditahan.
+- Bukti CLI sesi ini: 169 test pada 28 file lulus; lint, typecheck, build lulus. Bukti browser historis di bawah bukan hasil verifikasi perubahan ini.
+
 ### M0 — Mockup frontend (tenggat 22 Okt 2026)
 | ID | Task | Pemilik | Prioritas | Status | Bukti verifikasi / Catatan |
 |---|---|---|---|---|---|

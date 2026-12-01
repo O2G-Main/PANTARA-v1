@@ -49,6 +49,8 @@ export function Candidates({ params }: { params: Promise<{ id: string }> }) {
   const task = taskById(id);
   const [preset, setPreset] = useState<PresetId>(settings.preset);
   const [remote, setRemote] = useState<CandidatesPayload | null>(null);
+  const [localFallbackFor, setLocalFallbackFor] = useState("");
+
   const [other, setOther] = useState(false);
   const [picked, setPicked] = useState(0);
   const [rejecting, setRejecting] = useState(false);
@@ -66,21 +68,29 @@ export function Candidates({ params }: { params: Promise<{ id: string }> }) {
     }
   }, [dispatch, id]);
 
+  const candidateKey = `${id}:${preset}:${tasks.length}`;
+
   useEffect(() => {
     if (DATA_MODE !== "api" || !task?.dna?.confirmed) return;
     let active = true;
     api.tasks
       .candidates(id, preset)
       .then((res) => {
-        if (active) setRemote(res);
+        if (active) {
+          setRemote(res);
+          setLocalFallbackFor("");
+        }
       })
       .catch(() => {
-        if (active) setRemote(null);
+        if (active) {
+          setRemote(null);
+          setLocalFallbackFor(candidateKey);
+        }
       });
     return () => {
       active = false;
     };
-  }, [id, preset, task?.dna?.confirmed, tasks.length]);
+  }, [candidateKey, id, preset, task?.dna?.confirmed, tasks.length]);
 
   if (loading && !task) {
     return (
@@ -196,6 +206,7 @@ export function Candidates({ params }: { params: Promise<{ id: string }> }) {
           </div></details>
         </>}
       />
+      {DATA_MODE === "api" && localFallbackFor === candidateKey && <p className="decision-banner warn spaced" role="status">Hasil kandidat dihitung di browser karena server tidak merespons.</p>}
       <FlowSteps current={2} />
       <details className="disclosure card spaced"><summary>Prioritas penugasan dan rincian perhitungan</summary>
       <p className="small muted spaced">Prioritas {PRESETS[preset].label} sudah diterapkan. Ubah hanya bila ada pertimbangan lain.</p>

@@ -102,7 +102,7 @@ export default function HrHistory() {
         </button>)}
       </div>}
       {editable && !hrDemoHistoryReady && <aside className={styles.demo}>
-        <p>Tambahkan contoh riwayat Juli–September 2026 ke sesi ini.</p>
+        <p>Tambahkan contoh riwayat Juli sampai September 2026 ke sesi ini.</p>
         <button className="button secondary" onClick={() => dispatch({ type: "completeHrDemoHistory" })}>Lengkapi data demo</button>
       </aside>}
     </>}
