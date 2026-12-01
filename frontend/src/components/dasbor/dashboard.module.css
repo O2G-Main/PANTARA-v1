@@ -1,0 +1,84 @@
+.overview { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; margin-block: 20px; }
+.chartHeading { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+.chartHeading p { color: var(--color-on-surface-muted); font-size: 12px; }
+.taskCard { container-type: inline-size; }
+.donutChart { display: grid; grid-template-columns: minmax(0, min(46%, 260px)) minmax(0, 1fr); align-items: center; gap: 32px; margin-block: 24px; }
+.donut { inline-size: 100%; display: block; }
+.slice { stroke: var(--chart-color); }
+.belum { --chart-color: var(--color-status-warn); }
+.menunggu { --chart-color: var(--color-on-surface-muted); }
+.berjalan { --chart-color: var(--color-primary); }
+.blocked { --chart-color: var(--color-status-crit); }
+.donutValue { fill: var(--color-on-surface); font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.donutLabel { fill: var(--color-on-surface-muted); font-size: 9px; }
+.legend { list-style: none; display: grid; gap: 24px; padding: 0; }
+.legend li { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; align-items: center; gap: 12px; font-size: 16px; }
+.legend strong { font-size: 24px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.swatch { inline-size: 12px; block-size: 12px; border-radius: var(--radius-full); background: var(--chart-color); }
+.capacityNote { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 12px; font-size: 12px; color: var(--color-on-surface-muted); }
+.attention { border-top: 1px solid var(--color-border); margin-top: 16px; padding-top: 12px; }
+.attentionHeading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.attentionHeading h3 { font-size: 14px; }
+.attentionHeading h3 span { font-weight: 400; font-size: 12px; color: var(--color-on-surface-muted); margin-inline-start: 8px; }
+.attentionHeading > a { font-size: 12px; color: var(--color-primary); padding-block: 4px; }
+.attentionPeople { display: flex; flex-wrap: wrap; gap: 8px; }
+.attentionPerson { display: inline-flex; min-width: 0; align-items: center; gap: 8px; padding: 4px 8px 4px 4px; background: var(--color-canvas); border: 1px solid var(--color-border); border-radius: var(--radius-full); font-size: 12px; text-decoration: none; }
+.attentionPerson > span:last-child { white-space: nowrap; line-height: 1.35; }
+.attentionPerson:hover { background: var(--color-accent-soft); border-color: var(--color-primary); }
+.personInitials { display: inline-grid; place-items: center; flex-shrink: 0; inline-size: 24px; block-size: 24px; border-radius: var(--radius-full); background: var(--color-status-warn-soft); color: var(--color-status-warn); font-size: 10px; font-weight: 600; }
+.capacityGap { display: flex; align-items: center; gap: 8px; margin-top: 12px; color: var(--color-on-surface-muted); font-size: 12px; }
+.gapDot { inline-size: 6px; block-size: 6px; border-radius: var(--radius-full); background: var(--color-on-surface-muted); flex-shrink: 0; }
+.gauge { margin: 0; }
+.gauge svg { display: block; inline-size: min(100%, 240px); margin-inline: auto; }
+.gaugeFill { stroke: var(--color-primary); }
+.gaugeOver { stroke: var(--color-status-crit); }
+.gaugeValue { fill: var(--color-on-surface); font-size: 32px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.gaugeLabel { fill: var(--color-on-surface-muted); font-size: 10px; }
+.gaugeNumbers { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; font-size: 12px; margin-top: 8px; }
+.projectList { margin-top: 20px; }
+.projectRow { display: grid; gap: 10px; padding-block: 16px; border-bottom: 1px solid var(--color-border); }
+.projectRow:first-child { padding-top: 0; }
+.projectRow:last-child { padding-bottom: 0; border-bottom: 0; }
+.projectHeading { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.projectHeading h3 { font-size: 14px; line-height: 1.5; min-width: 0; }
+.projectHeading a { text-decoration: underline; text-decoration-color: var(--color-border); text-underline-offset: 4px; }
+.projectHeading a:hover { text-decoration-color: currentColor; }
+.projectHeading strong { font-size: 18px; font-variant-numeric: tabular-nums; flex-shrink: 0; }
+.projectMeta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; color: var(--color-on-surface-muted); font-size: 12px; }
+.progress { appearance: none; border: 0 solid; overflow: clip; inline-size: 100%; block-size: 8px; border-radius: var(--radius-full); background: var(--color-surface-muted); }
+.progress::-webkit-progress-bar { background: transparent; }
+.progress::-webkit-progress-value { background: var(--color-primary); }
+.progress::-moz-progress-bar { background: var(--color-primary); }
+.projectActions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; font-size: 12px; }
+.projectActions a { padding-block: 6px; text-decoration: underline; text-underline-offset: 3px; }
+.note { padding-block: 16px; border-top: 1px solid var(--color-border); }
+.note:first-child { padding-top: 0; border-top: 0; }
+.note h3 { font-size: 14px; line-height: 1.5; margin-bottom: 8px; }
+.note details { margin-block: 8px; }
+.note details p { margin-top: 8px; color: var(--color-on-surface-muted); }
+.guide { margin-top: 20px; }
+@container (max-width: 440px) {
+  .donutChart { grid-template-columns: minmax(0, 1fr); gap: 16px; margin-block: 16px; }
+  .donut { max-inline-size: 180px; margin-inline: auto; }
+  .legend { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .legend li { grid-template-columns: 10px minmax(0, 1fr) auto; gap: 8px; font-size: 14px; }
+  .legend strong { font-size: 20px; }
+  .swatch { inline-size: 10px; block-size: 10px; }
+}
+@media (max-width: 767px) {
+  .overview { grid-template-columns: minmax(0, 1fr); }
+  .donutChart { grid-template-columns: minmax(0, 135px) minmax(0, 1fr); gap: 16px; margin-block: 16px; }
+  .donut { max-inline-size: none; }
+  .legend { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .legend li { grid-template-columns: 8px minmax(0, 1fr) auto; gap: 8px; font-size: 12px; }
+  .legend strong { font-size: 20px; }
+  .swatch { inline-size: 8px; block-size: 8px; }
+  .note h3 { font-size: 16px; }
+  .projectHeading h3 { font-size: 16px; }
+  .projectActions a, .attentionPerson, .attentionHeading > a { min-height: 44px; display: inline-flex; align-items: center; }
+}
+@media (forced-colors: active) {
+  .slice { stroke: CanvasText; }
+  .gaugeFill, .gaugeOver { stroke: CanvasText; }
+  .swatch { background: CanvasText; }
+}

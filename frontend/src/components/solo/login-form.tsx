@@ -14,14 +14,14 @@ const EMAIL = /^\S+@\S+\.\S+$/;
 
 function destination(account: Account) {
   const next = new URLSearchParams(window.location.search).get("next");
-  if (!next?.startsWith("/")) return "/hub";
+  if (!next?.startsWith("/")) return account.home;
   try {
     const url = new URL(next, window.location.origin);
     if (url.origin === window.location.origin && matchPage(url.pathname) && canAccess(account.role, url.pathname)) {
       return url.pathname + url.search + url.hash;
     }
   } catch { /* Invalid bookmark. */ }
-  return "/hub";
+  return account.home;
 }
 
 export function LoginForm() {

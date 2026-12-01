@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import * as React from "react";
+import { MoreHorizontal } from "lucide-react";
 import { FluidArt, rng } from "./fluid-art";
 
 /**
@@ -159,7 +160,7 @@ export function GlassFolder({ label, meta, seed, art, files, menu, width = 320 }
         </div>
 
         <button ref={keyRef} type="button" className="gf-key" aria-label={`Pilihan untuk ${label}`} aria-haspopup="menu" aria-expanded={menuOpen} aria-controls={`gf-menu-${uid}`} onClick={() => setMenuOpen(m => !m)}>
-          <svg className="gf-glyph" viewBox="0 0 30 12" aria-hidden="true"><rect x="1" y="1.5" width="8" height="9" rx="3.4" /><rect x="11" y="1.5" width="8" height="9" rx="3.4" /><rect x="21" y="1.5" width="8" height="9" rx="3.4" /></svg>
+          <MoreHorizontal size={20} strokeWidth={1.75} aria-hidden="true" />
         </button>
         <div ref={menuRef} id={`gf-menu-${uid}`} role="menu" aria-label={`Pilihan ${label}`} className="gf-menu" data-open={menuOpen || undefined} onKeyDown={onMenuKey}>
           <button type="button" role="menuitem" tabIndex={-1} disabled={!menuOpen} className="gf-menu-item" onClick={() => { setMenuOpen(false); setOpen(!open); }}>{open ? "Tutup folder" : "Buka folder"}</button>

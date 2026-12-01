@@ -125,14 +125,14 @@ export function TaskForm({ initialProjectId }: { initialProjectId?: string }) {
           void submit(false);
         }}
       >
-        {DATA_MODE === "mock" && <label className="field">Departemen pemilik<select value={department ?? params.get("dept") ?? ""} onChange={event => setDepartment(event.target.value)}><option value="">Belum ditempatkan</option>{departments.map(h => <option key={h.id} value={h.id}>{h.name}</option>)}</select></label>}
+        {DATA_MODE === "mock" && <label className="field"><span className="field-label" id="task-department-label">Departemen pemilik</span><select className="select" aria-labelledby="task-department-label" value={department ?? params.get("dept") ?? ""} onChange={event => setDepartment(event.target.value)}><option value="">Belum ditempatkan</option>{departments.map(h => <option key={h.id} value={h.id}>{h.name}</option>)}</select></label>}
         {errors.form && (
           <p className="login-alert spaced" role="alert">
             <Icon icon={CircleAlert} size={16} />
             {errors.form}
           </p>
         )}
-        <div className="form-grid">
+        <div className={DATA_MODE === "mock" ? "form-grid spaced" : "form-grid"}>
           <label className="field full">
             <span className="field-label" id="task-title-label">Judul tugas</span>
             <input
@@ -194,11 +194,11 @@ export function TaskForm({ initialProjectId }: { initialProjectId?: string }) {
           </label>
           <details className="disclosure field full"><summary>Prioritas {form.priority}, pukul {form.dueTime} WIB</summary><p className="small muted">Ubah bila tugas lebih mendesak atau perlu selesai pada jam tertentu.</p><div className="form-grid spaced">
           <label className="field">
-            <span className="field-label">Jam tenggat (WIB)</span>
-            <select className="select" value={form.dueTime} onChange={(e) => set("dueTime", e.target.value)}>
+            <span className="field-label" id="task-time-label">Jam tenggat (WIB)</span>
+            <select className="select" aria-labelledby="task-time-label" aria-describedby="task-time-hint" value={form.dueTime} onChange={(e) => set("dueTime", e.target.value)}>
               {(TIME_OPTIONS.includes(form.dueTime) ? TIME_OPTIONS : [...TIME_OPTIONS, form.dueTime].sort()).map((t) => <option key={t} value={t}>{t}</option>)}
             </select>
-            <span className="field-hint">Anggota bisa minta tambahan waktu 2 jam sebelum tenggat.</span>
+            <span id="task-time-hint" className="field-hint">Anggota bisa minta tambahan waktu 2 jam sebelum tenggat.</span>
           </label>
           <fieldset className="field full">
             <legend className="field-label">Prioritas</legend>

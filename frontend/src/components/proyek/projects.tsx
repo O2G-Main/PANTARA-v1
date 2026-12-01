@@ -7,22 +7,25 @@ import { useRouter } from "next/navigation";
 import { use, useState } from "react";
 import { ArrowRight, CircleAlert, FolderPlus, Pencil, Trash2 } from "lucide-react";
 import { EmptyState, PageHeading, Person, PriorityBadge, SectionTitle, StatusBadge } from "@/components/app/parts";
-import { Icon, Modal } from "@/components/ui";
+import { ConfirmRemoval, Icon, Modal } from "@/components/ui";
 import { GlassFolder } from "@/components/ui/glass-folder";
 import { api, ApiError, DATA_MODE } from "@/lib/api";
 import { useDemo } from "@/lib/demo/store";
 import type { Project } from "@/lib/demo/types";
 import { hours, shortDate } from "@/lib/format";
+import { ProjectStatus } from "./project-status";
 
-export function Projects() {
+export function Projects({ initialCreate = false }: { initialCreate?: boolean }) {
+  const router = useRouter();
   const { projects, tasks, today, dispatch } = useDemo();
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useState(initialCreate);
 
   const handleCreate = async (name: string, client: string, dueDate: string) => {
     if (DATA_MODE === "api") {
       const res = await api.projects.create({ name, client, dueDate });
       dispatch({ type: "upsertProject", project: res.project });
       setAdding(false);
+      router.push(`/proyek/${res.project.id}`);
       return;
     }
     dispatch({
@@ -30,13 +33,14 @@ export function Projects() {
       project: { id: name.toLowerCase().replace(/[^a-z0-9]+/g, "-"), name, client, dueDate },
     });
     setAdding(false);
+    router.push(`/proyek/${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`);
   };
 
   return (
     <div className="page-enter">
       <PageHeading
         title="Proyek"
-        subtitle="Kelompokkan tugas per proyek atau klien untuk melihat beban dan tenggat bersama."
+        subtitle="Buka proyek untuk melihat kemajuan, menambahkan tugas, dan membagikan pekerjaan."
         actions={
           <button className="button primary" onClick={() => setAdding(true)}>
             <Icon icon={FolderPlus} />
@@ -44,9 +48,10 @@ export function Projects() {
           </button>
         }
       />
+      {!projects.length && <EmptyState icon={FolderPlus} title="Mulai proyek pertamamu" text="Isi nama proyek, klien, dan tenggat. Setelah itu tambahkan tugas dan tentukan penerimanya." action={<button className="button secondary" onClick={() => setAdding(true)}>Isi proyek pertama</button>} />}
       <div className="project-folders">
         {projects.map((p, i) => {
-          const own = tasks.filter((t) => t.projectId === p.id && t.assignments.every((a) => a.hours > 0));
+          const own = tasks.filter((t) => t.projectId === p.id);
           const open = own.filter((t) => t.status !== "selesai").sort((a, b) => a.dueDate.localeCompare(b.dueDate));
           return (
             <div key={p.id} className="project-folder">
@@ -58,7 +63,7 @@ export function Projects() {
                   art={i % 2 ? "streak" : "marble"}
                   files={open.map((t) => ({ name: t.title, meta: shortDate(t.dueDate), href: `/tugas/${t.id}` }))}
                   menu={[
-                    { label: "Lihat detail proyek", href: `/proyek/${p.id}` },
+                    { label: "Buka proyek", href: `/proyek/${p.id}` },
                     { label: "Buat tugas", href: `/tugas/baru?proyek=${encodeURIComponent(p.id)}` },
                   ]}
                 />
@@ -73,15 +78,16 @@ export function Projects() {
               <div className="project-folder-info">
                 <span>{p.client}</span>
                 <Link className="text-link" href={`/proyek/${p.id}`}>
-                  Detail proyek
+                  Buka proyek
                   <Icon icon={ArrowRight} size={14} />
                 </Link>
               </div>
+              <ProjectStatus tasks={own} today={today} />
             </div>
           );
         })}
       </div>
-      {adding && <ProjectFormModal title="Buat proyek" submitLabel="Buat proyek" today={today} onClose={() => setAdding(false)} onSave={handleCreate} />}
+      {adding && <ProjectFormModal title="Buat proyek" submitLabel="Buat proyek" today={today} onClose={() => { setAdding(false); if (initialCreate) router.replace("/proyek"); }} onSave={handleCreate} />}
     </div>
   );
 }
@@ -134,7 +140,9 @@ function ProjectFormModal({
                 setName(e.target.value);
                 setError("");
               }}
-              placeholder="Aplikasi reservasi Homestay Ijen"
+              placeholder="Contoh: Peluncuran produk Desember"
+              required
+              autoFocus
             />
           </label>
           <label className="field">
@@ -143,7 +151,7 @@ function ProjectFormModal({
               className="input"
               value={client}
               onChange={(e) => setClient(e.target.value)}
-              placeholder="CV Kawah Biru Banyuwangi"
+              placeholder="Nama klien, kosongkan untuk proyek internal"
             />
           </label>
           <label className="field">
@@ -180,6 +188,7 @@ export function ProjectDetail({ params }: { params: Promise<{ id: string }> }) {
   const router = useRouter();
   const { projectById, tasks, memberById, today, loading, dispatch } = useDemo();
   const [editing, setEditing] = useState(false);
+  const [removing, setRemoving] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -210,7 +219,7 @@ export function ProjectDetail({ params }: { params: Promise<{ id: string }> }) {
     );
   }
 
-  const own = tasks.filter((t) => t.projectId === id && t.assignments.every((a) => a.hours > 0));
+  const own = tasks.filter((t) => t.projectId === id);
 
   const handleUpdate = async (name: string, client: string, dueDate: string) => {
     if (DATA_MODE === "api") {
@@ -224,7 +233,7 @@ export function ProjectDetail({ params }: { params: Promise<{ id: string }> }) {
   };
 
   const handleDelete = async () => {
-    if (busy) return;
+    if (busy || own.length > 0) return;
     setError("");
     if (DATA_MODE === "api") {
       setBusy(true);
@@ -233,7 +242,7 @@ export function ProjectDetail({ params }: { params: Promise<{ id: string }> }) {
         dispatch({ type: "removeProject", id });
         router.push("/proyek");
       } catch (err) {
-        setError(err instanceof ApiError ? err.message : "Gagal mengarsipkan proyek.");
+        setError(err instanceof ApiError ? err.message : "Gagal menghapus proyek.");
         setBusy(false);
       }
       return;
@@ -253,9 +262,9 @@ export function ProjectDetail({ params }: { params: Promise<{ id: string }> }) {
               <Icon icon={Pencil} size={16} />
               Ubah proyek
             </button>
-            <button type="button" className="button secondary" disabled={busy} onClick={() => void handleDelete()}>
+            <button type="button" className="button secondary destructive" disabled={busy} onClick={() => { setError(""); setRemoving(true); }}>
               <Icon icon={Trash2} size={16} />
-              Arsipkan
+              Hapus proyek
             </button>
             <Link className="button primary" href={`/tugas/baru?proyek=${encodeURIComponent(id)}`}>
               Buat tugas
@@ -272,9 +281,15 @@ export function ProjectDetail({ params }: { params: Promise<{ id: string }> }) {
           </span>
         </div>
       )}
-      <section className="card">
+      <section className="card spaced" aria-labelledby="project-overview-title">
+        <h2 id="project-overview-title">Ringkasan proyek</h2>
+        <ProjectStatus tasks={own} today={today} />
+        <p className="muted small">Tambahkan tugas, periksa kebutuhannya, lalu pilih penerima dan cek dampak ke beban tim sebelum menetapkan.</p>
+        {own.length > 0 && <Link className="text-link" href={`/tugas?proyek=${encodeURIComponent(id)}`}>Lihat tugas proyek dalam daftar, papan, atau kalender<Icon icon={ArrowRight} size={14} /></Link>}
+      </section>
+      <section className="card spaced">
         <SectionTitle title="Tugas proyek" subtitle={`${own.length} tugas`} />
-        <Paged items={own} unit="tugas">
+        {!own.length ? <EmptyState icon={FolderPlus} title="Tambahkan tugas pertama" text="Proyek sudah siap. Tulis pekerjaan yang perlu diselesaikan agar Pantara bisa membantu memilih penerimanya." action={<Link className="button secondary" href={`/tugas/baru?proyek=${encodeURIComponent(id)}`}>Tulis tugas pertama</Link>} /> : <Paged items={own} unit="tugas">
           {(paged) => (
             <div className="table-scroll stack-table">
               <table>
@@ -323,7 +338,7 @@ export function ProjectDetail({ params }: { params: Promise<{ id: string }> }) {
               </table>
             </div>
           )}
-        </Paged>
+        </Paged>}
       </section>
       {editing && (
         <ProjectFormModal
@@ -335,6 +350,11 @@ export function ProjectDetail({ params }: { params: Promise<{ id: string }> }) {
           onSave={handleUpdate}
         />
       )}
+      {removing && <ConfirmRemoval title="Hapus proyek?" label="Hapus proyek" busy={busy} disabled={own.length > 0} onClose={() => setRemoving(false)} onConfirm={() => void handleDelete()}>
+        <p><strong>{project.name}</strong> akan dihapus dari daftar proyek. Tindakan ini tidak dapat diurungkan.</p>
+        {own.length > 0 && <p className="warn-text">Proyek masih memiliki {own.length} tugas. Pindahkan tugas ke proyek lain sebelum menghapus proyek ini.</p>}
+        {error && <p role="alert" className="crit-text">{error}</p>}
+      </ConfirmRemoval>}
     </div>
   );
 }

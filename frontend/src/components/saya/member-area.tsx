@@ -9,7 +9,7 @@ import { DatePicker } from "@/components/ui/date-picker";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { use, useState } from "react";
-import { CalendarOff, Check, CircleAlert, CircleCheck, History, Inbox, MessageSquareWarning, ShieldCheck, X } from "lucide-react";
+import { CalendarOff, Check, CircleAlert, CircleCheck, History, MessageSquareWarning, ShieldCheck, X } from "lucide-react";
 import { CapacityBar, EmptyState, PageHeading, PriorityBadge, SectionTitle, StatusBadge } from "@/components/app/parts";
 import { Badge, Icon, Modal } from "@/components/ui";
 import { api, ApiError, DATA_MODE } from "@/lib/api";
@@ -144,7 +144,7 @@ export function MyHome() {
                 </div>
               ))
             ) : (
-              <EmptyState icon={Inbox} title="Tidak ada penugasan baru" text="Penugasan dari manajer akan muncul di sini." />
+              <p className="muted">Belum ada penugasan baru. Tugas dari manager akan muncul di sini.</p>
             )}
           </section>
           <section className="card">

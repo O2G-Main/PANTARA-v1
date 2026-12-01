@@ -82,7 +82,7 @@ function Shell({ account, children }: { account: Account; children: ReactNode })
   function renderNavigation(mobile = false) {
     return <>
       <div className="brand-row">
-        <Link href="/hub" className="brand" aria-label="Pantara, ke beranda ruang kerja" onClick={closeDrawer}>
+        <Link href={account.home} className="brand" aria-label="Pantara, ke beranda ruang kerja" onClick={closeDrawer}>
           <BrandLockup />
         </Link>
         {mobile && <button className="icon-button" aria-label="Tutup menu" onClick={closeDrawer}><Icon icon={X} /></button>}
@@ -114,7 +114,7 @@ function Shell({ account, children }: { account: Account; children: ReactNode })
           </button>
           <button className="icon-button desktop-toggle" aria-label={contentFull ? "Tampilkan sidebar" : "Perluas area konten"} aria-pressed={contentFull} aria-controls="desktop-navigation" onClick={() => setContentFull(!contentFull)}><Icon icon={contentFull ? Minimize2 : Maximize2} /></button>
           <button ref={menuButton} className="icon-button mobile-menu" aria-label="Buka menu" aria-expanded={drawer} aria-controls="mobile-navigation" onClick={() => setDrawer(true)}><Icon icon={Menu} /></button>
-          <Link href="/hub" className="mobile-brand" aria-label="Pantara, ke beranda ruang kerja">
+          <Link href={account.home} className="mobile-brand" aria-label="Pantara, ke beranda ruang kerja">
             <BrandWordmark />
           </Link>
           <Suspense fallback={<span className="breadcrumb">Ruang kerja</span>}>

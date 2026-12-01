@@ -58,7 +58,9 @@ describe("activeNav", () => {
 describe("canAccess", () => {
   it("menyediakan Hub dan lima tujuan utama Manager dan mengelompokkan fungsi lanjutan", () => {
     const navigation = navigationForRole("manager");
-    expect(navigation[0].routes).toEqual(["/hub", "/dashboard", "/tugas", "/kapasitas", "/tim", "/proyek"]);
+    expect(navigation[0].routes).toEqual(["/dashboard", "/proyek", "/tugas", "/kapasitas", "/tim"]);
+    expect(matchPage(navigation[0].routes[0])?.label).toBe("Dashboard");
+    expect(navigation[1].routes).toEqual(["/hub", "/laporan", "/pengajuan-hr", "/pengaturan"]);
     expect(navigation.flatMap(group => group.routes)).not.toContain("/tugas/massal");
     expect(activeSub("/keputusan")).toBe("/keputusan");
   });

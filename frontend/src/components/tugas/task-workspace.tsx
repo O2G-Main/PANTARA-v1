@@ -37,7 +37,7 @@ export function TaskWorkspace({ task }: { task: Task }) {
   }
 
   return <section className="card spaced">
-    <h2>Progres pekerjaan</h2><p className="muted">{WORK_STAGES[stage]} · {task.proposal ? "Menunggu jawaban freelancer" : task.assignments.length ? "PIC ditetapkan" : "Belum ada PIC"}</p>
+    <h2>Progres pekerjaan</h2><p className="muted">{WORK_STAGES[stage]} · {task.proposal ? "Menunggu jawaban freelancer" : task.assignments.length ? "Penanggung jawab ditetapkan" : "Belum ada penanggung jawab"}</p>
     {writable && task.status === "berjalan" && <form className="spaced" onSubmit={event => {
       event.preventDefault();
       if (selectedStage === "blocked" && reason.trim().length < 10) { setFeedback("Tulis alasan hambatan minimal 10 karakter."); return; }
@@ -46,8 +46,8 @@ export function TaskWorkspace({ task }: { task: Task }) {
       dispatch({ type: "workflow", id: task.id, stage: selectedStage, actor, at: now, reason, actualHours: selectedStage === "done" ? actual : undefined });
       setFeedback("Progres diperbarui."); setReason("");
     }}><div className="toolbar"><Choice label="Status pekerjaan" choices={WORK_STAGES} value={selectedStage} onChange={value => setNextStage(value as WorkStage)} /><button type="submit" className="button primary">Simpan progres</button></div>
-      {selectedStage === "done" && <label className="field">Jam aktual<input type="number" min="0" step="any" required value={actualHours} onChange={event => setActualHours(event.target.value)} /></label>}
-      {selectedStage === "blocked" && <label className="field">Alasan hambatan<textarea required minLength={10} value={reason} onChange={event => setReason(event.target.value)} /></label>}</form>}
+      {selectedStage === "done" && <label className="field"><span className="field-label">Jam aktual</span><input className="input" type="number" min="0" step="any" required value={actualHours} onChange={event => setActualHours(event.target.value)} /></label>}
+      {selectedStage === "blocked" && <label className="field"><span className="field-label">Alasan hambatan</span><textarea required minLength={10} value={reason} onChange={event => setReason(event.target.value)} /></label>}</form>}
     {writable && mine && canRequestExtraTime(task, now, members.find(member => member.id === account?.memberId)) && <button type="button" className="button secondary spaced" onClick={() => setExtra(true)}>Minta tambahan jam</button>}
     {extra && <ExtraTimeModal task={task} onClose={() => setExtra(false)} onSubmit={(hours, reason) => {
       if (!mine || !canRequestExtraTime(task, now, members.find(member => member.id === account?.memberId)) || !account?.memberId) return;
@@ -57,7 +57,7 @@ export function TaskWorkspace({ task }: { task: Task }) {
     <h3 className="spaced">Komentar</h3>
     {(task.comments ?? []).map(item => <article className="workspace-comment" key={item.id}><strong>{item.author}</strong><small> · {new Date(item.at).toLocaleString("id-ID")}</small><p style={{ whiteSpace: "pre-wrap" }}>{item.text}</p>{item.mentions.length > 0 && <small>Ditandai · {item.mentions.map(id => members.find(member => member.id === id)?.name ?? id).join(", ")}</small>}</article>)}
     {!task.comments?.length && <p className="muted">Belum ada komentar.</p>}
-    {canDiscuss && <form className="spaced" onSubmit={comment}><label className="field">Tulis komentar<textarea required maxLength={4000} value={text} onChange={event => setText(event.target.value)} placeholder="Tulis perkembangan atau pertanyaan tentang tugas ini" /></label>
+    {canDiscuss && <form className="spaced" onSubmit={comment}><label className="field"><span className="field-label">Tulis komentar</span><textarea required maxLength={4000} value={text} onChange={event => setText(event.target.value)} placeholder="Tulis perkembangan atau pertanyaan tentang tugas ini" /></label>
       <div className="toolbar"><Choice label="@mention" choices={{ "": "Tandai anggota", ...Object.fromEntries(members.map(member => [member.id, member.name])) }} value={mention} onChange={id => {
         setMention("");
         if (id && !mentions.includes(id)) { setMentions([...mentions, id]); setText(text + " @" + members.find(member => member.id === id)?.name); }

@@ -13,7 +13,7 @@ const SIZE = { w: 900, h: 560 };
 const KINDS: { kind: NodeKind; label: string }[] = [
   { kind: "karyawan", label: "Karyawan" }, { kind: "kompetensi", label: "Kompetensi" }, { kind: "tugas", label: "Tugas" }, { kind: "proyek", label: "Proyek" },
 ];
-const EDGE_LABEL: Record<EdgeKind, string> = { menguasai: "menguasai", membutuhkan: "membutuhkan", dikerjakan: "dikerjakan oleh", milik: "bagian dari" };
+export const EDGE_LABEL: Record<EdgeKind, string> = { menguasai: "menguasai", membutuhkan: "membutuhkan", dikerjakan: "dikerjakan oleh", milik: "bagian dari", tercatat: "penugasan tercatat", menggunakan: "kompetensi pekerjaan" };
 
 const hrefOf = (n: GraphNode) => n.kind === "karyawan" ? `/tim/${n.ref}` : n.kind === "tugas" ? `/tugas/${n.ref}` : n.kind === "proyek" ? `/proyek/${n.ref}` : "/tim/kompetensi";
 
@@ -46,7 +46,7 @@ const px = (v: number) => v.toFixed(2);
  * elemen SVG langsung lewat atribut (tanpa render ulang React); state React disinkronkan sekali saat gerak selesai.
  * `onPick` dipanggil saat node diklik/Enter (bukan setelah diseret). Reduced-motion: layout statis hasil `settle`.
  */
-function GraphCanvas({ graph, hidden, picked, onPick }: { graph: Graph; hidden: Set<NodeKind>; picked: string | null; onPick: (id: string) => void }) {
+export function GraphCanvas({ graph, hidden, picked, onPick }: { graph: Graph; hidden: Set<NodeKind>; picked: string | null; onPick: (id: string) => void }) {
   const sim = useRef<GraphNode[]>([]);
   const [view, setView] = useState<GraphNode[]>(() => graph.nodes);
   const [hover, setHover] = useState<string | null>(null);

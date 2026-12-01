@@ -83,10 +83,10 @@ export function DevelopmentFollowUp({ draft, save, competencies, people }: {
       {people ? <>
         <Choice label="Kompetensi prioritas" choices={{ "": "Pilih kompetensi", ...Object.fromEntries(competencies.map(skill => [skill.id, skill.name])) }} value={plan.competencyId} onChange={competencyId => change({ competencyId })} />
         <Choice label="Level minimum" choices={levels} value={String(plan.level)} onChange={level => change({ level: Number(level) as Level })} />
-        <label className="field">Target jumlah anggota<input type="number" min={1} step={1} required value={plan.target || ""} onChange={event => change({ target: Number(event.target.value) })} /></label>
+        <label className="field"><span className="field-label">Target jumlah anggota</span><input className="input" type="number" min={1} step={1} required value={plan.target || ""} onChange={event => change({ target: Number(event.target.value) })} /></label>
         {coverage !== null && <p aria-live="polite">{coverage} dari {people.length} anggota tercatat mencapai level sasaran. {validTarget && ("Kekurangan terhadap target " + Math.max(0, plan.target - coverage) + " anggota.")}</p>}
       </> : <>
-        <label className="field">Kompetensi atau sasaran<input value={plan.goal} required onChange={event => change({ goal: event.target.value })} /></label>
+        <label className="field"><span className="field-label">Kompetensi atau sasaran</span><input className="input" value={plan.goal} required onChange={event => change({ goal: event.target.value })} /></label>
         <label className="field">Bukti pendukung<textarea rows={2} value={plan.evidence} onChange={event => change({ evidence: event.target.value })} /></label>
       </>}
       <label className="field">Aksi yang disepakati<textarea rows={3} value={plan.action} required onChange={event => change({ action: event.target.value })} /></label>
