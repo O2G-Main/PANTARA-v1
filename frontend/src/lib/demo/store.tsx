@@ -21,6 +21,7 @@ import {
 } from "@/lib/api";
 import { emptyFollowUps, type HrFollowUps } from "@/lib/hr/follow-up";
 import { withWorkPolicy } from "@/lib/engine/work-capacity";
+import { completeHrDemoHistory } from "./hr-history";
 import { transitionTask, type WorkStage } from "./workflow";
 import { DEFAULT_SETTINGS, type EngineSettings } from "@/lib/engine/score";
 import { syncSessionEmployment, useSession } from "@/lib/session";
@@ -32,6 +33,7 @@ import type { Announcement } from "./hub";
 import { hubEmail, inferDepartment, syncDepartments, type Department } from "./departments";
 
 export interface DemoState {
+  hrDemoHistoryReady?: boolean;
   hrFollowUps?: HrFollowUps;
   departments?: Department[];
   announcements?: Announcement[];
@@ -52,6 +54,7 @@ export interface DemoState {
 }
 
 type Action =
+  | { type: "completeHrDemoHistory" }
   | { [K in keyof HrFollowUps]: { type: "hrFollowUp"; section: K; key: string; draft: HrFollowUps[K][string] } }[keyof HrFollowUps]
   | { type: "hubGuest"; id: string; email: string; add: boolean }
   | { type: "saveAnnouncement"; post: Announcement }
@@ -117,7 +120,7 @@ function migrateHubs(state: DemoState): DemoState {
   return { ...state, departments, tasks: state.tasks.map(task => ({ ...task, departmentId: task.departmentId ?? inferDepartment(task, state.members, departments) })) };
 }
 
-const INITIAL: DemoState = DATA_MODE === "api" ? API_EMPTY : migrateHubs(MOCK_INITIAL);
+const INITIAL: DemoState = DATA_MODE === "api" ? API_EMPTY : completeHrDemoHistory(migrateHubs(MOCK_INITIAL));
 if (DATA_MODE === "mock") {
   for (const hub of INITIAL.departments ?? []) hub.guests = ["hr@pantara.id", "manager@pantara.id"];
 }
@@ -129,6 +132,8 @@ const mapTask = (s: DemoState, id: string, fn: (t: Task) => Task) => ({
 
 function reducer(s: DemoState, a: Action): DemoState {
   switch (a.type) {
+    case "completeHrDemoHistory":
+      return DATA_MODE === "mock" ? completeHrDemoHistory(s) : s;
     case "hrFollowUp": {
       const followUps = s.hrFollowUps ?? emptyFollowUps;
       return { ...s, hrFollowUps: { ...followUps, [a.section]: { ...followUps[a.section], [a.key]: a.draft } } };
