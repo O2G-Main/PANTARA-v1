@@ -284,3 +284,10 @@
 - Verifikasi backend: go test ./... lulus dengan Go 1.24.0 yang disiapkan di cache lokal.
 - Browser demo: login alias lama ke Hub, buat tugas sampai penetapan ke Bima, kepemilikan departemen Teknis, perpindahan ke Terhambat, kartu baca HR, larangan pengaturan karyawan, penerimaan tawaran freelancer pada fixture sesi pengujian, serta layar 390 piksel tanpa overflow horizontal.
 - Server lokal memakai NEXT_PUBLIC_DATA_MODE=mock dan Turbopack port 3012. Cache dev lama dipindahkan setelah panic internal Turbopack.
+
+### Tindak lanjut Riwayat & Performa HR
+- [x] Filter bulan, anggota, tim, divisi, jenis hubungan kerja, dan status penilaian. Detail individu menampilkan cakupan bukti ketepatan waktu dan kualitas.
+- [x] Tinjauan kontrak freelancer dan karyawan kontrak di mode demo, dengan tanggal akhir opsional serta draf keputusan dan alasan per anggota dan bulan.
+- [x] Rencana pengembangan individu serta tim atau divisi, dengan aksi, tanggal tinjauan, dan target cakupan kompetensi pada kelompok.
+- [x] Draf dan data kontrak disimpan dalam sesi tab demo. Mode API memakai tampilan analisis dari data yang tersedia.
+- Verifikasi frontend meliputi 155 tes, typecheck, lint, knip, build produksi dan uji browser alur HR.

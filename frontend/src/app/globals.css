@@ -1441,3 +1441,21 @@ html, body, * { scrollbar-width: none; }
 .daily-decision-card .daily-decision-more { align-self: flex-start; margin-top: 12px; gap: 8px; }
 .daily-decision-empty { margin: 8px 0; }
 @media (max-width: 650px) { .daily-decision-grid { grid-template-columns: 1fr; } }
+
+.hr-follow-up-form {
+  display: grid;
+  gap: 1rem;
+  max-width: 44rem;
+  margin-top: 1rem;
+}
+
+.hr-follow-up-form > .button { justify-self: start; }
+.hr-skill-list { display: grid; gap: .5rem; padding: 0; list-style: none; }
+.hr-skill-list li {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  padding: .75rem 0;
+  border-bottom: 1px solid var(--color-border);
+}

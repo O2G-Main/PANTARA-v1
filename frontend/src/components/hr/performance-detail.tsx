@@ -2,6 +2,7 @@ import { Person, SectionTitle } from "@/components/app/parts";
 import type { Member, PerformanceReview, Task } from "@/lib/demo/types";
 import { monthName } from "@/lib/hr/overview";
 import { reviewScore } from "@/lib/hr/performance";
+import { completedOnTime } from "@/lib/hr/follow-up";
 import { shortDate } from "@/lib/format";
 
 function points(value: number | null) {
@@ -51,12 +52,16 @@ export function PerformanceDetail({ member, month, reviews, tasks }: { member: M
         {review.automaticScore !== null && <progress aria-label="Skor otomatis" value={review.automaticScore} max={100} />}<p>Ketepatan waktu · {review.onTimeScore === null ? "Belum lengkap" : Math.round(review.onTimeScore) + "%"}</p><p>Kualitas · {points(review.qualityScore)}</p></div>
         <div className="hr-score-card"><h3>Penilaian manajer</h3><p>{points(result.manual)} · Bobot {100 - review.automaticWeight}%</p>
         {result.manual !== null && <progress aria-label="Penilaian manajer" value={result.manual} max={100} />}{review.criteria.map(item => <p key={item.id}>{item.name} · {points(item.score)} · bobot {item.weight}</p>)}</div></div>
-        <h3 className="spaced">Catatan manajer</h3><p>{review.note || "Belum ada catatan."}</p><small>{review.author}</small></>}
+      </>}
     </section>
     <Trend month={month} reviews={ownReviews} />
+    {review && <section className="card spaced">
+      <SectionTitle title="Catatan manajer" subtitle={review.author} />
+      <p>{review.note || "Belum ada catatan."}</p>
+    </section>}
     <section className="card spaced"><SectionTitle title="Tugas pendukung" subtitle={monthName(month) + " · berdasarkan tanggal selesai"} />
       {undated > 0 && <p className="muted">{undated} tugas selesai belum memiliki tanggal sehingga bulannya belum diketahui.</p>}
-      {monthly.length ? <><p>{monthly.filter(t => t.completedAt! <= t.dueDate).length} dari {monthly.length} tugas selesai tepat waktu.</p>
+      {monthly.length ? <><p>{monthly.filter(completedOnTime).length} dari {monthly.length} tugas selesai tepat waktu. {monthly.filter(task => task.qualityScore != null).length} dari {monthly.length} tugas memiliki nilai kualitas.</p>
       <div className="table-scroll stack-table"><table><thead><tr><th>Tugas</th><th>Tenggat</th><th>Selesai</th><th>Kualitas</th></tr></thead><tbody>{monthly.map(task => <tr key={task.id}><td>{task.title}</td><td data-label="Tenggat">{shortDate(task.dueDate)}</td><td data-label="Selesai">{shortDate(task.completedAt!)}</td><td data-label="Kualitas">{task.qualityScore ?? "Belum diisi"}</td></tr>)}</tbody></table></div></> : <p>Belum ada tugas dengan tanggal selesai pada bulan ini.</p>}
     </section>
   </>;

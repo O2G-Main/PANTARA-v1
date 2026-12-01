@@ -19,6 +19,7 @@ import {
   type ServerNotice,
   type WorkPeriod,
 } from "@/lib/api";
+import { emptyFollowUps, type HrFollowUps } from "@/lib/hr/follow-up";
 import { withWorkPolicy } from "@/lib/engine/work-capacity";
 import { transitionTask, type WorkStage } from "./workflow";
 import { DEFAULT_SETTINGS, type EngineSettings } from "@/lib/engine/score";
@@ -31,6 +32,7 @@ import type { Announcement } from "./hub";
 import { hubEmail, inferDepartment, syncDepartments, type Department } from "./departments";
 
 export interface DemoState {
+  hrFollowUps?: HrFollowUps;
   departments?: Department[];
   announcements?: Announcement[];
   tasks: Task[];
@@ -50,6 +52,7 @@ export interface DemoState {
 }
 
 type Action =
+  | { [K in keyof HrFollowUps]: { type: "hrFollowUp"; section: K; key: string; draft: HrFollowUps[K][string] } }[keyof HrFollowUps]
   | { type: "hubGuest"; id: string; email: string; add: boolean }
   | { type: "saveAnnouncement"; post: Announcement }
   | { type: "withdrawAnnouncement"; id: string }
@@ -126,6 +129,10 @@ const mapTask = (s: DemoState, id: string, fn: (t: Task) => Task) => ({
 
 function reducer(s: DemoState, a: Action): DemoState {
   switch (a.type) {
+    case "hrFollowUp": {
+      const followUps = s.hrFollowUps ?? emptyFollowUps;
+      return { ...s, hrFollowUps: { ...followUps, [a.section]: { ...followUps[a.section], [a.key]: a.draft } } };
+    }
     case "hubGuest":
       return { ...s, departments: s.departments?.map(hub => hub.id !== a.id ? hub : { ...hub, guests: a.add ? [...new Set([...hub.guests, a.email])] : hub.guests.filter(email => email !== a.email) }) };
     case "saveAnnouncement":

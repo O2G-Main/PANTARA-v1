@@ -1,3 +1,4 @@
+import { completedOnTime } from "@/lib/hr/follow-up";
 import { CountUp } from "./count-up";
 import { statuses, type monthlyResults } from "@/lib/hr/overview";
 import type { Task } from "@/lib/demo/types";
@@ -10,7 +11,7 @@ export function MonthlySummary({ rows, tasks, status, select }: {
   const percent = (count: number) => rows.length ? count * 100 / rows.length : 0;
   const complete = percent(counts.complete);
   const partial = complete + percent(counts.incomplete);
-  const timely = tasks.filter(task => task.completedAt!.slice(0, 10) <= task.dueDate.slice(0, 10)).length;
+  const timely = tasks.filter(completedOnTime).length;
   return <div className="hr-overview-grid spaced">
     <section className="card"><h2>Progres penilaian</h2><div className="hr-ring-row">
       <div className="hr-ring" aria-label={rows.length ? Math.round(complete) + "% lengkap" : "Belum ada anggota"} style={{background: `conic-gradient(#11776e ${complete}%, #d09427 0 ${partial}%, #d9dfde 0)`}}>
