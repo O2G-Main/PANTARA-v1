@@ -12,7 +12,7 @@ export interface Announcement {
 }
 
 export function hubActivity(account: Account, tasks: Task[], decisions: Decision[]) {
-  const manager = account.role === "admin" || account.role === "manajer";
+  const manager = account.role === "manager";
   const entries: { id: string; kind: string; at: string; label: string; title: string; href: string }[] = [];
   for (const task of tasks) {
     if (!manager && (account.role === "hr" || !canReadMemberTask(task, account.memberId ?? ""))) continue;

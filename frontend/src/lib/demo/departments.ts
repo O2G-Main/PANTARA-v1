@@ -22,9 +22,13 @@ export function inferDepartment(task: Task, members: Member[], hubs: Department[
   return names.size === 1 ? hubs.find(hub => hub.name === [...names][0])?.id : undefined;
 }
 
+export function hubEmail(email: string) {
+  return email === "krisna@pantara.id" || email === "manajer@pantara.id" ? "manager@pantara.id" : email;
+}
+
 export function participates(account: Account, hub: Department, members: Member[]) {
   const member = members.find(person => person.id === account.memberId || person.email === account.email);
-  return member?.division?.trim() === hub.name || hub.guests.includes(account.email);
+  return member?.division?.trim() === hub.name || hub.guests.some(email => hubEmail(email) === hubEmail(account.email));
 }
 
 export function sortBoard(tasks: Task[], order: string) {

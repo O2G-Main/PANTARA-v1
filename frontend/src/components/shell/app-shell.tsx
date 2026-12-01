@@ -34,7 +34,7 @@ function Guard({ account, ready, children }: { account: Account | null | undefin
   useEffect(() => {
     if (!ready) return;
     if (account === null) router.replace("/masuk?next=" + encodeURIComponent(pathname + window.location.search + window.location.hash));
-    else if (account && !allowed) router.replace(account.role === "karyawan" || account.role === "anggota" ? "/403" : account.home);
+    else if (account && !allowed) router.replace(account.role === "karyawan" || account.role === "freelance" ? "/403" : account.home);
   }, [account, ready, allowed, router, pathname]);
   return allowed ? children : null;
 }
@@ -54,7 +54,7 @@ function Shell({ account, children }: { account: Account; children: ReactNode })
     ...derivedNotices.filter((d) => !demo.serverNotifications.some((s) => s.id === d.id)),
   ];
   const unread = notices.filter(n => !demo.readNotifications.includes(n.id));
-  const isEmployee = account.role === "karyawan" || account.role === "anggota";
+  const isEmployee = account.role === "karyawan" || account.role === "freelance";
   const navigation = navigationForRole(account.role);
   const activePeriod = demo.period
     ? { label: demo.period.isActive ? "Periode aktif" : "Periode arsip", range: demo.period.label }
@@ -152,7 +152,7 @@ function Shell({ account, children }: { account: Account; children: ReactNode })
             </button>
           );
         })}
-        {account.role === "admin" && <p className="small spaced"><Link className="inline-link" href="/pengaturan" onClick={() => setPanel(null)}>Kelola periode di Pengaturan umum</Link></p>}
+        {account.role === "manager" && <p className="small spaced"><Link className="inline-link" href="/pengaturan" onClick={() => setPanel(null)}>Kelola periode di Pengaturan umum</Link></p>}
       </>}
       {panel === "notifications" && <div className="notification-list">
         {notices.length ? notices.map(n => <Link key={n.id} href={n.href} onClick={() => { void demo.markNoticeRead(n.id); setPanel(null); }}><span><strong>{n.title}</strong><span>{n.subtitle}</span></span><Icon icon={ArrowUpRight} /></Link>) : <p className="muted">Tidak ada notifikasi.</p>}
@@ -182,9 +182,9 @@ function Shell({ account, children }: { account: Account; children: ReactNode })
           <p>Alur penugasan dari tugas baru sampai keputusan.</p>
           <ol className="guide-list">
             <li><strong>Buat tugas</strong><p>Tulis judul, deskripsi, tenggat, dan prioritas seperti biasa.</p></li>
-            <li><strong>Tinjau kebutuhan (Analisis kebutuhan)</strong><p>Periksa kompetensi, estimasi, dan dependensi. Isian yang ragu ditandai untuk dicek.</p></li>
-            <li><strong>Bandingkan kandidat</strong><p>Tiga kandidat teratas beserta skor dan alasan per faktor.</p></li>
-            <li><strong>Simulasi lalu tetapkan</strong><p>Lihat akibat ke kapasitas karyawan sebelum menetapkan. Keputusan tetap di manajer.</p></li>
+            <li><strong>Periksa kebutuhan</strong><p>Periksa kompetensi, estimasi, dan dependensi. Isian yang ragu ditandai untuk dicek.</p></li>
+            <li><strong>Pilih penerima</strong><p>Bandingkan tiga penerima yang disarankan, alasan kecocokan, dan waktu yang masih tersedia.</p></li>
+            <li><strong>Cek dampak dan tetapkan</strong><p>Lihat akibat ke kapasitas karyawan sebelum menetapkan. Keputusan tetap di manajer.</p></li>
           </ol>
         </>}
         <p className="small muted spaced"><Link className="inline-link" href="/bantuan" onClick={() => setPanel(null)}>Buka halaman bantuan</Link></p>
@@ -203,9 +203,8 @@ function CurrentNavLinks({ navigation, onNavigate }: { navigation: Navigation; o
 function NavLinks({ navigation, pathname, onNavigate }: { navigation: Navigation; pathname: string; onNavigate: () => void }) {
   const current = activeNav(pathname, navigation);
   return <nav aria-label="Navigasi utama">
-    {navigation.map(({ group, routes }) => <div className="nav-group" key={group}>
-      <p className="group-title nav-label">{group}</p>
-      {routes.map(href => {
+    {navigation.map(({ group, routes }) => {
+      const links = routes.map(href => {
         const item = PAGES[href];
         const active = current === href;
         const sub = SUBNAV[href];
@@ -214,8 +213,12 @@ function NavLinks({ navigation, pathname, onNavigate }: { navigation: Navigation
           <span className="nav-label">{item.label}</span>
         </Link>;
         return sub ? <div key={href}>{link}<NavBranch items={sub} open={active} current={activeSub(pathname)} onNavigate={onNavigate} /></div> : link;
-      })}
-    </div>)}
+      });
+      return group === "Lainnya" ? <details key={group} className="nav-more" open={routes.includes(current as PageRoute)}>
+        <summary className="nav-item" title="Lainnya"><span className="nav-icon"><Icon icon={Menu} size={19} /></span><span className="nav-label">Lainnya</span><Icon icon={ChevronDown} size={14} className="nav-label" /></summary>
+        {links}
+      </details> : <div className="nav-group" key={group}><p className="group-title nav-label">{group}</p>{links}</div>;
+    })}
   </nav>;
 }
 

@@ -13,6 +13,7 @@ import { useDemo } from "@/lib/demo/store";
 import type { Member, PresetId } from "@/lib/demo/types";
 import { DEFAULT_SETTINGS, PRESETS, SOURCE_CONFIDENCE, type EngineSettings } from "@/lib/engine/score";
 import { number } from "@/lib/format";
+import { ROLE_LABELS, memberAccessForRole, roleForMember, type AccessRole } from "@/lib/roles";
 
 function Saved({ show, text }: { show: boolean; text: string }) {
   return show ? (
@@ -432,17 +433,16 @@ export function RecommendationSettings() {
   );
 }
 
-const ACCESS: Record<Member["access"], string> = { admin: "Admin", manajer: "Manajer", anggota: "Karyawan", hr: "HR" };
 
 export function MemberSettings() {
-  const { members, reload } = useDemo();
+  const { members, reload, dispatch } = useDemo();
   const [allMembers, setAllMembers] = useState<Member[] | null>(null);
   const [invitations, setInvitations] = useState<PendingInvitation[]>([]);
   const [inviting, setInviting] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [roleTitle, setRoleTitle] = useState("Pengembang perangkat lunak");
-  const [accessRole, setAccessRole] = useState<Member["access"]>("anggota");
+  const [accessRole, setAccessRole] = useState<AccessRole>("karyawan");
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -478,12 +478,18 @@ export function MemberSettings() {
 
   const rows = allMembers ?? members;
 
-  const updateAccess = async (m: Member, access: Member["access"]) => {
-    if (busy || DATA_MODE !== "api") return;
+  const updateAccess = async (m: Member, role: AccessRole) => {
+    if (busy) return;
+    const patch = memberAccessForRole(role);
+    if (DATA_MODE === "mock") {
+      dispatch({ type: "upsertMember", member: { ...m, ...patch } });
+      return;
+    }
     setBusy(true);
     setError("");
     try {
-      await api.members.setAccess(m.id, { access });
+      await api.members.setAccess(m.id, { access: patch.access });
+      await api.members.update(m.id, { employmentType: patch.employmentType });
       await Promise.all([loadDirectory(), reload()]);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Gagal mengubah peran akses.");
@@ -532,7 +538,7 @@ export function MemberSettings() {
           name: name.trim(),
           email: email.trim().toLowerCase(),
           role: roleTitle,
-          access: accessRole,
+          ...memberAccessForRole(accessRole),
         });
         setNotice(
           res.inviteToken
@@ -616,9 +622,9 @@ export function MemberSettings() {
                         <td data-label="Email">{m.email}</td>
                         <td data-label="Peran">
                           <div className="level-select" role="group" aria-label={`Peran akses ${m.name}`}>
-                            {(Object.keys(ACCESS) as Member["access"][]).map((a) => (
-                              <button key={a} type="button" disabled={busy} className={m.access === a ? "selected" : ""} aria-pressed={m.access === a} onClick={() => void updateAccess(m, a)}>
-                                {ACCESS[a]}
+                            {(Object.keys(ROLE_LABELS) as AccessRole[]).map((a) => (
+                              <button key={a} type="button" disabled={busy} className={roleForMember(m) === a ? "selected" : ""} aria-pressed={roleForMember(m) === a} onClick={() => void updateAccess(m, a)}>
+                                {ROLE_LABELS[a]}
                               </button>
                             ))}
                           </div>
@@ -681,10 +687,8 @@ export function MemberSettings() {
               </label>
               <label className="field">
                 <span className="field-label">Hak akses</span>
-                <select className="select" value={accessRole} onChange={(e) => setAccessRole(e.target.value as Member["access"])}>
-                  <option value="anggota">Karyawan</option>
-                  <option value="manajer">Manajer</option>
-                  <option value="admin">Admin</option>
+                <select className="select" value={accessRole} onChange={(e) => setAccessRole(e.target.value as AccessRole)}>
+                  {(Object.keys(ROLE_LABELS) as AccessRole[]).map(role => <option key={role} value={role}>{ROLE_LABELS[role]}</option>)}
                 </select>
               </label>
             </div>

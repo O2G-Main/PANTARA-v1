@@ -305,11 +305,9 @@ export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
           <Icon icon={CircleCheck} />
           <span>
             <strong>Penugasan ditetapkan</strong>
-            <span>{assignees.map((a) => a.member!.name).join(" dan ")} menerima notifikasi. Kapasitas karyawan sudah diperbarui di Dashboard, Tim, dan Kapasitas.</span>
+            <span>Tugas sudah dikirim ke {assignees.map((a) => a.member!.name).join(" dan ")} dan menunggu jawaban. Beban kerja tim sudah diperbarui.</span>
           </span>
-          <Link className="row-link" href="/dashboard">
-            Lihat dasbor
-          </Link>
+          <span className="page-actions"><Link className="row-link" href="/tugas?status=belum">Bagikan tugas berikutnya</Link><Link className="row-link" href="/kapasitas">Lihat beban kerja</Link></span>
         </div>
       )}
       {task.changeRequest?.status === "pending" && <div className="decision-banner warn"><span><strong>Permintaan perubahan freelancer</strong><span>{memberById(task.changeRequest.memberId)?.name ?? "Anggota"}: {task.changeRequest.reason}</span><button className="button" type="button" disabled={busy} onClick={() => void handleReviewChange()}>Tandai sudah ditinjau</button></span></div>}

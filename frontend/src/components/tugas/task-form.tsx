@@ -22,14 +22,14 @@ interface Errors {
 
 const TIME_OPTIONS = Array.from({ length: 48 }, (_, i) => `${String(Math.floor(i / 2)).padStart(2, "0")}:${i % 2 ? "30" : "00"}`);
 
-export function TaskForm() {
+export function TaskForm({ initialProjectId }: { initialProjectId?: string }) {
   const params = useSearchParams();
   const [department, setDepartment] = useState<string | null>(null);
   const { departments = [], projects, tasks, period, today, dispatch } = useDemo();
   const router = useRouter();
   const defaultDue = period?.end && period.end >= today ? period.end : today;
   const [form, setForm] = useState({
-    projectId: "",
+    projectId: initialProjectId ?? "",
     title: "",
     description: "",
     dueDate: "",
@@ -110,12 +110,12 @@ export function TaskForm() {
 
   const field = (key: keyof Errors) => ({
     "aria-invalid": errors[key] ? true : undefined,
-    "aria-describedby": errors[key] ? `${key}-error` : undefined,
+    "aria-describedby": errors[key] ? `${key}-error` : key === "description" ? "description-hint" : undefined,
   });
 
   return (
     <div className="page-enter">
-      <PageHeading title="Buat tugas" subtitle="Tulis tugas seperti biasa. Kebutuhannya diurai di langkah berikutnya dan bisa kamu koreksi." />
+      <PageHeading title="Tulis tugas" subtitle="Ceritakan pekerjaannya dan tentukan tenggat. Setelah ini kamu memeriksa kebutuhan sebelum memilih penerima." />
       <FlowSteps current={0} />
       <form
         className="card form-card"
@@ -134,9 +134,10 @@ export function TaskForm() {
         )}
         <div className="form-grid">
           <label className="field full">
-            <span className="field-label">Judul tugas</span>
+            <span className="field-label" id="task-title-label">Judul tugas</span>
             <input
               className="input"
+              aria-labelledby="task-title-label"
               value={form.title}
               onChange={(e) => set("title", e.target.value)}
               placeholder="Integrasi pembayaran QRIS di kasir"
@@ -149,8 +150,9 @@ export function TaskForm() {
             )}
           </label>
           <label className="field full">
-            <span className="field-label">Deskripsi</span>
+            <span className="field-label" id="task-description-label">Deskripsi</span>
             <textarea
+              aria-labelledby="task-description-label"
               value={form.description}
               onChange={(e) => set("description", e.target.value)}
               placeholder="Apa yang dikerjakan, untuk siapa, dan batasannya. Sebut teknologi atau bagian sistem yang terlibat."
@@ -161,14 +163,14 @@ export function TaskForm() {
                 {errors.description}
               </span>
             ) : (
-              <span className="field-hint">
-                {form.description.trim().length} karakter. Semakin jelas, semakin sedikit isian yang perlu dicek.
+              <span className="field-hint" id="description-hint">
+                Sebut hasil yang diharapkan dan batasan pekerjaan. Deskripsi minimal 20 karakter.
               </span>
             )}
           </label>
           <label className="field">
-            <span className="field-label">Proyek</span>
-            <select className="select" value={projectId} onChange={(e) => set("projectId", e.target.value)} {...field("projectId")}>
+            <span className="field-label" id="task-project-label">Proyek</span>
+            <select className="select" aria-labelledby="task-project-label" value={projectId} onChange={(e) => set("projectId", e.target.value)} {...field("projectId")}>
               {projects.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name}
@@ -190,6 +192,7 @@ export function TaskForm() {
               </span>
             )}
           </label>
+          <details className="disclosure field full"><summary>Prioritas {form.priority}, pukul {form.dueTime} WIB</summary><p className="small muted">Ubah bila tugas lebih mendesak atau perlu selesai pada jam tertentu.</p><div className="form-grid spaced">
           <label className="field">
             <span className="field-label">Jam tenggat (WIB)</span>
             <select className="select" value={form.dueTime} onChange={(e) => set("dueTime", e.target.value)}>
@@ -208,6 +211,7 @@ export function TaskForm() {
               ))}
             </div>
           </fieldset>
+          </div></details>
         </div>
         <div className="form-actions">
           <button type="button" className="button secondary" disabled={busy} onClick={() => void submit(true)}>
@@ -216,7 +220,7 @@ export function TaskForm() {
           </button>
           <button type="submit" className="button primary" disabled={busy}>
             <Icon icon={Sparkles} />
-            {busy ? "Menyimpan..." : "Analisis kebutuhan"}
+            {busy ? "Menyimpan..." : "Lanjut: periksa kebutuhan"}
           </button>
         </div>
       </form>

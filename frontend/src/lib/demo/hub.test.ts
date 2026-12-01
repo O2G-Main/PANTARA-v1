@@ -11,5 +11,5 @@ it("includes related tasks only and links to the reader's workspace", () => {
   expect(feed.length).toBeGreaterThan(0);
   expect(feed.every(item => item.href === "/saya/tugas/" + task.id)).toBe(true);
   expect(hubActivity({ ...member, role: "hr" }, [task], [])).toEqual([]);
-  expect(hubActivity({ ...member, role: "manajer" }, [unrelated], [])[0].href).toBe("/tugas/other");
+  expect(hubActivity({ ...member, role: "manager" }, [unrelated], [])[0].href).toBe("/tugas/other");
 });

@@ -7,6 +7,7 @@ import { CircleCheck, LoaderCircle } from "lucide-react";
 import { Icon } from "@/components/ui";
 import { api, ApiError, DATA_MODE, type InvitationPreview } from "@/lib/api";
 import { acceptInviteWithApi, registerWithApi } from "@/lib/session";
+import { ROLE_LABELS, roleFromAccess } from "@/lib/roles";
 
 const EMAIL = /^\S+@\S+\.\S+$/;
 
@@ -40,7 +41,7 @@ export function RegisterForm() {
     e.preventDefault();
     if (busy) return;
     if (f.org.trim().length < 3) return setError("Tulis nama organisasi.");
-    if (f.name.trim().length < 3) return setError("Tulis nama lengkap admin.");
+    if (f.name.trim().length < 3) return setError("Tulis nama lengkap manager.");
     if (!EMAIL.test(f.email.trim())) return setError("Email belum valid.");
     if (f.password.length < 8) return setError("Sandi minimal 8 karakter.");
     if (!agree) return setError("Setujui syarat layanan dan kebijakan privasi.");
@@ -68,7 +69,7 @@ export function RegisterForm() {
     <form noValidate onSubmit={submit}>
       <div>
         <h1>Buat ruang kerja</h1>
-        <p>Satu ruang kerja untuk satu organisasi. Kamu jadi admin pertama.</p>
+        <p>Satu ruang kerja untuk satu organisasi. Kamu jadi manager pertama.</p>
       </div>
       <div className="form-grid spaced">
         <label className="field full">
@@ -87,9 +88,9 @@ export function RegisterForm() {
           <span className="field-label">Sandi</span>
           <input className="input" type="password" autoComplete="new-password" value={f.password} onChange={(e) => { setF({ ...f, password: e.target.value }); setError(""); }} />
         </label>
-        <label className="field full with-icon">
+        <label className="consent-field">
           <input type="checkbox" checked={agree} onChange={(e) => { setAgree(e.target.checked); setError(""); }} />
-          <span className="small">
+          <span>
             Saya setuju dengan <Link className="inline-link" href="/syarat">syarat layanan</Link> dan <Link className="inline-link" href="/privasi">kebijakan privasi</Link>
           </span>
         </label>
@@ -269,7 +270,7 @@ export function InviteForm({ params }: { params: Promise<{ token: string }> }) {
     setDone(true);
   };
 
-  const roleLabel = preview?.accessRole === "manajer" ? "manajer" : preview?.accessRole === "admin" ? "admin" : preview?.accessRole === "hr" ? "HR" : "anggota";
+  const roleLabel = preview ? ROLE_LABELS[roleFromAccess(preview.accessRole)] : "Karyawan";
 
   return (
     <form noValidate onSubmit={submit}>

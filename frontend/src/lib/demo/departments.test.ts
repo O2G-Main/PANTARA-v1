@@ -20,3 +20,9 @@ it("applies automatic membership and explicit invitations independently", () => 
   expect(participates(account,{...hub,guests:[account.email]},MEMBERS)).toBe(true);
   expect(participates(account,{...hub,name:"Teknis"},MEMBERS)).toBe(true);
 });
+
+it("preserves legacy manager invitations after account aliases are merged", () => {
+  const account = authenticate("krisna@pantara.id", "pantara2026")!;
+  expect(account.email).toBe("manager@pantara.id");
+  expect(participates(account, { id: "d", name: "Desain", guests: ["manajer@pantara.id"] }, MEMBERS)).toBe(true);
+});

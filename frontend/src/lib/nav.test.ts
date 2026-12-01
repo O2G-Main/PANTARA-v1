@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EMPLOYEE_NAVIGATION, activeNav, activeSub, canAccess, isActive, matchPage, trailOf } from "./nav";
+import { EMPLOYEE_NAVIGATION, activeNav, activeSub, canAccess, isActive, matchPage, navigationForRole, trailOf } from "./nav";
 
 describe("isActive", () => {
   it("menandai link aktif pada halamannya sendiri", () => {
@@ -38,8 +38,10 @@ describe("matchPage", () => {
 
 describe("activeNav", () => {
   it("memilih menu paling spesifik", () => {
-    expect(activeNav("/tugas/massal")).toBe("/tugas/massal");
+    expect(activeNav("/tugas/massal")).toBe("/tugas");
     expect(activeNav("/tugas/TGS-0142/kandidat")).toBe("/tugas");
+    expect(activeNav("/keputusan")).toBe("/laporan");
+    expect(activeNav("/penilaian")).toBe("/laporan");
   });
 
   it("tidak menandai apa pun untuk halaman di luar menu", () => {
@@ -54,6 +56,12 @@ describe("activeNav", () => {
 });
 
 describe("canAccess", () => {
+  it("menyediakan Hub dan lima tujuan utama Manager dan mengelompokkan fungsi lanjutan", () => {
+    const navigation = navigationForRole("manager");
+    expect(navigation[0].routes).toEqual(["/hub", "/dashboard", "/tugas", "/kapasitas", "/tim", "/proyek"]);
+    expect(navigation.flatMap(group => group.routes)).not.toContain("/tugas/massal");
+    expect(activeSub("/keputusan")).toBe("/keputusan");
+  });
   it("membatasi karyawan ke area /saya dan halaman akun", () => {
     expect(canAccess("karyawan", "/saya/tugas/TGS-0142")).toBe(true);
     expect(canAccess("karyawan", "/notifikasi")).toBe(true);
@@ -61,17 +69,27 @@ describe("canAccess", () => {
     expect(canAccess("karyawan", "/tugas/TGS-0142/kandidat")).toBe(false);
   });
 
-  it("membatasi akses admin, manajer, dan anggota sesuai peran", () => {
-    expect(canAccess("admin", "/pengaturan/tagihan")).toBe(true);
-    expect(canAccess("admin", "/pengaturan/anggota")).toBe(true);
-    expect(canAccess("manajer", "/pengaturan/tagihan")).toBe(false);
-    expect(canAccess("manajer", "/dashboard")).toBe(true);
-    expect(canAccess("manajer", "/akun")).toBe(true);
-    expect(canAccess("manajer", "/saya")).toBe(false);
-    expect(canAccess("anggota", "/saya")).toBe(true);
-    expect(canAccess("anggota", "/saya/cuti")).toBe(true);
-    expect(canAccess("manajer", "/saya/cuti")).toBe(false);
-    expect(canAccess("anggota", "/dashboard")).toBe(false);
+  it("Manager mengelola operasi dan pengaturan, HR tetap terpisah", () => {
+    expect(canAccess("manager", "/pengaturan/tagihan")).toBe(true);
+    expect(canAccess("manager", "/pengaturan/anggota")).toBe(true);
+    expect(canAccess("manager", "/dashboard")).toBe(true);
+    expect(canAccess("manager", "/akun")).toBe(true);
+    expect(canAccess("manager", "/saya")).toBe(false);
+    expect(canAccess("manager", "/hr/inbox")).toBe(false);
+    expect(canAccess("hr", "/hr/inbox")).toBe(true);
+    expect(canAccess("hr", "/dashboard")).toBe(false);
+    expect(canAccess("hr", "/pengaturan")).toBe(false);
+  });
+
+  it("Freelance hanya mengakses pekerjaannya sendiri dan halaman akun", () => {
+    expect(canAccess("freelance", "/saya")).toBe(true);
+    expect(canAccess("freelance", "/saya/tugas/TGS-0138")).toBe(true);
+    expect(canAccess("freelance", "/akun")).toBe(true);
+    for (const path of ["/dashboard", "/pengaturan", "/tugas/baru", "/hr/inbox"]) {
+      expect(canAccess("freelance", path)).toBe(false);
+    }
+    expect(navigationForRole("freelance").flatMap(group => group.routes)).toContain("/saya/profil");
+    expect(navigationForRole("manager").flatMap(group => group.routes)).toContain("/pengaturan");
   });
 });
 
@@ -110,7 +128,7 @@ describe("trailOf", () => {
 
   it("langkah alur tugas berinduk detail tugas yang berinduk Tugas", () => {
     const { trail, back } = trailOf("/tugas/TGS-0143/kandidat");
-    expect(trail.map(c => c.label)).toEqual(["Ruang kerja", "Tugas", "TGS-0143", "Rekomendasi kandidat"]);
+    expect(trail.map(c => c.label)).toEqual(["Ruang kerja", "Tugas", "TGS-0143", "Pilih penerima"]);
     expect(back?.href).toBe("/tugas/TGS-0143");
     expect(trailOf("/tugas/TGS-0143").trail.at(-1)?.label).toBe("Detail tugas");
   });
@@ -132,4 +150,11 @@ describe("trailOf", () => {
     expect(back).toBeUndefined();
     expect(trailOf("/pengaturan/rekomendasi").back).toBeUndefined();
   });
+});
+
+it("menyediakan Hub untuk keempat peran", () => {
+  for (const role of ["manager", "hr", "karyawan", "freelance"] as const) {
+    expect(canAccess(role, "/hub")).toBe(true);
+    expect(navigationForRole(role).flatMap(group => group.routes)).toContain("/hub");
+  }
 });

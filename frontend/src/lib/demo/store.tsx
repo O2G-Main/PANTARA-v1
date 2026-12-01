@@ -22,13 +22,13 @@ import {
 import { withWorkPolicy } from "@/lib/engine/work-capacity";
 import { transitionTask, type WorkStage } from "./workflow";
 import { DEFAULT_SETTINGS, type EngineSettings } from "@/lib/engine/score";
-import { useSession } from "@/lib/session";
+import { syncSessionEmployment, useSession } from "@/lib/session";
 import { COMPETENCIES, DECISIONS, MEMBERS, NOW, PROJECTS, TASKS } from "./seed";
 import type { Assignment, Competency, Decision, Member, HrRequest, PerformanceConfig, PerformanceReview, Project, Task, TaskDna, TaskStatus } from "./types";
 
 import type { Announcement } from "./hub";
 
-import { inferDepartment, syncDepartments, type Department } from "./departments";
+import { hubEmail, inferDepartment, syncDepartments, type Department } from "./departments";
 
 export interface DemoState {
   departments?: Department[];
@@ -107,14 +107,16 @@ const API_EMPTY: DemoState = {
 };
 
 function migrateHubs(state: DemoState): DemoState {
-  const departments = syncDepartments(state.departments ?? [], state.divisions ?? [], state.members);
+  const departments = syncDepartments(state.departments ?? [], state.divisions ?? [], state.members)
+    .map(hub => ({ ...hub, guests: [...new Set(hub.guests.map(hubEmail))] }));
+  state = { ...state, announcements: state.announcements?.map(post => ({ ...post, email: hubEmail(post.email) })) };
   if (state.departments) return { ...state, departments };
   return { ...state, departments, tasks: state.tasks.map(task => ({ ...task, departmentId: task.departmentId ?? inferDepartment(task, state.members, departments) })) };
 }
 
 const INITIAL: DemoState = DATA_MODE === "api" ? API_EMPTY : migrateHubs(MOCK_INITIAL);
 if (DATA_MODE === "mock") {
-  for (const hub of INITIAL.departments ?? []) hub.guests = ["hr@pantara.id", "krisna@pantara.id", "manajer@pantara.id"];
+  for (const hub of INITIAL.departments ?? []) hub.guests = ["hr@pantara.id", "manager@pantara.id"];
 }
 
 const mapTask = (s: DemoState, id: string, fn: (t: Task) => Task) => ({
@@ -303,6 +305,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
           api.workspace.bootstrap(targetPeriod),
           api.analytics.notifications().catch(() => ({ notifications: [] as ServerNotice[] })),
         ]);
+        syncSessionEmployment(boot.members?.find(member => member.id === session.memberId));
         setOrganization(boot.organization);
         setPeriodState(boot.period);
         setPeriods(boot.periods ?? []);

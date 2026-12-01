@@ -226,6 +226,19 @@ Aturan: kerjakan file Landing → baca Bersama + Area Landing saja, abaikan Area
 
 ## Colors
 
+### Revisi UX Manager, 1 Desember 2026
+
+Arahan user setelah audit UX dan pembandingan pola kerja ClickUp: sederhanakan seluruh perjalanan Manager pemula. Ketentuan berikut menggantikan susunan menu dan pola halaman Manager lama di dokumen ini; token dan identitas visual tetap sama.
+
+- Navigasi utama: Beranda, Tugas, Beban kerja, Tim, Proyek. Lainnya memuat Laporan, Pengajuan ke HR, Pengaturan. Penugasan massal masuk sub-menu Tugas; riwayat keputusan dan penilaian masuk sub-menu Laporan. Seluruh rute lama tetap berlaku.
+- Beranda mendahulukan antrean tugas yang perlu dibagikan, masalah yang perlu ditindaklanjuti, dan anggota mendekati penuh. Panduan awal dapat ditutup, tersimpan selama sesi. Ringkasan angka menyusul antrean; tabel seluruh anggota dibuka bila diperlukan.
+- Form tugas menampilkan judul, deskripsi, proyek dan tenggat. Prioritas serta jam tenggat memiliki default yang terlihat dalam ringkasan dan dapat diperluas. Pembuatan dari proyek mempertahankan konteks proyek.
+- Alur tetap empat tahap dengan pemeriksaan manusia: Tulis tugas, Periksa kebutuhan, Pilih penerima, Cek dampak dan tetapkan. Isian analisis yang ragu tetap wajib ditinjau.
+- Rekomendasi mengutamakan nama, alasan kecocokan, jam sebelum/sesudah dan sisa waktu. Rumus, bobot, skor rinci, sumber analisis, ukuran S/M/L/XL, dan versi model disediakan lewat rincian tertutup.
+- Dampak penugasan mengutamakan penerima dan tambahan jam. Tabel default hanya anggota yang menerima tugas; seluruh tim dan rata-rata tetap dapat dibuka. Konfirmasi akhir tetap menyebut nama penerima.
+- Setelah penetapan, jelaskan tugas sudah dikirim dan menunggu jawaban; sediakan aksi Bagikan tugas berikutnya dan Lihat beban kerja. Label gabungan memakai anggota agar mencakup Karyawan dan Freelance.
+- Disclosure memakai details/summary native, berlabel jelas, dapat dibuka independen dengan keyboard. Hindari menyembunyikan input wajib yang belum valid di opsi tambahan.
+
 ### Bersama
 Satu hue merek (teal 175°) di atas netral hangat; status memakai hijau/kuning/merah yang tidak bentrok dengan teal (selisih hue hijau ±34°).
 

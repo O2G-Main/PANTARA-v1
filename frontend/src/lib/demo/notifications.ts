@@ -38,7 +38,7 @@ export function noticesFor(s: DemoState, account: Account): Notice[] {
       const remaining = deadlineAt(task) - Date.parse(NOW);
       if (remaining <= 86400000) extra.push({ id: "due-" + task.id + "-" + memberId + "-" + task.dueDate, title: remaining < 0 ? "Tenggat terlewat" : "Tenggat mendekat", subtitle: task.title, href });
     }
-    if (!account.memberId && (account.role === "manajer" || account.role === "admin") && task.workStage === "blocked" && task.status !== "selesai") extra.push({ id: "blocked-" + task.id, title: "Pekerjaan terhambat", subtitle: task.title, href });
+    if (!account.memberId && (account.role === "manager") && task.workStage === "blocked" && task.status !== "selesai") extra.push({ id: "blocked-" + task.id, title: "Pekerjaan terhambat", subtitle: task.title, href });
   }
   return [...new Map([...extra, ...own].map(item => [item.id, item])).values()];
 }

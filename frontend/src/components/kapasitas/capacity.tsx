@@ -82,11 +82,11 @@ export function Capacity() {
   return (
     <div className="page-enter">
       <PageHeading
-        title="Kapasitas"
-        subtitle="Alokasi waktu dan ketersediaan kerja semua karyawan dalam periode aktif. Jam kerja, bukan ukuran produktivitas pribadi."
+        title="Beban kerja"
+        subtitle="Alokasi waktu dan ketersediaan kerja seluruh anggota dalam periode aktif. Jam kerja, bukan ukuran produktivitas pribadi."
       />
       <div className="metrics-grid three">
-        <MetricCard icon={Clock3} label="Total kapasitas tersedia" value={number(capacity)} unit="jam" note={`Dari ${filled.length} karyawan dengan data terisi`} />
+        <MetricCard icon={Clock3} label="Total kapasitas tersedia" value={number(capacity)} unit="jam" note={`Dari ${filled.length} anggota dengan data terisi`} />
         <MetricCard
           icon={Gauge}
           label="Total teralokasi"
@@ -100,7 +100,7 @@ export function Capacity() {
           label="Status ketersediaan data"
           value={`${filled.length} dari ${members.length}`}
           unit="terisi"
-          note={missing.length ? `${missing.map((r) => r.m.name).join(", ")} belum mengisi periode ini` : "Semua karyawan sudah mengisi"}
+          note={missing.length ? `${missing.map((r) => r.m.name).join(", ")} belum mengisi periode ini` : "Semua anggota sudah mengisi"}
           tone={missing.length ? "warn" : undefined}
         />
       </div>
@@ -138,7 +138,7 @@ export function Capacity() {
       <section className="card spaced">
         <SectionTitle
           title="Kapasitas cadangan"
-          subtitle="Porsi jam tersedia tiap karyawan yang disisakan untuk tugas mendadak. Rekomendasi tugas prioritas normal dan rendah tidak memakainya; tugas prioritas tinggi boleh."
+          subtitle="Porsi jam tersedia tiap anggota yang disisakan untuk tugas mendadak. Rekomendasi tugas prioritas normal dan rendah tidak memakainya; tugas prioritas tinggi boleh."
         />
         <label className="field">
           <span className="field-label">Cadangan: {Math.round(reserve * 100)}% ({number(reserved)} jam tim)</span>
@@ -158,7 +158,7 @@ export function Capacity() {
           <div className="toggle" role="group" aria-label="Filter kapasitas">
             {(
               [
-                ["semua", "Semua karyawan"],
+                ["semua", "Semua anggota"],
                 ["aman", "Kapasitas aman"],
                 ["penuh", "Mendekati penuh"],
                 ["belum", "Ketersediaan belum diisi"],
@@ -171,13 +171,13 @@ export function Capacity() {
           </div>
           <span className="small muted">Periode {periodLabel} · mingguan</span>
         </div>
-        <Paged items={shown} unit="karyawan">
+        <Paged items={shown} unit="anggota">
           {(paged) => (
             <div className="table-scroll stack-table capacity-table">
               <table>
                 <thead>
                   <tr>
-                    <th>Karyawan</th>
+                    <th>Anggota</th>
                     <th className="numeric">Tersedia</th>
                     <th className="numeric">Teralokasi</th>
                     <th className="numeric">Sisa waktu</th>
@@ -242,13 +242,13 @@ export function Capacity() {
           title="Proyeksi 4 minggu"
           subtitle="Sisa jam tugas aktif disebar rata ke hari kerja sampai tenggat. Asumsi: ketersediaan minggu depan sama dengan minggu ini, dikurangi cuti."
         />
-        <Paged items={people} unit="karyawan">
+        <Paged items={people} unit="anggota">
           {(paged) => (
             <div className="table-scroll stack-table projection-table">
               <table>
                 <thead>
                   <tr>
-                    <th>Karyawan</th>
+                    <th>Anggota</th>
                     {weeks.map((w) => (
                       <th key={w} className="numeric">
                         Minggu {shortDate(w)}

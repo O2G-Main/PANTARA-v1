@@ -6,7 +6,7 @@ import { useSearchParams } from "next/navigation";
 import type { Account } from "@/lib/session";
 import { DATA_MODE } from "@/lib/api";
 import { useDemo } from "@/lib/demo/store";
-import { participates, sortBoard } from "@/lib/demo/departments";
+import { hubEmail, participates, sortBoard } from "@/lib/demo/departments";
 import { hubActivity } from "@/lib/demo/hub";
 import { Choice } from "@/components/hr/filter-combobox";
 import { Modal } from "@/components/ui";
@@ -24,8 +24,8 @@ export function DepartmentHub({ account }: { account: Account }) {
   const hubs = departments.filter(h => participates(account, h, members));
   const selected = hubs.find(h => h.id === params.get("dept")) ?? hubs[0];
   const editing = departments.find(h => h.id === manage);
-  const manager = account.role === "admin" || account.role === "manajer";
-  const canManage = DATA_MODE === "mock" && (account.role === "admin" || account.role === "hr");
+  const manager = account.role === "manager";
+  const canManage = DATA_MODE === "mock" && (account.role === "manager" || account.role === "hr");
   const activeTab = selected ? params.get("tab") ?? "board" : "news";
   const scoped = selected ? tasks.filter(task => task.departmentId === selected.id) : [];
   const query = params.get("q") ?? "";
@@ -35,8 +35,8 @@ export function DepartmentHub({ account }: { account: Account }) {
   const cards = sortBoard(scoped.filter(t => t.title.toLowerCase().includes(query.trim().toLowerCase()) && (!pic || t.assignments.some(a => a.memberId === pic)) && (!priority || t.priority === priority)), sort);
   const kind = params.get("kind") ?? "";
   const events = activeTab === "activity" ? hubActivity(account, scoped, decisions).filter(e => !kind || kind === e.kind) : [];
-  const directory = new Map(members.map(m => [m.email, m.name]));
-  for (const [email, name] of [["hr@pantara.id","Nadia Putri (HR)"],["manajer@pantara.id","Nadia Kusuma (Manajer)"],["krisna@pantara.id","Krisna Panca (Admin)"],[account.email,account.name]]) directory.set(email,name);
+  const directory = new Map(members.map(m => [hubEmail(m.email), m.name]));
+  for (const [email, name] of [["hr@pantara.id","Nadia Putri (HR)"],["manager@pantara.id","Krisna Panca (Manager)"],[account.email,account.name]]) directory.set(email,name);
   const participants = [...directory].filter(([email]) => selected && (selected.guests.includes(email) || members.some(m => m.email === email && m.division?.trim() === selected.name)));
   return <div className="page-enter workspace-tasks">
     <PageHeading title="Collaboration Hub" subtitle={selected?.name ?? "Pengumuman organisasi"} actions={<>

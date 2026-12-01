@@ -174,7 +174,7 @@ function DnaEditor({ task }: { task: Task }) {
   return (
     <div className="page-enter">
       <PageHeading
-        title="Tinjau kebutuhan tugas"
+        title="Periksa kebutuhan tugas"
         subtitle={`${task.title} · tenggat ${shortDate(task.dueDate)}`}
         actions={
           <>
@@ -183,7 +183,7 @@ function DnaEditor({ task }: { task: Task }) {
               Analisis ulang
             </button>
             <button className="button primary" disabled={analyzing || saving} onClick={() => void confirm()} aria-describedby="confirm-warning">
-              {saving ? "Menyimpan..." : "Konfirmasi & cari kandidat"}
+              {saving ? "Menyimpan..." : "Lanjut: pilih penerima"}
               <Icon icon={ArrowRight} size={16} />
             </button>
           </>
@@ -209,7 +209,7 @@ function DnaEditor({ task }: { task: Task }) {
             </div>
           </section>
           <section className="card">
-            <p className="muted">Menganalisis kebutuhan tugas dengan 5 sampel...</p>
+            <p className="muted">Menyiapkan perkiraan kebutuhan tugas...</p>
           </section>
         </div>
       ) : (
@@ -222,13 +222,13 @@ function DnaEditor({ task }: { task: Task }) {
               <span>AI hanya mengurai kebutuhan. Penerima tugas dipilih oleh perhitungan skor dan keputusanmu, bukan oleh AI.</span>
             </div>
           </section>
-          <section className="card">
+          <section className="card" id="requirements-review">
             <SectionTitle
-              title="Analisis kebutuhan"
+              title="Periksa hasil perkiraan"
               subtitle={unsure.length ? `${pending.length} dari ${unsure.length} isian ragu belum dicek` : "Semua isian yakin"}
               action={<Badge tone={pending.length ? "warn" : "ok"}>{pending.length ? "Perlu dicek" : "Siap dikonfirmasi"}</Badge>}
             />
-            <h3>Kompetensi & level minimum</h3>
+            <h3>Keahlian yang dibutuhkan</h3><p className="small muted">Dasar: perlu pendampingan. Mandiri: bisa bekerja sendiri. Mahir: mampu menangani pekerjaan yang sulit.</p>
             <div>
               {dna.requirements.map((r) => {
                 const key = `req-${r.competencyId}`;
@@ -240,9 +240,7 @@ function DnaEditor({ task }: { task: Task }) {
                         {names[r.competencyId] ?? r.competencyId}{" "}
                         {isUnsure ? (checked.includes(key) ? <Badge tone="ok">Sudah dicek</Badge> : <Badge tone="warn">Perlu dicek</Badge>) : <Badge tone="ok">Yakin</Badge>}
                       </h4>
-                      <p>
-                        Keyakinan {percent(r.p)} dari 5 sampel · &ldquo;{r.quote}&rdquo;
-                      </p>
+                      <details className="disclosure"><summary>Lihat sumber perkiraan</summary><p>Keyakinan {percent(r.p)} dari 5 sampel · &ldquo;{r.quote}&rdquo;</p></details>
                       <div className="level-select" role="group" aria-label={`Level minimum ${names[r.competencyId] ?? r.competencyId}`}>
                         {([1, 2, 3] as Level[]).map((l) => (
                           <button
@@ -308,14 +306,14 @@ function DnaEditor({ task }: { task: Task }) {
               </button>
             </div>
 
-            <h3 className="spaced">Estimasi upaya & kompleksitas</h3>
+            <h3 className="spaced">Perkiraan waktu pengerjaan</h3>
             <div className={`dna-row ${dna.effortP < SURE.effort && !checked.includes("effort") ? "unsure" : ""}`}>
               <div>
                 <h4>
-                  Ukuran {dna.effortSize} · {dna.effortHours} jam{" "}
+                  Perkiraan {dna.effortHours} jam{" "}
                   {dna.effortP < SURE.effort ? checked.includes("effort") ? <Badge tone="ok">Sudah dicek</Badge> : <Badge tone="warn">Perlu dicek</Badge> : <Badge tone="ok">Yakin</Badge>}
                 </h4>
-                <p>Keyakinan {percent(dna.effortP)} · S ≤ 4 jam, M 4-8, L 8-16, XL &gt; 16 (XL sebaiknya dipecah)</p>
+                <details className="disclosure"><summary>Rincian estimasi</summary><p>Keyakinan {percent(dna.effortP)} · S ≤ 4 jam, M 4-8, L 8-16, XL &gt; 16 (XL sebaiknya dipecah)</p>
                 <div className="level-select" role="group" aria-label="Ukuran upaya">
                   {(Object.keys(SIZES) as EffortSize[]).map((s) => (
                     <button
@@ -331,6 +329,7 @@ function DnaEditor({ task }: { task: Task }) {
                     </button>
                   ))}
                 </div>
+                </details>
               </div>
               <div className="page-actions">
                 {dna.effortP < SURE.effort && !checked.includes("effort") && (
@@ -355,7 +354,7 @@ function DnaEditor({ task }: { task: Task }) {
                 </label>
               </div>
             </div>
-            <div className="dna-row">
+            <details className="disclosure spaced"><summary>Tingkat kesulitan pekerjaan</summary><div className="dna-row">
               <div>
                 <h4>Kompleksitas</h4>
                 <p>Sebaran antar sampel {dna.complexitySpread} level</p>
@@ -374,7 +373,7 @@ function DnaEditor({ task }: { task: Task }) {
               </div>
             </div>
 
-            <h3 className="spaced">Dependensi</h3>
+            </details><h3 className="spaced">Pekerjaan lain yang harus selesai lebih dahulu</h3>
             {dna.dependencies.length ? (
               dna.dependencies.map((d) => {
                 const dep = taskById(d.taskId);
@@ -385,9 +384,7 @@ function DnaEditor({ task }: { task: Task }) {
                       <h4>
                         {dep?.title ?? d.taskId} {d.p < SURE.dependency ? <Badge tone="warn">Disarankan</Badge> : <Badge tone="ok">Yakin</Badge>}
                       </h4>
-                      <p>
-                        Keyakinan {percent(d.p)} · {dep ? `status ${dep.status}, tenggat ${shortDate(dep.dueDate)}` : ""}
-                      </p>
+                      <p>{dep ? `Status ${dep.status}, tenggat ${shortDate(dep.dueDate)}` : "Periksa keterkaitan tugas ini."}</p><details className="disclosure"><summary>Rincian perkiraan</summary><p>Keyakinan {percent(d.p)}</p></details>
                     </div>
                     <div className="page-actions">
                       <button className="row-link accent" onClick={() => markChecked(key)}>
@@ -401,18 +398,18 @@ function DnaEditor({ task }: { task: Task }) {
                           markChecked(key);
                         }}
                       >
-                        Bukan dependensi
+                        Tidak perlu menunggu
                       </button>
                     </div>
                   </div>
                 );
               })
             ) : (
-              <p className="small muted">Tidak ada dependensi terdeteksi.</p>
+              <p className="small muted">Tidak ada pekerjaan lain yang perlu ditunggu.</p>
             )}
-            <p className="meta-line spaced">
+            <details className="disclosure spaced"><summary>Informasi analisis</summary><p className="meta-line spaced">
               <span className="mono">{dna.model}</span>·<span className="mono">{dna.prompt}</span>·<span>5 sampel</span>
-            </p>
+            </p></details>
           </section>
         </div>
       )}

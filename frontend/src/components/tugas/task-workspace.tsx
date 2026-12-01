@@ -22,7 +22,7 @@ export function TaskWorkspace({ task }: { task: Task }) {
   const [feedback, setFeedback] = useState("");
   const actor = account?.name ?? "Anggota";
   const mine = task.assignments.some(a => a.memberId === account?.memberId);
-  const manager = account?.role === "admin" || account?.role === "manajer";
+  const manager = account?.role === "manager";
   const writable = DATA_MODE === "mock" && (mine || manager);
   const canDiscuss = DATA_MODE === "mock" && (writable || (task.comments ?? []).some(comment => comment.mentions.includes(account?.memberId ?? "")));
   const stage = workStage(task);

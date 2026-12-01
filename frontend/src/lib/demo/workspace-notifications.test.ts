@@ -6,7 +6,7 @@ import type { DemoState } from "./store";
 import type { Account } from "@/lib/session";
 
 describe("workspace notifications", () => {
-  const account: Account = { email: "bima@pantara.id", name: "Bima", role: "anggota", title: "Anggota", initials: "B", memberId: "bima", home: "/saya" };
+  const account: Account = { email: "bima@pantara.id", name: "Bima", role: "karyawan", title: "Anggota", initials: "B", memberId: "bima", home: "/saya" };
   const comment = { id: "comment-1", author: "Manajer", at: "2026-09-29", text: "Periksa pekerjaan", mentions: ["bima"] };
   const state: DemoState = { tasks: [{ ...TASKS[0], status: "berjalan", assignments: [{ memberId: "bima", hours: 2 }], comments: [comment, comment] }], members: MEMBERS, projects: [], competencies: [], decisions: [], settings: DEFAULT_SETTINGS, flowStart: {}, readNotifications: [] };
   it("deduplicates mention events and sends them to their recipient", () => {

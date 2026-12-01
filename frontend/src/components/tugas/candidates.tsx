@@ -186,36 +186,21 @@ export function Candidates({ params }: { params: Promise<{ id: string }> }) {
   return (
     <div className="page-enter">
       <PageHeading
-        title="Rekomendasi kandidat"
-        subtitle={`${task.title} · ${hours(effort)}, bisa sampai ${hours(Math.round(effort * overrun.factor))} bila molor seperti biasanya · tenggat ${shortDate(task.dueDate)}`}
-        actions={
-          <>
-            <button
-              className="button secondary"
-              onClick={() => {
-                setRejecting(true);
-                setError("");
-              }}
-            >
-              <Icon icon={CircleX} size={16} />
-              Tolak rekomendasi
-            </button>
-            <button className="button secondary" onClick={() => setOther(true)}>
-              <Icon icon={UserRoundSearch} size={16} />
-              Pilih orang lain
-            </button>
-            {best && (
-              <Link className="button primary" href={simHref(best.member.id)}>
-                <Icon icon={GitCompareArrows} size={16} />
-                Simulasikan #1
-              </Link>
-            )}
-          </>
-        }
+        title="Pilih penerima tugas"
+        subtitle={`${task.title} · perkiraan ${hours(effort)} · tenggat ${shortDate(task.dueDate)}`}
+        actions={<>
+          {best && <Link className="button primary" href={simHref(best.member.id)}><Icon icon={GitCompareArrows} size={16} />Cek dampak ke {best.member.name.split(" ")[0]}</Link>}
+          <details className="disclosure ux-options"><summary>Opsi penugasan lainnya</summary><div className="page-actions spaced">
+            <button className="button secondary" onClick={() => { setRejecting(true); setError(""); }}><Icon icon={CircleX} size={16} />Tolak rekomendasi</button>
+            <button className="button secondary" onClick={() => setOther(true)}><Icon icon={UserRoundSearch} size={16} />Pilih orang lain</button>
+          </div></details>
+        </>}
       />
       <FlowSteps current={2} />
-      <div className="toolbar">
-        <div className="toggle" role="group" aria-label="Preset bobot">
+      <details className="disclosure card spaced"><summary>Prioritas penugasan dan rincian perhitungan</summary>
+      <p className="small muted spaced">Prioritas {PRESETS[preset].label} sudah diterapkan. Ubah hanya bila ada pertimbangan lain.</p>
+      <div className="toolbar spaced">
+        <div className="toggle" role="group" aria-label="Prioritas penugasan">
           {(Object.keys(PRESETS) as PresetId[]).map((p) => (
             <button key={p} className={preset === p ? "selected" : ""} aria-pressed={preset === p} onClick={() => setPreset(p)}>
               {PRESETS[p].label}
@@ -226,14 +211,14 @@ export function Candidates({ params }: { params: Promise<{ id: string }> }) {
           {PRESETS[preset].when} · bobot K {number(w.k, 2)}, C {number(w.c, 2)}, A {number(w.a, 2)}, R {number(w.r, 2)}, F {number(w.f, 2)}
           {w !== PRESETS[preset].weights ? " (kompetensi dinaikkan karena tugas kompleks)" : ""}
         </span>
-      </div>
+      </div><p className="mono small spaced">S = w1K + w2C + w3A + w4R - w5F</p><p className="small muted">Selisih skor di bawah {number(TIE_GAP, 2)} berarti pilihan praktis setara.</p><p className="small muted">Perkiraan {hours(effort)} dapat menjadi {hours(Math.round(effort * overrun.factor))} bila pekerjaan bertambah seperti riwayat sebelumnya.</p></details>
 
       {!best ? (
         <section className="card">
           <EmptyState
             icon={UserX}
             title="Tidak ada kandidat yang lolos syarat wajib"
-            text="Coba pecah tugas jadi lebih kecil, geser tenggat, atau lengkapi data ketersediaan karyawan. Rincian syarat yang gagal ada di bawah."
+            text="Coba pecah tugas jadi lebih kecil, geser tenggat, atau lengkapi data ketersediaan anggota. Rincian syarat yang gagal ada di bawah."
           />
         </section>
       ) : (
@@ -241,8 +226,7 @@ export function Candidates({ params }: { params: Promise<{ id: string }> }) {
           <section className="highlight-card" aria-label="Kandidat teratas">
             <FluidArt className="highlight-art" style="streak" seed={7} w={720} h={360} />
             <div className="highlight-top">
-              <span>Kandidat #1 · preset {PRESETS[preset].label}</span>
-              <span className="mono">S = w1K + w2C + w3A + w4R - w5F</span>
+              <span>Disarankan untuk tugas ini</span>
             </div>
             <div className="highlight-row">
               <div>
@@ -251,13 +235,11 @@ export function Candidates({ params }: { params: Promise<{ id: string }> }) {
                   {best.member.role} · beban {number(best.allocated)} → {number(best.allocated + effort)} dari {number(best.available)} jam
                 </p>
               </div>
-              <div className="highlight-score" aria-label={`Skor ${score(best.score)}`}>
-                {score(best.score)}
-              </div>
+              <div><strong className="metric-value">{hours(Math.abs(best.available - best.allocated - effort))}</strong><p>{best.available - best.allocated - effort >= 0 ? "Sisa waktu setelah penugasan" : "Melebihi jam tersedia"}</p></div>
             </div>
             {top[1]?.tiedWithPrev && (
               <p>
-                #1 dan #2 praktis setara (selisih skor di bawah {number(TIE_GAP, 2)}). Pilih berdasarkan alasan dan akibatnya, bukan angka.
+                Dua penerima teratas sama-sama layak. Bandingkan alasan kecocokan dan dampak penugasannya.
               </p>
             )}
             <ul className="highlight-list">
@@ -268,18 +250,13 @@ export function Candidates({ params }: { params: Promise<{ id: string }> }) {
                 </li>
               ))}
             </ul>
-            <Link className="button inverse" href={simHref(best.member.id)}>
-              Lihat akibatnya sebelum menetapkan
-              <span className="button-circle">
-                <Icon icon={ArrowUpRight} size={16} />
-              </span>
-            </Link>
+
           </section>
           <SectionTitle
             title={top.length === 1 ? "Satu kandidat lolos syarat" : `${top.length} kandidat teratas`}
-            subtitle={candidates.length > top.length ? `Dari ${candidates.length} karyawan yang lolos syarat wajib` : `Semua karyawan yang lolos syarat wajib (${filtered.length} tersaring)`}
+            subtitle={candidates.length > top.length ? `Dari ${candidates.length} anggota yang memenuhi kebutuhan tugas` : `Semua anggota yang memenuhi kebutuhan tugas (${filtered.length} tidak memenuhi syarat)`}
           />
-          {!rejecting && !other && <CandidateShortcuts hrefs={top.map((c) => simHref(c.member.id))} picked={picked} onPick={setPicked} />}
+          {!rejecting && !other && <details className="disclosure"><summary>Pintasan keyboard</summary><CandidateShortcuts hrefs={top.map((c) => simHref(c.member.id))} picked={picked} onPick={setPicked} /></details>}
           <div className="candidate-grid">
             {top.map((c, i) => (
               <section key={c.member.id} className={`card candidate-card mesh mesh-${i}`} aria-current={picked === i ? "true" : undefined}>
@@ -288,10 +265,10 @@ export function Candidates({ params }: { params: Promise<{ id: string }> }) {
                     <span className="rank">{i + 1}</span>
                     <Person member={c.member} />
                   </span>
-                  <span className="score-value">{score(c.score)}</span>
+                  {i === 0 && <Badge tone="ok">Disarankan</Badge>}
                 </div>
                 {c.tiedWithPrev && <Badge>Praktis setara dengan #{i}</Badge>}
-                <div className="factor-bars">
+                <details className="disclosure spaced"><summary>Rincian kecocokan</summary><p className="small muted spaced">Skor kecocokan tugas {score(c.score)} dari 1,00.</p><ul className="reason-list">{c.reasons.map(reason => <li key={reason}>{reason}</li>)}</ul><div className="factor-bars">
                   {FACTORS.map((f) => (
                     <div key={f.key} className={`factor-bar ${f.minus ? "minus" : ""}`}>
                       <span>{f.label}</span>
@@ -305,9 +282,9 @@ export function Candidates({ params }: { params: Promise<{ id: string }> }) {
                     </div>
                   ))}
                 </div>
-                <CapacityBar allocated={c.allocated} available={c.available} added={effort} />
+                </details><CapacityBar allocated={c.allocated} available={c.available} added={effort} />
                 <ul className="reason-list">
-                  {c.reasons.map((r) => (
+                  {c.reasons.slice(0, 2).map((r) => (
                     <li key={r} className="ok-text">
                       <Icon icon={Check} size={13} />
                       <span className="muted">{r}</span>
@@ -322,7 +299,7 @@ export function Candidates({ params }: { params: Promise<{ id: string }> }) {
                 </ul>
                 <Link className="button secondary" href={simHref(c.member.id)}>
                   <Icon icon={GitCompareArrows} size={16} />
-                  Simulasikan
+                  Cek dampak ke {c.member.name.split(" ")[0]}
                 </Link>
               </section>
             ))}
@@ -333,13 +310,13 @@ export function Candidates({ params }: { params: Promise<{ id: string }> }) {
       <section className="card">
         <details className="disclosure" open={!best}>
           <summary>Tidak lolos syarat wajib ({filtered.length})</summary>
-          <Paged items={filtered} unit="karyawan">
+          <Paged items={filtered} unit="anggota">
             {(paged) => (
               <div className="table-scroll stack-table">
                 <table>
                   <thead>
                     <tr>
-                      <th>Karyawan</th>
+                      <th>Anggota</th>
                       <th>Syarat yang tidak terpenuhi</th>
                     </tr>
                   </thead>

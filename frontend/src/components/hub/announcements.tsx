@@ -10,7 +10,7 @@ import { useDemo } from "@/lib/demo/store";
 export function Announcements({ account }: { account: Account }) {
   const { announcements = [], dispatch } = useDemo();
   const [draft, setDraft] = useState<Announcement | null>(null);
-  const canPublish = DATA_MODE === "mock" && ["admin", "hr", "manajer"].includes(account.role);
+  const canPublish = DATA_MODE === "mock" && ["manager", "hr"].includes(account.role);
   return <section className="card spaced">
     <div className="toolbar"><h2>Pengumuman organisasi</h2>
       {canPublish && <button className="button secondary" onClick={() => setDraft({ id: crypto.randomUUID(), author: account.name, email: account.email, at: new Date().toISOString(), title: "", body: "" })}>Buat pengumuman</button>}
@@ -20,7 +20,7 @@ export function Announcements({ account }: { account: Account }) {
       <h3>{post.title}</h3><small>{post.author} · {new Date(post.at).toLocaleString("id-ID")}</small>
       <p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{post.body}</p>
       <div className="toolbar">{canPublish && post.email === account.email && <button className="button" onClick={() => setDraft(post)}>Ubah</button>}
-      {canPublish && (post.email === account.email || account.role === "admin") && <button className="button" onClick={() => {
+      {canPublish && (post.email === account.email || account.role === "manager") && <button className="button" onClick={() => {
         if (window.confirm("Tarik pengumuman ini dari Hub?")) dispatch({ type: "withdrawAnnouncement", id: post.id });
       }}>Tarik</button>}</div>
     </article>)}
