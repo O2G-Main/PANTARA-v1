@@ -291,3 +291,11 @@
 - [x] Rencana pengembangan individu serta tim atau divisi, dengan aksi, tanggal tinjauan, dan target cakupan kompetensi pada kelompok.
 - [x] Draf dan data kontrak disimpan dalam sesi tab demo. Mode API memakai tampilan analisis dari data yang tersedia.
 - Verifikasi frontend meliputi 155 tes, typecheck, lint, knip, build produksi dan uji browser alur HR.
+
+### Visualisasi Riwayat & Performa HR — 1 Desember 2026
+- [x] Dua tampilan utama, Individu dan Divisi. Tautan tim lama membuka detail tim di dalam divisi dan tetap menggunakan kunci draf yang sudah disimpan.
+- [x] Donat cakupan, tren skor enam bulan, dan batang perbandingan divisi membuka status anggota, nilai penyusun rata-rata, serta bukti tugas sesuai periode dan filter. Setiap tugas dihitung sekali dalam cakupan yang dipilih.
+- [x] Detail divisi memuat anggota, bukti tenggat dan kualitas, matriks kompetensi serta target pengembangan. Tren historis mengelompokkan anggota menurut penempatan saat ini.
+- [x] Sesi demo baru berisi empat divisi dan riwayat Juli–September 2026. Sesi lama dapat melengkapi data contoh sambil mempertahankan penempatan, penilaian, dan draf tersimpan.
+- Uji browser mencocokkan segmen penilaian Teknis dengan kartu Putri, segmen tugas terlambat Mutu dengan baris bukti, dan rincian skor Juli dengan periode anggota. Tautan lama membuka draf tim sesudah pengisian demo. Layar 390 piksel memuat grafik, filter, dan tabel bukti tanpa luapan horizontal.
+- Verifikasi frontend lulus untuk 168 tes, TypeScript, ESLint, Knip, dan build produksi Turbopack.
