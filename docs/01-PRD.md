@@ -4,6 +4,8 @@
 > Label sumber angka: `[dari user]` (proposal/jawaban user), `[asumsi]` (perlu divalidasi), `[riset: sumber]` (lihat §2b).
 
 ## 1. Pitch Satu Kalimat
+
+**Tambahan P14, 2 Des 2026 [dari user]:** setiap kandidat rekomendasi memiliki Lihat konteks, membuka panel graf khusus satu profil tanpa meninggalkan rekomendasi. Hubungan mencakup kompetensi, penugasan/proyek yang tercatat, riwayat hasil tugas dan ketersediaan. Default menampilkan beban aktif dan pekerjaan dengan kompetensi relevan; riwayat lain tersedia lewat tombol dan paginasi. Detail simpul menyajikan bukti, bukan kesimpulan AI atau skor produktivitas baru. Tahap frontend memakai data ruang kerja yang tersedia; integrasi AI/BE dan perubahan bobot performa tidak termasuk implementasi ini.
 Untuk project manager di software house dan agensi digital kecil yang harus membagi banyak tugas paralel ke tim yang kapasitasnya terus berubah, PANTARA adalah sistem pendukung keputusan penugasan yang menunjukkan siapa yang paling pas, apa akibatnya bagi beban tim, dan kenapa, sebelum tugas diberikan. Tidak seperti Float, Runn, atau Resource Guru yang berfokus pada jadwal dan visualisasi beban, PANTARA mengurai kebutuhan tugas (Task DNA), mencocokkannya dengan kondisi aktual anggota (Work Twin), lalu menyimulasikan konsekuensi tiap pilihan, dan keputusan akhir tetap di manajer.
 
 ## 2. Masalah, Pengguna, dan Nilai

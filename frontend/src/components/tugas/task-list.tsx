@@ -22,19 +22,20 @@ const FILTERS: { value: TaskStatus | "semua"; label: string }[] = [
   { value: "semua", label: "Semua status" },
   { value: "belum", label: "Belum ditugaskan" },
   { value: "menunggu", label: "Menunggu jawaban" },
-  { value: "berjalan", label: "PIC ditetapkan" },
+  { value: "berjalan", label: "Sudah ditetapkan" },
   { value: "selesai", label: "Selesai" },
   { value: "draf", label: "Draf" },
 ];
 
 export function TaskList() {
-  const { tasks, departments = [], members, names, memberById, projectById, period, now } = useDemo();
+  const { tasks, projects, departments = [], members, names, memberById, projectById, period, now } = useDemo();
   const params = useSearchParams();
   const status = (params.get("status") ?? "semua") as TaskStatus | "semua";
   const query = params.get("q") ?? "";
   const setQuery = (q: string) => updateQuery({ q });
   const view = params.get("view") ?? "list";
   const pic = params.get("pic") ?? "";
+  const projectId = params.get("proyek") ?? "";
   const division = params.get("division") ?? "";
   const team = params.get("team") ?? "";
   const stage = params.get("stage") ?? "";
@@ -42,7 +43,7 @@ export function TaskList() {
   const priority = params.get("priority") ?? "semua";
   const setPriority = (priority: string) => updateQuery({ priority });
   const [importing, setImporting] = useState(false);
-  const current = tasks.filter(t => t.status !== "selesai" || t.assignments.some(a => a.hours > 0));
+  const current = tasks.filter(t => projectId ? t.projectId === projectId : t.status !== "selesai" || t.assignments.some(a => a.hours > 0));
   const shown = current.filter(t =>
     (!pic || t.assignments.some(a => a.memberId === pic)) &&
     (!division || (departments.length ? departments.find(h => h.id === t.departmentId)?.name === division : t.assignments.some(a => memberById(a.memberId)?.division === division))) &&
@@ -59,19 +60,22 @@ export function TaskList() {
       <button type="button" className="button secondary" onClick={() => setImporting(true)}><Icon icon={FileUp} />Impor tugas</button>
       <Link className="button secondary" href="/tugas/massal"><Icon icon={Layers} />Penugasan massal</Link>
       </div></details>
-      <Link className="button primary" href="/tugas/baru"><Icon icon={Plus} />Buat tugas</Link>
+      <Link className="button primary" href={projectId ? `/tugas/baru?proyek=${encodeURIComponent(projectId)}` : "/tugas/baru"}><Icon icon={Plus} />Buat tugas</Link>
     </>} />
     <section className="card">
-      <div className="toggle" role="group" aria-label="Tampilan tugas">{[["list", "Daftar"], ["board", "Board"], ["calendar", "Kalender"]].map(([key, label]) => <button key={key} aria-pressed={view === key} className={view === key ? "selected" : ""} onClick={() => updateQuery({ view: key })}>{label}</button>)}</div>
+      <div className="toggle" role="group" aria-label="Tampilan tugas">{[["list", "Daftar"], ["board", "Papan tugas"], ["calendar", "Kalender"]].map(([key, label]) => <button key={key} aria-pressed={view === key} className={view === key ? "selected" : ""} onClick={() => updateQuery({ view: key })}>{label}</button>)}</div>
       <div className="toolbar spaced">
         <label className="search-field"><Icon icon={Search} size={16} /><span className="sr-only">Cari tugas</span><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Cari nama tugas atau deskripsi" /></label>
+        <Choice label="Proyek" choices={{ "": "Semua proyek", ...Object.fromEntries(projects.map(project => [project.id, project.name])) }} value={projectId} onChange={proyek => updateQuery({ proyek })} />
         <Choice label="Prioritas" choices={{ semua: "Semua prioritas", tinggi: "Tinggi", normal: "Normal", rendah: "Rendah" }} value={priority} onChange={setPriority} />
         {view === "board" && <Choice label="Urutan" choices={{due:"Tenggat terdekat",priority:"Prioritas tertinggi"}} value={sort} onChange={sort => updateQuery({sort})}/>}
-        <Choice label="PIC" choices={{ "": "Semua anggota", ...Object.fromEntries(members.map(member => [member.id, member.name])) }} value={pic} onChange={pic => updateQuery({ pic })} />
+      </div>
+      <details className="disclosure spaced" open={!!(pic || division || team || stage)}><summary>Filter anggota dan progres{(pic || division || team || stage) ? " (aktif)" : ""}</summary><div className="toolbar spaced">
+        <Choice label="Penanggung jawab" choices={{ "": "Semua anggota", ...Object.fromEntries(members.map(member => [member.id, member.name])) }} value={pic} onChange={pic => updateQuery({ pic })} />
         <Choice label="Divisi" choices={{ "": "Semua divisi", ...Object.fromEntries(departments.length ? departments.map(h => [h.name,h.name]) : members.filter(member => member.division).map(member => [member.division!, member.division!])) }} value={division} onChange={division => updateQuery({ division })} />
         <Choice label="Tim" choices={{ "": "Semua tim", ...Object.fromEntries(members.filter(member => member.team).map(member => [member.team!, member.team!])) }} value={team} onChange={team => updateQuery({ team })} />
         <Choice label="Progres" choices={{ "": "Semua progres", ...WORK_STAGES }} value={stage} onChange={stage => updateQuery({ stage })} />
-      </div>
+      </div></details>
       <div className="toggle" role="group" aria-label="Filter status">
         {FILTERS.filter(f => f.value === "semua" || count(f.value)).map(f => <button key={f.value} className={status === f.value ? "selected" : ""} aria-pressed={status === f.value} onClick={() => updateQuery({ status: f.value })}>{f.label} ({count(f.value)})</button>)}
       </div>
@@ -87,7 +91,7 @@ export function TaskList() {
             <td data-label="Penanggung jawab">{assignees.length ? assignees.map(m => <Person key={m.id} member={m} />) : <span className="muted">Belum ada penanggung jawab</span>}</td>
             <td data-label="Sisa estimasi" className="numeric">{t.status === "selesai" ? <span className="muted">0 jam ({hours(t.assignments.reduce((s, a) => s + a.hours, 0))})</span> : t.status === "berjalan" ? `${hours(t.remainingHours)} tersisa` : hours(t.dna?.effortHours ?? t.remainingHours)}</td>
             <td data-label="Tenggat" title={date(t.dueDate)}>{shortDate(t.dueDate)}</td>
-            <td className="numeric">{t.status === "belum" ? <Link className="row-link accent" href={t.dna?.confirmed ? `/tugas/${t.id}/kandidat` : `/tugas/${t.id}/kebutuhan`}>Pilih penerima</Link> : t.status === "draf" ? <Link className="row-link" href={`/tugas/${t.id}/kebutuhan`}>Lanjutkan</Link> : <Link className="row-link" href={`/tugas/${t.id}?returnTo=${encodeURIComponent("/tugas?" + params.toString())}`}>Buka tugas</Link>}</td>
+            <td className="numeric">{t.status === "belum" ? <Link className="row-link accent" href={t.dna?.confirmed ? `/tugas/${t.id}/kandidat` : `/tugas/${t.id}/kebutuhan`}>{t.dna?.confirmed ? "Pilih penerima" : "Periksa kebutuhan"}</Link> : t.status === "draf" ? <Link className="row-link" href={`/tugas/${t.id}/kebutuhan`}>Periksa kebutuhan</Link> : <Link className="row-link" href={`/tugas/${t.id}?returnTo=${encodeURIComponent("/tugas?" + params.toString())}`}>Buka tugas</Link>}</td>
           </tr>;
         })}</tbody>
       </table></div></>}</Paged> : <EmptyState icon={SearchX} title="Tidak ada tugas yang cocok" text="Ubah kata kunci atau filter status dan prioritas." action={<button className="button secondary" onClick={() => { updateQuery({ q: "", priority: "", status: "", pic: "", team: "", division: "", stage: "" }); }}>Hapus filter</button>} />}

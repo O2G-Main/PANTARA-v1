@@ -4,7 +4,8 @@ import { Paged } from "@/components/ui/pager";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { use, useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Check, CircleAlert, CircleX, GitCompareArrows, UserRoundSearch, UserX } from "lucide-react";
+import { ArrowUpRight, Check, CircleAlert, CircleX, GitCompareArrows, Network, UserRoundSearch, UserX } from "lucide-react";
+import { CandidateContext } from "./candidate-context";
 import { CapacityBar, EmptyState, FlowSteps, PageHeading, Person, SectionTitle } from "@/components/app/parts";
 import { Badge, Icon, Modal } from "@/components/ui";
 import { FluidArt } from "@/components/ui/fluid-art";
@@ -12,7 +13,7 @@ import { api, ApiError, DATA_MODE, type CandidatesPayload } from "@/lib/api";
 import { REJECT_REASONS } from "@/lib/demo/reasons";
 import { NOW } from "@/lib/demo/seed";
 import { useDemo } from "@/lib/demo/store";
-import type { PresetId } from "@/lib/demo/types";
+import type { Member, PresetId } from "@/lib/demo/types";
 import { overrunFactor } from "@/lib/engine/capacity";
 import { PRESETS, effectiveWeights, rankCandidates, TIE_GAP, type Candidate } from "@/lib/engine/score";
 import { elapsedSince, hours, number, score, shortDate } from "@/lib/format";
@@ -52,6 +53,7 @@ export function Candidates({ params }: { params: Promise<{ id: string }> }) {
   const [localFallbackFor, setLocalFallbackFor] = useState("");
 
   const [other, setOther] = useState(false);
+  const [contextMember, setContextMember] = useState<Member | null>(null);
   const [picked, setPicked] = useState(0);
   const [rejecting, setRejecting] = useState(false);
   const [reason, setReason] = useState("");
@@ -267,7 +269,7 @@ export function Candidates({ params }: { params: Promise<{ id: string }> }) {
             title={top.length === 1 ? "Satu kandidat lolos syarat" : `${top.length} kandidat teratas`}
             subtitle={candidates.length > top.length ? `Dari ${candidates.length} anggota yang memenuhi kebutuhan tugas` : `Semua anggota yang memenuhi kebutuhan tugas (${filtered.length} tidak memenuhi syarat)`}
           />
-          {!rejecting && !other && <details className="disclosure"><summary>Pintasan keyboard</summary><CandidateShortcuts hrefs={top.map((c) => simHref(c.member.id))} picked={picked} onPick={setPicked} /></details>}
+          {!rejecting && !other && !contextMember && <details className="disclosure"><summary>Pintasan keyboard</summary><CandidateShortcuts hrefs={top.map((c) => simHref(c.member.id))} picked={picked} onPick={setPicked} /></details>}
           <div className="candidate-grid">
             {top.map((c, i) => (
               <section key={c.member.id} className={`card candidate-card mesh mesh-${i}`} aria-current={picked === i ? "true" : undefined}>
@@ -308,6 +310,7 @@ export function Candidates({ params }: { params: Promise<{ id: string }> }) {
                     </li>
                   ))}
                 </ul>
+                <button type="button" className="button secondary" aria-label={`Lihat konteks ${c.member.name}`} onClick={() => setContextMember(c.member)}><Icon icon={Network} size={16} />Lihat konteks</button>
                 <Link className="button secondary" href={simHref(c.member.id)}>
                   <Icon icon={GitCompareArrows} size={16} />
                   Cek dampak ke {c.member.name.split(" ")[0]}
@@ -355,6 +358,7 @@ export function Candidates({ params }: { params: Promise<{ id: string }> }) {
         </details>
       </section>
 
+      {contextMember && <CandidateContext key={contextMember.id} member={contextMember} current={task} onClose={() => setContextMember(null)} />}
       {other && (
         <Modal title="Pilih orang lain" onClose={() => setOther(false)}>
           <p className="dialog-summary">Memilih di luar kandidat teratas tetap boleh. Alasannya akan diminta saat menetapkan dan dipakai untuk mengkalibrasi bobot.</p>

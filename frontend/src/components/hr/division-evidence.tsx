@@ -14,8 +14,8 @@ export function TaskEvidence({ tasks, members, segment, href }: {
   const segments = [{ key: "", label: "Semua", count: tasks.length }, { key: "ontime", label: "Tepat waktu", count: ontime }, { key: "late", label: "Terlambat", count: tasks.length - ontime }];
   return <section className="card" id="bukti-tugas"><SectionTitle title="Bukti tugas selesai" subtitle="Tugas anggota dalam cakupan terpilih, berdasarkan tanggal selesai." />
     <nav className={styles.pills} aria-label="Filter bukti tugas">{segments.map(item => <Link key={item.key} href={href(item.key)} scroll={false} aria-current={segment === item.key ? "true" : undefined}>{item.label} <b>{item.count}</b></Link>)}</nav>
-    {filtered.length ? <div className="table-scroll stack-table"><table><thead><tr><th>Tugas</th><th>PIC</th><th>Tenggat</th><th>Selesai</th><th>Kualitas</th></tr></thead>
-      <tbody>{filtered.map(task => <tr key={task.id}><td>{task.title}</td><td data-label="PIC">{[...new Set(task.assignments.map(a => a.memberId))].map(id => names.get(id) ?? id).join(", ")}</td>
+    {filtered.length ? <div className="table-scroll stack-table"><table><thead><tr><th>Tugas</th><th>Penanggung jawab</th><th>Tenggat</th><th>Selesai</th><th>Kualitas</th></tr></thead>
+      <tbody>{filtered.map(task => <tr key={task.id}><td>{task.title}</td><td data-label="Penanggung jawab">{[...new Set(task.assignments.map(a => a.memberId))].map(id => names.get(id) ?? id).join(", ")}</td>
         <td data-label="Tenggat">{shortDate(task.dueDate.slice(0, 10))}</td><td data-label="Selesai">{shortDate(task.completedAt!.slice(0, 10))}<small className={styles.dateLabel} data-late={!completedOnTime(task)}>{completedOnTime(task) ? "Tepat waktu" : "Terlambat"}</small></td>
         <td data-label="Kualitas">{task.qualityScore == null ? "Belum diisi" : task.qualityScore + " / 100"}</td></tr>)}</tbody>
     </table></div> : <p className={styles.note}>Tidak ada tugas selesai yang cocok pada bulan ini.</p>}

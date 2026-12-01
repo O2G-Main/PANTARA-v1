@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { use, useState } from "react";
 import { CalendarClock, CircleAlert, CircleCheck, ClipboardCheck, Clock3, ExternalLink, FolderKanban, History, NotebookPen, Pencil, RotateCcw, Timer, Trash2, UserRoundSearch } from "lucide-react";
 import { EmptyState, PageHeading, Person, PriorityBadge, SectionTitle, StatusBadge, statusLabel } from "@/components/app/parts";
-import { Badge, Icon, Modal } from "@/components/ui";
+import { Badge, ConfirmRemoval, Icon, Modal } from "@/components/ui";
 import { DatePicker } from "@/components/ui/date-picker";
 import { api, ApiError, DATA_MODE } from "@/lib/api";
 import { REASON_LABEL } from "@/lib/demo/reasons";
@@ -28,6 +28,7 @@ export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
   const { taskById, projects, members, memberById, projectById, decisions, names, today, now, loading, dispatch } = useDemo();
   const [finishing, setFinishing] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [removing, setRemoving] = useState(false);
   const [editForm, setEditForm] = useState({ title: "", description: "", projectId: "", dueDate: "", dueTime: "17:00", priority: "normal" as Priority });
   const [actual, setActual] = useState("");
   const [quality, setQuality] = useState("");
@@ -57,7 +58,7 @@ export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
   const log = decisions.filter((d) => d.taskId === id);
   const assignees = task.assignments.map((a) => ({ member: memberById(a.memberId), hours: a.hours })).filter((a) => a.member);
   const project = projectById(task.projectId);
-  const justAssigned = search.get("ditetapkan") === "1" && task.status === "menunggu";
+  const justAssigned = search.get("ditetapkan") === "1" && (task.status === "menunggu" || task.status === "berjalan") && assignees.length > 0;
   const canDelete = task.status !== "menunggu" && task.status !== "berjalan";
 
   const openEdit = () => {
@@ -229,7 +230,7 @@ export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
         dispatch({ type: "removeTask", id });
         router.push("/tugas");
       } catch (err) {
-        setActionError(err instanceof ApiError ? err.message : "Gagal menghapus atau mengarsipkan tugas.");
+        setActionError(err instanceof ApiError ? err.message : "Gagal menghapus tugas.");
         setBusy(false);
       }
       return;
@@ -250,9 +251,9 @@ export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
               Ubah
             </button>
             {canDelete && (
-              <button type="button" className="button secondary" disabled={busy} onClick={() => void handleDelete()}>
+              <button type="button" className="button secondary destructive" disabled={busy} onClick={() => { setActionError(""); setRemoving(true); }}>
                 <Icon icon={Trash2} size={16} />
-                Arsipkan
+                Hapus tugas
               </button>
             )}
             {(task.status === "menunggu" || task.status === "berjalan") && (
@@ -264,7 +265,7 @@ export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
             {task.status === "belum" && (
               <Link className="button primary" href={task.dna?.confirmed ? `/tugas/${id}/kandidat` : `/tugas/${id}/kebutuhan`}>
                 <Icon icon={UserRoundSearch} size={16} />
-                Cari kandidat
+                {task.dna?.confirmed ? "Pilih penerima" : "Periksa kebutuhan"}
               </Link>
             )}
             {task.status === "draf" && (
@@ -291,7 +292,7 @@ export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
           </>
         }
       />
-      {actionError && !editing && (
+      {actionError && !editing && !removing && (
         <div className="decision-banner warn" role="alert">
           <Icon icon={CircleAlert} />
           <span>
@@ -300,14 +301,18 @@ export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
           </span>
         </div>
       )}
+      {removing && <ConfirmRemoval title="Hapus tugas?" label="Hapus tugas" busy={busy} onClose={() => setRemoving(false)} onConfirm={() => void handleDelete()}>
+        <p><strong>{task.title}</strong> akan dihapus dari daftar tugas. Tindakan ini tidak dapat diurungkan.</p>
+        {actionError && <p role="alert" className="crit-text">{actionError}</p>}
+      </ConfirmRemoval>}
       {justAssigned && (
         <div className="decision-banner" role="status">
           <Icon icon={CircleCheck} />
           <span>
             <strong>Penugasan ditetapkan</strong>
-            <span>Tugas sudah dikirim ke {assignees.map((a) => a.member!.name).join(" dan ")} dan menunggu jawaban. Beban kerja tim sudah diperbarui.</span>
+            <span>{task.proposal ? `Tawaran dikirim ke ${assignees.map((a) => a.member!.name).join(" dan ")}. Beban kerja aktif diperbarui setelah tawaran diterima.` : task.status === "menunggu" ? `Tugas dikirim ke ${assignees.map((a) => a.member!.name).join(" dan ")} dan menunggu jawaban. Beban kerja tim sudah diperbarui.` : `Tugas ditetapkan ke ${assignees.map((a) => a.member!.name).join(" dan ")}. Beban kerja tim sudah diperbarui.`}</span>
           </span>
-          <span className="page-actions"><Link className="row-link" href="/tugas?status=belum">Bagikan tugas berikutnya</Link><Link className="row-link" href="/kapasitas">Lihat beban kerja</Link></span>
+          <span className="page-actions"><Link className="row-link" href={`/tugas?proyek=${encodeURIComponent(task.projectId)}&status=belum`}>Bagikan tugas berikutnya</Link><Link className="row-link" href="/kapasitas">Lihat beban kerja</Link></span>
         </div>
       )}
       {task.changeRequest?.status === "pending" && <div className="decision-banner warn"><span><strong>Permintaan perubahan freelancer</strong><span>{memberById(task.changeRequest.memberId)?.name ?? "Anggota"}: {task.changeRequest.reason}</span><button className="button" type="button" disabled={busy} onClick={() => void handleReviewChange()}>Tandai sudah ditinjau</button></span></div>}

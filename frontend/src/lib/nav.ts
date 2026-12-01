@@ -57,7 +57,7 @@ const PAGE_MAP = {
   "/hr/tim": { id: "HR3", label: "Tim & divisi", group: "HR", icon: Building2, description: "Lihat anggota menurut tim dan divisi." },
   "/hr/riwayat": { id: "HR4", label: "Riwayat & performa", group: "HR", icon: History, description: "Tinjau riwayat pekerjaan anggota." },
   "/hr": { id: "HR", label: "Ringkasan HR", group: "Ruang kerja", icon: Users, description: "Meninjau data dan riwayat kerja karyawan." },
-  "/dashboard": { id: "P10", label: "Ringkasan tim", group: "Ruang kerja", icon: LayoutDashboard, description: "Melihat apa yang perlu diputuskan sekarang." },
+  "/dashboard": { id: "P10", label: "Dashboard", group: "Ruang kerja", icon: LayoutDashboard, description: "Memantau proyek, membagikan tugas, dan menangani hambatan tim." },
   "/tugas": { id: "P11", label: "Tugas", group: "Ruang kerja", icon: ListTodo, description: "Mengelola daftar tugas, alokasi kerja karyawan, dan status penugasan." },
   "/tugas/baru": { id: "P12", label: "Buat tugas", group: "Tugas", icon: FilePlus2, description: "Memasukkan tugas baru: judul, deskripsi, tenggat, dan prioritas." },
   "/tugas/[id]": { id: "P16", label: "Detail tugas", group: "Tugas", icon: ClipboardCheck, description: "Melihat status, penanggung jawab, dan riwayat keputusan tugas." },
@@ -95,8 +95,8 @@ export const PAGES: Record<PageRoute, PageInfo> = PAGE_MAP;
 
 /** Manager menangani operasi dan pengaturan ruang kerja. */
 const NAVIGATION: { group: string; routes: PageRoute[] }[] = [
-  { group: "Ruang kerja", routes: ["/hub", "/dashboard", "/tugas", "/kapasitas", "/tim", "/proyek"] },
-  { group: "Lainnya", routes: ["/laporan", "/pengajuan-hr", "/pengaturan"] },
+  { group: "Ruang kerja", routes: ["/dashboard", "/proyek", "/tugas", "/kapasitas", "/tim"] },
+  { group: "Lainnya", routes: ["/hub", "/laporan", "/pengajuan-hr", "/pengaturan"] },
 ];
 
 /** Menu sidebar karyawan: hanya halaman miliknya sendiri. */

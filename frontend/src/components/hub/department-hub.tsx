@@ -42,7 +42,7 @@ export function DepartmentHub({ account }: { account: Account }) {
     <PageHeading title="Collaboration Hub" subtitle={selected?.name ?? "Pengumuman organisasi"} actions={<>
       {manager && <Link className="button primary" href={"/tugas/baru" + (selected ? "?dept=" + encodeURIComponent(selected.id) : "")}>Buat tugas</Link>}
       {account.role === "hr" && <Link className="button" href="/hr/inbox">Inbox HR</Link>}
-      <Link className="button secondary" href={account.home}>{manager ? "Ringkasan tim" : account.role === "hr" ? "Ringkasan HR" : "Kerja saya"}</Link>
+      <Link className="button secondary" href={account.home}>{manager ? "Dashboard" : account.role === "hr" ? "Ringkasan HR" : "Kerja saya"}</Link>
     </>} />
     <section className="card"><div className="toolbar">
       {hubs.length > 1 && <Choice label="Hub departemen" value={selected!.id} choices={Object.fromEntries(hubs.map(h => [h.id,h.name]))} onChange={dept => { setLimit(10); updateQuery({ dept, q:"", pic:"", priority:"" }); }} />}
@@ -55,8 +55,8 @@ export function DepartmentHub({ account }: { account: Account }) {
     </section>
     {activeTab === "news" && <Announcements account={account} />}
     {activeTab === "board" && selected && <><div className="toolbar card spaced">
-      <label className="field">Cari tugas<input value={query} onChange={e => updateQuery({q:e.target.value})} placeholder="Judul tugas" /></label>
-      <Choice label="PIC" choices={{"":"Semua PIC", ...Object.fromEntries(members.filter(m => scoped.some(t => t.assignments.some(a => a.memberId === m.id))).map(m => [m.id,m.name]))}} value={pic} onChange={pic => updateQuery({pic})}/>
+      <label className="field"><span className="field-label">Cari tugas</span><input className="input" value={query} onChange={e => updateQuery({q:e.target.value})} placeholder="Judul tugas" /></label>
+      <Choice label="Penanggung jawab" choices={{"":"Semua anggota", ...Object.fromEntries(members.filter(m => scoped.some(t => t.assignments.some(a => a.memberId === m.id))).map(m => [m.id,m.name]))}} value={pic} onChange={pic => updateQuery({pic})}/>
       <Choice label="Prioritas" choices={{"":"Semua prioritas",tinggi:"Tinggi",normal:"Normal",rendah:"Rendah"}} value={priority} onChange={priority => updateQuery({priority})}/>
       <Choice label="Urutan" choices={{due:"Tenggat terdekat",priority:"Prioritas tertinggi"}} value={sort} onChange={sort => updateQuery({sort})}/>
     </div><Kanban key={selected.id} tasks={cards}/></>}
@@ -64,7 +64,7 @@ export function DepartmentHub({ account }: { account: Account }) {
       {events.slice(0,limit).map(e => <article key={e.id} className="workspace-comment"><Link href={e.href}>{e.title}</Link><p>{e.label}</p><small>{new Date(e.at).toLocaleString("id-ID")}</small></article>)}
       {!events.length && <p className="muted">Belum ada aktivitas yang dapat dilihat.</p>}{events.length > limit && <button className="button" onClick={() => setLimit(limit+10)}>Muat lagi</button>}</section>}
     {editing && canManage && <Modal title="Kelola peserta Hub" onClose={() => setManage("")}><Choice label="Departemen" choices={Object.fromEntries(departments.map(h => [h.id,h.name]))} value={manage} onChange={setManage}/>
-      <label className="field spaced">Cari peserta<input value={participantSearch} onChange={e => setParticipantSearch(e.target.value)} placeholder="Nama atau email" /></label>
+      <label className="field spaced"><span className="field-label">Cari peserta</span><input className="input" value={participantSearch} onChange={e => setParticipantSearch(e.target.value)} placeholder="Nama atau email" /></label>
       <div className="hub-participant-list">{[...directory].filter(([email,name]) => (name + " " + email).toLowerCase().includes(participantSearch.trim().toLowerCase())).map(([email,name]) => { const automatic = members.some(m => m.email === email && m.division?.trim() === editing.name);
         return <label className="hub-participant" key={email}><input type="checkbox" disabled={automatic} checked={automatic || editing.guests.includes(email)} onChange={e => dispatch({type:"hubGuest",id:editing.id,email,add:e.target.checked})}/><span className="hub-avatar" aria-hidden="true">{name.split(" ").slice(0,2).map(n => n[0]).join("")}</span><span className="hub-participant-copy"><strong>{name}</strong><small>{automatic ? "Anggota divisi · Akses otomatis" : email}</small></span></label>;
       })}</div></Modal>}

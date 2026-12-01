@@ -25,7 +25,7 @@ export function Kanban({ tasks }: { tasks: Task[] }) {
   const task = tasks.find(item => item.id === opened);
   const manager = account?.role === "manager";
   const back = path + "?" + params.toString();
-  const people = (item: Task) => item.assignments.map(a => memberById(a.memberId)?.name ?? a.memberId).join(", ") || "Belum ada PIC";
+  const people = (item: Task) => item.assignments.map(a => memberById(a.memberId)?.name ?? a.memberId).join(", ") || "Belum ada penanggung jawab";
   const movable = (item: Task) => DATA_MODE === "mock" && item.status === "berjalan" && !item.proposal && item.assignments.length > 0 &&
     (manager || item.assignments.some(a => a.memberId === account?.memberId));
   function choose(item: Task, next: WorkStage) {

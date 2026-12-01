@@ -1,7 +1,7 @@
 import type { Competency, Level, Member, Project, Task } from "@/lib/demo/types";
 
 export type NodeKind = "karyawan" | "kompetensi" | "tugas" | "proyek";
-export type EdgeKind = "menguasai" | "membutuhkan" | "dikerjakan" | "milik";
+export type EdgeKind = "menguasai" | "membutuhkan" | "dikerjakan" | "milik" | "tercatat" | "menggunakan";
 
 export interface GraphNode { id: string; kind: NodeKind; ref: string; label: string; photo?: string; r: number; x: number; y: number; vx: number; vy: number; pinned?: boolean }
 export interface GraphEdge { source: string; target: string; kind: EdgeKind; level?: Level }
@@ -13,11 +13,11 @@ const RING: Record<NodeKind, number> = { proyek: 0.12, tugas: 0.3, karyawan: 0.2
 
 /**
  * Graf relasi ruang kerja (gaya Obsidian): karyawan ─ kompetensi (level), tugas ─ kompetensi (kebutuhan),
- * tugas ─ karyawan (penanggung jawab), tugas ─ proyek. Tugas selesai tidak ikut supaya graf tetap terbaca.
+ * tugas ─ karyawan (penanggung jawab), tugas ─ proyek. Tugas selesai hanya ikut jika includeCompleted untuk konteks kandidat.
  * Hanya struktur penugasan dan keahlian, bukan aktivitas atau kinerja per orang (01-PRD §8).
  */
-export function buildGraph(members: Member[], competencies: Competency[], tasks: Task[], projects: Project[]): Graph {
-  const open = tasks.filter(t => t.status !== "selesai");
+export function buildGraph(members: Member[], competencies: Competency[], tasks: Task[], projects: Project[], options: { includeCompleted?: boolean } = {}): Graph {
+  const open = tasks.filter(t => options.includeCompleted || t.status !== "selesai");
   const raw: Omit<GraphNode, "x" | "y" | "vx" | "vy" | "r">[] = [
     ...projects.map(p => ({ id: `proyek:${p.id}`, kind: "proyek" as const, ref: p.id, label: p.name })),
     ...members.map(m => ({ id: `karyawan:${m.id}`, kind: "karyawan" as const, ref: m.id, label: m.name.split(" ")[0], photo: m.photo })),
