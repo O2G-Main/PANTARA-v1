@@ -14,7 +14,7 @@ export function Forbidden() {
       <EmptyState
         icon={ShieldAlert}
         title="Akses ditolak"
-        text="Halaman ini butuh peran lain. Hubungi admin ruang kerja bila peranmu perlu diperbarui di Karyawan & peran."
+        text="Halaman ini butuh peran lain. Hubungi manager ruang kerja bila peranmu perlu diperbarui di Karyawan & peran."
         action={<Link className="button secondary" href={home}>{label}</Link>}
       />
     </section>

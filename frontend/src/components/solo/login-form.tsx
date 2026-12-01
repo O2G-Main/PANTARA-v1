@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AlertCircle, ArrowRight, Eye, EyeOff, LoaderCircle } from "lucide-react";
@@ -15,7 +14,6 @@ export function LoginForm() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [remember, setRemember] = useState(true);
   const [show, setShow] = useState(false);
   const [errors, setErrors] = useState<{ email?: string; password?: string; form?: string }>({});
   const [tries, setTries] = useState(0);
@@ -47,7 +45,7 @@ export function LoginForm() {
     if (DATA_MODE === "api") {
       setBusy(true);
       try {
-        const account = await loginWithApi(email, password, remember);
+        const account = await loginWithApi(email, password, false);
         router.push(account.home, { transitionTypes: ["auth-in"] });
       } catch (err) {
         setBusy(false);
@@ -80,7 +78,7 @@ export function LoginForm() {
       return;
     }
     setBusy(true);
-    saveSession(account.email, remember);
+    saveSession(account.email, false);
     setTimeout(() => router.push(account.home, { transitionTypes: ["auth-in"] }), 450);
   };
 
@@ -97,7 +95,10 @@ export function LoginForm() {
         <input
           className="input"
           type="email"
-          autoComplete="email"
+          name="email"
+          autoComplete="username"
+          spellCheck={false}
+          required
           inputMode="email"
           placeholder="nama@kantor.id"
           value={email}
@@ -121,7 +122,9 @@ export function LoginForm() {
           <input
             className="input"
             type={show ? "text" : "password"}
+            name="password"
             autoComplete="current-password"
+            required
             value={password}
             aria-invalid={errors.password || errors.form ? true : undefined}
             aria-describedby={errors.password ? "login-pw-err" : errors.form ? "login-form-err" : undefined}
@@ -147,14 +150,6 @@ export function LoginForm() {
           </span>
         )}
       </label>
-      <div className="login-row">
-        <label>
-          <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} /> Ingat saya di perangkat ini
-        </label>
-        <Link className="inline-link" href="/lupa-sandi" transitionTypes={["leave-login"]}>
-          Lupa sandi?
-        </Link>
-      </div>
       <button className="button primary" type="submit" disabled={locked || busy}>
         {busy ? (
           <>

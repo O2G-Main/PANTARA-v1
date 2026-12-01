@@ -32,6 +32,7 @@ import {
   LifeBuoy,
   type LucideIcon,
 } from "lucide-react";
+import type { AccessRole } from "./roles";
 
 // Peta halaman area aplikasi dari docs/01-PRD.md §5a-5b.
 
@@ -55,13 +56,13 @@ const PAGE_MAP = {
   "/hr/tim": { id: "HR3", label: "Tim & divisi", group: "HR", icon: Building2, description: "Lihat anggota menurut tim dan divisi." },
   "/hr/riwayat": { id: "HR4", label: "Riwayat & performa", group: "HR", icon: History, description: "Tinjau riwayat pekerjaan anggota." },
   "/hr": { id: "HR", label: "Dashboard HR", group: "Ruang kerja", icon: Users, description: "Meninjau data dan riwayat kerja karyawan." },
-  "/dashboard": { id: "P10", label: "Dashboard", group: "Ruang kerja", icon: LayoutDashboard, description: "Melihat apa yang perlu diputuskan sekarang." },
+  "/dashboard": { id: "P10", label: "Beranda", group: "Ruang kerja", icon: LayoutDashboard, description: "Melihat apa yang perlu diputuskan sekarang." },
   "/tugas": { id: "P11", label: "Tugas", group: "Ruang kerja", icon: ListTodo, description: "Mengelola daftar tugas, alokasi kerja karyawan, dan status penugasan." },
   "/tugas/baru": { id: "P12", label: "Buat tugas", group: "Tugas", icon: FilePlus2, description: "Memasukkan tugas baru: judul, deskripsi, tenggat, dan prioritas." },
   "/tugas/[id]": { id: "P16", label: "Detail tugas", group: "Tugas", icon: ClipboardCheck, description: "Melihat status, penanggung jawab, dan riwayat keputusan tugas." },
   "/tugas/[id]/kebutuhan": { id: "P13", label: "Tinjau kebutuhan tugas", group: "Tugas", icon: Dna, description: "Memeriksa dan mengoreksi Analisis kebutuhan sebelum mencari kandidat." },
-  "/tugas/[id]/kandidat": { id: "P14", label: "Rekomendasi kandidat", group: "Tugas", icon: UserCheck, description: "Membandingkan tiga kandidat teratas beserta alasannya." },
-  "/tugas/[id]/simulasi": { id: "P15", label: "Simulasi what-if", group: "Tugas", icon: GitCompareArrows, description: "Melihat konsekuensi tiap pilihan sebelum menetapkan penugasan." },
+  "/tugas/[id]/kandidat": { id: "P14", label: "Pilih penerima", group: "Tugas", icon: UserCheck, description: "Membandingkan tiga kandidat teratas beserta alasannya." },
+  "/tugas/[id]/simulasi": { id: "P15", label: "Cek dampak penugasan", group: "Tugas", icon: GitCompareArrows, description: "Melihat konsekuensi tiap pilihan sebelum menetapkan penugasan." },
   "/tugas/massal": { id: "P17", label: "Penugasan massal", group: "Perencanaan", icon: Layers, description: "Membagi banyak tugas yang belum ditugaskan sekaligus dengan OR-Tools." },
   "/tim": { id: "P18", label: "Tim", group: "Ruang kerja", icon: Users, description: "Mengelola profil kerja (Profil kerja), kompetensi, dan kelengkapan data karyawan." },
   "/tim/keahlian": { id: "P40", label: "Peta keahlian", group: "Tim", icon: Network, description: "Melihat siapa menguasai apa untuk semua karyawan, termasuk kompetensi rawan." },
@@ -70,7 +71,7 @@ const PAGE_MAP = {
   "/tim/[id]": { id: "P19", label: "Profil kerja karyawan", group: "Tim", icon: UserRound, description: "Memahami kapasitas, ketersediaan, dan kompetensi satu karyawan." },
   "/proyek": { id: "P20", label: "Proyek", group: "Perencanaan", icon: FolderKanban, description: "Mengelompokkan tugas per proyek atau klien." },
   "/proyek/[id]": { id: "P20", label: "Detail proyek", group: "Perencanaan", icon: Building2, description: "Melihat tugas terbuka dan karyawan yang terlibat di satu proyek." },
-  "/kapasitas": { id: "P21", label: "Kapasitas", group: "Ruang kerja", icon: Gauge, description: "Alokasi waktu dan ketersediaan semua karyawan dalam periode aktif. Jam kerja, bukan ukuran produktivitas." },
+  "/kapasitas": { id: "P21", label: "Beban kerja", group: "Ruang kerja", icon: Gauge, description: "Alokasi waktu dan ketersediaan semua karyawan dalam periode aktif. Jam kerja, bukan ukuran produktivitas." },
   "/keputusan": { id: "P22", label: "Riwayat keputusan", group: "Analisis", icon: History, description: "Meninjau keputusan dan override untuk mengkalibrasi rekomendasi." },
   "/laporan": { id: "P23", label: "Laporan dampak", group: "Analisis", icon: BarChart3, description: "Mengukur dampak pilot: waktu keputusan, konflik terdeteksi, penerimaan, dan override." },
   "/saya": { id: "P24", label: "Beranda saya", group: "Karyawan", icon: Inbox, description: "Melihat penugasan baru, tugas berjalan, dan kapasitas sendiri." },
@@ -85,25 +86,16 @@ const PAGE_MAP = {
   "/akun": { id: "P33", label: "Akun saya", group: "Akun", icon: CircleUser, description: "Mengubah profil, sandi, dan preferensi notifikasi." },
   "/notifikasi": { id: "P34", label: "Notifikasi", group: "Akun", icon: Bell, description: "Melihat penugasan baru, penolakan, dan pengingat." },
   "/bantuan": { id: "P35", label: "Bantuan", group: "Akun", icon: LifeBuoy, description: "Panduan singkat alur penugasan dan cara skor kandidat dihitung." },
-  "/403": { id: "P38", label: "Akses ditolak", group: "Sistem", icon: ShieldAlert, description: "Halaman ini butuh peran lain. Hubungi admin ruang kerja." },
+  "/403": { id: "P38", label: "Akses ditolak", group: "Sistem", icon: ShieldAlert, description: "Halaman ini butuh peran lain. Hubungi manager ruang kerja." },
 } satisfies Record<string, PageInfo>;
 
 export type PageRoute = keyof typeof PAGE_MAP;
 export const PAGES: Record<PageRoute, PageInfo> = PAGE_MAP;
 
-/** Menu sidebar admin (01-PRD §5b). */
-const ADMIN_NAVIGATION: { group: string; routes: PageRoute[] }[] = [
-  { group: "Ruang kerja", routes: ["/dashboard", "/tugas", "/tim", "/kapasitas", "/pengajuan-hr"] },
-  { group: "Perencanaan", routes: ["/proyek", "/tugas/massal"] },
-  { group: "Analisis", routes: ["/keputusan", "/laporan", "/penilaian"] },
-  { group: "Sistem", routes: ["/pengaturan"] },
-];
-
-/** Menu sidebar manajer operasional (tanpa pengaturan ruang kerja admin). */
+/** Manager menangani operasi dan pengaturan ruang kerja. */
 const NAVIGATION: { group: string; routes: PageRoute[] }[] = [
-  { group: "Ruang kerja", routes: ["/dashboard", "/tugas", "/tim", "/kapasitas", "/pengajuan-hr"] },
-  { group: "Perencanaan", routes: ["/proyek", "/tugas/massal"] },
-  { group: "Analisis", routes: ["/keputusan", "/laporan", "/penilaian"] },
+  { group: "Ruang kerja", routes: ["/dashboard", "/tugas", "/kapasitas", "/tim", "/proyek"] },
+  { group: "Lainnya", routes: ["/laporan", "/pengajuan-hr", "/pengaturan"] },
 ];
 
 /** Menu sidebar karyawan: hanya halaman miliknya sendiri. */
@@ -111,26 +103,21 @@ export const EMPLOYEE_NAVIGATION: { group: string; routes: PageRoute[] }[] = [
   { group: "Karyawan", routes: ["/saya", "/saya/ketersediaan", "/saya/cuti", "/saya/profil", "/pengajuan-hr"] },
 ];
 
-export type AccessRole = "admin" | "manajer" | "anggota" | "karyawan" | "hr";
-
 export function navigationForRole(role: AccessRole): { group: string; routes: PageRoute[] }[] {
   if (role === "hr") return [{ group: "HR", routes: ["/hr", "/hr/anggota", "/hr/tim", "/hr/riwayat", "/hr/inbox", "/hr/pengaturan"] }];
-  if (role === "anggota" || role === "karyawan") return EMPLOYEE_NAVIGATION;
-  if (role === "admin") return ADMIN_NAVIGATION;
+  if (role === "karyawan") return EMPLOYEE_NAVIGATION;
+  if (role === "freelance") return EMPLOYEE_NAVIGATION.map(group => ({ ...group, group: "Freelance" }));
   return NAVIGATION;
 }
 
 const SHARED_ROUTES = ["/pengajuan-hr", "/akun", "/notifikasi", "/bantuan", "/403"];
-const ADMIN_ONLY_ROUTES = ["/pengaturan", "/mulai"];
-
-/** Hak akses per peran: anggota hanya /saya; manajer operasi; admin penuh kecuali /saya. */
+/** Karyawan/Freelance hanya /saya; HR administrasi; Manager operasi dan pengaturan. */
 export function canAccess(role: AccessRole, pathname: string): boolean {
   if (SHARED_ROUTES.some(href => isActive(pathname, href))) return true;
   if (role === "hr") return isActive(pathname, "/hr");
   if (isActive(pathname, "/hr")) return false;
-  if (role === "karyawan" || role === "anggota") return isActive(pathname, "/saya");
+  if (role === "karyawan" || role === "freelance") return isActive(pathname, "/saya");
   if (isActive(pathname, "/saya")) return false;
-  if (ADMIN_ONLY_ROUTES.some(href => isActive(pathname, href))) return role === "admin";
   return true;
 }
 
@@ -141,8 +128,17 @@ export function isActive(pathname: string, href: string): boolean {
 
 /** Sub-menu bercabang di sidebar (Tim dan Pengaturan). */
 export const SUBNAV: Partial<Record<PageRoute, { href: PageRoute; label: string; icon: LucideIcon }[]>> = {
+  "/tugas": [
+    { href: "/tugas", label: "Daftar tugas", icon: ListTodo },
+    { href: "/tugas/massal", label: "Penugasan massal", icon: Layers },
+  ],
+  "/laporan": [
+    { href: "/laporan", label: "Dampak penugasan", icon: BarChart3 },
+    { href: "/keputusan", label: "Riwayat keputusan", icon: History },
+    { href: "/penilaian", label: "Penilaian anggota", icon: UserCheck },
+  ],
   "/tim": [
-    { href: "/tim", label: "Karyawan", icon: IdCard },
+    { href: "/tim", label: "Anggota", icon: IdCard },
     { href: "/tim/keahlian", label: "Peta keahlian", icon: Network },
     { href: "/tim/graf", label: "Graf relasi", icon: Waypoints },
     { href: "/tim/kompetensi", label: "Kompetensi", icon: Library },
@@ -162,7 +158,8 @@ function mostSpecific(pathname: string, hrefs: string[]) {
 
 /** Menu sidebar yang aktif. */
 export function activeNav(pathname: string, navigation = NAVIGATION): string | undefined {
-  return mostSpecific(pathname, navigation.flatMap(g => g.routes));
+  const routes = navigation.flatMap(g => g.routes);
+  return mostSpecific(pathname, routes) ?? routes.find(route => SUBNAV[route]?.some(item => isActive(pathname, item.href)));
 }
 
 /** Sub-menu yang aktif; profil karyawan (/tim/[id]) termasuk "Karyawan". */
