@@ -1,4 +1,5 @@
 import type { PerformanceConfig, PerformanceReview, Task } from "@/lib/demo/types";
+import { completedOnTime } from "./follow-up";
 
 export const DEFAULT_PERFORMANCE_CONFIG: PerformanceConfig = {
   automaticWeight: 50,
@@ -12,7 +13,7 @@ export function automaticPerformance(tasks: Task[], memberId: string, period: st
   const completed = tasks.filter((task) => task.status === "selesai" && task.completedAt?.startsWith(period) && task.assignments.some((assignment) => assignment.memberId === memberId));
   const missingDates = tasks.some((task) => task.status === "selesai" && !task.completedAt && task.assignments.some((assignment) => assignment.memberId === memberId));
   if (!completed.length || missingDates) return { onTime: null, quality: null, score: null };
-  const onTime = completed.filter((task) => task.completedAt! <= task.dueDate).length / completed.length * 100;
+  const onTime = completed.filter(completedOnTime).length / completed.length * 100;
   const quality = completed.every((task) => task.qualityScore !== undefined)
     ? completed.reduce((sum, task) => sum + task.qualityScore!, 0) / completed.length : null;
   return { onTime, quality, score: quality === null ? null : (onTime + quality) / 2 };

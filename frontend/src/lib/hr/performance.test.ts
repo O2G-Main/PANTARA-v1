@@ -14,6 +14,10 @@ describe("performance", () => {
     expect(result).toEqual({ onTime: 50, quality: 70, score: 60 });
   });
 
+  it("matches the task evidence for a timestamp on the due date", () => {
+    expect(automaticPerformance([task({ completedAt: "2026-09-20T19:30:00+07:00" })], "a", "2026-09").onTime).toBe(100);
+  });
+
   it("keeps the total unavailable when a quality or completion date is missing", () => {
     expect(automaticPerformance([task({ qualityScore: undefined })], "a", "2026-09").score).toBeNull();
     expect(automaticPerformance([task({ completedAt: undefined })], "a", "2026-09").score).toBeNull();

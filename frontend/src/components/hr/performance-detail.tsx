@@ -3,6 +3,9 @@ import type { Member, PerformanceReview, Task } from "@/lib/demo/types";
 import { monthName } from "@/lib/hr/overview";
 import { reviewScore } from "@/lib/hr/performance";
 import { completedOnTime } from "@/lib/hr/follow-up";
+import { monthsEnding } from "@/lib/hr/trend";
+import { updateQuery } from "@/lib/hr/query";
+import { ScoreTrend } from "./score-trend";
 import { shortDate } from "@/lib/format";
 
 function points(value: number | null) {
@@ -10,31 +13,29 @@ function points(value: number | null) {
 }
 
 function Trend({ month, reviews }: { month: string; reviews: PerformanceReview[] }) {
-  const latest = new Map(reviews.map(review => [review.period, reviewScore(review).total]));
-  const series = Array.from({ length: 6 }, (_, index) => {
-    const date = new Date(month + "-01T12:00:00Z");
-    date.setUTCMonth(date.getUTCMonth() - 5 + index);
-    const period = date.toISOString().slice(0, 7);
-    return { period, score: latest.get(period) ?? null };
+  const latest = new Map(reviews.map(review => [review.period, review]));
+  const series = monthsEnding(month).map(period => {
+    const review = latest.get(period);
+    const score = review ? reviewScore(review).total : null;
+    return { period, review, score };
   });
-  const scored = series.filter(point => point.score !== null);
-  const current = series[5].score;
-  const previous = series[4].score;
-  const delta = current !== null && previous !== null ? Math.round(current) - Math.round(previous) : null;
-  return <section className="card spaced"><SectionTitle title="Tren skor" subtitle="Enam bulan hingga periode terpilih" />
-    {scored.length < 2 ? <p>{scored.length ? monthName(scored[0].period) + " · " + points(scored[0].score) : "Belum ada skor lengkap dalam periode ini."}</p> : <>
-      <svg viewBox="0 0 320 110" width="100%" height="140" aria-hidden="true" className="brand-text">
-        {series.map(({ period, score }, i) => {
-          if (score === null) return null;
-          const x = 10 + i * 60;
-          const y = 105 - score;
-          const prior = series[i - 1]?.score;
-          return <g key={period}>{prior != null && <line x1={x - 60} y1={105 - prior} x2={x} y2={y} stroke="currentColor" strokeWidth="2" />}<circle cx={x} cy={y} r="3" fill="currentColor" /></g>;
-        })}
-      </svg>
-      {delta !== null && <p>{delta === 0 ? "Skor sama dengan bulan sebelumnya." : (delta > 0 ? "Naik " : "Turun ") + Math.abs(delta) + " poin dari bulan sebelumnya."}</p>}
-      <details><summary>Nilai per bulan</summary>{series.map(point => <p key={point.period}>{monthName(point.period)} · {point.score === null ? "Belum ada skor lengkap" : points(point.score)}</p>)}</details>
-    </>}
+
+  const points = series.map(({ period, score, review }, index) => {
+    const previous = series[index - 1]?.score;
+    const change = score != null && previous != null ? Math.round(score) - Math.round(previous) : null;
+    return {
+      period, score,
+      detail: <>
+        {review ? <p>Dinilai oleh {review.author}.{score === null && " Masih ada komponen penilaian yang belum lengkap."}</p> : <p>Penilaian bulan ini belum tercatat.</p>}
+        {change !== null && <p>{change === 0 ? "Skor sama dengan bulan sebelumnya." : (change > 0 ? "Naik " : "Turun ") + Math.abs(change) + " poin dari bulan sebelumnya."}</p>}
+        {period !== month && <button className="text-link" type="button" onClick={() => updateQuery({ month: period }, true)}>Buka rincian {monthName(period)}</button>}
+      </>,
+    };
+  });
+
+  return <section className="card spaced">
+    <SectionTitle title="Tren skor individu" subtitle={monthName(series[0].period) + " – " + monthName(month)} />
+    <ScoreTrend key={month} label="Skor individu selama enam bulan" points={points} />
   </section>;
 }
 

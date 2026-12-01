@@ -1,0 +1,78 @@
+.figure {
+  --plot-height: 116px;
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  margin: 16px 0 0;
+}
+.chart {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 8px;
+  padding-top: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.axis {
+  position: relative;
+  height: var(--plot-height);
+  color: var(--color-on-surface-muted);
+  font-size: 11px;
+  text-align: right;
+}
+.axis span { position: absolute; right: 0; transform: translateY(-50%); }
+.axis span:nth-child(2) { top: 50%; }
+.axis span:last-child { top: 100%; }
+.plot { position: relative; min-width: 0; }
+.lines { position: absolute; top: 0; width: 100%; height: var(--plot-height); overflow: visible; }
+.gridline, .segment { vector-effect: non-scaling-stroke; }
+.gridline { stroke: var(--color-border); stroke-width: 1px; stroke-dasharray: 3 4; }
+.segment { stroke: var(--color-primary); stroke-width: 2.5px; stroke-linecap: round; }
+.months { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.month {
+  min-width: 0;
+  display: grid;
+  grid-template-rows: var(--plot-height) auto;
+  justify-items: center;
+  gap: 10px;
+  padding: 0;
+  border-radius: var(--radius-sm);
+}
+.markerArea { position: relative; display: block; }
+.dot {
+  position: absolute;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  border: 2px solid var(--color-surface);
+  transform: translate(-50%, -50%);
+}
+.month[aria-pressed=true] .dot { outline: 2px solid var(--color-primary); }
+.monthName {
+  display: grid;
+  place-items: center;
+  min-height: 32px;
+  padding: 0 6px;
+  border-radius: var(--radius-full);
+  font-size: 12px;
+  color: var(--color-on-surface-muted);
+}
+.month[aria-pressed=true] .monthName, .month:hover .monthName {
+  color: var(--color-primary);
+  background: var(--color-accent-soft);
+}
+.month[aria-pressed=true] .monthName { font-weight: 600; }
+.detail {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  border-top: 1px solid var(--color-border);
+  padding-top: 12px;
+  color: var(--color-on-surface-muted);
+  font-size: 13px;
+}
+.value { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.value strong { color: var(--color-on-surface); }
+.value span { font-weight: 600; font-variant-numeric: tabular-nums; }
+.empty { color: var(--color-on-surface-muted); }
