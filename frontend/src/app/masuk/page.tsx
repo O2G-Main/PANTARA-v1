@@ -16,7 +16,7 @@ export default function MasukPage() {
         <Link href="/" className="lp-brand" aria-label="Pantara, ke beranda" transitionTypes={["leave-login"]}><BrandSymbol /><Wordmark /></Link>
         <main className="login-main">
           <h1>Masuk ke ruang kerja</h1>
-          <p>Lanjutkan keputusan penugasan timmu.</p>
+          <p>Kelola tugas, pilih penerima, dan periksa beban kerja tim.</p>
           <LoginForm />
         </main>
         <p className="login-foot">Belum punya ruang kerja? <Link className="inline-link" href="/daftar" transitionTypes={["leave-login"]}>Buat ruang kerja</Link></p>

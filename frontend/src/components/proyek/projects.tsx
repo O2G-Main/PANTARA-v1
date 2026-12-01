@@ -59,7 +59,7 @@ export function Projects() {
                   files={open.map((t) => ({ name: t.title, meta: shortDate(t.dueDate), href: `/tugas/${t.id}` }))}
                   menu={[
                     { label: "Lihat detail proyek", href: `/proyek/${p.id}` },
-                    { label: "Buat tugas", href: "/tugas/baru" },
+                    { label: "Buat tugas", href: `/tugas/baru?proyek=${encodeURIComponent(p.id)}` },
                   ]}
                 />
                 <Link className="project-folder-cover" href={`/proyek/${p.id}`} aria-hidden="true" tabIndex={-1} />
@@ -257,7 +257,7 @@ export function ProjectDetail({ params }: { params: Promise<{ id: string }> }) {
               <Icon icon={Trash2} size={16} />
               Arsipkan
             </button>
-            <Link className="button primary" href="/tugas/baru">
+            <Link className="button primary" href={`/tugas/baru?proyek=${encodeURIComponent(id)}`}>
               Buat tugas
             </Link>
           </>

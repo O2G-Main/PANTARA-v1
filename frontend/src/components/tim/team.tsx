@@ -39,7 +39,7 @@ export function Team() {
         actions={
           <button className="button primary" onClick={() => { setAdding(true); setNotice(""); }}>
             <Icon icon={UserPlus} />
-            Tambah karyawan
+            Tambah anggota
           </button>
         }
       />
@@ -55,9 +55,9 @@ export function Team() {
       <div className="metrics-grid three">
         <MetricCard
           icon={Users}
-          label="Total karyawan"
+          label="Total anggota"
           value={String(members.length)}
-          unit="karyawan"
+          unit="anggota"
           note={roles.map((r) => `${members.filter((m) => m.role === r).length} ${r.split(" ")[0].toLowerCase()}`).join(", ")}
         />
         <MetricCard
@@ -108,13 +108,13 @@ export function Team() {
           ))}
         </div>
         {shown.length ? (
-          <Paged items={shown} unit="karyawan">
+          <Paged items={shown} unit="anggota">
             {(paged) => (
               <div className="table-scroll stack-table spaced">
                 <table>
                   <thead>
                     <tr>
-                      <th>Karyawan & keahlian</th>
+                      <th>Anggota & keahlian</th>
                       <th>Peran</th>
                       <th>Alokasi kapasitas ({periodLabel})</th>
                       <th>Tugas aktif</th>
@@ -261,7 +261,7 @@ function AddMember({ onClose, onSave }: { onClose: () => void; onSave: (m: Membe
   }
 
   return (
-    <Modal title="Tambah karyawan" onClose={onClose}>
+    <Modal title="Tambah anggota" onClose={onClose}>
       <form onSubmit={(e) => void submit(e)} noValidate>
         <p className="dialog-summary">Karyawan baru menerima undangan untuk mengisi kompetensi dan ketersediaannya sendiri. Sampai diisi, ia tidak ikut rekomendasi.</p>
         <div className="form-grid">

@@ -4,6 +4,11 @@
 > **Fase sekarang: M0 Mockup frontend (tenggat Kamis, 22 Okt 2026).** Hanya folder `frontend/` yang dikerjakan; data contoh di seed, AI dan backend dipalsukan. Milestone M1 dan seterusnya didokumentasikan untuk tahap MVP.
 
 ## 1. Stack
+
+**Revisi UX Manager (1 Des 2026):** seluruh rekomendasi audit UX disetujui user. Implementasi tetap pada rute dan engine yang sama; menu dikelompokkan, detail teknis dibuka saat diperlukan, beranda memprioritaskan keputusan, dan alur empat tahap tetap memerlukan tinjauan kebutuhan serta konfirmasi final. Rincian perilaku di `08-DESIGN.md`, task UX1 di `04-TODO.md`. Parameter `proyek` dibaca pada server di dalam Suspense dan dikirim sebagai konteks awal form; nilai invalid kembali ke proyek tersedia.
+
+**Peran preview frontend (1 Des 2026):** hanya `manager`, `hr`, `karyawan`, `freelance`. Manager mengelola operasi serta pengaturan ruang kerja; HR tetap terpisah; Karyawan dan Freelance hanya area `/saya` serta halaman akun. Akun statis: `manager@pantara.id`, `hr@pantara.id`, `karyawan@pantara.id`, `freelance@pantara.id`; sandi bersama `pantara2026`. Akun lama krisna/manajer/bima tetap alias untuk kompatibilitas sesi. Mode lokal `NEXT_PUBLIC_DATA_MODE=mock`, tanpa backend. Nilai data/API lama `admin/manajer/anggota/hr` dipertahankan pada batas data: `lib/roles.ts` memetakan Admin/Manajer ke Manager serta membedakan Karyawan/Freelance melalui `employmentType`. Ini bukan perubahan kontrak backend; akun Freelance statis memakai profil Hana yang sudah bertipe freelancer.
+
 | Lapisan | Pilihan | Alasan |
 |---|---|---|
 | Frontend | Next.js (App Router) + TypeScript strict + Tailwind CSS v4 | Wajib (proposal §3.1); App Router memisahkan area `(marketing)` dan `(app)` |

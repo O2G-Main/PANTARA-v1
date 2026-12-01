@@ -2,11 +2,17 @@ import { describe, expect, it } from "vitest";
 import { authenticate, authUserToAccount } from "./session";
 
 describe("authenticate", () => {
-  it("mengarahkan admin dan manajer ke Dashboard, HR ke Dashboard HR, dan anggota ke Beranda saya", () => {
-    expect(authenticate("krisna@pantara.id", "pantara2026")).toMatchObject({ role: "admin", home: "/dashboard" });
-    expect(authenticate("manajer@pantara.id", "pantara2026")).toMatchObject({ role: "manajer", home: "/dashboard" });
+  it("menyediakan empat peran dengan halaman dan profil kerja yang sesuai", () => {
+    expect(authenticate("manager@pantara.id", "pantara2026")).toMatchObject({ role: "manager", home: "/dashboard" });
     expect(authenticate("hr@pantara.id", "pantara2026")).toMatchObject({ role: "hr", home: "/hr" });
-    expect(authenticate("bima@pantara.id", "pantara2026")).toMatchObject({ role: "anggota", memberId: "bima", home: "/saya" });
+    expect(authenticate("karyawan@pantara.id", "pantara2026")).toMatchObject({ role: "karyawan", memberId: "bima", home: "/saya" });
+    expect(authenticate("freelance@pantara.id", "pantara2026")).toMatchObject({ role: "freelance", memberId: "hana", home: "/saya" });
+  });
+
+  it("akun lama tetap memakai empat peran yang baru", () => {
+    expect(authenticate("krisna@pantara.id", "pantara2026")?.role).toBe("manager");
+    expect(authenticate("manajer@pantara.id", "pantara2026")?.role).toBe("manager");
+    expect(authenticate("bima@pantara.id", "pantara2026")?.role).toBe("karyawan");
   });
 
   it("tidak membedakan huruf besar dan spasi di email", () => {
@@ -38,7 +44,7 @@ describe("authenticate", () => {
       id: "usr-1",
       organizationId: "org-1",
       initials: "BP",
-      role: "anggota",
+      role: "karyawan",
       home: "/saya",
       memberId: "bima",
     });
@@ -56,7 +62,7 @@ describe("authenticate", () => {
     expect(hrAcc).toMatchObject({
       role: "hr",
       home: "/hr",
-      title: "Human Resources",
+      title: "HR",
     });
   });
 });

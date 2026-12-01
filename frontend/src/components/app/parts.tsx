@@ -87,7 +87,7 @@ export function PageSkeleton() {
 
 /** Stepper alur inti P12-P15 (gaya .toggle template). */
 export function FlowSteps({ current }: { current: 0 | 1 | 2 | 3 }) {
-  const steps = ["Tugas", "Kebutuhan", "Kandidat", "Simulasi"];
+  const steps = ["Tulis tugas", "Kebutuhan", "Penerima", "Dampak"];
   return <ol className="toggle flow-steps" aria-label="Langkah penugasan">
     {steps.map((step, i) => <li key={step} className={`toggle-item ${i === current ? "selected" : ""} ${i < current ? "done" : ""}`} aria-current={i === current ? "step" : undefined}>{i + 1}. {step}</li>)}
   </ol>;

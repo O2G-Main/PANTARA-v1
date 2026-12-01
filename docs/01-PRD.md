@@ -336,7 +336,7 @@ Prasyarat agar alur jalan: Work Twin anggota terisi (P18, P19) dan manajer bisa 
 | F6 | Tetapkan / ubah / tolak + log | Must | 5 · P15, P16 | Pilih di luar Top 3 → alasan wajib (pilihan + teks); simpan draf; log keputusan berisi Tp, peringkat, preset, alasan |
 | F7 | Pembaruan kapasitas | Must | 6 · P10, P18, P21 | Setelah tetapkan, utilisasi anggota dan daftar tugas langsung berubah di semua halaman |
 | F8 | Dasbor keputusan | Must | P10 | Tugas belum ditugaskan, kapasitas semua anggota, catatan tinjau |
-| F9 | Masuk | Must | P5 | Mockup: pilih peran demo. MVP: email + sandi, sesi aman |
+| F9 | Masuk | Must | P5 | Frontend statis: email + sandi, empat peran Manager, HR, Karyawan, Freelance (arahan user 1 Des 2026); akses Admin digabung ke Manager. MVP: sesi aman |
 | F10 | Landing page | Must | P1 | Section L1-L8; lulus larangan AI slop; reduced-motion |
 | F11 | Sisi anggota minimal | Should | P24-P27 | Isi ketersediaan, terima/tolak dengan alasan, ubah status, ubah klaim kompetensi |
 | F12 | Onboarding + impor CSV | Should | P9 | Template CSV; error per baris; ≤ 10 menit untuk tim 15 orang |
