@@ -27,7 +27,7 @@ export function TaskList() {
   const { tasks, projects, departments = [], members, memberById, projectById, period, today, now } = useDemo();
   const params = useSearchParams();
   const status = params.get("status") ?? "semua";
-  const tab = params.get("tab") ?? (status === "selesai" ? "done" : status === "draf" || status === "semua" && params.has("status") ? "all" : "active");
+  const tab = params.get("tab") ?? (status === "selesai" ? "done" : status === "draf" ? "all" : "active");
   const query = params.get("q") ?? "";
   const rawView = params.get("view");
   const view = rawView === "board" || rawView === "calendar" ? rawView : "list";
