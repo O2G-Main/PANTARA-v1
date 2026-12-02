@@ -321,7 +321,8 @@ Onest (sans, angka tabular `font-variant-numeric: tabular-nums` untuk metrik dan
 |---|---|---|---|---|
 | Dasbor (P10) | Melihat yang perlu diputuskan | **Monitor:** 4 kartu metrik → kiri 8 kolom kartu Kapasitas anggota (ringkasan total + tabel per anggota) → kanan 4 kolom "Perlu penugasan" + "Catatan untuk ditinjau" | Tugas belum ditugaskan, utilisasi per anggota | Waktu sinkron |
 | Daftar (P11, P18, P20, P22) | Menemukan & memilih | Filter pill + cari di atas, tabel dalam kartu, aksi baris di kanan, aksi sekunder di ⋯ | Judul, status, angka | ID mono, proyek |
-| Detail (P16, P19) | Memahami satu objek | Kiri 8 kolom isi utama, kanan 4 kolom ringkasan + aksi | Status, penanggung jawab / kapasitas | Riwayat, log |
+| Detail tugas (P16) | Memahami tugas dan tindakan berikutnya | Ringkasan di atas; tab Pengerjaan, Kebutuhan, Riwayat | Status aktual, penanggung jawab, tenggat, prioritas, estimasi | Kebutuhan dan riwayat pada tab sekunder |
+| Detail anggota (P19) | Memahami satu anggota | Kiri 8 kolom isi utama, kanan 4 kolom ringkasan + aksi | Status, kapasitas | Riwayat, log |
 | Form (P12, P25) | Memasukkan data | Satu kolom maks 720px dalam kartu; opsi lanjutan dilipat | Field wajib | Bantuan field |
 | Tinjau Task DNA (P13) | Memeriksa uraian AI | Kiri 5 kolom: teks tugas dengan kutipan tersorot; kanan 7 kolom: isian per kelompok dengan badge "Yakin"/"Perlu dicek" | Kompetensi + level, estimasi jam | Versi model, p |
 | Rekomendasi (P14) | Membandingkan kandidat | **Rencana:** kartu sorotan gelap kandidat #1 (skor besar `on-inverse-accent`, 3 alasan) → 3 kartu kandidat berdampingan dengan batang kontribusi 5 faktor → "Tidak lolos syarat (2)" dilipat | Skor, sisa kapasitas | Faktor rinci |
@@ -484,3 +485,19 @@ Shell & komponen memakai kelas CSS template di `globals.css` yang membaca token 
 ## Resource implementasi
 
 Rujuk [katalog resource desain](DESIGN-RESOURCES.md) untuk pemetaan kebutuhan ke 21st.dev, React Bits, shadcn/ui, Kibo, coss dan sumber lainnya. Pertahankan token, komponen yang sudah ada, serta pembagian area aplikasi dan marketing pada panduan ini. Registry CLI tersedia di frontend/components.json.
+
+### Detail tugas: urutan informasi (UI9)
+
+Pengerjaan terbuka pertama. Deskripsi ditampilkan sekali, diikuti hambatan/tinjauan, checklist, hasil dan diskusi. Penyelesaian manager tersedia di bagian hasil; checklist yang belum selesai harus dibereskan lebih dulu. Status ringkasan mengikuti tahap pekerjaan. Metadata model/prompt berada pada Sumber analisis di tab Kebutuhan. Riwayat penugasan dan aktivitas berada pada tab Riwayat. Tab memakai aktivasi manual (panah memindahkan fokus, Enter membuka), menyimpan pilihan di URL dan mempertahankan draf komentar. Layar sempit membungkus ringkasan menjadi dua kolom, memakai token desain yang sama.
+
+### Pengajuan tenggat
+
+Di detail karyawan, tampilkan Ajukan perpanjangan dekat konteks pengerjaan, dengan tenggat lama yang masih berlaku dan badge Menunggu persetujuan. Modal menggunakan field tanggal, jam WIB dan alasan dengan validasi langsung setelah kirim. Manager meninjau pengajuan di atas ringkasan tugas: peminta, tenggat lama/usulan, alasan, catatan keputusan serta dua aksi Tolak/Setujui. Persetujuan memakai tombol utama, penolakan sekunder. Hasil keputusan dan catatan terlihat oleh karyawan; riwayat sebelumnya bersifat sekunder. Gunakan token, modal dan ukuran target sentuh yang sudah ada.
+
+### Peta hubungan dan indikator kondisi
+
+Peta hubungan adalah tampilan tambahan di Pekerjaan, tanpa menggantikan Papan. Tampilkan legenda ringkas sebelum peta dan rincian simpul terpilih di sampingnya (di bawah pada layar sempit). Bentuk/ukuran membedakan pekerjaan, tugas dan profil; cincin warna mengikuti status aktual atau kapasitas. Foto profil tetap terlihat di tengah cincin. Pilihan simpul setara melalui select dan daftar hubungan, dengan status berteks dan angka kapasitas. Jangan memakai warna sebagai satu-satunya penjelasan. Area graf boleh digeser horizontal di ponsel, bingkai halaman tidak meluber. Riwayat tugas selesai bersifat opsional agar peta awal fokus pada pekerjaan aktif. Semua warna memakai token status, tanpa outline hijau tebal pada kartu.
+
+### Daftar Tugas: keputusan sebelum rincian
+
+Pintasan keputusan berupa empat kartu sejajar di desktop, dua kolom di ponsel. Label, angka dan panah menjelaskan aksi filter; pilihan aktif memakai permukaan/border tipis, tanpa outline hijau tebal. Daftar default Semua aktif. Pencarian langsung terlihat; filter tambahan dan pengurutan dibuka bila diperlukan agar kontrol tidak menutupi daftar di layar sempit. Klik pintasan pada ponsel menggulir ke hasil. Tampilkan tahap aktual, pemilik dan tenggat dengan jam WIB; hindari pengulangan status penugasan serta daftar kompetensi pada setiap baris. Satu tindak lanjut utama per baris, sesuai pengajuan/tinjauan/hambatan/penugasan. Tabel berubah menjadi baris kartu di ponsel, tombol minimum 44px, nama anggota membungkus dalam ruangnya. Kelompok Semua tugas menampung draf; empty state menyediakan jalan keluar yang sesuai.
