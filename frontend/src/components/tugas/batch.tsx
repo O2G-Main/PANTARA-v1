@@ -13,6 +13,7 @@ import { useDemo } from "@/lib/demo/store";
 import { allocateBatch, type BatchPair } from "@/lib/engine/batch";
 import { allocatedHours } from "@/lib/engine/score";
 import { hours, score, shortDate } from "@/lib/format";
+import styles from "./batch.module.css";
 
 export function BatchAllocation() {
   const { tasks, members, settings, names, today, memberById, decisions, dispatch, reload } = useDemo();
@@ -48,7 +49,9 @@ export function BatchAllocation() {
   const open = tasks.filter((t) => t.status === "belum" && t.dna?.confirmed);
   const unconfirmed = tasks.filter((t) => t.status === "belum" && !t.dna?.confirmed);
   const pairs = remotePairs ?? allocateBatch(open, members, tasks, settings, names, today);
-  const selectedIds = picked ?? pairs.filter((p) => p.memberId).map((p) => p.task.id);
+  const selectableIds = pairs.filter(p => p.memberId && memberById(p.memberId)).map(p => p.task.id);
+  const selectedIds = (picked ?? selectableIds).filter(id => selectableIds.includes(id));
+  const allSelected = selectableIds.length > 0 && selectedIds.length === selectableIds.length;
 
   const added: Record<string, number> = {};
   for (const p of pairs) {
@@ -129,17 +132,32 @@ export function BatchAllocation() {
         </p>
       )}
       {unconfirmed.length > 0 && (
-        <p className="small muted">
-          {unconfirmed.length} tugas belum ikut karena Analisis kebutuhan-nya belum dikonfirmasi:{" "}
-          {unconfirmed.map((t) => (
-            <Link key={t.id} className="inline-link" href={`/tugas/${t.id}/kebutuhan`}>
-              {t.title}
-            </Link>
-          ))}
-        </p>
+        <section className={`card ${styles.needsReview}`} aria-labelledby="batch-needs-title">
+          <div className={styles.needsHeading}>
+            <span className={styles.needsIcon} aria-hidden="true"><CircleAlert size={18} /></span>
+            <div><h2 id="batch-needs-title">Perlu konfirmasi kebutuhan</h2><p className="small muted">Periksa kebutuhan tugas berikut agar bisa ikut penugasan massal.</p></div>
+            <Badge tone="warn">{unconfirmed.length} tugas</Badge>
+          </div>
+          <Paged items={unconfirmed} size={5} unit="tugas perlu konfirmasi" compact>{paged => (
+            <ul className={styles.needsList}>{paged.map(task => <li key={task.id}>
+              <div><strong>{task.title}</strong><span className="mono">{task.id}</span></div>
+              <Link className="button secondary" href={`/tugas/${task.id}/kebutuhan`} aria-label={`Periksa kebutuhan: ${task.title}`}>Periksa kebutuhan</Link>
+            </li>)}</ul>
+          )}</Paged>
+        </section>
       )}
       {pairs.length ? (
         <section className="card spaced">
+          <div className={styles.selectionBar}>
+            <label className="check-row">
+              <input type="checkbox" checked={allSelected} disabled={busy || !selectableIds.length}
+                ref={element => { if (element) element.indeterminate = selectedIds.length > 0 && !allSelected; }}
+                onChange={event => setPicked(event.target.checked ? selectableIds : [])} />
+              <span>Centang semua</span>
+            </label>
+            <span className="small muted" role="status">{selectedIds.length} dari {selectableIds.length} tugas terpilih</span>
+          </div>
+          <p className={`small muted ${styles.selectionHint}`}>Berlaku untuk semua halaman. Tugas tanpa usulan penerima tidak ikut dipilih.</p>
           <Paged items={pairs} unit="tugas">
             {(paged) => (
               <div className="table-scroll stack-table">
@@ -162,7 +180,7 @@ export function BatchAllocation() {
                             <input
                               type="checkbox"
                               aria-label={`Pilih ${p.task.title}`}
-                              disabled={!m}
+                              disabled={!m || busy}
                               checked={selectedIds.includes(p.task.id)}
                               onChange={(e) => {
                                 const next = e.target.checked

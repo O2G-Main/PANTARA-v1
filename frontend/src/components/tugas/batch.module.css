@@ -1,0 +1,22 @@
+.selectionBar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 20px; }
+.selectionBar label { margin: 0; min-height: 44px; cursor: pointer; }
+.selectionHint { margin-block: 8px 20px; max-width: 70ch; }
+.needsReview { margin-block: 20px; }
+.needsHeading { display: flex; align-items: start; flex-wrap: wrap; gap: 12px; }
+.needsHeading > div { flex: 1; min-width: 180px; }
+.needsHeading h2 { font-size: 16px; margin-bottom: 6px; }
+.needsHeading p { max-width: 65ch; line-height: 1.6; }
+.needsIcon { display: grid; place-items: center; width: 36px; height: 36px; flex-shrink: 0; border-radius: var(--radius-sm); color: var(--color-status-warn); background: var(--color-status-warn-soft); }
+.needsList { display: grid; gap: 0; list-style: none; margin: 20px 0 0; padding: 0; }
+.needsList li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 16px; border-top: 1px solid var(--color-border); }
+.needsList li > div { display: grid; gap: 6px; min-width: 0; }
+.needsList strong { font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
+.needsList :global(.mono) { color: var(--color-on-surface-muted); font-size: 10px; }
+.needsList :global(.button) { flex-shrink: 0; min-height: 44px; font-size: 12px; }
+@media (max-width: 767px) {
+  .needsReview { padding: 20px; }
+  .needsHeading > div { min-width: 0; flex-basis: calc(100% - 48px); }
+  .needsHeading > :global(.badge) { margin-inline-start: 48px; }
+  .needsList li { align-items: stretch; flex-direction: column; }
+  .needsList :global(.button) { align-self: start; }
+}
