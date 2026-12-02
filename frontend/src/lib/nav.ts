@@ -56,7 +56,7 @@ const PAGE_MAP = {
   "/hr/anggota": { id: "HR2", label: "Anggota", group: "HR", icon: Users, description: "Kelola profil anggota." },
   "/hr/tim": { id: "HR3", label: "Tim & divisi", group: "HR", icon: Building2, description: "Lihat anggota menurut tim dan divisi." },
   "/hr/riwayat": { id: "HR4", label: "Riwayat & performa", group: "HR", icon: History, description: "Tinjau riwayat pekerjaan anggota." },
-  "/hr": { id: "HR", label: "Ringkasan HR", group: "Ruang kerja", icon: Users, description: "Meninjau data dan riwayat kerja karyawan." },
+  "/hr": { id: "HR", label: "Dashboard HR", group: "HR", icon: Gauge, description: "Pantau pengajuan, kelengkapan profil, dan progres penilaian." },
   "/dashboard": { id: "P10", label: "Dashboard", group: "Ruang kerja", icon: LayoutDashboard, description: "Memantau proyek, membagikan tugas, dan menangani hambatan tim." },
   "/tugas": { id: "P11", label: "Tugas", group: "Ruang kerja", icon: ListTodo, description: "Mengelola daftar tugas, alokasi kerja karyawan, dan status penugasan." },
   "/tugas/baru": { id: "P12", label: "Buat tugas", group: "Tugas", icon: FilePlus2, description: "Memasukkan tugas baru: judul, deskripsi, tenggat, dan prioritas." },
@@ -106,7 +106,7 @@ export const EMPLOYEE_NAVIGATION: { group: string; routes: PageRoute[] }[] = [
 ];
 
 export function navigationForRole(role: AccessRole): { group: string; routes: PageRoute[] }[] {
-  if (role === "hr") return [{ group: "HR", routes: ["/hub", "/permintaan", "/hr", "/hr/anggota", "/hr/tim", "/hr/riwayat", "/hr/inbox", "/hr/pengaturan"] }];
+  if (role === "hr") return [{ group: "HR", routes: ["/hr", "/hub", "/permintaan", "/hr/anggota", "/hr/tim", "/hr/riwayat", "/hr/inbox", "/hr/pengaturan"] }];
   if (role === "karyawan") return EMPLOYEE_NAVIGATION;
   if (role === "freelance") return EMPLOYEE_NAVIGATION.map(group => ({ ...group, group: "Freelance" }));
   return NAVIGATION;

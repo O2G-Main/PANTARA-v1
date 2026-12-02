@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { SectionTitle } from "@/components/app/parts";
 import type { Member, PerformanceReview } from "@/lib/demo/types";
@@ -13,14 +13,14 @@ export type DetailHref = (key: string, patch?: Record<string, string>) => string
 const taskLabels = { ontime: "Tepat waktu", late: "Terlambat" };
 const color = (key: string) => ({ "--data-color": "var(--report-" + key + ")" }) as CSSProperties;
 
-export function ReviewDonut({ rows, href, active }: { rows: ReviewRows; href: (status: string) => string; active?: string }) {
+export function ReviewDonut({ rows, href, active, action }: { rows: ReviewRows; href: (status: string) => string; active?: string; action?: ReactNode }) {
   const counts = reviewCounts(rows);
   const ratio = (n: number) => rows.length ? n / rows.length * 100 : 0;
   const complete = ratio(counts.complete);
   const partial = complete + ratio(counts.incomplete);
-  return <section className={`card ${styles.surface}`}><SectionTitle title="Cakupan penilaian" subtitle={rows.length + " anggota dalam periode terpilih"} />
+  return <section className={`card ${styles.surface}`}><SectionTitle title="Cakupan penilaian" subtitle={rows.length ? rows.length + " anggota dalam cakupan penilaian" : "Belum ada anggota untuk dinilai."} action={action} />
     <div className={styles.donutRow}>
-      <div className={styles.donut} style={{ background: rows.length ?
+      <div className={styles.donut} aria-hidden="true" style={{ background: rows.length ?
         `conic-gradient(var(--report-complete) ${complete}%, var(--report-incomplete) 0 ${partial}%, var(--report-pending) 0)` : "var(--color-surface-muted)" }}>
         <div><b>{rows.length ? Math.round(complete) + "%" : "-"}</b><small>lengkap</small></div>
       </div>

@@ -1338,8 +1338,6 @@ html:active-view-transition-type(leave-login)::view-transition-old(login-visual)
 .hr-import-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
 
 .hr-overview-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1rem; }
-.hr-summary-link { display: flex; justify-content: space-between; gap: 1rem; padding: .85rem 0; border-bottom: 1px solid var(--color-border); }
-.hr-summary-link:hover { text-decoration: underline; }
 /* Backdrop-filter creates a stacking context: lift the owning card while its list is open. */
 :is(.card, .panel):has([data-scope=combobox][data-part=content][data-state=open]) { position: relative; z-index: 1; }
 .hr-options { min-width: var(--reference-width); max-height: 15rem; overflow-y: auto; border: 1px solid var(--color-border); background: var(--color-surface); border-radius: var(--radius-md); padding: var(--spacing); margin-top: calc(var(--spacing) * 2); box-shadow: var(--shadow-overlay); font-size: 13px; }
