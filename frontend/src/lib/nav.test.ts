@@ -56,6 +56,15 @@ describe("activeNav", () => {
 });
 
 describe("canAccess", () => {
+  it("menempatkan Dashboard HR sebagai menu pertama dan menjaga akses peran", () => {
+    const navigation = navigationForRole("hr");
+    expect(navigation[0].routes[0]).toBe("/hr");
+    expect(matchPage("/hr")?.label).toBe("Dashboard HR");
+    expect(activeNav("/hr/anggota", navigation)).toBe("/hr/anggota");
+    expect(canAccess("hr", "/hr")).toBe(true);
+    expect(canAccess("manager", "/hr")).toBe(false);
+  });
+
   it("menyediakan Hub dan lima tujuan utama Manager dan mengelompokkan fungsi lanjutan", () => {
     const navigation = navigationForRole("manager");
     expect(navigation[0].routes).toEqual(["/dashboard", "/proyek", "/tugas", "/kapasitas", "/tim"]);

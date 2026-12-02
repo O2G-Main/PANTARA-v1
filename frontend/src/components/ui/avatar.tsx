@@ -8,7 +8,7 @@ interface AvatarProps {
   initials?: string;
 }
 
-function Avatar({ size, src, alt, initials }: AvatarProps) {
+export function Avatar({ size, src, alt, initials }: AvatarProps) {
   return <span className="avatar-chip" style={{ width: size, height: size }}>
     {src ? <Image src={src} alt={alt} width={size} height={size} unoptimized /> : <span aria-label={alt || undefined}>{initials}</span>}
   </span>;

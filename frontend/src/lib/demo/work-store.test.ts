@@ -13,6 +13,16 @@ const initial: DemoState = { tasks: [task], members: MEMBERS, projects: [], comp
 const decision = { id: "decision", taskId: task.id, memberIds: ["hana"], rank: 1, preset: "seimbang" as const, decidedAt: at, decisionMs: 100, conflictsSeen: 0 };
 
 describe("work lifecycle store integration", () => {
+  it("fills missing demo profile photos in old sessions without replacing saved profiles or work", () => {
+    const state = completeGeneralWork(initial);
+    const old = { ...state, members: state.members.map(member => member.id === "rani" ? { ...member, photo: undefined, name: "Rani yang diperbarui", availableHours: 7 } : member.id === "sari" ? { ...member, photo: "/saved-photo.jpg" } : member) };
+    const updated = completeGeneralWork(old);
+    expect(updated.members.find(member => member.id === "rani")).toMatchObject({ photo: expect.stringContaining("/portraits/"), name: "Rani yang diperbarui", availableHours: 7 });
+    expect(updated.members.find(member => member.id === "sari")?.photo).toBe("/saved-photo.jpg");
+    expect(updated.tasks).toBe(old.tasks);
+    expect(updated.projects).toBe(old.projects);
+    expect(completeGeneralWork(updated)).toBe(updated);
+  });
   it("creates one recurring task after approval and never from repeated approval", () => {
     const submitted = reduceWorkspace(initial, { type: "workflow", id: task.id, stage: "done", actor: "Bima", at, actualHours: 3 });
     expect(submitted.tasks).toHaveLength(1); expect(submitted.tasks[0].workStage).toBe("review");

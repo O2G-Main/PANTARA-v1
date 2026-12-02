@@ -1,39 +1,81 @@
 "use client";
 
-import { hrQueue } from "@/lib/hr/queue";
 import Link from "next/link";
-import { Building2, Users } from "lucide-react";
+import { useState } from "react";
+import { ArrowRight, ClipboardCheck, Inbox, UserRoundCheck, Users } from "lucide-react";
 import { MetricCard, PageHeading, SectionTitle } from "@/components/app/parts";
-import { CountUp } from "@/components/hr/count-up";
+import { MonthPicker } from "@/components/hr/month-picker";
+import { ReviewDonut } from "@/components/hr/division-charts";
 import { PERIOD } from "@/lib/demo/seed";
 import { useDemo } from "@/lib/demo/store";
-import { gaps, missing, monthlyResults, monthName, statuses } from "@/lib/hr/overview";
+import { gaps, missing, monthlyResults, monthName } from "@/lib/hr/overview";
+import { hrQueue } from "@/lib/hr/queue";
+import { DivisionComposition, ReviewCoverageHistory } from "./dashboard-insights";
+import styles from "./dashboard.module.css";
 
 export default function HrPage() {
-  const { members, divisions, hrRequests = [], performanceReviews = [], period } = useDemo();
-  const month = (period?.start || PERIOD.start).slice(0, 7);
+  const { members, hrRequests = [], performanceReviews = [], period, loading, error } = useDemo();
+  const [selectedMonth, setSelectedMonth] = useState("");
+  const [historyEnd, setHistoryEnd] = useState("");
+  const defaultMonth = (period?.start || PERIOD.start).slice(0, 7);
+  const month = selectedMonth || defaultMonth;
   const queue = hrQueue(members, hrRequests);
   const results = monthlyResults(members, performanceReviews, month);
-  const divisionCount = new Set([...(divisions ?? []), ...members.map(member => member.division?.trim()).filter(Boolean)]).size;
+  const reviewed = results.filter(result => result.status === "complete").length;
+  const gapEntries = Object.entries(gaps);
+  const incomplete = members.filter(member => gapEntries.some(([key]) => missing(member, key))).length;
+  const profileGaps = gapEntries.map(([key, label]) => ({
+    key, label, count: members.filter(member => missing(member, key)).length,
+  })).sort((a, b) => b.count - a.count);
+  const gapScale = Math.max(1, ...profileGaps.map(gap => gap.count));
   const freelancers = members.filter(member => member.employmentType === "freelancer").length;
+  const history = "/hr/riwayat?month=" + month;
 
   return <div className="page-enter">
-    <PageHeading title="Ringkasan HR" subtitle="Pantau pengajuan dan tindak lanjut anggota." />
-    <section className="card"><SectionTitle title="Pengajuan menunggu" subtitle={queue.length + " pengajuan perlu ditinjau"} action={<Link className="button secondary" href="/hr/inbox">Buka inbox</Link>} />
-      {queue.length ? queue.slice(0, 3).map(request => <div className="hr-team-member" key={request.id}>
-        <div><strong>{request.title}</strong><p className="muted">{request.sender} · {new Date(request.createdAt).toLocaleString("id-ID")}</p></div>
-        <Link className="button secondary" href={request.href}>Tinjau</Link>
-      </div>) : <p>Semua pengajuan sudah ditindaklanjuti.</p>}
-    </section>
-    <div className="hr-overview-grid spaced">
-      <section className="card"><SectionTitle title="Kelengkapan data anggota" />
-        {Object.entries(gaps).map(([key, label]) => <Link className="hr-summary-link" key={key} href={"/hr/anggota?gap=" + key}><span>{label}</span><span><CountUp value={members.filter(member => missing(member, key)).length} /> orang ›</span></Link>)}
-      </section>
-      <section className="card"><SectionTitle title="Progres penilaian" subtitle={monthName(month)} />
-        {Object.entries(statuses).map(([key, label]) => <Link className="hr-summary-link" key={key} href={`/hr/riwayat?month=${month}&status=${key}`}><span>{label}</span><span><CountUp value={results.filter(result => result.status === key).length} /> orang ›</span></Link>)}
-      </section>
-    </div>
-    <div className="hr-overview-grid spaced"><MetricCard icon={Users} label="Anggota" value={String(members.length)} unit="orang" note={`${members.length - freelancers} karyawan · ${freelancers} freelancer`} href="/hr/anggota" />
-      <MetricCard icon={Building2} label="Divisi" value={String(divisionCount)} unit="divisi" note="Lihat komposisi tim" href="/hr/tim" /></div>
+    <PageHeading title="Dashboard HR" subtitle="Pantau pengajuan, kelengkapan profil, dan progres penilaian anggota." />
+    {error && <p role="alert" className="decision-banner warn">{error}</p>}
+    {loading && !members.length ? <p className="card" role="status">Memuat data Dashboard HR…</p> : <>
+      <div className="metrics-grid" aria-label="Ringkasan HR">
+        <MetricCard icon={Inbox} label="Pengajuan menunggu" value={String(queue.length)} note={queue.length ? "Perlu ditinjau HR" : "Antrean kosong"} href="/hr/inbox" tone={queue.length ? "warn" : undefined} />
+        <MetricCard icon={UserRoundCheck} label="Profil belum lengkap" value={String(incomplete)} note="Cek divisi, ketersediaan, dan kompetensi" href="#kelengkapan-profil" tone={incomplete ? "warn" : undefined} />
+        <MetricCard icon={ClipboardCheck} label="Penilaian lengkap" value={`${reviewed}/${members.length}`} note={monthName(month)} href={history + "&status=complete"} />
+        <MetricCard icon={Users} label="Anggota" value={String(members.length)} note={`${members.length - freelancers} karyawan · ${freelancers} freelance`} href="/hr/anggota" />
+      </div>
+
+      {queue.length > 0 && <section className="card spaced" aria-labelledby="hr-queue-title">
+        <div className={styles.queueHeading}>
+          <h2 id="hr-queue-title">Pengajuan perlu ditinjau</h2>
+          <Link className="button secondary" href="/hr/inbox">Buka inbox <ArrowRight size={16} aria-hidden="true" /></Link>
+        </div>
+        <ul className={styles.queue}>
+          {queue.slice(0, 3).map(request => <li key={request.id}>
+            <div><strong>{request.title}</strong><p className="small muted">{request.sender} · {new Date(request.createdAt).toLocaleDateString("id-ID", { dateStyle: "medium", timeZone: "Asia/Jakarta" })}</p></div>
+            <Link className="text-link" href={request.href} aria-label={`Tinjau ${request.title} dari ${request.sender}`}>Tinjau <ArrowRight size={14} aria-hidden="true" /></Link>
+          </li>)}
+        </ul>
+      </section>}
+
+      <div className={`hr-overview-grid spaced ${styles.panels}`}>
+        <section id="kelengkapan-profil" className={`card ${styles.profile}`}>
+          <SectionTitle title="Data profil yang perlu dilengkapi" subtitle="Jumlah anggota per kategori. Satu anggota bisa muncul di beberapa kategori." action={<Link className="text-link" href="/hr/tim">Lihat tim &amp; divisi</Link>} />
+          {incomplete ? <>
+            <ul className={styles.bars}>{profileGaps.map(({ key, label, count }) => {
+              const summary = <><span>{label}</span><strong>{count} orang</strong></>;
+              return <li key={key}>
+                {count > 0 ? <Link className={styles.barLabel} href={`/hr/anggota?gap=${key}`}>{summary}<ArrowRight size={14} aria-hidden="true" /></Link> : <div className={styles.barLabel}>{summary}</div>}
+                <div className={styles.track} aria-hidden="true"><span style={{ width: `${count / gapScale * 100}%` }} /></div>
+              </li>;
+            })}</ul>
+            <div className={`small muted ${styles.scale}`} aria-hidden="true"><span>0</span><span>{gapScale} orang</span></div>
+          </> : <p className="muted">{members.length ? "Semua profil anggota sudah lengkap." : "Data profil muncul setelah anggota ditambahkan."}</p>}
+        </section>
+        <ReviewDonut rows={results} href={status => `${history}&status=${status}`} action={<MonthPicker value={month} onChange={value => {
+          setSelectedMonth(value);
+          setHistoryEnd(value);
+        }} />} />
+        <ReviewCoverageHistory members={members} reviews={performanceReviews} month={month} endMonth={historyEnd || defaultMonth} onMonthChange={setSelectedMonth} />
+        <DivisionComposition members={members} />
+      </div>
+    </>}
   </div>;
 }

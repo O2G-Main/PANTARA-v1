@@ -10,7 +10,6 @@
 .root :global(.work-health-dot.ok) { background: var(--color-status-ok); }
 .root :global(.work-graph-layout) { display: grid; grid-template-columns: minmax(0, 1fr) 300px; align-items: start; gap: 20px; }
 .root :global(.work-graph-layout) > * { min-width: 0; }
-.root :global(.kg)  { min-width: 680px; }
 .root :global(.work-graph-detail) { display: grid; gap: 16px; padding: 20px; background: var(--color-canvas); border-radius: var(--radius-md); }
 .root :global(.work-graph-selection) { display: grid; gap: 10px; justify-items: start; }
 .root :global(.work-graph-selection) h3 { font-size: 18px; overflow-wrap: anywhere; }
@@ -29,6 +28,5 @@
 .root :global(.work-graph-detail) { grid-template-columns: minmax(0,1fr); padding: 16px; }
 .root :global(.work-graph-legend) { display: grid; gap: 12px; } }
 
-.root :global(.kg-scroll) { max-height: 560px; overflow: auto; }
-.root :global(.kg-label) { font-size: 16px; }
-.root :global(.kg-node), .root :global(.kg-node):active { cursor: pointer; }
+
+.root :global(.work-health-dot.competency) { border-radius: 1px; transform: rotate(45deg); background: #43958D; }

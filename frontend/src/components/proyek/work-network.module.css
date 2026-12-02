@@ -1,0 +1,12 @@
+.root { position: relative; overflow: hidden; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-canvas); }
+.toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--color-border); background: var(--color-surface); }
+.toolbar > span { font-size: 12px; color: var(--color-on-surface-muted); }
+.toolbar > div { display: flex; gap: 4px; flex-shrink: 0; }
+.toolbar button { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--radius-sm); color: var(--color-on-surface); }
+.toolbar button:hover { background: var(--color-surface-muted); }
+.toolbar button:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -3px; }
+.toolbar button:disabled { opacity: 0.4; cursor: wait; }
+.canvas { width: 100%; height: 520px; cursor: grab; }
+.canvas:active { cursor: grabbing; }
+.message { position: absolute; inset: 100px 24px auto; text-align: center; font-size: 14px; color: var(--color-on-surface-muted); pointer-events: none; }
+@media (max-width: 767px) { .canvas { height: 420px; } .toolbar { padding: 8px; gap: 4px; } }

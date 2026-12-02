@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useRef, useState, type ReactNode, type PointerEvent, type KeyboardEvent } from "react";
 import { ArrowUpRight, Bell, CalendarDays, ChevronDown, ChevronLeft, ChevronsLeft, ChevronsRight, CircleHelp, Maximize2, Minimize2, Menu, MoreHorizontal, X } from "lucide-react";
 import { lockScroll } from "@/lib/scroll-lock";
 import { navigationForRole, PAGES, SUBNAV, activeNav, activeSub, canAccess, trailOf, type PageRoute } from "@/lib/nav";
@@ -18,6 +18,20 @@ import { BrandLockup, BrandWordmark } from "./brand";
 const DEFAULT_PERIOD = { label: "Periode aktif", range: DATA_MODE === "api" ? "Memuat..." : "28 Sep - 2 Okt 2026" };
 
 type Panel = "period" | "notifications" | "profile" | "help";
+
+function makePickerRoom(event: PointerEvent | KeyboardEvent) {
+  const select = event.target;
+  if (!(select instanceof HTMLSelectElement) || select.disabled || select.multiple || select.size > 1 || select.matches(":open")) return;
+  if ("key" in event && ![" ", "Enter", "ArrowDown"].includes(event.key)) return;
+  if ("button" in event && event.button !== 0) return;
+  if (!CSS.supports("appearance", "base-select") || typeof select.showPicker !== "function") return;
+  const needed = Math.min(240, select.options.length * 44 + 16);
+  if (innerHeight - select.getBoundingClientRect().bottom >= needed) return;
+  event.preventDefault();
+  select.scrollIntoView({ block: "center", behavior: "instant" });
+  select.focus({ preventScroll: true });
+  select.showPicker();
+}
 
 /** Shell hanya tampil untuk sesi yang sah; tanpa sesi diarahkan ke Masuk, halaman di luar peran ke 403/beranda. */
 export function AppShell({ children }: { children: ReactNode }) {
@@ -103,7 +117,7 @@ function Shell({ account, children }: { account: Account; children: ReactNode })
     </>;
   }
 
-  return <div className={`app-frame ${collapsed === null ? "auto-sidebar" : collapsed ? "collapsed" : "expanded"} ${contentFull ? "content-full" : ""}`}>
+  return <div onPointerDownCapture={makePickerRoom} onKeyDownCapture={makePickerRoom} className={`app-frame ${collapsed === null ? "auto-sidebar" : collapsed ? "collapsed" : "expanded"} ${contentFull ? "content-full" : ""}`}>
     <a className="skip-link" href="#main-content">Lewati ke konten</a>
     <aside className="sidebar" id="desktop-navigation" inert={contentFull}>{renderNavigation()}</aside>
     <div className="workspace">
