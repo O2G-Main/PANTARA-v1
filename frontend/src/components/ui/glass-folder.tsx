@@ -45,10 +45,14 @@ export function GlassFolder({ label, meta, seed, art, files, menu, width = 320 }
   React.useLayoutEffect(() => {
     const el = rootRef.current;
     if (!el) return;
-    const fit = () => setK(Math.min(width, el.offsetWidth || width) / W);
+    const fit = () => {
+      const box = el.parentElement?.clientWidth || el.clientWidth;
+      setK(Math.min(width, box > 0 ? box : width) / W);
+    };
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(el);
+    if (el.parentElement) ro.observe(el.parentElement);
     return () => ro.disconnect();
   }, [width]);
 

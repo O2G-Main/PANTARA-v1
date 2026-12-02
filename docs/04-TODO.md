@@ -8,12 +8,28 @@
 
 ## Task
 
+### Sinkronisasi dewa ke hadooyy — 2 Desember 2026
+- [x] MR1 ✅: Resolusi konflik PR #11 menuju hadooyy (aba92c3): lima file disatukan manual. Generalisasi pekerjaan, review/serah terima/pengulangan, modal progres dan fokus tetap ada; integrasi API, fallback lokal, layer CSS dan perbaikan HR ikut digabung. Error API progres tampil di dalam modal. Test 34 file, build, typecheck (next typegen + tsc), lint, Knip dan diff-check lulus. Browser alur umum dan inti pada 375/768/1440 lulus; alokasi Bima 16→19 jam konsisten pada Dashboard/Tim/Kapasitas. Kontrak API workflow/komentar serta penolakan write diuji dengan fetch mock; backend nyata tidak dijalankan. Resolusi siap dipublikasikan melalui commit merge di dewa dan PR #11.
+
 ### Generalisasi Pekerjaan — 2 Desember 2026
 - [x] GW1 ✅: Seluruh kriteria `GENERAL-WORK-PLAN.md` di frontend mock: Pekerjaan umum (proyek/kegiatan/operasional), tugas mandiri, permintaan empat peran, papan/progres/anggota/kalender, checklist/hasil, persetujuan, rekomendasi ulang tanpa melepas alokasi saat batal, serah terima termasuk persetujuan freelancer, dan siklus rutin tanpa penerima lama. Migrasi contoh tidak menimpa sesi. Tawaran pengganti dibatalkan ketika hasil diajukan/selesai. Test (33 file), build, typecheck, lint, Knip dan diff-check lulus. Browser lintas peran 45 rute/viewport tanpa overflow/pageerror, kontrol kecil terkait >=44px; flow umum dan peran lulus, alur inti Bima 16→19 jam konsisten di Dashboard/Tim/Kapasitas. Integrasi AI/BE tetap terpisah.
 - [x] GW2 ✅: Screenshot mentah dan outline hijau ditindaklanjuti: header ikon dan hierarki checklist/hasil, aksi sekunder ke modal standar, pengaturan/progres tanpa accordion lebar; fokus pointer tanpa garis, fokus Tab tetap 2px token. Uji editor checklist/hasil/pengaturan pada 375/768/1440 dan regresi peran lulus; panel tinjauan tetap di dalam inset. Dua audit independen dan detector akhir [] tercatat di `UI-UX-AUDIT-2026-12-02.md`. Token/style PANTARA dipertahankan; tanpa dependency baru atau commit/push.
 
 ### Perbaikan dropdown mention — 2 Desember 2026
 - [x] BUG-UX7: Dropdown anggota tertutup kartu berikutnya karena stacking context backdrop-filter. Reproduksi browser membuktikan opsi Ayu/Bima/Dimas/Teguh tertutup Deskripsi. Kartu/panel pemilik dropdown dinaikkan hanya selama daftar terbuka. Chromium 375/768/1440: hit-test opsi tidak terhalang, pemilihan mention, keyboard, Esc/fokus dan tanpa overflow lulus; 0 pageerror. Test, build, typecheck, lint, Knip dan diff-check lulus. Regresi alur inti sampai penetapan Bima 16→19 jam konsisten pada Dashboard/Tim/Kapasitas. Skrip bukti: `%TEMP%/pantara-dropdown-regression.cjs` (sebelum gagal, sesudah lulus). Token dan gaya aplikasi dipertahankan.
+
+### Tindak lanjut mapping FE, 1 Desember 2026
+
+Scope disetujui: poin 1-4 `MAPPING-FRONTEND.md`, branch `hadooyy`. Backend tidak disentuh. Status: implementasi tersedia, verifikasi belum lengkap.
+
+- [x] Pemberitahuan fallback lokal setelah request kandidat, simulasi, atau batch gagal. Memakai `decision-banner warn` dan `role="status"`.
+- [x] Batch meneruskan `today` store ke ranking; test regresi tanggal seed dan tanggal sesudah tenggat lulus.
+- [x] Rapikan tanda baca source frontend, nilai kosong grafik tetap `-`, bukan angka nol.
+- [x] Hapus deklarasi global `any` dan pengecualian ESLint pada `src/types/next.d.ts`; `npm run typecheck` memakai `next typegen && tsc --noEmit`.
+- [ ] Verifikasi browser alur inti, fallback API gagal/pulih, keyboard, kontras dan viewport 375/768/1440. Tool browser tidak tersedia; runner Playwright/Puppeteer tidak ditemukan pada dependency proyek. Tidak menambah dependency tanpa izin.
+- [ ] Pemeriksaan dead code: `npm run knip` gagal dengan `RangeError: Array buffer allocation failed` pada `oxc-parser`, Node 24.19.0. Belum ada hasil analisis.
+- Poin 5 (keputusan produk penilaian individu) dan 6 (persistence fitur mock-only) tetap ditahan.
+- Bukti CLI sesi ini: 169 test pada 28 file lulus; lint, typecheck, build lulus. Bukti browser historis di bawah bukan hasil verifikasi perubahan ini.
 
 ### M0 — Mockup frontend (tenggat 22 Okt 2026)
 | ID | Task | Pemilik | Prioritas | Status | Bukti verifikasi / Catatan |

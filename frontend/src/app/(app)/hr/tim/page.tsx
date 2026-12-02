@@ -70,7 +70,7 @@ export default function HrTeams() {
   return (
     <div className="page-enter">
       <PageHeading title="Tim & divisi" subtitle="Lihat anggota dan susunan tim di setiap divisi." actions={<>
-        <Link className="button" href="/hr/anggota">Kelola anggota</Link>
+        <Link className="button secondary" href="/hr/anggota">Kelola anggota</Link>
         <button className="button primary" type="button" onClick={() => openDialog()}><Icon icon={Plus} />Tambah divisi</button>
       </>} />
       {groups.size === 0 ? (
@@ -92,7 +92,7 @@ export default function HrTeams() {
                   <Icon icon={ChevronDown} size={18} className="hr-building-chevron" />
                 </summary>
                 <div className="hr-building-content">
-                  {division && <div className="hr-team toolbar"><button className="button primary" type="button" onClick={() => setMemberDivision(division)}><Icon icon={Plus} size={16} />Tambah anggota</button><button className="button" type="button" onClick={() => openDialog(division)}><Icon icon={Pencil} size={16} />Edit divisi</button></div>}
+                  {division && <div className="hr-team toolbar"><button className="button primary" type="button" onClick={() => setMemberDivision(division)}><Icon icon={Plus} size={16} />Tambah anggota</button><button className="button secondary" type="button" onClick={() => openDialog(division)}><Icon icon={Pencil} size={16} />Edit divisi</button></div>}
                   {!people.length && <p className="muted hr-team">Belum ada anggota. Tambahkan divisi pada profil anggota untuk menempatkannya di sini.</p>}
                   {[...teams].map(([team, teamMembers]) => (
                     <section className="hr-team" key={team}>
@@ -112,7 +112,7 @@ export default function HrTeams() {
           <label className="field"><span className="field-label">Nama divisi</span><input className="input" autoFocus maxLength={100} value={name} onChange={(event) => { setName(event.target.value); setError(""); }} aria-invalid={!!error} aria-describedby={error ? "division-error" : undefined} /></label>
           {dialog === "edit" && <p className="muted spaced">Nama divisi pada profil anggota akan ikut diperbarui.</p>}
           {error && <p id="division-error" role="alert" className="field-error spaced">{error}</p>}
-          <div className="toolbar spaced"><button className="button" type="button" onClick={() => setDialog(null)}>Batal</button><button className="button primary" type="submit" disabled={busy}>{busy ? "Menyimpan..." : "Simpan divisi"}</button></div>
+          <div className="dialog-actions"><button className="button secondary" type="button" onClick={() => setDialog(null)}>Batal</button><button className="button primary" type="submit" disabled={busy}>{busy ? "Menyimpan..." : "Simpan divisi"}</button></div>
         </form>
       </Modal>}
     </div>

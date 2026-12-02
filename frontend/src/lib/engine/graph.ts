@@ -70,7 +70,7 @@ export function layoutStep(nodes: GraphNode[], edges: GraphEdge[], size: { w: nu
       let d2 = dx * dx + dy * dy;
       if (d2 < 0.01) { dx = (i - j) * 0.1; dy = 0.1; d2 = dx * dx + dy * dy; }
       const d = Math.sqrt(d2);
-      const push = (2600 * alpha) / d2 + Math.max(0, a.r + b.r + 10 - d) * 0.5;
+      const push = ((nodes.length <= 24 ? 3600 : 2600) * alpha) / d2 + Math.max(0, a.r + b.r + (nodes.length <= 24 ? 22 : 10) - d) * 0.5;
       const fx = (dx / d) * push, fy = (dy / d) * push;
       a.vx += fx; a.vy += fy; b.vx -= fx; b.vy -= fy;
     }

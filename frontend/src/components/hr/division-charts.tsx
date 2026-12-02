@@ -22,7 +22,7 @@ export function ReviewDonut({ rows, href, active }: { rows: ReviewRows; href: (s
     <div className={styles.donutRow}>
       <div className={styles.donut} style={{ background: rows.length ?
         `conic-gradient(var(--report-complete) ${complete}%, var(--report-incomplete) 0 ${partial}%, var(--report-pending) 0)` : "var(--color-surface-muted)" }}>
-        <div><b>{rows.length ? Math.round(complete) + "%" : "—"}</b><small>lengkap</small></div>
+        <div><b>{rows.length ? Math.round(complete) + "%" : "-"}</b><small>lengkap</small></div>
       </div>
       <ul className={styles.donutLegend}>{(Object.keys(statuses) as (keyof typeof statuses)[]).map(key => {
         const content = <><i style={color(key)} />{statuses[key]}<b>{counts[key]}</b></>;

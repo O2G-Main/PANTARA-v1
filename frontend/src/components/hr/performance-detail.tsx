@@ -34,7 +34,7 @@ function Trend({ month, reviews }: { month: string; reviews: PerformanceReview[]
   });
 
   return <section className="card spaced">
-    <SectionTitle title="Tren skor individu" subtitle={monthName(series[0].period) + " – " + monthName(month)} />
+    <SectionTitle title="Tren skor individu" subtitle={monthName(series[0].period) + " sampai " + monthName(month)} />
     <ScoreTrend key={month} label="Skor individu selama enam bulan" points={points} />
   </section>;
 }

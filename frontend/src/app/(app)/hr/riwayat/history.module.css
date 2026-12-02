@@ -10,10 +10,10 @@
   background: var(--color-accent-soft);
   color: var(--color-primary);
 }
-.badge { font-variant-numeric: tabular-nums; font-weight: 650; }
+.badge { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: var(--radius-full); background: var(--color-primary); color: var(--color-on-primary); font-size: 11px; font-variant-numeric: tabular-nums; font-weight: 650; }
 .filters:not([hidden]) {
   position: relative;
-  z-index: 4;
+  z-index: 30;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr));
   align-items: end;

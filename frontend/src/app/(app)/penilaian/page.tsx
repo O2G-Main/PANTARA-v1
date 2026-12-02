@@ -25,7 +25,7 @@ export default function ManagerReview() {
     event.preventDefault();
     if (busy) return;
     if (!memberId || !/^\d{4}-\d{2}$/.test(period) || !criteria.length || criteria.some((criterion) => scores[criterion.id] === undefined || scores[criterion.id].trim() === "" || !Number.isFinite(Number(scores[criterion.id])) || Number(scores[criterion.id]) < 0 || Number(scores[criterion.id]) > 100)) {
-      setMessage("Pilih anggota dan periode, lalu isi setiap nilai antara 0–100.");
+      setMessage("Pilih anggota dan periode, lalu isi setiap nilai antara 0 sampai 100.");
       return;
     }
     if ((performanceReviews ?? []).some((review) => review.memberId === memberId && review.period === period)) {
@@ -66,9 +66,9 @@ export default function ManagerReview() {
         <MonthPicker value={period} onChange={setPeriod} />
         <p className="muted full">Otomatis: {automatic.score === null ? "data belum lengkap" : `${Math.round(automatic.score)} / 100`} · Porsi {config.automaticWeight}%</p>
         {criteria.map((criterion) => <label className="field" key={criterion.id}><span className="field-label">{criterion.name} · bobot {criterion.weight}</span><input className="input" type="number" min="0" max="100" value={scores[criterion.id] ?? ""} onChange={(event) => setScores({ ...scores, [criterion.id]: event.target.value })} /></label>)}
-        <label className="field full"><span className="field-label">Catatan</span><textarea className="input" rows={3} value={note} onChange={(event) => setNote(event.target.value)} /></label>
+        <label className="field full"><span className="field-label">Catatan</span><textarea rows={3} value={note} onChange={(event) => setNote(event.target.value)} /></label>
         {message && <p role="status" className="full">{message}</p>}
-        <button type="submit" className="button primary" disabled={busy}>{busy ? "Menyimpan..." : "Simpan penilaian"}</button>
+        <div className="form-actions full"><button type="submit" className="button primary" disabled={busy}>{busy ? "Menyimpan..." : "Simpan penilaian"}</button></div>
       </form>
     </section>
   </div>;

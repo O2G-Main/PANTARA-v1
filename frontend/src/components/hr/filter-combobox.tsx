@@ -19,7 +19,7 @@ export function FilterCombobox({ label, placeholder, options, value, onChange }:
     <Combobox.Control className="relative"><Combobox.Input className="w-full" placeholder={placeholder} />
       <Combobox.Trigger type="button" className="combobox-trigger" aria-label={"Pilihan " + label}><ChevronDown size={16} /></Combobox.Trigger>
     </Combobox.Control>
-    <Combobox.Positioner style={{ zIndex: 10 }}><Combobox.Content className="hr-options">
+    <Combobox.Positioner style={{ zIndex: 40 }}><Combobox.Content className="hr-options">
       {collection.items.map(item => <Combobox.Item key={item.label + item.detail} item={item}><Combobox.ItemText>{item.label}</Combobox.ItemText>{item.detail && <small>{item.detail}</small>}</Combobox.Item>)}
       {!collection.items.length && <p>Tidak ada pilihan yang cocok.</p>}
     </Combobox.Content></Combobox.Positioner>
@@ -36,7 +36,7 @@ export function Choice({ label, choices, value, onChange }: {
     openOnClick onValueChange={event => onChange(event.value[0] ?? "")}>
     <Combobox.Label>{label}</Combobox.Label><Combobox.Control className="relative"><Combobox.Input readOnly className="w-full" />
       <Combobox.Trigger type="button" aria-label={"Pilihan " + label} className="combobox-trigger"><ChevronDown size={16} /></Combobox.Trigger></Combobox.Control>
-    <Combobox.Positioner style={{ zIndex: 20 }}><Combobox.Content className="hr-options">{collection.items.map(item =>
+    <Combobox.Positioner style={{ zIndex: 40 }}><Combobox.Content className="hr-options">{collection.items.map(item =>
       <Combobox.Item key={item.value} item={item}><Combobox.ItemText>{item.label}</Combobox.ItemText></Combobox.Item>)}</Combobox.Content></Combobox.Positioner>
   </Combobox.Root>;
 }

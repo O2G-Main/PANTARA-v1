@@ -187,7 +187,7 @@ export default function HrMembers() {
   }
 
   return <div className="page-enter">
-    <PageHeading title="Anggota" subtitle="Kelola profil kerja dan data anggota organisasi." actions={<><button className="button" onClick={() => { setError(""); setImportOpen(true); }}>Impor anggota</button><button className="button primary" onClick={add}><Icon icon={Plus} />Tambah anggota</button></>} />
+    <PageHeading title="Anggota" subtitle="Kelola profil kerja dan data anggota organisasi." actions={<><button className="button secondary" onClick={() => { setError(""); setImportOpen(true); }}>Impor anggota</button><button className="button primary" onClick={add}><Icon icon={Plus} />Tambah anggota</button></>} />
     {Object.hasOwn(gaps, gap) && <p>{gaps[gap as keyof typeof gaps]} · <button className="inline-link" onClick={() => updateQuery({ gap: "" })}>Hapus filter</button></p>}
     {message && <p role="status">{message}</p>}
     <section className="card">
@@ -196,7 +196,7 @@ export default function HrMembers() {
         <Choice label="Jenis hubungan kerja" choices={{ semua: "Semua jenis", ...employmentChoices }} value={filter} onChange={setFilter} />
       </div>
       <div className="table-scroll stack-table spaced"><table><thead><tr><th>Anggota</th><th>Jenis</th><th>Tim</th><th>Divisi</th><th>Jam kerja</th><th>Aksi</th></tr></thead><tbody>
-        {shown.map((member) => <tr key={member.id}><td><Person member={member} /></td><td data-label="Jenis">{member.employmentType === "freelancer" ? "Freelancer" : "Karyawan"}</td><td data-label="Tim">{member.team || "Belum diisi"}</td><td data-label="Divisi">{member.division || "Belum diisi"}</td><td data-label="Jam kerja">{member.weeklyLimit} jam/minggu</td><td><button className="button" onClick={() => { setError(""); setIsNew(false); setEditing(member); }}>Ubah profil</button></td></tr>)}
+        {shown.map((member) => <tr key={member.id}><td><Person member={member} /></td><td data-label="Jenis">{member.employmentType === "freelancer" ? "Freelancer" : "Karyawan"}</td><td data-label="Tim">{member.team || "Belum diisi"}</td><td data-label="Divisi">{member.division || "Belum diisi"}</td><td data-label="Jam kerja">{member.weeklyLimit} jam/minggu</td><td><button className="button secondary" onClick={() => { setError(""); setIsNew(false); setEditing(member); }}>Ubah profil</button></td></tr>)}
       </tbody></table></div>
       {!shown.length && <p>Tidak ada anggota yang cocok.</p>}
     </section>
@@ -213,7 +213,7 @@ export default function HrMembers() {
         <div className="hr-import-guide"><Icon icon={FileSpreadsheet} size={18} /><div><strong>Format file</strong><p className="muted">Kolom: nama, email, jabatan, jenis, tim, divisi, jam. Jenis diisi karyawan atau freelancer. Hindari koma di dalam isi kolom.</p><a className="inline-link" href={"data:text/csv;charset=utf-8," + encodeURIComponent("nama,email,jabatan,jenis,tim,divisi,jam\nSari,sari@example.com,Analis,karyawan,Operasional,Umum,40\n")} download="template-anggota.csv">Unduh template CSV</a></div></div>
         <label className="field"><span className="field-label">Data CSV</span><textarea className="input" rows={5} value={csv} onChange={(event) => { setCsv(event.target.value); setError(""); }} placeholder={"nama,email,jabatan,jenis,tim,divisi,jam\nSari,sari@example.com,Analis,karyawan,Operasional,Umum,40"} /><span className="field-hint">Data dapat ditempel atau diedit sebelum diimpor.</span></label>
         {error && <p className="field-error" role="alert">{error}</p>}
-        <div className="hr-import-actions"><button className="button" type="button" onClick={() => setImportOpen(false)}>Batal</button><button className="button primary" type="button" onClick={() => void importMembers()} disabled={busy || !csv.trim()}>{busy ? "Mengimpor..." : "Impor anggota"}</button></div>
+        <div className="hr-import-actions"><button className="button secondary" type="button" onClick={() => setImportOpen(false)}>Batal</button><button className="button primary" type="button" onClick={() => void importMembers()} disabled={busy || !csv.trim()}>{busy ? "Mengimpor..." : "Impor anggota"}</button></div>
       </div>
     </Modal>}
     {editing && <Modal title="Profil kerja anggota" onClose={() => { setEditing(null); setIsNew(false); }}><form onSubmit={(e) => void save(e)} className="form-grid">
@@ -227,8 +227,8 @@ export default function HrMembers() {
         <label className="field"><span className="field-label">Cadangan khusus (opsional)</span><input className="input" type="number" min="0" max="168" placeholder={String(hrSettings?.reserveHours ?? 0)} value={editing.reserveHoursOverride ?? ""} onChange={(event) => setEditing({ ...editing, reserveHoursOverride: event.target.value === "" ? undefined : Number(event.target.value) })} /></label>
         <p className="muted full">Jam reguler {editing.workHoursOverride ?? hrSettings?.weeklyHours ?? 40} · Cadangan {editing.reserveHoursOverride ?? hrSettings?.reserveHours ?? 0} · Dapat direncanakan {Math.max(0, (editing.workHoursOverride ?? hrSettings?.weeklyHours ?? 40) - (editing.reserveHoursOverride ?? hrSettings?.reserveHours ?? 0))} jam per minggu.</p>
       </>}
-      {error && <p role="alert">{error}</p>}
-      <button className="button primary" type="submit" disabled={busy}>{busy ? "Menyimpan..." : "Simpan profil"}</button>
+      {error && <p className="full field-error" role="alert">{error}</p>}
+      <div className="form-actions full"><button className="button secondary" type="button" onClick={() => { setEditing(null); setIsNew(false); }}>Batal</button><button className="button primary" type="submit" disabled={busy}>{busy ? "Menyimpan..." : "Simpan profil"}</button></div>
     </form></Modal>}
   </div>;
 }

@@ -23,7 +23,7 @@ export default function HrSettings() {
     event.preventDefault();
     if (busySettings) return;
     if (!Number.isFinite(weekly) || !Number.isFinite(buffer) || weekly < 0 || weekly > 168 || buffer < 0 || buffer > weekly) {
-      setMessage("Pastikan jam kerja antara 0–168 dan cadangan tidak melebihi jam kerja.");
+      setMessage("Pastikan jam kerja antara 0 sampai 168 dan cadangan tidak melebihi jam kerja.");
       return;
     }
     if (DATA_MODE === "api") {
@@ -51,7 +51,7 @@ export default function HrSettings() {
     if (busyPerf) return;
     const active = config.criteria.filter((criterion) => criterion.active);
     if (!active.length || active.some((criterion) => !criterion.name.trim() || criterion.weight < 0) || !active.some((criterion) => criterion.weight > 0) || config.automaticWeight < 0 || config.automaticWeight > 100) {
-      setPerformanceMessage("Isi nama dan bobot kriteria aktif, serta porsi otomatis 0–100.");
+      setPerformanceMessage("Isi nama dan bobot kriteria aktif, serta porsi otomatis 0 sampai 100.");
       return;
     }
     if (DATA_MODE === "api") {
@@ -81,7 +81,7 @@ export default function HrSettings() {
         <label className="field"><span className="field-label">Cadangan per minggu</span><input className="input" type="number" min="0" max="168" required value={reserve ?? hrSettings?.reserveHours ?? 0} onChange={(event) => { setReserve(event.target.value); setMessage(""); }} /></label>
         <p className="muted full">Kapasitas yang dapat direncanakan: {Math.max(0, weekly - buffer)} jam per minggu. Cadangan termasuk dalam jam kerja.</p>
         {message && <p className="full" role="status">{message}</p>}
-        <button className="button primary" type="submit" disabled={busySettings}>{busySettings ? "Menyimpan..." : "Simpan pengaturan"}</button>
+        <div className="form-actions full"><button className="button primary" type="submit" disabled={busySettings}>{busySettings ? "Menyimpan..." : "Simpan pengaturan"}</button></div>
       </form>
     </section>
     <section className="card spaced"><SectionTitle title="Kriteria performa" subtitle="Atur porsi skor otomatis dan penilaian manajer." />
@@ -92,8 +92,10 @@ export default function HrSettings() {
           <label className="field"><span className="field-label">Bobot</span><input className="input" type="number" min="0" max="100" value={criterion.weight} onChange={(event) => setConfigDraft({ ...config, criteria: config.criteria.map((item, i) => i === index ? { ...item, weight: Number(event.target.value) } : item) })} /></label>
           <label><input type="checkbox" checked={criterion.active} onChange={(event) => setConfigDraft({ ...config, criteria: config.criteria.map((item, i) => i === index ? { ...item, active: event.target.checked } : item) })} /> Aktif</label>
         </div></div>)}
-        <button className="button" type="button" onClick={() => setConfigDraft({ ...config, criteria: [...config.criteria, { id: crypto.randomUUID(), name: "", weight: 1, active: true }] })}>Tambah kriteria</button>
-        <button className="button primary" type="submit" disabled={busyPerf}>{busyPerf ? "Menyimpan..." : "Simpan kriteria"}</button>
+        <div className="form-actions full">
+          <button className="button secondary" type="button" onClick={() => setConfigDraft({ ...config, criteria: [...config.criteria, { id: crypto.randomUUID(), name: "", weight: 1, active: true }] })}>Tambah kriteria</button>
+          <button className="button primary" type="submit" disabled={busyPerf}>{busyPerf ? "Menyimpan..." : "Simpan kriteria"}</button>
+        </div>
         {performanceMessage && <p className="full" role="status">{performanceMessage}</p>}
       </form>
     </section>

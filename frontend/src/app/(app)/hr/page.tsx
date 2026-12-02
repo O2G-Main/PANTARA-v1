@@ -19,10 +19,10 @@ export default function HrPage() {
 
   return <div className="page-enter">
     <PageHeading title="Ringkasan HR" subtitle="Pantau pengajuan dan tindak lanjut anggota." />
-    <section className="card"><SectionTitle title="Pengajuan menunggu" subtitle={queue.length + " pengajuan perlu ditinjau"} action={<Link className="inline-link" href="/hr/inbox">Buka inbox</Link>} />
+    <section className="card"><SectionTitle title="Pengajuan menunggu" subtitle={queue.length + " pengajuan perlu ditinjau"} action={<Link className="button secondary" href="/hr/inbox">Buka inbox</Link>} />
       {queue.length ? queue.slice(0, 3).map(request => <div className="hr-team-member" key={request.id}>
         <div><strong>{request.title}</strong><p className="muted">{request.sender} · {new Date(request.createdAt).toLocaleString("id-ID")}</p></div>
-        <Link className="button" href={request.href}>Tinjau</Link>
+        <Link className="button secondary" href={request.href}>Tinjau</Link>
       </div>) : <p>Semua pengajuan sudah ditindaklanjuti.</p>}
     </section>
     <div className="hr-overview-grid spaced">

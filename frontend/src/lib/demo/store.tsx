@@ -15,6 +15,7 @@ import {
   api,
   ApiError,
   DATA_MODE,
+  type HubDirectoryEntry,
   type Organization,
   type ServerNotice,
   type WorkPeriod,
@@ -42,6 +43,7 @@ export interface DemoState {
   hrFollowUps?: HrFollowUps;
   departments?: Department[];
   announcements?: Announcement[];
+  hubDirectory?: HubDirectoryEntry[];
   tasks: Task[];
   members: Member[];
   divisions?: string[];
@@ -359,7 +361,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
         setError(null);
         const [boot, notifs] = await Promise.all([
           api.workspace.bootstrap(targetPeriod),
-          api.analytics.notifications().catch(() => ({ notifications: [] as ServerNotice[] })),
+          api.analytics.notifications(targetPeriod).catch(() => ({ notifications: [] as ServerNotice[] })),
         ]);
         syncSessionEmployment(boot.members?.find(member => member.id === session.memberId));
         setOrganization(boot.organization);
@@ -374,6 +376,10 @@ export function DemoProvider({ children }: { children: ReactNode }) {
             tasks: boot.tasks ?? [],
             members: boot.members ?? [],
             divisions: boot.divisions ?? [],
+            departments: boot.departments,
+            announcements: boot.announcements ?? [],
+            hubDirectory: boot.hubDirectory ?? [],
+            hrFollowUps: boot.hrFollowUps ?? emptyFollowUps,
             hrSettings: boot.hrSettings,
             hrRequests: boot.hrRequests ?? [],
             performanceConfig: boot.performanceConfig,
@@ -419,7 +425,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     if (DATA_MODE !== "api") return;
     setServerNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
     try {
-      await api.analytics.markAllNotificationsRead();
+      await api.analytics.markAllNotificationsRead(selectedPeriodRef.current);
     } catch {
       // Abaikan gangguan sementara
     }
@@ -496,6 +502,11 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     es.addEventListener("notifications", onNotifications as EventListener);
     es.addEventListener("notification", scheduleSync);
     es.addEventListener("task_updated", scheduleSync);
+    es.addEventListener("hub_updated", scheduleSync);
+    es.addEventListener("hr_updated", scheduleSync);
+    es.addEventListener("period_updated", scheduleSync);
+    es.addEventListener("workspace_updated", scheduleSync);
+    es.addEventListener("member_updated", scheduleSync);
     es.addEventListener("message", scheduleSync);
     return () => {
       closed = true;

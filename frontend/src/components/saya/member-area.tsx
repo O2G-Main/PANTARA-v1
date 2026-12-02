@@ -9,7 +9,7 @@ import { DailyWork } from "@/components/tugas/daily-work";
 import { Paged } from "@/components/ui/pager";
 import { DatePicker } from "@/components/ui/date-picker";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { use, useState } from "react";
 import { CalendarOff, Check, CircleAlert, CircleCheck, History, MessageSquareWarning, ShieldCheck, X } from "lucide-react";
 import { CapacityBar, EmptyState, PageHeading, PriorityBadge, SectionTitle } from "@/components/app/parts";
@@ -123,7 +123,7 @@ export function MyHome() {
 
   return (
     <div className="page-enter">
-      <PageHeading title="Kerja saya" subtitle={`Halo, ${me.name.split(" ")[0]}. Penugasan baru, tugas berjalan, dan kapasitasmu periode ${periodLabel}.`} />
+      <PageHeading title="Kerja saya" subtitle={`Penugasan baru, tugas berjalan, dan kapasitasmu periode ${periodLabel}.`} />
       <DailyWork />
       <ReplacementOffers />
       <div className="split-main">
@@ -185,7 +185,7 @@ export function MyHome() {
             ) : (
               <p className="small muted">Belum ada tugas berjalan.</p>
             )}
-            {running.length > 0 && me.employmentType !== "freelancer" && <p className="small muted spaced">Pengajuan tambahan jam tersedia pada hari kerja pukul 15.00–17.00 WIB, di luar tanggal cuti.</p>}
+            {running.length > 0 && me.employmentType !== "freelancer" && <p className="small muted spaced">Pengajuan tambahan jam tersedia pada hari kerja pukul 15.00 sampai 17.00 WIB, di luar tanggal cuti.</p>}
           </section>
           <section className="card">
             <SectionTitle title="Riwayat kerja saya" subtitle="Tugas yang sudah kamu selesaikan." />
@@ -484,7 +484,6 @@ export function MyLeave() {
 
 export function IncomingAssignment({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  const returnTo = useSearchParams().get("returnTo");
   const router = useRouter();
   const memberId = useMemberId();
   const { taskById, memberById, members, tasks, settings, names, today, loading, dispatch } = useDemo();
@@ -514,7 +513,7 @@ export function IncomingAssignment({ params }: { params: Promise<{ id: string }>
         text="Penugasan ini tidak ada."
         action={
           <Link className="button secondary" href="/saya">
-            Kembali ke Beranda saya
+            Kembali ke Kerja saya
           </Link>
         }
       />
@@ -613,7 +612,12 @@ export function IncomingAssignment({ params }: { params: Promise<{ id: string }>
           </span>
         </div>
       )}
-      {isFreelancer && task.changeRequest?.memberId === memberId && task.changeRequest.status === "pending" && <div className="decision-banner"><span><strong>Permintaan perubahan dikirim</strong><span>Menunggu tinjauan manajer.</span></span></div>}
+      {isFreelancer && task.changeRequest?.memberId === memberId && task.changeRequest.status === "pending" && (
+        <div className="decision-banner" role="status">
+          <Icon icon={CircleAlert} />
+          <span><strong>Permintaan perubahan dikirim</strong><span>Menunggu tinjauan manajer.</span></span>
+        </div>
+      )}
       {task.status !== "menunggu" && (
         <div className="decision-banner">
           <Icon icon={CircleCheck} />
@@ -623,8 +627,6 @@ export function IncomingAssignment({ params }: { params: Promise<{ id: string }>
           </span>
         </div>
       )}
-      {returnTo?.startsWith("/hub?") && <Link className="button secondary" href={returnTo}>Kembali ke Hub</Link>}
-      <TaskWorkspace task={task} />
       <div className="split-detail">
         <section className="card">
           <SectionTitle title="Detail tugas" />
@@ -666,8 +668,9 @@ export function IncomingAssignment({ params }: { params: Promise<{ id: string }>
           )}
         </section>
       </div>
+      <TaskWorkspace task={task} />
       {task.status === "menunggu" && mine && !canReject && (
-        <p className="small muted spaced">Bila jam kerja ternyata kurang, minta tambahan waktu dari Kerja saya pada hari kerja pukul 15.00–17.00 WIB, di luar tanggal cuti.</p>
+        <p className="small muted spaced">Bila jam kerja ternyata kurang, minta tambahan waktu dari Kerja saya pada hari kerja pukul 15.00 sampai 17.00 WIB, di luar tanggal cuti.</p>
       )}
       {rejecting && canReject && (
         <Modal title={isFreelancer ? "Tolak tawaran" : "Tolak penugasan"} onClose={() => setRejecting(false)}>

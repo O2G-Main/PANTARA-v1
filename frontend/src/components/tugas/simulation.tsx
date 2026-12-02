@@ -34,6 +34,8 @@ export function Simulation({ params }: { params: Promise<{ id: string }> }) {
   const [active, setActive] = useState<string | null>(null);
   const [remoteCands, setRemoteCands] = useState<CandidatesPayload | null>(null);
   const [remoteSim, setRemoteSim] = useState<SimulationPayload | null>(null);
+  const [candidateFallbackFor, setCandidateFallbackFor] = useState("");
+  const [simulationFallbackFor, setSimulationFallbackFor] = useState("");
   const [dialog, setDialog] = useState(false);
   const [reason, setReason] = useState("");
   const [note, setNote] = useState("");
@@ -41,21 +43,29 @@ export function Simulation({ params }: { params: Promise<{ id: string }> }) {
   const [busy, setBusy] = useState(false);
   const [showAllMembers, setShowAllMembers] = useState(false);
 
+  const candidateKey = `${id}:${preset}`;
+
   useEffect(() => {
     if (DATA_MODE !== "api" || !task?.dna?.confirmed) return;
     let mounted = true;
     api.tasks
       .candidates(id, preset)
       .then((res) => {
-        if (mounted) setRemoteCands(res);
+        if (mounted) {
+          setRemoteCands(res);
+          setCandidateFallbackFor("");
+        }
       })
       .catch(() => {
-        if (mounted) setRemoteCands(null);
+        if (mounted) {
+          setRemoteCands(null);
+          setCandidateFallbackFor(candidateKey);
+        }
       });
     return () => {
       mounted = false;
     };
-  }, [id, preset, task?.dna?.confirmed]);
+  }, [candidateKey, id, preset, task?.dna?.confirmed]);
 
   const replacement = Boolean(task?.pendingHandover);
   const eligibleMembers = replacement ? members.filter(member => !task?.assignments.some(assignment => assignment.memberId === member.id)) : members;
@@ -82,6 +92,7 @@ export function Simulation({ params }: { params: Promise<{ id: string }> }) {
 
   const taskStatus = task?.status;
   const scenarioKey = current?.assignments.map((a) => `${a.memberId}:${a.hours}`).join(",") ?? "";
+  const simulationKey = `${id}:${scenarioKey}`;
   useEffect(() => {
     if (DATA_MODE !== "api" || taskStatus !== "belum" || !scenarioKey) return;
     const assignments = scenarioKey.split(",").map((entry) => {
@@ -92,15 +103,21 @@ export function Simulation({ params }: { params: Promise<{ id: string }> }) {
     api.tasks
       .simulate(id, assignments)
       .then((res) => {
-        if (mounted) setRemoteSim(res.simulation);
+        if (mounted) {
+          setRemoteSim(res.simulation);
+          setSimulationFallbackFor("");
+        }
       })
       .catch(() => {
-        if (mounted) setRemoteSim(null);
+        if (mounted) {
+          setRemoteSim(null);
+          setSimulationFallbackFor(simulationKey);
+        }
       });
     return () => {
       mounted = false;
     };
-  }, [id, scenarioKey, taskStatus]);
+  }, [id, scenarioKey, simulationKey, taskStatus]);
 
   if (loading && !task) {
     return (
@@ -159,7 +176,7 @@ export function Simulation({ params }: { params: Promise<{ id: string }> }) {
   const sim = remoteSim ?? simulate(task, current.assignments, members, tasks, settings.overloadAt, settings.reserveRatio);
   const people = current.assignments.map((a) => memberById(a.memberId)!).filter(Boolean);
   const firstRank = top.findIndex((c) => c.member.id === current.assignments[0].memberId);
-  const isOverride = current.key !== "bagi" && firstRank < 0;
+  const isOverride = firstRank < 0;
   const mainRow = sim.rows.find((r) => r.member.id === current.assignments[0].memberId);
   const crit = sim.conflicts.filter((c) => c.tone === "crit").length;
   const hoursPerWeek = organization?.hoursPerWeek ?? 32;
@@ -238,6 +255,18 @@ export function Simulation({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <div className="page-enter">
+      {DATA_MODE === "api" && candidateFallbackFor === candidateKey && (
+        <div className="decision-banner warn spaced" role="status">
+          <Icon icon={CircleAlert} />
+          <span><strong>Mode fallback lokal</strong><span>Kandidat dihitung di browser karena server tidak merespons.</span></span>
+        </div>
+      )}
+      {DATA_MODE === "api" && current && simulationFallbackFor === simulationKey && (
+        <div className="decision-banner warn spaced" role="status">
+          <Icon icon={CircleAlert} />
+          <span><strong>Mode fallback lokal</strong><span>Simulasi dihitung di browser karena server tidak merespons.</span></span>
+        </div>
+      )}
       <PageHeading
         title="Cek dampak penugasan"
         subtitle={`${task.title} · ${hours(effort)} · tenggat ${shortDate(task.dueDate)}`}
@@ -283,7 +312,7 @@ export function Simulation({ params }: { params: Promise<{ id: string }> }) {
           </Badge>
         </div>
         <h2>{names2} menerima tambahan {hours(effort)}</h2>
-        {mainRow && <p>{mainRow.after <= mainRow.available ? `Setelah penugasan, sisa waktunya ${hours(mainRow.available - mainRow.after)} dari ${hours(mainRow.available)} yang tersedia.` : `Beban melebihi waktu tersedia sebanyak ${hours(mainRow.after - mainRow.available)}. Pertimbangkan penerima lain atau pembagian tugas.`}</p>}
+        {mainRow && <p>{mainRow.after <= mainRow.available ? `Setelah penugasan, sisa waktunya ${hours(mainRow.available - mainRow.after)} dari ${hours(mainRow.available)} yang tersedia.` : `Beban melebihi waktu tersedia sebanyak ${hours(mainRow.after - mainRow.available)}. Pertimbangkan penerima lain atau penjadwalan ulang.`}</p>}
         <div className="comparison-grid decision-comparison">
           {mainRow && (
             <Metric

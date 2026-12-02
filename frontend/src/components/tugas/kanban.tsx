@@ -7,7 +7,7 @@ import { PriorityBadge } from "@/components/app/parts";
 import { useDemo } from "@/lib/demo/store";
 import type { Task } from "@/lib/demo/types";
 import { canReadMemberTask, validActualHours, workStage, WORK_STAGES, type WorkStage } from "@/lib/demo/workflow";
-import { DATA_MODE } from "@/lib/api";
+import { api, ApiError, DATA_MODE } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import { shortDate } from "@/lib/format";
 import { deadlineAt } from "@/lib/engine/capacity";
@@ -23,18 +23,20 @@ export function Kanban({ tasks }: { tasks: Task[] }) {
   const [dragged, drag] = useState("");
   const [feedback, report] = useState("");
   const board = useRef<HTMLDivElement>(null);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
   const task = tasks.find(item => item.id === opened);
   const manager = account?.role === "manager";
   const back = path + "?" + params.toString();
   const people = (item: Task) => item.assignments.map(a => memberById(a.memberId)?.name ?? a.memberId).join(", ") || "Belum ada penanggung jawab";
-  const movable = (item: Task) => DATA_MODE === "mock" && item.status === "berjalan" && item.workStage !== "review" && !item.proposal && item.assignments.length > 0 &&
+  const movable = (item: Task) => item.status === "berjalan" && item.workStage !== "review" && !item.proposal && item.assignments.length > 0 &&
     (manager || item.assignments.some(a => a.memberId === account?.memberId));
   function choose(item: Task, next: WorkStage) {
     if (!movable(item) || next === workStage(item)) return;
     if (next === "review") next = "done";
-    open(item.id); setInput(""); setTarget(next);
+    open(item.id); setInput(""); setTarget(next); setError("");
   }
-  function close() { open(""); setTarget(""); setInput(""); }
+  function close() { open(""); setTarget(""); setInput(""); setError(""); }
   return <><nav className="work-board-jumps spaced" aria-label="Lompat ke status tugas">{Object.entries(WORK_STAGES).map(([key, label]) => <button type="button" className="button secondary" key={key} onClick={() => board.current?.querySelector(`[data-stage="${key}"]`)?.scrollIntoView({ block: "nearest", inline: "start", behavior: "instant" })}>{label} <strong>{tasks.filter(task => workStage(task) === key).length}</strong></button>)}</nav><p className="small muted spaced">Pilih status atau geser papan. Buka kartu untuk memperbarui progres.</p><div ref={board} className="workspace-board spaced" tabIndex={0} role="region" aria-label="Papan tugas lima tahap">{Object.entries(WORK_STAGES).map(([key, label]) => {
     const stage = key as WorkStage;
     const cards = tasks.filter(item => workStage(item) === stage);
@@ -62,10 +64,39 @@ export function Kanban({ tasks }: { tasks: Task[] }) {
   {task && <Modal title={task.title} onClose={close}>
     <p>{WORK_STAGES[workStage(task)]} · {people(task)}</p><p>Tenggat {shortDate(task.dueDate)} · {task.dueTime ?? "17:00"} WIB</p>
     <PriorityBadge priority={task.priority} />
-    {manager && path === "/tugas" && DATA_MODE === "mock" && <label className="field spaced">Departemen pemilik<select value={task.departmentId ?? ""} onChange={event => dispatch({ type: "updateTask", id: task.id, patch: { departmentId: event.target.value || undefined } })}><option value="">Belum ditempatkan</option>{departments.map(h => <option value={h.id} key={h.id}>{h.name}</option>)}</select></label>}
-    {movable(task) && <form className="spaced" onSubmit={event => {
+    {manager && path === "/tugas" && <label className="field spaced"><span className="field-label">Departemen pemilik</span><select className="select" disabled={busy} value={task.departmentId ?? ""} onChange={async event => {
+      const nextDept = event.target.value;
+      if (DATA_MODE === "api") {
+        setBusy(true); setError("");
+        try {
+          const res = await api.tasks.update(task.id, { departmentId: nextDept });
+          dispatch({ type: "upsertTask", task: res.task });
+        } catch (err) {
+          setError(err instanceof ApiError ? err.message : "Gagal memperbarui departemen tugas.");
+        } finally {
+          setBusy(false);
+        }
+        return;
+      }
+      dispatch({ type: "updateTask", id: task.id, patch: { departmentId: nextDept || undefined } });
+    }}><option value="">Belum ditempatkan</option>{departments.map(h => <option value={h.id} key={h.id}>{h.name}</option>)}</select></label>}
+    {error && <p className="field-error spaced" role="alert">{error}</p>}
+    {movable(task) && <form className="spaced" onSubmit={async event => {
       event.preventDefault();
-      if (!target || (target === "blocked" && input.trim().length < 10) || (target === "done" && (!validActualHours(Number(input)) || task.checklist?.some(item => !item.done)))) return;
+      if (busy || !target || (target === "blocked" && input.trim().length < 10) || (target === "done" && (!validActualHours(Number(input)) || task.checklist?.some(item => !item.done)))) return;
+      if (DATA_MODE === "api") {
+        setBusy(true); setError("");
+        try {
+          const res = await api.tasks.workflow(task.id, { stage: target, reason: target === "blocked" ? input.trim() : "", actualHours: target === "done" ? Number(input) : undefined });
+          dispatch({ type: "upsertTask", task: res.task });
+          report(task.title + " · " + WORK_STAGES[target]); close();
+        } catch (err) {
+          setError(err instanceof ApiError ? err.message : "Gagal menyimpan progres tugas.");
+        } finally {
+          setBusy(false);
+        }
+        return;
+      }
       dispatch({ type: "workflow", id: task.id, actor: account!.name, at: now, stage: target, reason: target === "blocked" ? input.trim() : "", actualHours: target === "done" ? Number(input) : undefined });
       report(task.title + " · " + WORK_STAGES[target]); close();
     }}>
@@ -73,7 +104,7 @@ export function Kanban({ tasks }: { tasks: Task[] }) {
       {target === "blocked" && <label className="field">Alasan hambatan (minimal 10 karakter)<textarea required value={input} onChange={e => setInput(e.target.value)} /></label>}
       {target === "done" && <label className="field">Jam aktual<input required type="number" step="any" min="0" value={input} onChange={e => setInput(e.target.value)} /></label>}
       {target === "done" && task.checklist?.some(item => !item.done) && <p className="warn-text">Selesaikan checklist di detail tugas terlebih dahulu.</p>}
-      {target && <button className="button primary" disabled={(target === "blocked" && input.trim().length < 10) || (target === "done" && (!validActualHours(Number(input)) || task.checklist?.some(item => !item.done)))}>Simpan progres</button>}
+      {target && <button className="button primary" disabled={busy || (target === "blocked" && input.trim().length < 10) || (target === "done" && (!validActualHours(Number(input)) || task.checklist?.some(item => !item.done)))}>{busy ? "Menyimpan..." : "Simpan progres"}</button>}
     </form>}
     {(manager || (account?.role !== "hr" && canReadMemberTask(task, account?.memberId ?? ""))) && <Link className="button secondary spaced" href={(manager ? "/tugas/" : "/saya/tugas/") + task.id + "?returnTo=" + encodeURIComponent(back)}>Buka tugas lengkap</Link>}
   </Modal>}</>;

@@ -105,6 +105,16 @@ describe("allocateBatch", () => {
     // Karyawan baru tanpa kompetensi tidak dipilih hanya karena jamnya kosong.
     expect(pairs.some(p => p.memberId === "bayu")).toBe(false);
   });
+
+  it("memakai tanggal hari ini dari store, bukan tanggal seed", () => {
+    const open = TASKS.filter(t => t.status === "belum");
+    const seedDay = allocateBatch(open, MEMBERS, TASKS, DEFAULT_SETTINGS, {}, "2026-09-29");
+    expect(seedDay).toEqual(allocateBatch(open, MEMBERS, TASKS, DEFAULT_SETTINGS));
+    expect(seedDay.some(p => p.memberId)).toBe(true);
+    // Semua tenggat sudah lewat: tidak ada jam kerja tersisa, tidak ada yang boleh dialokasikan.
+    const late = allocateBatch(open, MEMBERS, TASKS, DEFAULT_SETTINGS, {}, "2027-01-04");
+    expect(late.every(p => p.memberId === null)).toBe(true);
+  });
 });
 
 describe("rankCandidates: waktu, keyakinan, dan ketidakpastian", () => {
