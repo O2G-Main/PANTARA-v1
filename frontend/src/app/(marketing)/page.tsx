@@ -12,7 +12,7 @@ import "lenis/dist/lenis.css";
 
 export const metadata: Metadata = {
   title: { absolute: "Pantara | Tahu siapa yang paling pas, sebelum tugas diberikan" },
-  description: "Sistem pendukung keputusan penugasan untuk PM software house dan agensi: urai kebutuhan tugas, bandingkan tiga kandidat teratas, simulasikan dampak beban, lalu kamu yang menetapkan.",
+  description: "Ruang kerja untuk tim lintas fungsi: ajukan kebutuhan, pilih orang yang sesuai, simulasikan beban, dan jalankan pekerjaan sampai hasil disetujui. Keputusan tetap di tanganmu.",
   openGraph: {
     title: "Pantara | Tahu siapa yang paling pas, sebelum tugas diberikan",
     description: "Rekomendasi penugasan dari data tim, simulasi what-if sebelum menetapkan. Keputusan tetap di tangan manajer.",

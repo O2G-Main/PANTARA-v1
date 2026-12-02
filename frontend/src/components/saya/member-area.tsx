@@ -3,6 +3,8 @@
 import { canReadMemberTask, validActualHours } from "@/lib/demo/workflow";
 import { ExtraTimeModal } from "./extra-time-modal";
 import { TaskWorkspace } from "@/components/tugas/task-workspace";
+import { ReplacementOffers } from "@/components/pekerjaan/replacement-offers";
+import { WORK_STAGES, workStage } from "@/lib/demo/workflow";
 import { DailyWork } from "@/components/tugas/daily-work";
 import { Paged } from "@/components/ui/pager";
 import { DatePicker } from "@/components/ui/date-picker";
@@ -10,7 +12,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { use, useState } from "react";
 import { CalendarOff, Check, CircleAlert, CircleCheck, History, MessageSquareWarning, ShieldCheck, X } from "lucide-react";
-import { CapacityBar, EmptyState, PageHeading, PriorityBadge, SectionTitle, StatusBadge } from "@/components/app/parts";
+import { CapacityBar, EmptyState, PageHeading, PriorityBadge, SectionTitle } from "@/components/app/parts";
 import { Badge, Icon, Modal } from "@/components/ui";
 import { api, ApiError, DATA_MODE } from "@/lib/api";
 import { PERIOD } from "@/lib/demo/seed";
@@ -78,6 +80,8 @@ export function MyHome() {
     if (!progTask || busy) return;
     setProgErr("");
     if (complete) {
+      if (progTask.checklist?.some(item => !item.done)) return setProgErr("Selesaikan checklist melalui detail tugas terlebih dahulu.");
+      if (progTask.workStage === "review") return setProgErr("Hasil sedang menunggu persetujuan manager.");
       const a = Number(actHours);
       if (!validActualHours(a)) return setProgErr("Isi jam aktual lebih dari 0.");
       if (DATA_MODE === "api") {
@@ -121,6 +125,7 @@ export function MyHome() {
     <div className="page-enter">
       <PageHeading title="Kerja saya" subtitle={`Halo, ${me.name.split(" ")[0]}. Penugasan baru, tugas berjalan, dan kapasitasmu periode ${periodLabel}.`} />
       <DailyWork />
+      <ReplacementOffers />
       <div className="split-main">
         <div className="stack">
           <section className="card">
@@ -164,7 +169,8 @@ export function MyHome() {
                     )}
                   </div>
                   <div className="page-actions">
-                    <StatusBadge status={t.status} />
+                    <Badge tone={t.workStage === "review" ? "warn" : "neutral"}>{WORK_STAGES[workStage(t)]}</Badge>
+                    <Link className="row-link" href={`/saya/tugas/${t.id}`}>Buka tugas</Link>
                     {canRequestExtraTime(t, now, me) && (
                       <button type="button" className="row-link accent" onClick={() => setExtraTask(t)}>
                         Minta tambahan jam

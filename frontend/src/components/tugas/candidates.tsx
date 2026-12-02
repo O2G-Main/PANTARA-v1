@@ -124,7 +124,10 @@ export function Candidates({ params }: { params: Promise<{ id: string }> }) {
     );
   }
 
-  const localRanked = rankCandidates(task, members, tasks, { ...settings, preset }, names, today);
+  const replacement = Boolean(task.pendingHandover);
+  const eligibleMembers = replacement ? members.filter(member => !task.assignments.some(assignment => assignment.memberId === member.id)) : members;
+  const rankingTasks = replacement ? tasks.filter(item => item.id !== task.id) : tasks;
+  const localRanked = rankCandidates(task, eligibleMembers, rankingTasks, { ...settings, preset }, names, today);
   const candidates = remote ? remote.candidates : localRanked.candidates;
   const filtered = remote ? remote.filtered : localRanked.filtered;
   const effort = localRanked.effort;
@@ -199,6 +202,7 @@ export function Candidates({ params }: { params: Promise<{ id: string }> }) {
         </>}
       />
       <FlowSteps current={2} />
+      {replacement && <aside className="decision-banner warn"><span><strong>Memilih pengganti</strong><span>{task.pendingHandover?.note} Penanggung jawab sebelumnya tetap berlaku sampai pengganti ditetapkan.</span></span><Link className="button secondary" href={`/tugas/${id}`}>Kembali tanpa mengganti</Link></aside>}
       <details className="disclosure card spaced"><summary>Prioritas penugasan dan rincian perhitungan</summary>
       <p className="small muted spaced">Prioritas {PRESETS[preset].label} sudah diterapkan. Ubah hanya bila ada pertimbangan lain.</p>
       <div className="toolbar spaced">
@@ -352,7 +356,7 @@ export function Candidates({ params }: { params: Promise<{ id: string }> }) {
         <Modal title="Pilih orang lain" onClose={() => setOther(false)}>
           <p className="dialog-summary">Memilih di luar kandidat teratas tetap boleh. Alasannya akan diminta saat menetapkan dan dipakai untuk mengkalibrasi bobot.</p>
           <div className="notification-list">
-            {members
+            {eligibleMembers
               .filter((m) => !top.some((t) => t.member.id === m.id))
               .map((m) => {
                 const fail = filtered.find((f) => f.member.id === m.id);

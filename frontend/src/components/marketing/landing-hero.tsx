@@ -27,7 +27,7 @@ export function LandingHero() {
       <div className="lp-hero-frame">
         <Ceiling />
         <p className="lp-side left">Sistem pendukung keputusan penugasan</p>
-        <p className="lp-side right">Untuk PM software house dan agensi</p>
+        <p className="lp-side right">Untuk pekerjaan tim lintas fungsi</p>
         <h1 id="lp-hero-title" className="lp-hero-title">
           <span className="top">Tahu siapa yang paling pas,</span>
           <span className="bottom"><em>sebelum</em> tugas diberikan.</span>

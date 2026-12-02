@@ -26,8 +26,9 @@ export function simulate(task: Task, scenario: Assignment[], members: Member[], 
     .map(m => {
       const available = task.priority === "tinggi" ? m.availableHours as number : (m.availableHours as number) - capacityBreakdown(m, 0, reserveRatio).reserve;
       const before = allocatedHours(m.id, tasks);
+      const released = task.pendingHandover ? task.assignments.filter(assignment => assignment.memberId === m.id).reduce((sum, assignment) => sum + assignment.hours, 0) : 0;
       const added = scenario.filter(s => s.memberId === m.id).reduce((s, a) => s + a.hours, 0);
-      return { member: m, before, after: before + added, available, added };
+      return { member: m, before, after: before - released + added, available, added: added - released };
     });
   const conflicts: Conflict[] = [];
   for (const s of scenario) {

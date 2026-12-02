@@ -25,6 +25,7 @@ export function Modal({ title, onClose, children, className = "" }: { title: str
     const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const unlock = lockScroll();
     element?.showModal();
+    element?.querySelector<HTMLElement>("[data-autofocus]")?.focus({ preventScroll: true });
     return () => { element?.close(); unlock(); active?.focus(); };
   }, []);
   return (
@@ -41,6 +42,6 @@ export function Modal({ title, onClose, children, className = "" }: { title: str
 export function ConfirmRemoval({ title, children, label, busy, disabled = false, onConfirm, onClose }: { title: string; children: ReactNode; label: string; busy: boolean; disabled?: boolean; onConfirm: () => void; onClose: () => void }) {
   return <Modal title={title} onClose={onClose}>
     <div className="removal-summary">{children}</div>
-    <div className="dialog-actions"><button type="button" className="button secondary" autoFocus disabled={busy} onClick={onClose}>Batal</button><button type="button" className="button danger" disabled={busy || disabled} onClick={onConfirm}>{busy ? "Menghapus..." : label}</button></div>
+    <div className="dialog-actions"><button type="button" className="button secondary" data-autofocus autoFocus disabled={busy} onClick={onClose}>Batal</button><button type="button" className="button danger" disabled={busy || disabled} onClick={onConfirm}>{busy ? "Menghapus..." : label}</button></div>
   </Modal>;
 }

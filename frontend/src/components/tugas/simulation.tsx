@@ -57,8 +57,10 @@ export function Simulation({ params }: { params: Promise<{ id: string }> }) {
     };
   }, [id, preset, task?.dna?.confirmed]);
 
+  const replacement = Boolean(task?.pendingHandover);
+  const eligibleMembers = replacement ? members.filter(member => !task?.assignments.some(assignment => assignment.memberId === member.id)) : members;
   const localRanked = task?.dna?.confirmed
-    ? rankCandidates(task, members, tasks, { ...settings, preset }, names, today)
+    ? rankCandidates(task, eligibleMembers, replacement ? tasks.filter(item => item.id !== task.id) : tasks, { ...settings, preset }, names, today)
     : { candidates: [], filtered: [], effort: 0 };
   const candidates = remoteCands ? remoteCands.candidates : localRanked.candidates;
   const effort = localRanked.effort;
@@ -69,7 +71,7 @@ export function Simulation({ params }: { params: Promise<{ id: string }> }) {
     label: `#${i + 1} ${c.member.name.split(" ")[0]}`,
     assignments: [{ memberId: c.member.id, hours: effort }],
   }));
-  if (chosen && !scenarios.some((s) => s.key === chosen) && memberById(chosen)) {
+  if (chosen && !scenarios.some((s) => s.key === chosen) && eligibleMembers.some(member => member.id === chosen)) {
     scenarios.push({
       key: chosen,
       label: `${memberById(chosen)!.name.split(" ")[0]} (pilihanmu)`,
@@ -125,7 +127,7 @@ export function Simulation({ params }: { params: Promise<{ id: string }> }) {
       />
     );
   }
-  if (task.status !== "belum") {
+  if (task.status !== "belum" && !replacement) {
     return (
       <EmptyState
         icon={CircleCheck}
@@ -164,6 +166,7 @@ export function Simulation({ params }: { params: Promise<{ id: string }> }) {
 
   async function saveDraft() {
     if (busy) return;
+    if (replacement) { router.push(`/tugas/${id}`); return; }
     if (DATA_MODE === "api") {
       setBusy(true);
       try {
@@ -242,7 +245,7 @@ export function Simulation({ params }: { params: Promise<{ id: string }> }) {
           <>
             <button className="button secondary" disabled={busy} onClick={() => void saveDraft()}>
               <Icon icon={Save} size={16} />
-              Simpan draf
+              {replacement ? "Kembali tanpa mengganti" : "Simpan draf"}
             </button>
             <button
               className="button primary"
@@ -259,6 +262,7 @@ export function Simulation({ params }: { params: Promise<{ id: string }> }) {
         }
       />
       <FlowSteps current={3} />
+      {replacement && <aside className="decision-banner warn"><span><strong>Simulasi penggantian penanggung jawab</strong><span>Alokasi lama tetap berlaku sampai keputusan ditetapkan. Untuk freelancer, perubahan baru berlaku setelah tawaran diterima.</span></span></aside>}
       <div className="toolbar">
         <div className="toggle" role="group" aria-label="Pilih skenario">
           {scenarios.map((s) => (
@@ -298,8 +302,8 @@ export function Simulation({ params }: { params: Promise<{ id: string }> }) {
 
       <div className="split-detail spaced">
         <section className="card">
-          <SectionTitle title="Anggota yang menerima tugas" subtitle="Batang atas sebelum, batang bawah sesudah penugasan." action={<button className="row-link" aria-expanded={showAllMembers} onClick={() => setShowAllMembers(value => !value)}>{showAllMembers ? "Hanya penerima tugas" : "Lihat seluruh tim"}</button>} />
-          <Paged items={showAllMembers ? sim.rows : sim.rows.filter(row => row.added > 0)} unit="anggota">
+          <SectionTitle title={replacement ? "Anggota yang terdampak" : "Anggota yang menerima tugas"} subtitle="Batang atas sebelum, batang bawah sesudah penugasan." action={<button className="row-link" aria-expanded={showAllMembers} onClick={() => setShowAllMembers(value => !value)}>{showAllMembers ? replacement ? "Hanya anggota terdampak" : "Hanya penerima tugas" : "Lihat seluruh tim"}</button>} />
+          <Paged items={showAllMembers ? sim.rows : sim.rows.filter(row => replacement ? row.added !== 0 : row.added > 0)} unit="anggota">
             {(paged) => (
               <div className="table-scroll stack-table">
                 <table>
@@ -321,11 +325,11 @@ export function Simulation({ params }: { params: Promise<{ id: string }> }) {
                             <div className="capacity-bar before">
                               <span style={{ width: `${Math.min(r.before / Math.max(r.available, 1), 1) * 100}%` }} />
                             </div>
-                            <CapacityBar allocated={r.before} available={r.available} added={r.added} />
+                            <CapacityBar allocated={r.added < 0 ? r.after : r.before} available={r.available} added={Math.max(0, r.added)} />
                           </div>
                         </td>
                         <td data-label="Perubahan" className="numeric">
-                          {r.added ? <strong>+{number(r.added)} jam</strong> : <span className="muted">Tetap</span>}
+                          {r.added ? <strong>{r.added > 0 ? "+" : ""}{number(r.added)} jam</strong> : <span className="muted">Tetap</span>}
                         </td>
                       </tr>
                     ))}

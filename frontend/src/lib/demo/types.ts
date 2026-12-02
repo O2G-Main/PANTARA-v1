@@ -76,6 +76,7 @@ interface ExtraTimeRequest {
 }
 
 export interface Project {
+  kind?: "project" | "activity" | "operations";
   id: string;
   name: string;
   client: string;
@@ -111,6 +112,20 @@ export interface Assignment {
 }
 
 export interface Task {
+  requiresReview?: boolean;
+  checklist?: { id: string; text: string; done: boolean }[];
+  deliverableUrl?: string;
+  reviewNote?: string;
+  reviewedBy?: string;
+  requestId?: string;
+  recurrence?: "daily" | "weekly" | "monthly";
+  nextOccurrenceId?: string;
+  recurrenceSourceId?: string;
+  blockedReason?: string;
+  blockerMemberId?: string;
+  pendingHandover?: { note: string; actor: string; at: string };
+  replacementOffer?: { assignments: Assignment[]; decision: Decision };
+  handovers?: { from: string[]; to: string[]; note: string; resultNote?: string; checklist: { text: string; done: boolean }[]; actor: string; at: string }[];
   departmentId?: string;
   id: string;
   projectId: string;
@@ -144,6 +159,21 @@ export interface Task {
   proposal?: boolean;
   comments?: { id: string; author: string; text: string; mentions: string[]; at: string }[];
   activity?: { id: string; actor: string; text: string; at: string }[];
+}
+
+export interface WorkRequest {
+  id: string;
+  title: string;
+  description: string;
+  projectId?: string;
+  dueDate: string;
+  priority: Priority;
+  requestedBy: string;
+  requesterEmail: string;
+  createdAt: string;
+  status: "pending" | "accepted" | "rejected";
+  taskId?: string;
+  response?: string;
 }
 
 export interface Decision {

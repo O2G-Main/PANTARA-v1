@@ -57,6 +57,10 @@
 | Alur inti | Manual: Masuk sebagai manajer (krisna@pantara.id) → Buat tugas "Integrasi autentikasi" → konfirmasi Task DNA → pilih kandidat #1 → simulasi → Tetapkan → cek utilisasi Bima naik di Dasbor, Tim, Kapasitas. M1+: test e2e Playwright `[asumsi]` |
 
 ## 3. Model Data
+
+**Perluasan frontend pekerjaan umum (GW1, 2 Desember 2026):** Project dipakai sebagai kelompok pekerjaan dengan `kind` opsional (`project/activity/operations`); `dueDate` kosong berarti operasional tanpa tanggal akhir. Task memakai `projectId: ""` untuk tugas mandiri. Field tambahan opsional meliputi checklist, tautan hasil, persetujuan hasil, sumber permintaan, frekuensi/sumber/siklus rutin berikutnya, hambatan dan pihak yang ditunggu, rencana/tawaran/riwayat serah terima. `WorkRequest` menyimpan pengaju, kebutuhan, tanggal, prioritas dan keputusan serta tautan tugas. Semua field lama kompatibel; perluasan ini belum merupakan kontrak API backend.
+
+Fungsi murni `lib/demo/work-management.ts` menangani penerimaan permintaan, persetujuan, pembuatan siklus dan serah terima. `reduceWorkspace` menjamin perubahan hasil+kemunculan siklus baru atomik dan idempoten. Penugasan pengganti mempertahankan alokasi lama selama perencanaan; tawaran pengganti freelance berlaku setelah penerima menyetujui. Simulasi menunjukkan pelepasan alokasi lama pada skenario, tanpa mutasi sebelum keputusan. `general-work.ts` menambahkan contoh operasional/pemasaran secara idempoten dan tidak menimpa data sesi lama. Provider menyelesaikan pembacaan sesi sebelum merender UI, supaya kandidat tidak sempat memakai data awal yang sudah diganti. Bukti unit/browser ada di rencana GW1.
 > Entitas sama dengan matriks entitas 01-PRD §5c. Di M0, bentuk yang sama ditulis sebagai tipe TypeScript di `src/lib/demo/types.ts`.
 
 | Entitas | Field kunci | Relasi | Sumber |
@@ -208,6 +212,8 @@ Urutan disusun supaya alur inti bisa didemokan paling cepat; task bertanda ∥ b
 | Kebocoran data antar organisasi | Filter organisasi di semua query + test khusus |
 
 ## 8. Q&A Keputusan
+
+**Penyelarasan komponen UX6 — 2 Desember 2026:** `Modal` bersama memisahkan header tetap dan body bergulir, dengan nama aksesibel serta fokus awal eksplisit bila diperlukan. `ConfirmRemoval` dipakai proyek, tugas dan pengumuman; proyek berisi tugas dilindungi tanpa cascade baru. CSS bersama mengatur spacing, kontrol sentuh dan token status; konteks kandidat pada ponsel membuka rincian lebih dahulu. Tidak mengubah API, model data atau perhitungan rekomendasi. Bukti pemeriksaan di `UI-UX-AUDIT-2026-12-02.md`.
 | # | Pertanyaan | Keputusan | Tanggal |
 |---|---|---|---|
 | Q1 | Mockup dulu atau MVP penuh? | Mockup frontend dengan data contoh untuk 22 Okt; engine TS sungguhan supaya demo bisa diubah-ubah | 2026-10-16 |
