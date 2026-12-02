@@ -1,0 +1,34 @@
+.root { min-width: 0; }
+
+.root :global(.work-graph-heading) { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+.root :global(.work-graph-heading) h2 { margin-bottom: 8px; }
+.root :global(.work-graph-legend) { display: flex; flex-wrap: wrap; gap: 12px 20px; list-style: none; padding: 0; margin: 20px 0; font-size: 12px; }
+.root :global(.work-graph-legend) li { display: inline-flex; align-items: center; gap: 8px; }
+.root :global(.work-health-dot) { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; background: var(--color-on-surface-muted); }
+.root :global(.work-health-dot.warn) { background: var(--color-status-warn-fill); }
+.root :global(.work-health-dot.crit) { background: var(--color-status-crit); }
+.root :global(.work-health-dot.ok) { background: var(--color-status-ok); }
+.root :global(.work-graph-layout) { display: grid; grid-template-columns: minmax(0, 1fr) 300px; align-items: start; gap: 20px; }
+.root :global(.work-graph-layout) > * { min-width: 0; }
+.root :global(.kg)  { min-width: 680px; }
+.root :global(.work-graph-detail) { display: grid; gap: 16px; padding: 20px; background: var(--color-canvas); border-radius: var(--radius-md); }
+.root :global(.work-graph-selection) { display: grid; gap: 10px; justify-items: start; }
+.root :global(.work-graph-selection) h3 { font-size: 18px; overflow-wrap: anywhere; }
+.root :global(.work-graph-selection) p { font-size: 12px; }
+.root :global(.work-graph-hint) { margin-top: 12px; }
+.root :global(.work-graph-connections) ul { display: grid; gap: 8px; padding: 0; margin: 12px 0 0; list-style: none; max-height: 320px; overflow-y: auto; }
+.root :global(.work-graph-connections) button { display: flex; gap: 12px; align-items: center; min-height: 44px; width: 100%; background: var(--color-surface); padding: 12px; border-radius: var(--radius-sm); text-align: start; }
+.root :global(.work-graph-connections) button > span:last-child { display: grid; gap: 4px; min-width: 0; }
+.root :global(.work-graph-connections) strong { font-weight: 500; font-size: 12px; overflow-wrap: anywhere; }
+.root :global(.work-graph-connections) small { font-size: 12px; color: var(--color-on-surface-muted); }
+@media (max-width: 1100px) {
+.root :global(.work-graph-layout) { grid-template-columns: minmax(0,1fr); }
+.root :global(.work-graph-detail) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.root :global(.work-graph-detail) > :global(.field), .root :global(.work-graph-connections) { grid-column: 1 / -1; } }
+@media (max-width: 767px) { .root  { padding: 16px; }
+.root :global(.work-graph-detail) { grid-template-columns: minmax(0,1fr); padding: 16px; }
+.root :global(.work-graph-legend) { display: grid; gap: 12px; } }
+
+.root :global(.kg-scroll) { max-height: 560px; overflow: auto; }
+.root :global(.kg-label) { font-size: 16px; }
+.root :global(.kg-node), .root :global(.kg-node):active { cursor: pointer; }
