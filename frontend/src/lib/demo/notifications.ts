@@ -26,6 +26,10 @@ export function noticesFor(s: DemoState, account: Account): Notice[] {
   const extra: Notice[] = [];
   for (const task of s.tasks) {
     const href = account.memberId ? "/saya/tugas/" + task.id : "/tugas/" + task.id;
+    for (const request of task.deadlineRequests ?? []) {
+      if (account.role === "manager" && request.status === "menunggu") extra.push({ id: "deadline-" + request.id, title: "Pengajuan perpanjangan tenggat", subtitle: (s.members.find(m => m.id === request.memberId)?.name ?? "Karyawan") + " · " + task.title, href: href + "#perpanjangan-tenggat" });
+      if (account.memberId === request.memberId && request.status !== "menunggu") extra.push({ id: "deadline-result-" + request.id, title: "Perpanjangan tenggat " + request.status, subtitle: task.title + (request.response ? " · " + request.response : ""), href: href + "#perpanjangan-tenggat" });
+    }
     for (const comment of task.comments ?? []) {
       if (memberId && comment.mentions.includes(memberId) && comment.author !== account.name) extra.push({
         id: "mention-" + comment.id + "-" + memberId, title: comment.author + " menandaimu", subtitle: task.title + " · " + comment.text, href,

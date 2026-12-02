@@ -1,11 +1,15 @@
 "use client";
 
+import { DeadlineRequest } from "./deadline-request";
 import { TaskWorkspace } from "./task-workspace";
+import { Tabs } from "@ark-ui/react/tabs";
+import { taskProgress } from "@/lib/task-presentation";
+import { updateQuery } from "@/lib/hr/query";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { use, useState } from "react";
-import { CalendarClock, CircleAlert, CircleCheck, ClipboardCheck, Clock3, ExternalLink, FolderKanban, History, NotebookPen, Pencil, RotateCcw, Timer, Trash2, UserRoundSearch } from "lucide-react";
-import { EmptyState, PageHeading, Person, PriorityBadge, SectionTitle, StatusBadge, statusLabel } from "@/components/app/parts";
+import { ArrowRight, CircleAlert, CircleCheck, Clock3, History, Pencil, RotateCcw, Trash2, UserRoundSearch } from "lucide-react";
+import { EmptyState, PageHeading, Person, PriorityBadge, SectionTitle } from "@/components/app/parts";
 import { Badge, ConfirmRemoval, Icon, Modal } from "@/components/ui";
 import { DatePicker } from "@/components/ui/date-picker";
 import { api, ApiError, DATA_MODE } from "@/lib/api";
@@ -57,6 +61,9 @@ export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
     );
   }
 
+  const progress = taskProgress(task);
+  const rawSection = search.get("bagian");
+  const section = rawSection === "needs" || rawSection === "history" ? rawSection : "work";
   const log = decisions.filter((d) => d.taskId === id);
   const assignees = task.assignments.map((a) => ({ member: memberById(a.memberId), hours: a.hours })).filter((a) => a.member);
   const project = projectById(task.projectId);
@@ -244,7 +251,7 @@ export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
   };
 
   return (
-    <div className="page-enter">
+    <div className="page-enter task-detail-page">
       <PageHeading
         title={task.title}
         subtitle={`${task.id} · ${project?.name ?? ""}`}
@@ -297,22 +304,7 @@ export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
                 Lanjutkan analisis
               </Link>
             )}
-    {NEXT_STATUS[task.status]?.filter(status => task.workStage !== "review" && (status !== "berjalan" || canManagerStartTask(task, members))).map((s) => (
-              <button
-                key={s}
-                className="button primary"
-                disabled={busy}
-                onClick={() => {
-                  if (s !== "selesai") return void handleSetStatus(s);
-                  setActual(String(task.assignments.reduce((sum, a) => sum + a.hours, 0) || task.dna?.effortHours || ""));
-                  setActualError("");
-                  setFinishing(true);
-                }}
-              >
-                <Icon icon={CircleCheck} size={16} />
-                {s === "selesai" && task.requiresReview ? "Ajukan hasil untuk ditinjau" : `Tandai ${statusLabel(s).toLowerCase()}`}
-              </button>
-            ))}
+            {canManagerStartTask(task, members) && <button type="button" className="button primary" disabled={busy} onClick={() => void handleSetStatus("berjalan")}><Icon icon={CircleCheck} size={16} />Mulai pengerjaan</button>}
           </>
         }
       />
@@ -337,7 +329,7 @@ export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
             <strong>Penugasan ditetapkan</strong>
             <span>{task.proposal ? `Tawaran dikirim ke ${assignees.map((a) => a.member!.name).join(" dan ")}. Beban kerja aktif diperbarui setelah tawaran diterima.` : task.status === "menunggu" ? `Tugas dikirim ke ${assignees.map((a) => a.member!.name).join(" dan ")} dan menunggu jawaban. Beban kerja tim sudah diperbarui.` : `Tugas ditetapkan ke ${assignees.map((a) => a.member!.name).join(" dan ")}. Beban kerja tim sudah diperbarui.`}</span>
           </span>
-          <span className="page-actions"><Link className="row-link" href={`/tugas?proyek=${encodeURIComponent(task.projectId)}&status=belum`}>Bagikan tugas berikutnya</Link><Link className="row-link" href="/kapasitas">Lihat beban kerja</Link></span>
+          <span className="page-actions"><Link className="button secondary" href={`/tugas?proyek=${encodeURIComponent(task.projectId)}&status=belum`}>Bagikan tugas berikutnya<Icon icon={ArrowRight} size={16} /></Link><Link className="text-link" href="/kapasitas">Lihat beban kerja</Link></span>
         </div>
       )}
       {task.changeRequest?.status === "pending" && (
@@ -384,14 +376,28 @@ export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
           </span>
         </div>
       )}
-      <div className="split-detail">
-        <div className="stack">
+      <DeadlineRequest task={task} />
+      <section className="card task-quick-facts" aria-label="Ringkasan tugas">
+        <div className="task-quick-fact task-owner-fact"><span className="field-label">Penanggung jawab</span>{assignees.length ? assignees.map(({ member, hours: allocated }) => <Link className="task-owner-link" key={member!.id} href={`/tim/${member!.id}`}><Person member={member!} /><span className="small muted">{hours(allocated)}</span></Link>) : <strong className="small">Belum ditetapkan</strong>}</div>
+        <div className="task-quick-fact"><span className="field-label">Status pekerjaan</span><Badge tone={progress.tone}>{progress.label}</Badge></div>
+        <div className="task-quick-fact"><span className="field-label">Tenggat</span><strong>{shortDate(task.dueDate)}</strong><span className="small muted">{task.dueTime ?? "17:00"} WIB</span></div>
+        <div className="task-quick-fact"><span className="field-label">Prioritas</span><PriorityBadge priority={task.priority} /></div>
+        <div className="task-quick-fact"><span className="field-label">{task.status === "berjalan" ? "Sisa estimasi" : task.status === "selesai" && task.actualHours !== undefined ? "Jam aktual" : "Estimasi"}</span><strong>{hours(task.status === "berjalan" ? task.remainingHours : task.status === "selesai" && task.actualHours !== undefined ? task.actualHours : task.dna?.effortHours ?? task.assignments.reduce((sum, assignment) => sum + assignment.hours, 0))}</strong></div>
+      </section>
+      <Tabs.Root value={section} onValueChange={({ value }) => updateQuery({ bagian: value }, true)} lazyMount={false} unmountOnExit={false} activationMode="manual" className="task-detail-sections">
+        <Tabs.List className="toggle task-detail-tabs" aria-label="Bagian detail tugas">
+          <Tabs.Trigger value="work" className={section === "work" ? "active" : ""}>Pengerjaan</Tabs.Trigger>
+          <Tabs.Trigger value="needs" className={section === "needs" ? "active" : ""}>Kebutuhan</Tabs.Trigger>
+          <Tabs.Trigger value="history" className={section === "history" ? "active" : ""}>Riwayat</Tabs.Trigger>
+        </Tabs.List>
+        <Tabs.Content value="work">
+          <TaskWorkspace task={task} showContext={false}
+            onComplete={task.status === "berjalan" && task.workStage !== "review" ? () => { setActual(String(task.assignments.reduce((sum, assignment) => sum + assignment.hours, 0) || task.dna?.effortHours || "")); setActualError(""); setFinishing(true); } : undefined}
+            onEditCompletedResult={task.status === "selesai" ? () => setNote(task.resultNote ?? "") : undefined} />
+        </Tabs.Content>
+        <Tabs.Content value="needs"><div className="stack task-reference-stack">
           <section className="card">
-            <SectionTitle title="Deskripsi" />
-            <p className="dna-quote">{task.description}</p>
-          </section>
-          <section className="card">
-            <SectionTitle title="Analisis kebutuhan" subtitle={task.dna?.confirmed ? `Dikonfirmasi · ${task.dna.model} · ${task.dna.prompt}` : "Belum dikonfirmasi"} />
+            <SectionTitle title="Kebutuhan tugas" subtitle={task.dna?.confirmed ? "Sudah diperiksa dan dikonfirmasi" : "Perlu diperiksa sebelum memilih penerima"} />
             {task.dna ? (
               <>
                 <div className="chips">
@@ -402,9 +408,10 @@ export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
                   ))}
                 </div>
                 <p className="small muted spaced">
-                  Estimasi {hours(task.dna.effortHours)} (ukuran {task.dna.effortSize}) · kompleksitas {["rendah", "sedang", "tinggi", "sangat tinggi"][task.dna.complexity]} · dependensi{" "}
-                  {task.dna.dependencies.length ? task.dna.dependencies.map((d) => d.taskId).join(", ") : "tidak ada"}
+                  Estimasi {hours(task.dna.effortHours)} · kompleksitas {["rendah", "sedang", "tinggi", "sangat tinggi"][task.dna.complexity]} · dependensi{" "}
+                  {task.dna.dependencies.length ? task.dna.dependencies.map((d) => taskById(d.taskId)?.title ?? d.taskId).join(", ") : "tidak ada"}
                 </p>
+                <details className="disclosure spaced"><summary>Sumber analisis</summary><p className="small muted">{task.dna.model} · {task.dna.prompt} · ukuran upaya {task.dna.effortSize}</p></details>
               </>
             ) : (
               <p className="small muted">
@@ -413,42 +420,16 @@ export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
               </p>
             )}
           </section>
-          {task.status === "selesai" && (
-            <section className="card">
-              <SectionTitle
-                title="Catatan hasil"
-                subtitle="Catatan teks dari manajer. Tanpa skor dan tidak dipakai rekomendasi."
-                action={
-                  note === null ? (
-                    <button type="button" className="row-link" onClick={() => setNote(task.resultNote ?? "")}>
-                      <Icon icon={NotebookPen} size={14} />
-                      {task.resultNote ? "Ubah" : "Tulis catatan"}
-                    </button>
-                  ) : undefined
-                }
-              />
-              {note === null ? (
-                <p className="small muted">{task.resultNote || "Belum ada catatan hasil."}</p>
-              ) : (
-                <form onSubmit={(e) => void handleSaveNote(e)}>
-                  <label className="field">
-                    <span className="field-label">Catatan hasil pekerjaan</span>
-                    <textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder="Fitur dirilis ke staging, klien minta revisi kecil di tampilan laporan." />
-                  </label>
-                  <div className="dialog-actions">
-                    <button type="button" className="button secondary" onClick={() => setNote(null)}>
-                      Batal
-                    </button>
-                    <button type="submit" className="button primary" disabled={busy}>
-                      {busy ? "Menyimpan..." : "Simpan catatan"}
-                    </button>
-                  </div>
-                </form>
-              )}
-            </section>
-          )}
+          <section className="card"><SectionTitle title="Rincian tugas" />
+            <dl className="task-reference-facts"><div><dt>Pekerjaan</dt><dd>{project ? <Link className="text-link" href={`/proyek/${project.id}`}>{project.name}</Link> : "Tugas mandiri"}</dd></div>
+            {task.externalSource && <div><dt>Dikelola di</dt><dd>{task.externalSource}</dd></div>}
+            {task.actualHours !== undefined && <div><dt>Jam aktual</dt><dd>{hours(task.actualHours)}</dd></div>}
+            {task.extraTime && task.extraTime.status !== "menunggu" && <div><dt>Tambahan waktu</dt><dd>{hours(task.extraTime.hours)} · {task.extraTime.status}</dd></div>}</dl>
+          </section>
+        </div></Tabs.Content>
+        <Tabs.Content value="history"><div className="stack task-reference-stack">
           <section className="card">
-            <SectionTitle title="Riwayat keputusan" subtitle="Tercatat dan tidak bisa diubah." />
+            <SectionTitle title="Riwayat penugasan" subtitle="Siapa yang dipilih, kapan, dan alasan keputusan. Catatan ini tidak diubah." />
             {log.length ? (
               log.map((d) => (
                 <div key={d.id} className="history-item">
@@ -471,97 +452,27 @@ export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
               <p className="small muted">Belum ada keputusan untuk tugas ini.</p>
             )}
           </section>
-        </div>
-        <section className="card">
-          <SectionTitle title="Ringkasan" />
-          <div className="dna-row">
-            <span className="muted small">Status</span>
-            <StatusBadge status={task.status} />
-          </div>
-          <div className="dna-row">
-            <span className="muted small">Prioritas</span>
-            <PriorityBadge priority={task.priority} />
-          </div>
-          <div className="dna-row">
-            <span className="muted small with-icon">
-              <Icon icon={CalendarClock} size={13} />
-              Tenggat
-            </span>
-            <strong>
-              {shortDate(task.dueDate)} {task.dueTime ?? "17:00"}
-            </strong>
-          </div>
-          {task.externalSource && (
-            <div className="dna-row">
-              <span className="muted small with-icon">
-                <Icon icon={ExternalLink} size={13} />
-                Dikelola di
-              </span>
-              <strong>{task.externalSource}</strong>
-            </div>
-          )}
-          {task.extraTime && task.extraTime.status !== "menunggu" && (
-            <div className="dna-row">
-              <span className="muted small with-icon">
-                <Icon icon={Clock3} size={13} />
-                Tambahan waktu
-              </span>
-              <strong>
-                {hours(task.extraTime.hours)} · {task.extraTime.status}
-              </strong>
-            </div>
-          )}
-          <div className="dna-row">
-            <span className="muted small with-icon">
-              <Icon icon={ClipboardCheck} size={13} />
-              {task.status === "berjalan" ? "Sisa estimasi" : "Estimasi"}
-            </span>
-            <strong>{hours(task.status === "berjalan" ? task.remainingHours : task.dna?.effortHours ?? task.assignments.reduce((s, a) => s + a.hours, 0))}</strong>
-          </div>
-          {task.actualHours !== undefined && (
-            <div className="dna-row">
-              <span className="muted small with-icon">
-                <Icon icon={Timer} size={13} />
-                Jam aktual
-              </span>
-              <strong>{hours(task.actualHours)}</strong>
-            </div>
-          )}
-          <div className="dna-row">
-            <span className="muted small with-icon">
-              <Icon icon={FolderKanban} size={13} />
-              Pekerjaan
-            </span>
-            {project && (
-              <Link className="text-link" href={`/proyek/${project.id}`}>
-                {project.name}
-              </Link>
-            )}
-            {!project && <span className="small">Tugas mandiri</span>}
-          </div>
-          <h3 className="spaced">Penanggung jawab</h3>
-          {assignees.length ? (
-            assignees.map((a) => (
-              <div key={a.member!.id} className="dna-row">
-                <Link href={`/tim/${a.member!.id}`}>
-                  <Person member={a.member!} />
-                </Link>
-                <span className="small">{hours(a.hours)}</span>
-              </div>
-            ))
-          ) : (
-            <p className="small muted">Belum ada penanggung jawab.</p>
-          )}
-          {task.status === "menunggu" && (
-            <p className="small muted spaced">
-              <Badge>Menunggu jawaban karyawan</Badge>
-            </p>
-          )}
-        </section>
-      </div>
-      <TaskWorkspace task={task} />
+          <section className="card"><SectionTitle title="Aktivitas tugas" />{task.activity?.length ? <div className="task-activity-list">{task.activity.map(item => <article key={item.id}><strong>{item.actor}</strong><p>{item.text}</p><time className="small muted">{date(item.at)} {time(item.at)}</time></article>)}</div> : <p className="muted small">Belum ada perubahan progres yang dicatat.</p>}</section>
+        </div></Tabs.Content>
+      </Tabs.Root>
+      {note !== null && <Modal title="Catatan hasil pekerjaan" onClose={() => setNote(null)}>
+                <form onSubmit={(e) => void handleSaveNote(e)}>
+                  <label className="field">
+                    <span className="field-label">Catatan hasil pekerjaan</span>
+                    <textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder="Fitur dirilis ke staging, klien minta revisi kecil di tampilan laporan." />
+                  </label>
+                  <div className="dialog-actions">
+                    <button type="button" className="button secondary" onClick={() => setNote(null)}>
+                      Batal
+                    </button>
+                    <button type="submit" className="button primary" disabled={busy}>
+                      {busy ? "Menyimpan..." : "Simpan catatan"}
+                    </button>
+                  </div>
+                </form>
+      </Modal>}
       {finishing && (
-        <Modal title="Tandai selesai" onClose={() => setFinishing(false)}>
+        <Modal title={task.requiresReview ? "Ajukan hasil untuk ditinjau" : "Selesaikan tugas"} onClose={() => setFinishing(false)}>
           <form
             noValidate
             onSubmit={(e) => {
@@ -605,7 +516,7 @@ export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
                 Batal
               </button>
               <button type="submit" className="button primary" disabled={busy}>
-                {busy ? "Menyimpan..." : "Simpan dan tandai selesai"}
+                {busy ? "Menyimpan..." : task.requiresReview ? "Ajukan hasil" : "Simpan dan tandai selesai"}
               </button>
             </div>
           </form>

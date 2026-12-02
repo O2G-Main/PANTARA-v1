@@ -19,6 +19,7 @@ import { PERIOD } from "@/lib/demo/seed";
 import { useDemo } from "@/lib/demo/store";
 import { useSession } from "@/lib/session";
 import type { LeaveRequest, LeaveType, Level, Member, Task } from "@/lib/demo/types";
+import { canRequestDeadline } from "@/lib/demo/deadline-request";
 import { canRequestExtraTime } from "@/lib/engine/capacity";
 import { leaveError, leaveStatus } from "@/lib/engine/leave";
 import { allocatedHours, LEVEL_LABEL, rankCandidates } from "@/lib/engine/score";
@@ -29,6 +30,7 @@ function useMemberId() {
 }
 
 export function MyHome() {
+  const account = useSession();
   const memberId = useMemberId();
   const { tasks, memberById, period, now, loading, dispatch } = useDemo();
   const [progTask, setProgTask] = useState<Task | null>(null);
@@ -171,6 +173,7 @@ export function MyHome() {
                   <div className="page-actions">
                     <Badge tone={t.workStage === "review" ? "warn" : "neutral"}>{WORK_STAGES[workStage(t)]}</Badge>
                     <Link className="row-link" href={`/saya/tugas/${t.id}`}>Buka tugas</Link>
+                    {DATA_MODE === "mock" && canRequestDeadline(t, account) && <Link className="row-link" href={`/saya/tugas/${t.id}#perpanjangan-tenggat`}>Ajukan perpanjangan</Link>}
                     {canRequestExtraTime(t, now, me) && (
                       <button type="button" className="row-link accent" onClick={() => setExtraTask(t)}>
                         Minta tambahan jam

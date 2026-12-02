@@ -9,7 +9,7 @@ import { useSession } from "@/lib/session";
 import { DATA_MODE } from "@/lib/api";
 import type { Task } from "@/lib/demo/types";
 
-export function WorkExecution({ task }: { task: Task }) {
+export function WorkExecution({ task, onComplete, onEditCompletedResult }: { task: Task; onComplete?: () => void; onEditCompletedResult?: () => void }) {
   const { dispatch, now, memberById } = useDemo();
   const account = useSession();
   const manager = account?.role === "manager";
@@ -24,6 +24,7 @@ export function WorkExecution({ task }: { task: Task }) {
   const [error, setError] = useState("");
   const checklist = task.checklist ?? [];
   const completed = checklist.filter(item => item.done).length;
+  const hasResults = task.assignments.length > 0 || task.status === "selesai" || Boolean(task.resultNote || task.deliverableUrl);
   const safeUrl = task.deliverableUrl && /^https?:\/\//i.test(task.deliverableUrl) ? task.deliverableUrl : undefined;
 
   function saveResult(event: React.FormEvent) {
@@ -72,15 +73,18 @@ export function WorkExecution({ task }: { task: Task }) {
       </li>)}</ul>
     </section>
 
-    <section className="work-section" aria-label="Hasil pekerjaan">
+    {hasResults && task.workStage !== "review" && <section className="work-section" aria-label="Hasil pekerjaan">
       <div className="work-section-heading">
         <span className="work-section-icon" aria-hidden="true"><FileCheck2 size={18} /></span>
         <div><h3>Hasil pekerjaan</h3><p className="muted small">Ringkasan dan berkas untuk ditinjau atau dilanjutkan.</p></div>
-        {writable && <button type="button" className="button secondary" onClick={() => { setNote(task.resultNote ?? ""); setUrl(task.deliverableUrl ?? ""); setError(""); setEditor("result"); }}><Pencil size={16} />{task.resultNote || task.deliverableUrl ? "Ubah hasil" : "Tulis hasil"}</button>}
+        <div className="work-result-actions">{writable && <button type="button" className="button secondary" onClick={() => { setNote(task.resultNote ?? ""); setUrl(task.deliverableUrl ?? ""); setError(""); setEditor("result"); }}><Pencil size={16} />{task.resultNote || task.deliverableUrl ? "Ubah hasil" : "Tulis hasil"}</button>}
+        {onComplete && manager && task.workStage !== "blocked" && <button type="button" className="button primary" disabled={checklist.some(item => !item.done)} onClick={onComplete}>{task.requiresReview ? "Ajukan hasil" : "Selesaikan tugas"}</button>}
+        {onEditCompletedResult && manager && <button type="button" className="button secondary" onClick={onEditCompletedResult}><Pencil size={16} />Ubah hasil</button>}</div>
       </div>
       {task.resultNote ? <p className="work-result-copy">{task.resultNote}</p> : <p className="muted small">Hasil belum ditambahkan.</p>}
       {safeUrl && <a className="text-link" href={safeUrl} target="_blank" rel="noopener noreferrer">Buka hasil pekerjaan</a>}
-    </section>
+      {onComplete && checklist.some(item => !item.done) && <p className="small muted">Selesaikan checklist sebelum mengajukan hasil.</p>}
+    </section>}
 
     {manager && DATA_MODE === "mock" && task.status !== "selesai" && <div className="work-settings-actions"><p className="small muted">{task.requiresReview ? "Perlu persetujuan manager" : "Selesai tanpa tinjauan"}{task.recurrence ? " · " + ({ daily: "Harian", weekly: "Mingguan", monthly: "Bulanan" }[task.recurrence]) : " · Sekali saja"}</p><button type="button" className="button secondary" onClick={() => setEditor("settings")}><Settings2 size={16} />Pengaturan tugas</button></div>}
     {task.nextOccurrenceId && manager && <Link className="button secondary" href={`/tugas/${task.nextOccurrenceId}/kebutuhan`}>Periksa kebutuhan siklus berikutnya</Link>}

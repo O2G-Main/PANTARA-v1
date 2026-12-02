@@ -58,7 +58,6 @@ const STATUS: Record<TaskStatus, { label: string; tone: Tone }> = {
   berjalan: { label: "Berjalan", tone: "ok" },
   selesai: { label: "Selesai", tone: "neutral" },
 };
-export const statusLabel = (s: TaskStatus) => STATUS[s].label;
 export function StatusBadge({ status }: { status: TaskStatus }) {
   return <Badge tone={STATUS[status].tone}>{STATUS[status].label}</Badge>;
 }
