@@ -1,4 +1,4 @@
-import type { Member, Project, Task } from "@/lib/demo/types";
+import type { Competency, Member, Project, Task } from "@/lib/demo/types";
 import { hours } from "@/lib/format";
 import { taskProgress } from "@/lib/task-presentation";
 import { deadlineAt } from "./capacity";
@@ -40,10 +40,11 @@ export function graphStatus(graph: Graph, members: Member[], tasks: Task[], now:
   }) };
 }
 
-export function workGraph(project: Project, members: Member[], tasks: Task[], now: string, overloadAt: number, includeCompleted: boolean): Graph {
+export function workGraph(project: Project, members: Member[], tasks: Task[], now: string, overloadAt: number, includeCompleted: boolean, competencies: Competency[] = []): Graph {
   const own = tasks.filter(t => t.projectId === project.id && (includeCompleted || t.status !== "selesai"));
   const ids = new Set(own.flatMap(t => t.assignments.map(a => a.memberId)));
-  const graph = buildGraph(members.filter(m => ids.has(m.id)), [], own, [project], { includeCompleted: true });
+  const required = new Set(own.flatMap(t => t.dna?.requirements.map(r => r.competencyId) ?? []));
+  const graph = buildGraph(members.filter(m => ids.has(m.id)), competencies.filter(c => required.has(c.id)), own, [project], { includeCompleted: true });
   const result = graphStatus(graph, members, tasks, now, overloadAt);
   return { ...result, nodes: result.nodes.map(n => ({ ...n, label: n.kind === "karyawan" ? members.find(m => m.id === n.ref)?.name ?? n.label : n.label, r: n.kind === "proyek" ? 26 : n.kind === "karyawan" ? 24 : 14 })) };
 }

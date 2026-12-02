@@ -10,9 +10,9 @@ const skills = [
   { id: "content-planning", name: "Perencanaan konten", category: "Pemasaran" },
 ];
 const people: Member[] = [
-  { id: "rani", name: "Rani Permata", initials: "RP", role: "Koordinator kegiatan", team: "Kegiatan", division: "Operasional", email: "rani@pantara.id", access: "anggota", availableHours: 32, weeklyLimit: 40, leaveDates: [], prefers: ["event-planning"], avoids: [], competencies: [{ id: "event-planning", level: 3, source: "verifikasi" }, { id: "communication", level: 2, source: "verifikasi" }] },
-  { id: "sari", name: "Sari Lestari", initials: "SL", role: "Administrasi operasional", team: "Administrasi", division: "Operasional", email: "sari@pantara.id", access: "anggota", availableHours: 32, weeklyLimit: 40, leaveDates: [], prefers: ["administration"], avoids: [], competencies: [{ id: "administration", level: 3, source: "verifikasi" }, { id: "event-planning", level: 2, source: "verifikasi" }, { id: "communication", level: 2, source: "verifikasi" }] },
-  { id: "bagas", name: "Bagas Wicaksono", initials: "BW", role: "Koordinator pemasaran", team: "Konten", division: "Pemasaran", email: "bagas@pantara.id", access: "anggota", availableHours: 32, weeklyLimit: 40, leaveDates: [], prefers: ["content-planning"], avoids: [], competencies: [{ id: "content-planning", level: 3, source: "verifikasi" }, { id: "communication", level: 3, source: "verifikasi" }, { id: "administration", level: 1, source: "klaim" }] },
+  { id: "rani", photo: "https://randomuser.me/api/portraits/women/65.jpg", name: "Rani Permata", initials: "RP", role: "Koordinator kegiatan", team: "Kegiatan", division: "Operasional", email: "rani@pantara.id", access: "anggota", availableHours: 32, weeklyLimit: 40, leaveDates: [], prefers: ["event-planning"], avoids: [], competencies: [{ id: "event-planning", level: 3, source: "verifikasi" }, { id: "communication", level: 2, source: "verifikasi" }] },
+  { id: "sari", photo: "https://randomuser.me/api/portraits/women/45.jpg", name: "Sari Lestari", initials: "SL", role: "Administrasi operasional", team: "Administrasi", division: "Operasional", email: "sari@pantara.id", access: "anggota", availableHours: 32, weeklyLimit: 40, leaveDates: [], prefers: ["administration"], avoids: [], competencies: [{ id: "administration", level: 3, source: "verifikasi" }, { id: "event-planning", level: 2, source: "verifikasi" }, { id: "communication", level: 2, source: "verifikasi" }] },
+  { id: "bagas", photo: "https://randomuser.me/api/portraits/men/54.jpg", name: "Bagas Wicaksono", initials: "BW", role: "Koordinator pemasaran", team: "Konten", division: "Pemasaran", email: "bagas@pantara.id", access: "anggota", availableHours: 32, weeklyLimit: 40, leaveDates: [], prefers: ["content-planning"], avoids: [], competencies: [{ id: "content-planning", level: 3, source: "verifikasi" }, { id: "communication", level: 3, source: "verifikasi" }, { id: "administration", level: 1, source: "klaim" }] },
 ];
 const example = (id: string, projectId: string, title: string, description: string, status: Task["status"], memberId?: string): Task => ({
   id, projectId, title, description, dueDate: "2026-10-02", priority: "normal", status,
@@ -27,6 +27,12 @@ const tasks: Task[] = [
 const requests: WorkRequest[] = [{ id: "request-seminar", title: "Siapkan panduan peserta seminar", description: "Buat dokumen administrasi berisi jadwal acara, lokasi, dan informasi peserta seminar. Konfirmasi informasi dengan koordinator kegiatan.", projectId: "seminar-tim", dueDate: "2026-10-02", priority: "normal", requestedBy: "Rani Permata", requesterEmail: "rani@pantara.id", createdAt: NOW, status: "pending" }];
 
 export function completeGeneralWork(state: DemoState): DemoState {
+  // Lengkapi foto contoh pada sesi lama tanpa menimpa foto atau perubahan profil yang sudah tersimpan.
+  const members = state.members.map(member => {
+    const photo = !member.photo && people.find(person => person.id === member.id)?.photo;
+    return photo ? { ...member, photo } : member;
+  });
+  if (members.some((member, index) => member !== state.members[index])) state = { ...state, members };
   if (state.generalWorkReady) return state;
   return { ...state, generalWorkReady: true,
     projects: [...state.projects, ...[

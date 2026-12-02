@@ -1,0 +1,4 @@
+.header { display: flex; align-items: flex-start; gap: 16px; }
+.header > :global(.avatar-chip) { flex-shrink: 0; margin-top: 2px; }
+.header > :global(.page-heading) { flex: 1; min-width: 0; }
+@media (max-width: 767px) { .header { gap: 12px; } .header > :global(.avatar-chip) { width: 48px !important; height: 48px !important; } }

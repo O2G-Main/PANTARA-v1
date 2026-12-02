@@ -7,9 +7,7 @@
 .canvas :global(.kg-health-crit) :global(.kg-shape) { fill: var(--color-status-crit-soft); }
 .canvas :global(.kg-health-ok) :global(.kg-shape) { fill: var(--color-status-ok-soft); }
 
-.initials { fill: var(--color-on-surface); font-size: 14px; font-weight: 600; pointer-events: none; }
 
-.projectIcon { color: var(--color-on-surface); pointer-events: none; }
 
 .canvas :global(.kg-node.picked) :global(.kg-shape) { stroke: var(--color-surface); stroke-width: 2; }
 .canvas :global(.kg-node.picked) :global(.kg-status-ring) { stroke-width: 3; }

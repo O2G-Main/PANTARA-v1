@@ -6,6 +6,8 @@ import { use, useState } from "react";
 import { BadgeCheck, BellRing, CircleAlert, Heart, Pencil, ShieldCheck, ThumbsDown } from "lucide-react";
 import { CapacityBar, DataBadge, EmptyState, PageHeading, SectionTitle, StatusBadge } from "@/components/app/parts";
 import { Badge, Icon, Modal } from "@/components/ui";
+import { Avatar } from "@/components/ui/avatar";
+import styles from "./member-profile.module.css";
 import { api, ApiError, DATA_MODE } from "@/lib/api";
 import { PERIOD } from "@/lib/demo/seed";
 import { useDemo } from "@/lib/demo/store";
@@ -111,6 +113,8 @@ export function MemberProfile({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <div className="page-enter">
+      <div className={styles.header}>
+      <Avatar size={64} src={member.photo} initials={member.initials} alt={`Foto profil ${member.name}`} />
       <PageHeading
         title={member.name}
         subtitle={`${member.role}${member.employmentType === "freelancer" ? " · freelancer" : ""} · ${member.email}`}
@@ -129,6 +133,7 @@ export function MemberProfile({ params }: { params: Promise<{ id: string }> }) {
           </>
         }
       />
+      </div>
       {error && (
         <div className="decision-banner warn" role="alert">
           <Icon icon={CircleAlert} />
