@@ -11,6 +11,7 @@ import { DatePicker } from "@/components/ui/date-picker";
 import { api, ApiError, DATA_MODE } from "@/lib/api";
 import { REASON_LABEL } from "@/lib/demo/reasons";
 import { canManagerStartTask, validActualHours } from "@/lib/demo/workflow";
+import { prepareHandover } from "@/lib/demo/work-management";
 import { useSession } from "@/lib/session";
 import { useDemo } from "@/lib/demo/store";
 import type { Priority, TaskStatus } from "@/lib/demo/types";
@@ -36,6 +37,8 @@ export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
   const [actionError, setActionError] = useState("");
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
+  const [reassigning, setReassigning] = useState(false);
+  const [handoverNote, setHandoverNote] = useState("");
 
   const task = taskById(id);
   if (loading && !task) return <section className="card"><div className="answer-skeleton" aria-busy="true"><div /><div /><div /></div></section>;
@@ -57,7 +60,7 @@ export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
   const log = decisions.filter((d) => d.taskId === id);
   const assignees = task.assignments.map((a) => ({ member: memberById(a.memberId), hours: a.hours })).filter((a) => a.member);
   const project = projectById(task.projectId);
-  const justAssigned = search.get("ditetapkan") === "1" && (task.status === "menunggu" || task.status === "berjalan") && assignees.length > 0;
+  const justAssigned = search.get("ditetapkan") === "1" && !task.replacementOffer && (task.status === "menunggu" || task.status === "berjalan") && assignees.length > 0;
   const canDelete = task.status !== "menunggu" && task.status !== "berjalan";
 
   const openEdit = () => {
@@ -89,6 +92,7 @@ export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
       }
       return;
     }
+    if (task?.status === "berjalan") { setHandoverNote(task.pendingHandover?.note ?? ""); setReassigning(true); return; }
     dispatch({ type: "setStatus", id, status: "belum" });
     router.push(`/tugas/${id}/kandidat`);
   };
@@ -114,6 +118,7 @@ export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
       return;
     }
     if (status === "selesai") {
+      if (task?.checklist?.some(item => !item.done)) { setActualError("Selesaikan seluruh checklist sebelum mengajukan hasil."); return; }
       dispatch({ type: "workflow", id, stage: "done", actor: account?.name ?? "Manajer", at: now, actualHours });
       if (parsedQuality !== undefined) dispatch({ type: "updateTask", id, patch: { qualityScore: parsedQuality } });
     } else {
@@ -260,7 +265,7 @@ export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
                     </button>
                   )}
                   {(task.status === "menunggu" || task.status === "berjalan") && (
-                    <button type="button" className="button secondary" disabled={busy} onClick={() => void handleUnassign()}>
+                    <button type="button" className="button secondary" disabled={busy || task.workStage === "review" || Boolean(task.replacementOffer)} onClick={() => void handleUnassign()}>
                       <Icon icon={RotateCcw} size={16} />
                       Tugaskan ulang
                     </button>
@@ -292,7 +297,7 @@ export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
                 Lanjutkan analisis
               </Link>
             )}
-            {NEXT_STATUS[task.status]?.filter(status => status !== "berjalan" || canManagerStartTask(task, members)).map((s) => (
+    {NEXT_STATUS[task.status]?.filter(status => task.workStage !== "review" && (status !== "berjalan" || canManagerStartTask(task, members))).map((s) => (
               <button
                 key={s}
                 className="button primary"
@@ -305,13 +310,14 @@ export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
                 }}
               >
                 <Icon icon={CircleCheck} size={16} />
-                Tandai {statusLabel(s).toLowerCase()}
+                {s === "selesai" && task.requiresReview ? "Ajukan hasil untuk ditinjau" : `Tandai ${statusLabel(s).toLowerCase()}`}
               </button>
             ))}
           </>
         }
       />
-      {actionError && !editing && !removing && (
+      {reassigning && <Modal title="Siapkan serah terima" onClose={() => setReassigning(false)}><form className="work-form" onSubmit={event => { event.preventDefault(); if (handoverNote.trim().length < 10) return setActionError("Tulis konteks serah terima minimal 10 karakter."); const updated = prepareHandover(task, handoverNote, account?.name ?? "Manager", now); if (updated === task) return setActionError("Tugas belum dapat diserahterimakan. Periksa tawaran pengganti yang masih menunggu."); dispatch({ type: "upsertTask", task: updated }); setReassigning(false); router.push(`/tugas/${id}/kandidat`); }}><p>Penanggung jawab saat ini tetap bekerja sampai pengganti ditetapkan. Membatalkan simulasi tidak mengubah alokasi.</p><label className="field"><span className="field-label">Alasan dan langkah berikutnya</span><textarea required minLength={10} data-autofocus value={handoverNote} onChange={event => setHandoverNote(event.target.value)} placeholder="Apa yang sudah dikerjakan, kenapa dipindah, dan apa yang perlu dilanjutkan?" /></label>{actionError && <p className="field-error" role="alert">{actionError}</p>}<div className="dialog-actions"><button type="button" className="button secondary" onClick={() => setReassigning(false)}>Batal</button><button className="button primary">Lihat rekomendasi pengganti</button></div></form></Modal>}
+      {actionError && !editing && !removing && !reassigning && (
         <div className="decision-banner warn" role="alert">
           <Icon icon={CircleAlert} />
           <span>
@@ -524,13 +530,14 @@ export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
           <div className="dna-row">
             <span className="muted small with-icon">
               <Icon icon={FolderKanban} size={13} />
-              Proyek
+              Pekerjaan
             </span>
             {project && (
               <Link className="text-link" href={`/proyek/${project.id}`}>
                 {project.name}
               </Link>
             )}
+            {!project && <span className="small">Tugas mandiri</span>}
           </div>
           <h3 className="spaced">Penanggung jawab</h3>
           {assignees.length ? (
@@ -616,8 +623,9 @@ export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
               <textarea value={editForm.description} onChange={(e) => setEditForm((f) => ({ ...f, description: e.target.value }))} />
             </label>
             <label className="field spaced">
-              <span className="field-label">Proyek</span>
+              <span className="field-label">Pekerjaan (opsional)</span>
               <select className="select" value={editForm.projectId} onChange={(e) => setEditForm((f) => ({ ...f, projectId: e.target.value }))}>
+                <option value="">Tugas mandiri</option>
                 {projects.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.name}

@@ -23,17 +23,22 @@ import {
 import { emptyFollowUps, type HrFollowUps } from "@/lib/hr/follow-up";
 import { withWorkPolicy } from "@/lib/engine/work-capacity";
 import { completeHrDemoHistory } from "./hr-history";
+import { completeGeneralWork } from "./general-work";
 import { transitionTask, type WorkStage } from "./workflow";
+import { acceptWorkRequest, commitHandover, nextTaskId, recurringTask, reviewWork } from "./work-management";
 import { DEFAULT_SETTINGS, type EngineSettings } from "@/lib/engine/score";
 import { syncSessionEmployment, useSession } from "@/lib/session";
 import { COMPETENCIES, DECISIONS, MEMBERS, NOW, PROJECTS, TASKS } from "./seed";
-import type { Assignment, Competency, Decision, Member, HrRequest, PerformanceConfig, PerformanceReview, Project, Task, TaskDna, TaskStatus } from "./types";
+import type { Assignment, Competency, Decision, Member, HrRequest, PerformanceConfig, PerformanceReview, Project, Task, TaskDna, TaskStatus, WorkRequest } from "./types";
 
 import type { Announcement } from "./hub";
 
 import { hubEmail, inferDepartment, syncDepartments, type Department } from "./departments";
 
 export interface DemoState {
+  sessionReady?: boolean;
+  generalWorkReady?: boolean;
+  workRequests?: WorkRequest[];
   hrDemoHistoryReady?: boolean;
   hrFollowUps?: HrFollowUps;
   departments?: Department[];
@@ -56,6 +61,10 @@ export interface DemoState {
 }
 
 type Action =
+  | { type: "workRequest"; request: WorkRequest }
+  | { type: "decideWorkRequest"; id: string; accept: boolean; response?: string; at: string }
+  | { type: "reviewWork"; id: string; approve: boolean; actor: string; at: string; note?: string }
+  | { type: "replacementReply"; id: string; memberId: string; accept: boolean; actor: string; at: string; reason?: string }
   | { type: "completeHrDemoHistory" }
   | { [K in keyof HrFollowUps]: { type: "hrFollowUp"; section: K; key: string; draft: HrFollowUps[K][string] } }[keyof HrFollowUps]
   | { type: "hubGuest"; id: string; email: string; add: boolean }
@@ -115,6 +124,7 @@ const API_EMPTY: DemoState = {
 };
 
 function migrateHubs(state: DemoState): DemoState {
+  if (DATA_MODE === "mock") state = completeGeneralWork(state);
   const departments = syncDepartments(state.departments ?? [], state.divisions ?? [], state.members)
     .map(hub => ({ ...hub, guests: [...new Set(hub.guests.map(hubEmail))] }));
   state = { ...state, announcements: state.announcements?.map(post => ({ ...post, email: hubEmail(post.email) })) };
@@ -134,6 +144,23 @@ const mapTask = (s: DemoState, id: string, fn: (t: Task) => Task) => ({
 
 function reducer(s: DemoState, a: Action): DemoState {
   switch (a.type) {
+    case "workRequest":
+      return { ...s, workRequests: [a.request, ...(s.workRequests ?? []).filter(request => request.id !== a.request.id)] };
+    case "decideWorkRequest": {
+      const request = s.workRequests?.find(request => request.id === a.id);
+      if (!request || request.status !== "pending" || (!a.accept && (a.response?.trim().length ?? 0) < 10)) return s;
+      const result = a.accept ? acceptWorkRequest(request, nextTaskId(s.tasks), a.at) : { request: { ...request, status: "rejected" as const, response: a.response?.trim() } };
+      return { ...s, workRequests: s.workRequests?.map(item => item.id === a.id ? result.request : item), tasks: "task" in result && result.task ? [result.task, ...s.tasks] : s.tasks };
+    }
+    case "reviewWork":
+      return updateWorkCycle(s, a.id, task => reviewWork(task, a.approve, a.actor, a.at, a.note), a.at);
+    case "replacementReply": {
+      const task = s.tasks.find(task => task.id === a.id);
+      const offer = task?.replacementOffer;
+      if (!task || !offer || task.status !== "berjalan" || task.workStage === "review" || offer.assignments[0]?.memberId !== a.memberId || (!a.accept && (a.reason?.trim().length ?? 0) < 10)) return s;
+      const updated = a.accept ? commitHandover(task, offer.assignments, a.actor, a.at) : { ...task, replacementOffer: undefined, pendingHandover: undefined, activity: [...(task.activity ?? []), { id: a.at + "decline", actor: a.actor, at: a.at, text: "Tawaran serah terima ditolak · " + a.reason?.trim() }] };
+      return { ...mapTask(s, a.id, () => updated), decisions: a.accept ? [{ ...offer.decision, offer: false, decidedAt: a.at }, ...s.decisions] : s.decisions };
+    }
     case "completeHrDemoHistory":
       return DATA_MODE === "mock" ? completeHrDemoHistory(s) : s;
     case "hrFollowUp": {
@@ -147,11 +174,11 @@ function reducer(s: DemoState, a: Action): DemoState {
     case "withdrawAnnouncement":
       return { ...s, announcements: (s.announcements ?? []).filter(post => post.id !== a.id) };
     case "workflow":
-      return mapTask(s, a.id, task => transitionTask(task, a.stage, a.actor, a.at, a.reason, a.actualHours));
+      return updateWorkCycle(s, a.id, task => transitionTask(task, a.stage, a.actor, a.at, a.reason, a.actualHours), a.at);
     case "comment":
       return mapTask(s, a.id, task => ({ ...task, comments: [...(task.comments ?? []).filter(comment => comment.id !== a.comment.id), a.comment] }));
     case "load":
-      return migrateHubs(a.state);
+      return { ...migrateHubs(a.state), sessionReady: true };
     case "createTask":
       return { ...s, tasks: [a.task, ...s.tasks.filter((t) => t.id !== a.task.id)] };
     case "upsertTask":
@@ -172,6 +199,12 @@ function reducer(s: DemoState, a: Action): DemoState {
     case "assign": {
       if (a.assignments.length !== 1) return s;
       const freelancer = s.members.find(member => member.id === a.assignments[0].memberId)?.employmentType === "freelancer";
+      const current = s.tasks.find(task => task.id === a.id);
+      if (current?.pendingHandover) {
+        if (current.replacementOffer || current.assignments.some(assignment => assignment.memberId === a.assignments[0].memberId)) return s;
+        if (freelancer) return mapTask(s, a.id, task => ({ ...task, replacementOffer: { assignments: a.assignments, decision: a.decision } }));
+        return { ...mapTask(s, a.id, task => commitHandover(task, a.assignments, "Manager", a.decision.decidedAt)), decisions: [a.decision, ...s.decisions.filter(decision => decision.id !== a.decision.id)] };
+      }
       return {
         ...mapTask(s, a.id, (t) => ({ ...t, status: freelancer ? "menunggu" : "berjalan", workStage: "todo", proposal: freelancer, responseReason: undefined, assignments: a.assignments })),
         decisions: [{ ...a.decision, offer: freelancer }, ...s.decisions.filter((d) => d.id !== a.decision.id)],
@@ -248,7 +281,17 @@ function reducer(s: DemoState, a: Action): DemoState {
   }
 }
 
-function reduceWorkspace(state: DemoState, action: Action) {
+function updateWorkCycle(state: DemoState, id: string, update: (task: Task) => Task, at: string): DemoState {
+  const before = state.tasks.find(task => task.id === id);
+  if (!before) return state;
+  const updated = update(before);
+  if (updated === before) return state;
+  const next = before.status !== "selesai" ? recurringTask(updated, nextTaskId(state.tasks), at) : undefined;
+  const result = mapTask(state, id, () => next ? { ...updated, nextOccurrenceId: next.id } : updated);
+  return next ? { ...result, tasks: [next, ...result.tasks] } : result;
+}
+
+export function reduceWorkspace(state: DemoState, action: Action) {
   const next = reducer(state, action);
   if (next.members !== state.members || next.divisions !== state.divisions) {
     return { ...next, departments: syncDepartments(next.departments ?? [], next.divisions ?? [], next.members) };
@@ -282,6 +325,7 @@ const DemoContext = createContext<{
 export function DemoProvider({ children }: { children: ReactNode }) {
   const session = useSession();
   const [state, dispatch] = useReducer(reduceWorkspace, INITIAL);
+  const mockReady = DATA_MODE !== "mock" || Boolean(state.sessionReady);
   const [organization, setOrganization] = useState<Organization | null>(null);
   const [period, setPeriodState] = useState<WorkPeriod | null>(null);
   const [periods, setPeriods] = useState<WorkPeriod[]>([]);
@@ -392,21 +436,22 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     if (DATA_MODE !== "mock") return;
     try {
       const saved = sessionStorage.getItem(KEY);
-      if (saved) dispatch({ type: "load", state: JSON.parse(saved) as DemoState });
+      dispatch({ type: "load", state: saved ? JSON.parse(saved) as DemoState : INITIAL });
     } catch {
       /* sessionStorage tidak tersedia */
+      dispatch({ type: "load", state: INITIAL });
     }
   }, []);
 
   useEffect(() => {
-    if (DATA_MODE !== "mock") return;
+    if (DATA_MODE !== "mock" || !mockReady) return;
     if (state === INITIAL) return;
     try {
       sessionStorage.setItem(KEY, JSON.stringify(state));
     } catch {
       /* abaikan */
     }
-  }, [state]);
+  }, [state, mockReady]);
 
   // Mode API: muat bootstrap saat sesi aktif & buka stream SSE notifikasi real-time
   useEffect(() => {
@@ -502,7 +547,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo(() => ({ state, dispatch, meta }), [state, meta]);
-  return <DemoContext.Provider value={value}>{children}</DemoContext.Provider>;
+  return <DemoContext.Provider value={value}>{mockReady ? children : <div className="answer-skeleton" role="status" aria-label="Memuat ruang kerja"><div /><div /><div /></div>}</DemoContext.Provider>;
 }
 
 export function useDemo() {

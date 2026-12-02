@@ -4,6 +4,10 @@ import type { EffortSize, Level, Priority, Requirement, TaskDna } from "./types"
 // MVP menggantinya dengan primitif AI di docs/03-ARCHITECTURE.md §5.
 
 const KEYWORDS: Record<string, string[]> = {
+  "event-planning": ["kegiatan", "seminar", "acara", "peserta", "tempat"],
+  administration: ["administrasi", "dokumen", "rekap", "arsip", "berkas"],
+  communication: ["komunikasi", "konfirmasi", "pemangku kepentingan", "koordinasi"],
+  "content-planning": ["konten", "publikasi", "kampanye", "pemasaran"],
   "backend-api": ["api", "endpoint", "backend", "server"],
   oauth2: ["oauth", "login", "autentikasi", "sso", "sesi"],
   "arsitektur-data": ["skema", "arsitektur", "model data", "migrasi"],

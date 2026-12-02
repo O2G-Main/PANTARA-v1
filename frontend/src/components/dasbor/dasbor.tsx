@@ -16,6 +16,7 @@ import { dayDate, hours, number, shortDate } from "@/lib/format";
 import { projectSummary } from "@/lib/project-summary";
 import { taskDistribution } from "@/lib/dashboard-summary";
 import styles from "./dashboard.module.css";
+import { WorkTriage } from "@/components/pekerjaan/work-triage";
 
 const INTRO_KEY = "pantara.manager.intro.dismissed";
 
@@ -55,8 +56,8 @@ function ManagerIntro() {
     try { if (sessionStorage.getItem(INTRO_KEY)) queueMicrotask(() => setHidden(true)); } catch { /* Panduan tetap tersedia bila penyimpanan dibatasi. */ }
   }, []);
   if (hidden) return null;
-  return <details className={`disclosure ${styles.guide}`}><summary>Panduan mulai proyek</summary><section className="manager-intro spaced" aria-labelledby="manager-intro-title">
-    <div><h2 id="manager-intro-title">Mulai dari proyekmu</h2><p>Buka atau buat proyek, lalu tambahkan tugas. Periksa rekomendasi penerima dan dampak ke tim sebelum kamu menetapkan penugasan.</p></div>
+  return <details className={`disclosure ${styles.guide}`}><summary>Panduan mulai pekerjaan</summary><section className="manager-intro spaced" aria-labelledby="manager-intro-title">
+    <div><h2 id="manager-intro-title">Mulai dari kebutuhan tim</h2><p>Buat tugas langsung atau kelompokkan dalam proyek, kegiatan, dan operasional rutin. Periksa kebutuhan, penerima, dan dampak ke tim sebelum menetapkan.</p></div>
     <button className="icon-button" aria-label="Tutup panduan awal" onClick={() => { setHidden(true); try { sessionStorage.setItem(INTRO_KEY, "true"); } catch { /* Penutupan tetap berlaku di halaman ini. */ } }}><Icon icon={X} /></button>
   </section></details>;
 }
@@ -85,13 +86,14 @@ export function Dasbor() {
   const periodLabel = period?.label ?? (DATA_MODE === "api" ? "aktif" : PERIOD.label);
 
   return <div className="page-enter">
-    <PageHeading title="Dashboard" subtitle={`${dayDate(now)} · Pantau proyek dan tentukan langkah berikutnya.`} actions={<Link className="button primary" href="/proyek?buat=1"><Icon icon={FolderPlus} />Buat proyek</Link>} />
+    <PageHeading title="Dashboard" subtitle={`${dayDate(now)} · Pantau pekerjaan dan tentukan langkah berikutnya.`} actions={<Link className="button primary" href="/proyek?buat=1"><Icon icon={FolderPlus} />Buat pekerjaan</Link>} />
     <div className="metrics-grid">
-      <MetricCard icon={FolderKanban} label="Proyek aktif" value={String(activeProjects.length)} unit="proyek" note="Buka progres dan tenggat" href="/proyek" />
+      <MetricCard icon={FolderKanban} label="Pekerjaan aktif" value={String(activeProjects.length)} unit="pekerjaan" note="Buka progres dan tenggat" href="/proyek" />
       <MetricCard icon={ClipboardList} label="Belum dibagikan" value={String(open.length)} unit="tugas" note="Tentukan penerima tugas" href="/tugas?status=belum" />
       <MetricCard icon={TriangleAlert} label="Terhambat" value={String(distribution.rows.find(row => row.id === "blocked")!.count)} unit="tugas" note="Periksa hambatan pekerjaan" href="/tugas?stage=blocked" />
       <MetricCard icon={ListChecks} label="Perlu tindakanmu" value={String(notes.length)} unit="catatan" note="Tinjau permintaan dan risiko" href="#catatan" />
     </div>
+    <WorkTriage />
     <div className={styles.overview}>
       <section className={`card ${styles.taskCard}`} aria-labelledby="task-distribution-title">
         <div className={styles.chartHeading}><h2 id="task-distribution-title">Status tugas aktif</h2><p>{distribution.total} tugas · di luar selesai dan draf</p></div>
@@ -113,22 +115,22 @@ export function Dasbor() {
     </div>
     <div className={styles.overview}>
     <section className="card" aria-labelledby="active-projects-title">
-      <div className="section-heading"><h2 id="active-projects-title">Kemajuan proyek</h2><Link className="text-link" href="/proyek">Lihat semua proyek</Link></div>
-      <p className="muted small">Tugas selesai per proyek · urut tenggat terdekat.</p>
-      {activeProjects.length ? <Paged items={activeProjects} unit="proyek" size={3}>{paged => <div className={styles.projectList}>{paged.map(project => {
+      <div className="section-heading"><h2 id="active-projects-title">Kemajuan pekerjaan</h2><Link className="text-link" href="/proyek">Lihat semua pekerjaan</Link></div>
+      <p className="muted small">Tugas selesai per pekerjaan · urut tenggat terdekat.</p>
+      {activeProjects.length ? <Paged items={activeProjects} unit="pekerjaan" size={3}>{paged => <div className={styles.projectList}>{paged.map(project => {
         const summary = projectSummary(tasks.filter(task => task.projectId === project.id), today);
         const percent = summary.total ? Math.round(summary.completed / summary.total * 100) : null;
         return <div className={styles.projectRow} key={project.id}>
           <div className={styles.projectHeading}><h3><Link href={`/proyek/${project.id}`}>{project.name}</Link></h3>{percent !== null && <strong>{percent}%</strong>}</div>
           {summary.total > 0 ? <progress className={styles.progress} max={summary.total} value={summary.completed} aria-label={`${project.name}: ${summary.completed} dari ${summary.total} tugas selesai`} /> : null}
-          <div className={styles.projectMeta}><span>{summary.total ? `${summary.completed}/${summary.total} tugas selesai` : "Belum ada tugas"}</span><time dateTime={project.dueDate}>Tenggat {shortDate(project.dueDate)}</time></div>
+          <div className={styles.projectMeta}><span>{summary.total ? `${summary.completed}/${summary.total} tugas selesai` : "Belum ada tugas"}</span>{project.dueDate ? <time dateTime={project.dueDate}>Tenggat {shortDate(project.dueDate)}</time> : <span>Operasional berkelanjutan</span>}</div>
           <div className={styles.projectActions}>
             {summary.unassigned > 0 && <Link href={`/tugas?proyek=${encodeURIComponent(project.id)}&status=belum`}>{summary.unassigned} perlu dibagikan</Link>}
             {summary.blocked > 0 && <Link className="warn-text" href={`/tugas?proyek=${encodeURIComponent(project.id)}&stage=blocked`}>{summary.blocked} terhambat</Link>}
             {summary.overdue > 0 && <span className="crit-text">{summary.overdue} lewat tenggat</span>}
           </div>
         </div>;
-      })}</div>}</Paged> : <p className="muted spaced">Belum ada proyek aktif. Pilih Buat proyek untuk memulai pekerjaan baru.</p>}
+      })}</div>}</Paged> : <p className="muted spaced">Belum ada pekerjaan aktif. Buat pekerjaan atau tambahkan tugas mandiri.</p>}
     </section>
     <section className="card" id="catatan"><SectionTitle title={`Perlu tindakanmu (${notes.length})`} />
       {notes.length ? <><div>{notes.slice(0, 2).map(n => <div className={styles.note} key={n.id}><h3>{n.name}</h3><details className="disclosure"><summary>Lihat alasan</summary><p>{n.text}</p></details><Link className="row-link accent" href={n.href}>Tinjau</Link></div>)}</div>{notes.length > 2 && <details className="disclosure spaced"><summary>{notes.length - 2} catatan lainnya</summary>{notes.slice(2).map(n => <div className={styles.note} key={n.id}><h3>{n.name}</h3><p className="muted small">{n.text}</p><Link className="row-link accent" href={n.href}>Tinjau</Link></div>)}</details>}</> : <p className="muted">Tidak ada hambatan yang perlu ditangani.</p>}

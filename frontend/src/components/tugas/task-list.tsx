@@ -66,7 +66,7 @@ export function TaskList() {
       <div className="toggle" role="group" aria-label="Tampilan tugas">{[["list", "Daftar"], ["board", "Papan tugas"], ["calendar", "Kalender"]].map(([key, label]) => <button key={key} aria-pressed={view === key} className={view === key ? "selected" : ""} onClick={() => updateQuery({ view: key })}>{label}</button>)}</div>
       <div className="toolbar spaced">
         <label className="search-field"><Icon icon={Search} size={16} /><span className="sr-only">Cari tugas</span><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Cari nama tugas atau deskripsi" /></label>
-        <Choice label="Proyek" choices={{ "": "Semua proyek", ...Object.fromEntries(projects.map(project => [project.id, project.name])) }} value={projectId} onChange={proyek => updateQuery({ proyek })} />
+        <Choice label="Pekerjaan" choices={{ "": "Semua pekerjaan", ...Object.fromEntries(projects.map(project => [project.id, project.name])) }} value={projectId} onChange={proyek => updateQuery({ proyek })} />
         <Choice label="Prioritas" choices={{ semua: "Semua prioritas", tinggi: "Tinggi", normal: "Normal", rendah: "Rendah" }} value={priority} onChange={setPriority} />
         {view === "board" && <Choice label="Urutan" choices={{due:"Tenggat terdekat",priority:"Prioritas tertinggi"}} value={sort} onChange={sort => updateQuery({sort})}/>}
       </div>

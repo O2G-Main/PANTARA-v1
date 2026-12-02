@@ -60,7 +60,7 @@ function ContextSlice({ member, visible }: { member: Member; visible: Task[] }) 
         {selected.kind === "karyawan" && <p className="muted small">{member.role} · {member.division ?? member.team ?? "Anggota ruang kerja"}</p>}
         {skill && <p className="small spaced">Level {LEVEL_LABEL[skill.level]} · sumber {skill.source === "verifikasi" ? "verifikasi" : skill.source === "riwayat" ? "riwayat pekerjaan" : "klaim profil"}</p>}
         {selected.kind === "kompetensi" && !skill && <p className="muted small spaced">Tercatat pada kebutuhan/riwayat tugas; belum tercatat sebagai kompetensi profil ini.</p>}
-        {project && <p className="small spaced">{project.client} · tenggat {shortDate(project.dueDate)}</p>}
+        {project && <p className="small spaced">{project.client} · {project.dueDate ? `tenggat ${shortDate(project.dueDate)}` : "Operasional berkelanjutan"}</p>}
         {task && <div className={styles.taskEvidence}>
           <StatusBadge status={task.status} /><p>Tenggat {shortDate(task.dueDate)}{task.completedAt ? ` · selesai ${shortDate(task.completedAt)}` : ""}</p>
           <p>{task.assignments.some(assignment => assignment.memberId === member.id) ? task.proposal ? "Tawaran masih menunggu penerimaan." : "Nama anggota tercatat sebagai penerima tugas." : "Keterlibatan terdahulu tercatat pada riwayat keputusan."}</p>

@@ -38,8 +38,10 @@ export function TaskForm({ initialProjectId }: { initialProjectId?: string }) {
   });
   const [errors, setErrors] = useState<Errors>({});
   const [busy, setBusy] = useState(false);
+  const [requiresReview, setRequiresReview] = useState(true);
+  const [recurrence, setRecurrence] = useState("");
 
-  const projectId = form.projectId && projects.some((p) => p.id === form.projectId) ? form.projectId : projects[0]?.id ?? "";
+  const projectId = form.projectId && projects.some((p) => p.id === form.projectId) ? form.projectId : "";
   const dueDate = form.dueDate || defaultDue;
 
   const set = <K extends keyof typeof form>(key: K, value: (typeof form)[K]) => {
@@ -50,7 +52,7 @@ export function TaskForm({ initialProjectId }: { initialProjectId?: string }) {
   function validate(draft: boolean): Errors {
     const e: Errors = {};
     if (!form.title.trim()) e.title = "Tulis judul tugas.";
-    if (!projectId) e.projectId = "Pilih proyek.";
+    if (DATA_MODE === "api" && !projectId) e.projectId = "Pilih pekerjaan.";
     if (!draft && form.description.trim().length < 20)
       e.description = "Deskripsi minimal 20 karakter supaya kebutuhan bisa diurai.";
     if (!dueDate) e.dueDate = "Pilih tenggat.";
@@ -103,6 +105,8 @@ export function TaskForm({ initialProjectId }: { initialProjectId?: string }) {
       remainingHours: 0,
       createdAt: NOW,
       competencyIds: [],
+      requiresReview,
+      recurrence: (recurrence || undefined) as Task["recurrence"],
       dna: draft ? undefined : mockDna(form.title, form.description, form.priority),
     };
     dispatch({ type: "createTask", task: { ...task, departmentId: departments.find(h => h.id === (department ?? params.get("dept")))?.id } });
@@ -142,7 +146,7 @@ export function TaskForm({ initialProjectId }: { initialProjectId?: string }) {
               aria-labelledby="task-title-label"
               value={form.title}
               onChange={(e) => set("title", e.target.value)}
-              placeholder="Integrasi pembayaran QRIS di kasir"
+              placeholder="Contoh: Siapkan kebutuhan seminar Jumat"
               {...field("title")}
             />
             {errors.title && (
@@ -157,7 +161,7 @@ export function TaskForm({ initialProjectId }: { initialProjectId?: string }) {
               aria-labelledby="task-description-label"
               value={form.description}
               onChange={(e) => set("description", e.target.value)}
-              placeholder="Apa yang dikerjakan, untuk siapa, dan batasannya. Sebut teknologi atau bagian sistem yang terlibat."
+              placeholder="Jelaskan hasil yang dibutuhkan, penerimanya, langkah penting, dan batasan pekerjaan."
               {...field("description")}
             />
             {errors.description ? (
@@ -171,8 +175,9 @@ export function TaskForm({ initialProjectId }: { initialProjectId?: string }) {
             )}
           </label>
           <label className="field">
-            <span className="field-label" id="task-project-label">Proyek</span>
+            <span className="field-label" id="task-project-label">Pekerjaan (opsional)</span>
             <select className="select" aria-labelledby="task-project-label" value={projectId} onChange={(e) => set("projectId", e.target.value)} {...field("projectId")}>
+              <option value="">Tugas mandiri, tanpa kelompok</option>
               {projects.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name}
@@ -185,6 +190,7 @@ export function TaskForm({ initialProjectId }: { initialProjectId?: string }) {
               </span>
             )}
           </label>
+          {DATA_MODE === "mock" && <><label className="field"><span className="field-label">Pengulangan</span><select className="select" aria-label="Pengulangan" value={recurrence} onChange={event => setRecurrence(event.target.value)}><option value="">Sekali saja</option><option value="daily">Setiap hari</option><option value="weekly">Setiap minggu</option><option value="monthly">Setiap bulan</option></select><span className="field-hint">Siklus berikutnya dibuat saat hasil selesai. Penerima dipilih ulang.</span></label><label className="check-row field full"><input type="checkbox" checked={requiresReview} onChange={event => setRequiresReview(event.target.checked)} /><span>Hasil perlu persetujuan manager sebelum selesai</span></label></>}
           <label className="field">
             <span className="field-label">Tenggat</span>
             <DatePicker min={today} value={dueDate} onChange={(v) => set("dueDate", v)} {...field("dueDate")} />
