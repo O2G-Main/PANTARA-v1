@@ -40,13 +40,6 @@ export function transitionTask(task: Task, stage: WorkStage, actor: string, at: 
   };
 }
 
-export function assignmentLabel(task: Task) {
-  if (task.status === "draf") return "Draf";
-  if (!task.assignments.length) return "Belum ada penanggung jawab";
-  if (task.status === "menunggu") return task.proposal ? "Menunggu jawaban freelancer" : "Menunggu jawaban";
-  return "Penanggung jawab ditetapkan";
-}
-
 export function canReadMemberTask(task: Task, memberId: string): boolean {
   return Boolean(memberId) && (task.assignments.some(assignment => assignment.memberId === memberId) ||
     task.replacementOffer?.assignments.some(assignment => assignment.memberId === memberId) ||
