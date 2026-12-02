@@ -13,6 +13,7 @@ import { api, ApiError, DATA_MODE } from "@/lib/api";
 import { useDemo } from "@/lib/demo/store";
 import type { Project } from "@/lib/demo/types";
 import { hours, shortDate } from "@/lib/format";
+import { WorkGraph } from "./work-graph";
 import { ProjectStatus } from "./project-status";
 import { WORK_KINDS } from "@/lib/demo/work-management";
 import { TaskViews } from "@/components/tugas/task-views";
@@ -295,8 +296,8 @@ export function ProjectDetail({ params }: { params: Promise<{ id: string }> }) {
         <p className="muted small">Tambahkan tugas, periksa kebutuhannya, lalu pilih penerima dan cek dampak ke beban tim sebelum menetapkan.</p>
         {own.length > 0 && <Link className="text-link" href={`/tugas?proyek=${encodeURIComponent(id)}`}>Buka semua tugas pekerjaan<Icon icon={ArrowRight} size={14} /></Link>}
       </section>
-      <div className="toggle spaced" aria-label="Tampilan pekerjaan">{[["board", "Papan"], ["list", "Daftar"], ["calendar", "Kalender"], ["people", "Anggota"]].map(([key, label]) => <button type="button" key={key} aria-pressed={view === key} className={view === key ? "active" : ""} onClick={() => setView(key)}>{label}</button>)}</div>
-      {view === "people" ? <section className="card spaced"><SectionTitle title="Anggota yang terlibat" /><div className="work-people">{Array.from(new Set(own.flatMap(task => task.assignments.map(assignment => assignment.memberId)))).map(memberId => { const member = memberById(memberId); return member ? <Link className="work-person" key={memberId} href={`/tim/${memberId}`}><Person member={member} /><span className="muted small">{own.filter(task => task.assignments.some(assignment => assignment.memberId === memberId) && task.status !== "selesai").length} tugas aktif</span></Link> : null; })}{!own.some(task => task.assignments.length) && <p className="muted">Anggota akan muncul setelah tugas dibagikan.</p>}</div></section> : view !== "list" && own.length > 0 ? <TaskViews tasks={own} view={view} /> : <section className="card spaced">
+      <div className="toggle spaced" aria-label="Tampilan pekerjaan">{[["board", "Papan"], ["list", "Daftar"], ["calendar", "Kalender"], ["people", "Anggota"], ["graph", "Peta hubungan"]].map(([key, label]) => <button type="button" key={key} aria-pressed={view === key} className={view === key ? "selected" : ""} onClick={() => setView(key)}>{label}</button>)}</div>
+      {view === "graph" ? <WorkGraph project={project} /> : view === "people" ? <section className="card spaced"><SectionTitle title="Anggota yang terlibat" /><div className="work-people">{Array.from(new Set(own.flatMap(task => task.assignments.map(assignment => assignment.memberId)))).map(memberId => { const member = memberById(memberId); return member ? <Link className="work-person" key={memberId} href={`/tim/${memberId}`}><Person member={member} /><span className="muted small">{own.filter(task => task.assignments.some(assignment => assignment.memberId === memberId) && task.status !== "selesai").length} tugas aktif</span></Link> : null; })}{!own.some(task => task.assignments.length) && <p className="muted">Anggota akan muncul setelah tugas dibagikan.</p>}</div></section> : view !== "list" && own.length > 0 ? <TaskViews tasks={own} view={view} /> : <section className="card spaced">
         <SectionTitle title="Tugas pekerjaan" subtitle={`${own.length} tugas`} />
         {!own.length ? <EmptyState icon={FolderPlus} title="Tambahkan tugas pertama" text="Tulis tugas yang perlu diselesaikan, lalu pilih orang yang sesuai." action={<Link className="button secondary" href={`/tugas/baru?proyek=${encodeURIComponent(id)}`}>Tulis tugas pertama</Link>} /> : <Paged items={own} unit="tugas">
           {(paged) => (

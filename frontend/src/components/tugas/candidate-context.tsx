@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ExternalLink } from "lucide-react";
-import { Icon, Modal } from "@/components/ui";
+import { Badge, Icon, Modal } from "@/components/ui";
 import { Paged } from "@/components/ui/pager";
 import { Person, StatusBadge } from "@/components/app/parts";
 import { EDGE_LABEL, GraphCanvas } from "@/components/tim/relation-graph";
 import { useDemo } from "@/lib/demo/store";
 import type { Member, Task } from "@/lib/demo/types";
+import { graphStatus } from "@/lib/engine/graph-status";
 import { candidateGraph, candidateHistory } from "@/lib/engine/candidate-context";
 import { connections, type EdgeKind, type NodeKind } from "@/lib/engine/graph";
 import { allocatedHours, LEVEL_LABEL } from "@/lib/engine/score";
@@ -30,8 +31,8 @@ function relationLabel(kind: EdgeKind, selected: NodeKind) {
 function ContextSlice({ member, visible }: { member: Member; visible: Task[] }) {
   const selectLabel = useId();
   const graphArea = useRef<HTMLDivElement>(null);
-  const { projects, competencies } = useDemo();
-  const graph = useMemo(() => candidateGraph(member, visible, competencies, projects), [member, visible, competencies, projects]);
+  const { projects, competencies, members, tasks, now, settings } = useDemo();
+  const graph = useMemo(() => graphStatus(candidateGraph(member, visible, competencies, projects), members, tasks, now, settings.overloadAt), [member, visible, competencies, projects, members, tasks, now, settings.overloadAt]);
   const [picked, setPicked] = useState(`karyawan:${member.id}`);
   const [mobileView, setMobileView] = useState<"detail" | "graph">("detail");
   const selected = graph.nodes.find(node => node.id === picked) ?? graph.nodes.find(node => node.kind === "karyawan")!;
@@ -57,6 +58,7 @@ function ContextSlice({ member, visible }: { member: Member; visible: Task[] }) 
       <aside className={styles.evidence} data-mobile-active={mobileView === "detail"} aria-label="Bukti simpul terpilih">
         <label className="field"><span id={selectLabel} className="field-label">Pilih simpul</span><select className="select" aria-labelledby={selectLabel} value={selected.id} onChange={event => setPicked(event.target.value)}>{graph.nodes.map(node => <option key={node.id} value={node.id}>{KINDS[node.kind]}: {node.kind === "karyawan" ? member.name : node.label}</option>)}</select></label>
         <div className="spaced"><p className="muted small">{KINDS[selected.kind]}</p><h3>{selected.kind === "karyawan" ? member.name : selected.label}</h3></div>
+        {selected.health && <div className="spaced"><Badge tone={selected.health.tone}>{selected.health.label}</Badge><p className="small muted spaced">{selected.health.detail}</p></div>}
         {selected.kind === "karyawan" && <p className="muted small">{member.role} · {member.division ?? member.team ?? "Anggota ruang kerja"}</p>}
         {skill && <p className="small spaced">Level {LEVEL_LABEL[skill.level]} · sumber {skill.source === "verifikasi" ? "verifikasi" : skill.source === "riwayat" ? "riwayat pekerjaan" : "klaim profil"}</p>}
         {selected.kind === "kompetensi" && !skill && <p className="muted small spaced">Tercatat pada kebutuhan/riwayat tugas; belum tercatat sebagai kompetensi profil ini.</p>}

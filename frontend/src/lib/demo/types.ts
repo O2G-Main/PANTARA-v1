@@ -152,6 +152,13 @@ export interface Task {
   /** Pekerjaan yang dikelola di luar PANTARA (nama sistem/klien); dicatat agar ikut menghitung beban. */
   externalSource?: string;
   extraTime?: ExtraTimeRequest;
+  deadlineRequests?: {
+    id: string; memberId: string; requestedAt: string;
+    previousDate: string; previousTime: string;
+    dueDate: string; dueTime: string; reason: string;
+    status: "menunggu" | "disetujui" | "ditolak";
+    decidedAt?: string; decidedBy?: string; response?: string;
+  }[];
   /** Catatan hasil dari manajer (teks, tanpa skor, tidak dipakai rekomendasi). */
   resultNote?: string;
   workStage?: import("./workflow").WorkStage;

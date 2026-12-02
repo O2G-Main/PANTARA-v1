@@ -1,0 +1,17 @@
+.canvas :global(.kg-status-ring) { fill: none; stroke-width: 2; pointer-events: none; }
+.canvas :global(.kg-health-warn) :global(.kg-status-ring) { stroke: var(--color-status-warn); }
+.canvas :global(.kg-health-crit) :global(.kg-status-ring) { stroke: var(--color-status-crit); }
+.canvas :global(.kg-health-ok) :global(.kg-status-ring) { stroke: var(--color-status-ok); }
+.canvas :global(.kg-health-neutral) :global(.kg-status-ring) { stroke: var(--color-on-surface-muted); stroke-dasharray: 3 3; }
+.canvas :global(.kg-health-warn) :global(.kg-shape) { fill: var(--color-status-warn-soft); }
+.canvas :global(.kg-health-crit) :global(.kg-shape) { fill: var(--color-status-crit-soft); }
+.canvas :global(.kg-health-ok) :global(.kg-shape) { fill: var(--color-status-ok-soft); }
+
+.initials { fill: var(--color-on-surface); font-size: 14px; font-weight: 600; pointer-events: none; }
+
+.projectIcon { color: var(--color-on-surface); pointer-events: none; }
+
+.canvas :global(.kg-node.picked) :global(.kg-shape) { stroke: var(--color-surface); stroke-width: 2; }
+.canvas :global(.kg-node.picked) :global(.kg-status-ring) { stroke-width: 3; }
+.canvas :global(.kg-node.picked) :global(.kg-label) { font-weight: 600; }
+.canvas :global(.kg-node.kg-proyek:hover) :global(.kg-shape), .canvas :global(.kg-node.kg-proyek:focus-visible) :global(.kg-shape) { transform: none; }

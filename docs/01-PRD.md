@@ -387,3 +387,25 @@ Prasyarat agar alur jalan: Work Twin anggota terisi (P18, P19) dan manajer bisa 
 | 2026-10-18 | Mesin skor diperkuat: cuti mengurangi jam (tidak menyingkirkan), keyakinan sumber kompetensi, K berbobot p, bobot kompetensi naik untuk tugas kompleks, A = jam kosong sampai tenggat, C cembung, F tanpa hitung ganda, rentang estimasi, pita praktis setara; F22-F24 ditambahkan; riset R16-R18 |
 | 2026-10-18 | Simulasi pemakaian nyata: rute P10 `/dashboard`, P13 `/tugas/[id]/kebutuhan`, P17 `/tugas/massal`; label UI "Anggota" → "Karyawan", "Dasbor" → "Dashboard", "Task DNA" → "Analisis kebutuhan", "Work Twin" → "Profil kerja", "Alokasi batch" → "Penugasan massal" (nama di dokumen ini tetap sebagai istilah konsep) |
 | 2026-11-21 | Halaman HR (HR, HR2-HR5, HRI, HRQ) dan Penilaian (PEN) dicatat di peta halaman; sudah dibangun di frontend dengan akun hardcode |
+
+### Penyederhanaan detail tugas — 2 Desember 2026
+
+P16 mempertahankan rute dan alur penugasan. Ringkasan penanggung jawab, tahap pekerjaan, tenggat, prioritas dan estimasi mendahului Pengerjaan (awal), Kebutuhan dan Riwayat. Deskripsi/hasil tidak berulang. Draf diskusi bertahan saat berpindah tab; hasil selesai tetap dapat diubah manager.
+
+### Pengajuan perpanjangan tenggat — 2 Desember 2026
+
+Karyawan yang telah ditetapkan pada tugas berjalan dapat mengusulkan tenggat baru (tanggal dan jam WIB) beserta alasan, sejak penetapan maupun saat terlambat. Tidak dibatasi jam pengajuan tambahan estimasi. Satu pengajuan menunggu per tugas. Tugas yang menunggu penerimaan, dalam tinjauan hasil, atau selesai tidak menerima pengajuan baru. Manager menyetujui atau menolak; penolakan wajib disertai alasan. Tenggat lama berlaku hingga disetujui; estimasi, alokasi jam dan progres tetap. Persetujuan ditolak bila usulan lewat, tenggat diedit, tugas selesai/ditinjau atau peminta sudah diganti. Pengajuan dan keputusan dicatat, manager menerima notifikasi pengajuan dan karyawan menerima notifikasi keputusan. Riwayat tetap tersedia saat mengajukan ulang. M0 menggunakan data sesi frontend; kontrak API perpanjangan belum tersedia dan mode API tidak menampilkan aksi ini.
+
+### Peta hubungan Pekerjaan — 2 Desember 2026
+
+Setiap Pekerjaan menyediakan tampilan Peta hubungan di samping Papan/Daftar/Kalender/Anggota. Hubungan mencakup pekerjaan, tugas dan profil penerima dalam pekerjaan tersebut. Tugas selesai dapat ditampilkan lewat pilihan terpisah. Tugas aktif kuning, terlambat/terhambat merah, selesai hijau dan draf abu-abu. Profil menunjukkan kapasitas seluruh periode lintas pekerjaan, dengan perhitungan alokasi yang sama seperti halaman Tim/Beban kerja (termasuk alokasi tugas selesai, tanpa tawaran proposal). Merah menandai penuh/melebihi kapasitas; kuning mengikuti ambang hampir penuh di pengaturan; hijau masih tersedia; abu-abu ketersediaan belum diisi. Warna disertai label/rincian dan angka, bukan skor kinerja. Simpul dapat dipilih dengan keyboard atau daftar setara; rincian menyediakan tautan tugas/profil. Indikator yang sama tersedia pada graf relasi dan konteks profil rekomendasi.
+
+### Daftar Tugas untuk manager — 2 Desember 2026
+
+Daftar Tugas menjadi tempat memantau tugas lintas pekerjaan. Empat pintasan keputusan menampilkan Belum dibagikan, Terhambat, Menunggu tinjauan dan Pengajuan tenggat. Jumlah mengikuti seluruh tugas pada periode/pekerjaan terpilih, terpisah dari pencarian/filter daftar; klik pintasan membersihkan filter lain sambil mempertahankan pekerjaan. Kelompok daftar: Perlu tindakan, Semua aktif (awal), Selesai, serta Semua tugas untuk mencakup draf. Tugas yang selesai tetapi pengajuan tenggatnya masih menunggu tetap dapat diputuskan lewat Perlu tindakan. Pengajuan tambahan jam juga tercakup dalam antrean ini.
+
+Baris menampilkan nama/konteks pekerjaan, tahap aktual, penanggung jawab, tenggat tanggal/jam WIB dan satu tindak lanjut sesuai kondisi. Kebutuhan rinci tetap di detail/flow penugasan. Pencarian tersedia langsung; filter pekerjaan/anggota/tenggat/progres/status/prioritas/divisi/tim dan pengurutan bersifat sekunder. Papan lintas pekerjaan, kalender, impor dan penugasan massal tetap tersedia di Aksi lainnya. URL filter lama dipertahankan dan kembali dari detail memulihkan konteks daftar. Kondisi tanpa tugas menawarkan pembuatan tugas pertama, sedangkan daftar aktif kosong dapat membuka seluruh tugas.
+
+### Penugasan massal: centang semua
+
+Checkbox Centang semua memilih atau melepas seluruh tugas yang memiliki usulan penerima valid, termasuk halaman pagination lainnya. Tugas tanpa penerima tetap tidak dapat dipilih. Status sebagian ditampilkan saat sebagian tugas dilepas; jumlah terpilih dan beban mengikuti pilihan aktual. Penetapan tetap memerlukan tombol Tetapkan terpilih.

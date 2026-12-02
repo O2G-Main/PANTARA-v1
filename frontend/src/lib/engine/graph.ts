@@ -3,7 +3,7 @@ import type { Competency, Level, Member, Project, Task } from "@/lib/demo/types"
 export type NodeKind = "karyawan" | "kompetensi" | "tugas" | "proyek";
 export type EdgeKind = "menguasai" | "membutuhkan" | "dikerjakan" | "milik" | "tercatat" | "menggunakan";
 
-export interface GraphNode { id: string; kind: NodeKind; ref: string; label: string; photo?: string; r: number; x: number; y: number; vx: number; vy: number; pinned?: boolean }
+export interface GraphNode { id: string; kind: NodeKind; ref: string; label: string; photo?: string; r: number; x: number; y: number; vx: number; vy: number; pinned?: boolean; health?: { tone: "neutral" | "warn" | "crit" | "ok"; label: string; detail: string } }
 export interface GraphEdge { source: string; target: string; kind: EdgeKind; level?: Level }
 export interface Graph { nodes: GraphNode[]; edges: GraphEdge[] }
 
