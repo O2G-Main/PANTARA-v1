@@ -1,5 +1,6 @@
 "use client";
 
+import styles from "./candidates.module.css";
 import { useCandidateRecommendations } from "./use-candidate-recommendations";
 import { CandidateExplanation } from "./candidate-explanation";
 import { RecommendationScore, RecommendationFactors, RecommendationWeights } from "./recommendation-score";
@@ -212,7 +213,7 @@ export function Candidates({ params }: { params: Promise<{ id: string }> }) {
       <p className="small muted spaced">{PRESETS[preset].when}{preset === "seimbang" && task.dna.complexity >= 2 ? " · Keahlian lebih diutamakan karena tugas kompleks." : ""}</p>
       <p className="small muted">Selisih kurang dari {number(TIE_GAP * 100)} poin persentase kecocokan dianggap hampir sama. Bandingkan alasan dan beban kerja sebelum memilih.</p>
       <p className="small muted">Perkiraan {hours(effort)} dapat menjadi {hours(Math.round(effort * overrun.factor))} bila pekerjaan bertambah seperti riwayat sebelumnya.</p></details>
-      <p className="small muted candidate-intro">Kecocokan tugas merangkum keahlian, waktu, beban kerja, dan pengalaman. Bandingkan persentase bersama alasan di setiap kartu.</p>
+      <p className={`small muted ${styles.intro}`}>Kecocokan tugas merangkum keahlian, waktu, beban kerja, dan pengalaman. Bandingkan persentase bersama alasan di setiap kartu.</p>
 
       {!best ? (
         <section className="card">

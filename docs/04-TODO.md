@@ -441,3 +441,8 @@ Scope disetujui: poin 1-4 `MAPPING-FRONTEND.md`, branch `hadooyy`. Backend tidak
 
 - [x] Satukan area Pengerjaan ke satu card; kelompok deskripsi/langkah/hasil/aturan/diskusi diberi ikon lucide, alignment dan pemisah konsisten. Pertahankan komentar ringkas dan pemisahan tindakan tiap role.
 - [x] Verifikasi satu kartu: 45 berkas tes, typecheck, lint, Knip, build, diff check dan detektor Impeccable lulus. Browser 1440/768/375: tambah langkah dan progres 0/1, komentar terkirim/draf dibersihkan, Manager tidak menjalankan tugas, Karyawan mengajukan hasil, Manager mengembalikan/menyetujui, HR ditolak dari operasi, Freelance hanya tugasnya/serah terima. Tidak ada overflow/error runtime; screenshot desktop/ponsel diperiksa.
+
+### Koreksi spacing penjelasan kandidat - 3 Desember 2026
+
+- [x] Pindahkan spacing penjelasan kecocokan ke CSS Module komponen: padding blok 20px di atas/bawah agar jarak tidak bergantung pada margin global yang tidak terbaca pada preview.
+- [x] Verifikasi browser 1440/768/375: padding atas/bawah 20px, jarak teks aktual minimal 20px dari kedua kartu, tanpa overflow/error runtime, pergantian prioritas tetap berfungsi. Semua 45 berkas tes, typecheck, lint, Knip, build, diff check dan detektor style lulus. Siap disinkronkan ke dewa-hadooyy-main.

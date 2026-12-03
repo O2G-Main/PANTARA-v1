@@ -344,7 +344,6 @@ tbody tr:hover + tr td, .row-highlight + tr td { border-top-color: transparent; 
 .comparison-values strong { font-size: 25px; font-weight: 550; letter-spacing: -.03em; }
 
 /* Kandidat & faktor */
-.candidate-intro { margin-block: 20px; line-height: 1.6; }
 .recommendation-settings { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 .recommendation-settings > section, .recommendation-settings .table-scroll { min-width: 0; max-width: 100%; }
 .preset-table th { text-wrap: balance; white-space: normal; }
