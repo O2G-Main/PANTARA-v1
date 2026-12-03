@@ -7,7 +7,7 @@
 }
 .chart {
   display: grid;
-  grid-template-columns: 28px minmax(0, 1fr);
+  grid-template-columns: 2.75rem minmax(0, 1fr);
   gap: 8px;
   padding-top: 6px;
   font-variant-numeric: tabular-nums;

@@ -1,5 +1,7 @@
 "use client";
 
+import { RecommendationWeights } from "@/components/tugas/recommendation-score";
+import { MATCH_FACTORS } from "@/lib/recommendation-presentation";
 import { Paged } from "@/components/ui/pager";
 import { DatePicker } from "@/components/ui/date-picker";
 import Link from "next/link";
@@ -12,7 +14,7 @@ import { WORKSPACE } from "@/lib/demo/seed";
 import { useDemo } from "@/lib/demo/store";
 import type { Member, PresetId } from "@/lib/demo/types";
 import { DEFAULT_SETTINGS, PRESETS, SOURCE_CONFIDENCE, type EngineSettings } from "@/lib/engine/score";
-import { number } from "@/lib/format";
+import { percent } from "@/lib/format";
 import { ROLE_LABELS, memberAccessForRole, roleForMember, type AccessRole } from "@/lib/roles";
 
 function Saved({ show, text }: { show: boolean; text: string }) {
@@ -313,7 +315,7 @@ export function RecommendationSettings() {
 
   return (
     <div className="page-enter">
-      <PageHeading title="Aturan rekomendasi" subtitle="Preset bobot dan syarat wajib kandidat. Bobot bukan angka universal: dikalibrasi dari data override di pilot." />
+      <PageHeading title="Aturan rekomendasi" subtitle="Atur pertimbangan yang diutamakan saat menyarankan penerima tugas." />
       <Saved show={saved} text="Rekomendasi berikutnya memakai aturan ini." />
       {error && (
         <div className="decision-banner warn" role="alert">
@@ -324,20 +326,20 @@ export function RecommendationSettings() {
           </span>
         </div>
       )}
-      <div className="split-detail">
+      <div className="recommendation-settings">
         <section className="card">
-          <SectionTitle title="Preset bobot default" subtitle="S = w1·K + w2·C + w3·A + w4·R − w5·F" />
+          <SectionTitle title="Prioritas rekomendasi" subtitle="Pilih prioritas, lalu bandingkan pengaruh setiap faktor dalam persen." />
           <div className="table-scroll stack-table preset-table">
             <table>
               <thead>
                 <tr>
                   <th>Preset</th>
                   <th>Kapan dipakai</th>
-                  <th className="numeric">K</th>
-                  <th className="numeric">C</th>
-                  <th className="numeric">A</th>
-                  <th className="numeric">R</th>
-                  <th className="numeric">F</th>
+                  <th className="numeric">Keahlian</th>
+                  <th className="numeric">Ruang beban kerja</th>
+                  <th className="numeric">Waktu tersedia</th>
+                  <th className="numeric">Pengalaman dan minat</th>
+                  <th className="numeric">Risiko (pengurang)</th>
                 </tr>
               </thead>
               <tbody>
@@ -359,11 +361,11 @@ export function RecommendationSettings() {
                     </td>
                     <td data-label="Kapan">
                       {PRESETS[p].when}
-                      {PRESETS[p].spreadBonus ? " · bonus 0,20 untuk karyawan tanpa riwayat sejenis" : ""}
+                      {PRESETS[p].spreadBonus ? " · bonus hingga 20 poin kecocokan untuk anggota tanpa riwayat sejenis" : ""}
                     </td>
                     {(["k", "c", "a", "r", "f"] as const).map((k) => (
-                      <td key={k} data-label={k.toUpperCase()} className="numeric">
-                        {number(PRESETS[p].weights[k], 2)}
+                      <td key={k} data-label={MATCH_FACTORS.find(factor => factor.key === k)?.label} className="numeric">
+                        {percent(PRESETS[p].weights[k])}
                       </td>
                     ))}
                   </tr>
@@ -371,11 +373,12 @@ export function RecommendationSettings() {
               </tbody>
             </table>
           </div>
-          <p className="small muted spaced">
-            K kompetensi (dirata-rata berbobot keyakinan kebutuhan dari Analisis kebutuhan; level dikali keyakinan sumbernya: terverifikasi {number(SOURCE_CONFIDENCE.verifikasi, 1)}, riwayat{" "}
-            {number(SOURCE_CONFIDENCE.riwayat, 1)}, klaim {number(SOURCE_CONFIDENCE.klaim, 1)}) · C skor beban, turun tajam mendekati 100% · A jam kosong sampai tenggat · R riwayat relevan (70%) & preferensi (30%) · F risiko tenggat berdekatan. Tugas kompleks di preset Seimbang memberi bobot lebih ke K. Preset terpilih: K{" "}
-            {number(w.k, 2)}, C {number(w.c, 2)}, A {number(w.a, 2)}, R {number(w.r, 2)}, F {number(w.f, 2)}.
-          </p>
+          <details className="disclosure spaced"><summary>Memahami faktor dan sumber data</summary>
+            <RecommendationWeights weights={w} bonus={PRESETS[draft.preset].spreadBonus} />
+            <ul className="reason-list spaced">{MATCH_FACTORS.map(factor => <li key={factor.key}><span><strong>{factor.label}.</strong> {factor.description}</span></li>)}</ul>
+            <p className="small muted spaced">Data keahlian diperhitungkan menurut sumbernya: verifikasi {percent(SOURCE_CONFIDENCE.verifikasi)}, riwayat tugas {percent(SOURCE_CONFIDENCE.riwayat)}, dan klaim sendiri {percent(SOURCE_CONFIDENCE.klaim)}. Ini adalah pengali pada kecocokan keahlian, bukan bobot faktor tambahan.</p>
+            <p className="small muted">Untuk tugas kompleks, prioritas Seimbang otomatis lebih mengutamakan keahlian.</p>
+          </details>
         </section>
         <section className="card">
           <SectionTitle title="Syarat wajib & ambang" />
@@ -409,7 +412,7 @@ export function RecommendationSettings() {
               }}
               aria-label="Ambang risiko beban"
             />
-            <span className="field-hint">Utilisasi sesudah penugasan di atas ini menambah faktor risiko F.</span>
+            <span className="field-hint">Digunakan sebagai ambang peringatan beban kerja. Risiko benturan tenggat dihitung terpisah.</span>
           </label>
           <div className="form-actions">
             <button

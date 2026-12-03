@@ -1,5 +1,6 @@
 "use client";
 
+import { MATCH_FACTORS } from "@/lib/recommendation-presentation";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -287,25 +288,10 @@ export function Help() {
           </ol>
         </section>
         <section className="card">
-          <SectionTitle title="Kenapa orang ini disarankan?" /><p>Sistem memeriksa keahlian, waktu tersedia, pengalaman terkait, dan potensi benturan. Gunakan alasan serta dampaknya untuk menentukan pilihan.</p><details className="disclosure spaced"><summary>Cara skor dihitung</summary>
-          <p className="mono">S = w1·K + w2·C + w3·A + w4·R − w5·F</p>
-          <ul className="factor-list spaced">
-            {[
-              ["K", "Kesesuaian kompetensi", "Rata-rata level karyawan dibanding level dibutuhkan."],
-              ["C", "Kapasitas setelah penugasan", "1 dikurangi beban sesudah tugas ini."],
-              ["A", "Ketersediaan", "Jam tersisa dibanding estimasi sampai tenggat."],
-              ["R", "Riwayat & preferensi", "Tugas sejenis yang pernah selesai (70%) dan preferensi karyawan (30%)."],
-              ["F", "Risiko konflik", "Beban ≥ ambang dan tenggat lain yang berdekatan."],
-            ].map(([k, t, d]) => (
-              <li key={k}>
-                <span className="factor-number">{k}</span>
-                <div>
-                  <h4>{t}</h4>
-                  <p>{d}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
+          <SectionTitle title="Kenapa orang ini disarankan?" /><p>Sistem memeriksa keahlian, waktu tersedia, pengalaman terkait, dan potensi benturan. Gunakan alasan serta dampaknya untuk menentukan pilihan.</p><details className="disclosure spaced"><summary>Cara membaca persentase kecocokan</summary>
+          <p>Kecocokan tugas ditampilkan dalam persen. Contoh: 68% adalah nilai gabungan untuk tugas tersebut, bukan peluang berhasil atau nilai kinerja seseorang.</p>
+          <ul className="factor-list spaced">{MATCH_FACTORS.map(factor => <li key={factor.key}><div><h4>{factor.label}</h4><p>{factor.description}</p></div></li>)}</ul>
+          <p className="small muted spaced">Setiap faktor dikalikan bobot sesuai prioritas penugasan. Empat faktor mendukung kecocokan; risiko benturan tenggat menguranginya. Buka “Mengapa disarankan?” pada kartu penerima untuk melihat rincian.</p>
           <p className="small muted spaced with-icon">
             <Icon icon={ShieldAlert} size={13} />
             AI tidak pernah memilih penerima tugas. Keputusan akhir selalu di manajer.

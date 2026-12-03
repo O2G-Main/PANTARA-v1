@@ -6,10 +6,10 @@ import { completedOnTime } from "@/lib/hr/follow-up";
 import { monthsEnding } from "@/lib/hr/trend";
 import { updateQuery } from "@/lib/hr/query";
 import { ScoreTrend } from "./score-trend";
-import { shortDate } from "@/lib/format";
+import { shortDate, percent } from "@/lib/format";
 
 function points(value: number | null) {
-  return value === null ? "Belum lengkap" : Math.round(value) + " / 100";
+  return value === null ? "Belum lengkap" : percent(value / 100);
 }
 
 function Trend({ month, reviews }: { month: string; reviews: PerformanceReview[] }) {
@@ -27,7 +27,7 @@ function Trend({ month, reviews }: { month: string; reviews: PerformanceReview[]
       period, score,
       detail: <>
         {review ? <p>Dinilai oleh {review.author}.{score === null && " Masih ada komponen penilaian yang belum lengkap."}</p> : <p>Penilaian bulan ini belum tercatat.</p>}
-        {change !== null && <p>{change === 0 ? "Skor sama dengan bulan sebelumnya." : (change > 0 ? "Naik " : "Turun ") + Math.abs(change) + " poin dari bulan sebelumnya."}</p>}
+        {change !== null && <p>{change === 0 ? "Skor sama dengan bulan sebelumnya." : (change > 0 ? "Naik " : "Turun ") + Math.abs(change) + " poin persentase dari bulan sebelumnya."}</p>}
         {period !== month && <button className="text-link" type="button" onClick={() => updateQuery({ month: period }, true)}>Buka rincian {monthName(period)}</button>}
       </>,
     };
@@ -43,16 +43,17 @@ export function PerformanceDetail({ member, month, reviews, tasks }: { member: M
   const ownReviews = reviews.filter(review => review.memberId === member.id);
   const review = ownReviews.filter(item => item.period === month).at(-1);
   const result = review && reviewScore(review);
+  const criteriaWeight = review?.criteria.reduce((sum, criterion) => sum + criterion.weight, 0) ?? 0;
   const finished = tasks.filter(task => task.status === "selesai" && task.assignments.some(a => a.memberId === member.id));
   const monthly = finished.filter(task => task.completedAt?.startsWith(month));
   const undated = finished.filter(task => !task.completedAt).length;
   return <>
     <section className="card spaced"><Person member={member} /><p className="muted">{[member.division, member.team].filter(Boolean).join(" · ") || "Penempatan belum diisi"}</p>
-      <SectionTitle title={result ? result.total === null ? "Data belum lengkap" : points(result.total) : "Belum dinilai"} subtitle={monthName(month)} />
-      {review && result && <><div className="hr-overview-grid spaced"><div className="hr-score-card"><h3>Skor otomatis</h3><p>{points(review.automaticScore)} · Bobot {review.automaticWeight}%</p>
-        {review.automaticScore !== null && <progress aria-label="Skor otomatis" value={review.automaticScore} max={100} />}<p>Ketepatan waktu · {review.onTimeScore === null ? "Belum lengkap" : Math.round(review.onTimeScore) + "%"}</p><p>Kualitas · {points(review.qualityScore)}</p></div>
+      <SectionTitle title={result ? result.total === null ? "Data belum lengkap" : points(result.total) : "Belum dinilai"} subtitle={"Hasil penilaian · " + monthName(month)} />
+      {review && result && <><div className="hr-overview-grid spaced"><div className="hr-score-card"><h3>Penilaian dari riwayat tugas</h3><p>{points(review.automaticScore)} · Bobot {review.automaticWeight}%</p>
+        {review.automaticScore !== null && <progress aria-label="Persentase penilaian dari riwayat tugas" value={review.automaticScore} max={100} />}<p>Ketepatan waktu · {review.onTimeScore === null ? "Belum lengkap" : Math.round(review.onTimeScore) + "%"}</p><p>Kualitas · {points(review.qualityScore)}</p></div>
         <div className="hr-score-card"><h3>Penilaian manajer</h3><p>{points(result.manual)} · Bobot {100 - review.automaticWeight}%</p>
-        {result.manual !== null && <progress aria-label="Penilaian manajer" value={result.manual} max={100} />}{review.criteria.map(item => <p key={item.id}>{item.name} · {points(item.score)} · bobot {item.weight}</p>)}</div></div>
+        {result.manual !== null && <progress aria-label="Penilaian manajer" value={result.manual} max={100} />}{review.criteria.map(item => <p key={item.id}>{item.name} · {points(item.score)} · porsi {percent(criteriaWeight ? item.weight / criteriaWeight : 0)}</p>)}</div></div>
       </>}
     </section>
     <Trend month={month} reviews={ownReviews} />
@@ -63,7 +64,7 @@ export function PerformanceDetail({ member, month, reviews, tasks }: { member: M
     <section className="card spaced"><SectionTitle title="Tugas pendukung" subtitle={monthName(month) + " · berdasarkan tanggal selesai"} />
       {undated > 0 && <p className="muted">{undated} tugas selesai belum memiliki tanggal sehingga bulannya belum diketahui.</p>}
       {monthly.length ? <><p>{monthly.filter(completedOnTime).length} dari {monthly.length} tugas selesai tepat waktu. {monthly.filter(task => task.qualityScore != null).length} dari {monthly.length} tugas memiliki nilai kualitas.</p>
-      <div className="table-scroll stack-table"><table><thead><tr><th>Tugas</th><th>Tenggat</th><th>Selesai</th><th>Kualitas</th></tr></thead><tbody>{monthly.map(task => <tr key={task.id}><td>{task.title}</td><td data-label="Tenggat">{shortDate(task.dueDate)}</td><td data-label="Selesai">{shortDate(task.completedAt!)}</td><td data-label="Kualitas">{task.qualityScore ?? "Belum diisi"}</td></tr>)}</tbody></table></div></> : <p>Belum ada tugas dengan tanggal selesai pada bulan ini.</p>}
+      <div className="table-scroll stack-table"><table><thead><tr><th>Tugas</th><th>Tenggat</th><th>Selesai</th><th>Kualitas</th></tr></thead><tbody>{monthly.map(task => <tr key={task.id}><td>{task.title}</td><td data-label="Tenggat">{shortDate(task.dueDate)}</td><td data-label="Selesai">{shortDate(task.completedAt!)}</td><td data-label="Kualitas">{task.qualityScore == null ? "Belum diisi" : percent(task.qualityScore / 100)}</td></tr>)}</tbody></table></div></> : <p>Belum ada tugas dengan tanggal selesai pada bulan ini.</p>}
     </section>
   </>;
 }

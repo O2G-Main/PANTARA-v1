@@ -19,8 +19,6 @@ export const number = (value: number, digits = 0) =>
   new Intl.NumberFormat("id-ID", { maximumFractionDigits: digits, minimumFractionDigits: digits }).format(value);
 /** "68,8%" */
 export const percent = (ratio: number, digits = 0) => `${number(ratio * 100, digits)}%`;
-/** "0,82" */
-export const score = (value: number) => number(value, 2);
 /** "7 menit" / "1j 10m" */
 export const minutes = (ms: number) => {
   const m = Math.round(ms / 60_000);

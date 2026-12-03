@@ -1,3 +1,4 @@
+import { percent } from "@/lib/format";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
@@ -46,7 +47,7 @@ export function DivisionTrend({ people, reviews, month, memberHref }: {
         {scored.length > 0 && <details className={styles.contributors} key={period}>
           <summary>Lihat skor penyusun rata-rata</summary>
           <ul>{scored.map(({ member, score }) => <li key={member.id}><Link href={memberHref(member.id, period)}>
-            {member.name} <strong>{Math.round(score)} / 100</strong>
+            {member.name} <strong>{percent(score / 100)}</strong>
           </Link></li>)}</ul>
         </details>}
       </>,

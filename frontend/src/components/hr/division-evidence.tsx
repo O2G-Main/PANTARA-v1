@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { SectionTitle } from "@/components/app/parts";
 import type { Competency, Member, Task } from "@/lib/demo/types";
-import { shortDate } from "@/lib/format";
+import { shortDate, percent } from "@/lib/format";
 import { competencyCoverage, completedOnTime, type DevelopmentDraft } from "@/lib/hr/follow-up";
 import styles from "./division-report.module.css";
 
@@ -17,7 +17,7 @@ export function TaskEvidence({ tasks, members, segment, href }: {
     {filtered.length ? <div className="table-scroll stack-table"><table><thead><tr><th>Tugas</th><th>Penanggung jawab</th><th>Tenggat</th><th>Selesai</th><th>Kualitas</th></tr></thead>
       <tbody>{filtered.map(task => <tr key={task.id}><td>{task.title}</td><td data-label="Penanggung jawab">{[...new Set(task.assignments.map(a => a.memberId))].map(id => names.get(id) ?? id).join(", ")}</td>
         <td data-label="Tenggat">{shortDate(task.dueDate.slice(0, 10))}</td><td data-label="Selesai">{shortDate(task.completedAt!.slice(0, 10))}<small className={styles.dateLabel} data-late={!completedOnTime(task)}>{completedOnTime(task) ? "Tepat waktu" : "Terlambat"}</small></td>
-        <td data-label="Kualitas">{task.qualityScore == null ? "Belum diisi" : task.qualityScore + " / 100"}</td></tr>)}</tbody>
+        <td data-label="Kualitas">{task.qualityScore == null ? "Belum diisi" : percent(task.qualityScore / 100)}</td></tr>)}</tbody>
     </table></div> : <p className={styles.note}>Tidak ada tugas selesai yang cocok pada bulan ini.</p>}
   </section>;
 }

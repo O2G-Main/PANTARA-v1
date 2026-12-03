@@ -12,7 +12,7 @@ import { NOW } from "@/lib/demo/seed";
 import { useDemo } from "@/lib/demo/store";
 import { allocateBatch, type BatchPair } from "@/lib/engine/batch";
 import { allocatedHours } from "@/lib/engine/score";
-import { hours, score, shortDate } from "@/lib/format";
+import { hours, percent, shortDate } from "@/lib/format";
 import styles from "./batch.module.css";
 
 export function BatchAllocation() {
@@ -158,6 +158,7 @@ export function BatchAllocation() {
             <span className="small muted" role="status">{selectedIds.length} dari {selectableIds.length} tugas terpilih</span>
           </div>
           <p className={`small muted ${styles.selectionHint}`}>Berlaku untuk semua halaman. Tugas tanpa usulan penerima tidak ikut dipilih.</p>
+          <p className="small muted spaced">Kecocokan tugas adalah pertimbangan gabungan, bukan peluang berhasil. Buka tugas untuk melihat alasan penerimanya.</p>
           <Paged items={pairs} unit="tugas">
             {(paged) => (
               <div className="table-scroll stack-table">
@@ -167,7 +168,7 @@ export function BatchAllocation() {
                       <th>Pilih</th>
                       <th>Tugas</th>
                       <th>Usulan penanggung jawab</th>
-                      <th className="numeric">Skor</th>
+                      <th className="numeric">Kecocokan tugas</th>
                       <th>Beban setelah semua pasangan</th>
                     </tr>
                   </thead>
@@ -208,8 +209,8 @@ export function BatchAllocation() {
                               </span>
                             )}
                           </td>
-                          <td data-label="Skor" className="numeric">
-                            {m ? score(p.score) : "-"}
+                          <td data-label="Kecocokan tugas" className="numeric">
+                            {m ? percent(p.score) : "-"}
                           </td>
                           <td data-label="Beban">
                             {m ? <CapacityBar allocated={allocatedHours(m.id, tasks)} available={m.availableHours} added={added[m.id] ?? 0} /> : <Badge tone="warn">Tidak teralokasi</Badge>}

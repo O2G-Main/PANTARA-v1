@@ -12,7 +12,7 @@ import { PerformanceDetail } from "@/components/hr/performance-detail";
 import { ContractFollowUp, DevelopmentFollowUp } from "@/components/hr/review-follow-up";
 import { PageHeading, Person, SectionTitle } from "@/components/app/parts";
 import { api, DATA_MODE } from "@/lib/api";
-import { date } from "@/lib/format";
+import { date, percent } from "@/lib/format";
 import { PERIOD } from "@/lib/demo/seed";
 import { useDemo } from "@/lib/demo/store";
 import { useSession } from "@/lib/session";
@@ -169,7 +169,7 @@ export default function HrHistory() {
             <p className="muted">{employmentLabels[employment]} · {member.division || "Divisi belum diisi"}{member.team && " · " + member.team}</p>
             {contractView && <p>Akhir kontrak {profile?.endDate ? date(profile.endDate) : "belum diisi"}{renewal && " · Draf tersimpan"}</p>}
             <p>{completed.filter(task => task.assignments.some(a => a.memberId === member.id)).length} tugas selesai</p>
-            <div className="hr-card-result"><span data-status={status}>{statuses[status]}</span>{score !== null && <strong>{Math.round(score)} / 100</strong>}</div>
+            <div className="hr-card-result"><span data-status={status}>{statuses[status]}</span>{score !== null && <strong>{percent(score / 100)}</strong>}</div>
           </Link>;
         })}</div> : <p>Tidak ada anggota yang cocok dengan filter ini.</p>}
       </section>}

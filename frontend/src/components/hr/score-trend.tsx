@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState, type ReactNode } from "react";
+import { percent } from "@/lib/format";
 import { monthName } from "@/lib/hr/overview";
 import styles from "./score-trend.module.css";
 
@@ -21,7 +22,7 @@ export function ScoreTrend({ points, label }: { points: MonthPoint[]; label: str
   return <figure className={styles.figure} aria-label={label}>
     {!completedMonths && <p className={styles.empty}>Belum ada skor lengkap dalam rentang ini.</p>}
     <div className={styles.chart}>
-      <div className={styles.axis} aria-hidden="true"><span>100</span><span>50</span><span>0</span></div>
+      <div className={styles.axis} aria-hidden="true"><span>100%</span><span>50%</span><span>0%</span></div>
       <div className={styles.plot}>
         <svg className={styles.lines} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           {[0, 50, 100].map(tick => <line key={tick} x1="0" x2="100" y1={tick} y2={tick} className={styles.gridline} />)}
@@ -37,7 +38,7 @@ export function ScoreTrend({ points, label }: { points: MonthPoint[]; label: str
             const name = monthName(period);
             return <button type="button" key={period}
               className={styles.month}
-              aria-label={name + (score === null ? ", belum ada skor lengkap" : ", skor " + Math.round(score) + " dari 100")}
+              aria-label={name + (score === null ? ", belum ada skor lengkap" : ", hasil penilaian " + percent(score / 100))}
               aria-pressed={active} aria-controls={detailId} onClick={() => setPeriod(period)}>
               <span className={styles.markerArea} aria-hidden="true">
                 {score !== null && <span className={styles.dot} style={{ top: (100 - score) + "%" }} />}
@@ -50,7 +51,7 @@ export function ScoreTrend({ points, label }: { points: MonthPoint[]; label: str
     </div>
     <figcaption className={styles.detail} id={detailId}>
       <div className={styles.value} aria-live="polite" aria-atomic="true"><strong>{monthName(selected.period)}</strong>
-        <span>{selected.score === null ? "Belum ada skor lengkap" : Math.round(selected.score) + " / 100"}</span>
+        <span>{selected.score === null ? "Belum ada skor lengkap" : percent(selected.score / 100)}</span>
       </div>
       {selected.detail}
     </figcaption>

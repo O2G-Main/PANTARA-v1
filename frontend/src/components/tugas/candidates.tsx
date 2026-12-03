@@ -1,5 +1,8 @@
 "use client";
 
+import { useCandidateRecommendations } from "./use-candidate-recommendations";
+import { CandidateExplanation } from "./candidate-explanation";
+import { RecommendationScore, RecommendationFactors, RecommendationWeights } from "./recommendation-score";
 import { Paged } from "@/components/ui/pager";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -9,22 +12,14 @@ import { CandidateContext } from "./candidate-context";
 import { CapacityBar, EmptyState, FlowSteps, PageHeading, Person, SectionTitle } from "@/components/app/parts";
 import { Badge, Icon, Modal } from "@/components/ui";
 import { FluidArt } from "@/components/ui/fluid-art";
-import { api, ApiError, DATA_MODE, type CandidatesPayload } from "@/lib/api";
+import { api, ApiError, DATA_MODE } from "@/lib/api";
 import { REJECT_REASONS } from "@/lib/demo/reasons";
 import { NOW } from "@/lib/demo/seed";
 import { useDemo } from "@/lib/demo/store";
 import type { Member, PresetId } from "@/lib/demo/types";
 import { overrunFactor } from "@/lib/engine/capacity";
-import { PRESETS, effectiveWeights, rankCandidates, TIE_GAP, type Candidate } from "@/lib/engine/score";
-import { elapsedSince, hours, number, score, shortDate } from "@/lib/format";
-
-const FACTORS: { key: keyof Candidate["factors"]; label: string; minus?: boolean }[] = [
-  { key: "k", label: "Kompetensi" },
-  { key: "c", label: "Kapasitas setelah" },
-  { key: "a", label: "Ketersediaan" },
-  { key: "r", label: "Riwayat & preferensi" },
-  { key: "f", label: "Risiko konflik", minus: true },
-];
+import { PRESETS, effectiveWeights, rankCandidates, TIE_GAP } from "@/lib/engine/score";
+import { elapsedSince, hours, number, shortDate } from "@/lib/format";
 
 /** F20: 1/2/3 memilih kandidat, Enter membuka simulasi. Tidak aktif saat fokus di kontrol atau dialog terbuka. */
 function CandidateShortcuts({ hrefs, picked, onPick }: { hrefs: string[]; picked: number; onPick: (index: number) => void }) {
@@ -47,10 +42,15 @@ export function Candidates({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const { taskById, members, tasks, settings, names, flowStart, decisions, today, loading, dispatch } = useDemo();
   const router = useRouter();
-  const task = taskById(id);
+  const storedTask = taskById(id);
   const [preset, setPreset] = useState<PresetId>(settings.preset);
-  const [remote, setRemote] = useState<CandidatesPayload | null>(null);
-  const [localFallbackFor, setLocalFallbackFor] = useState("");
+  const recommendation = useCandidateRecommendations({
+    taskId: id, preset,
+    revision: JSON.stringify([storedTask, tasks, members, settings]),
+    enabled: DATA_MODE === "api" && !!storedTask?.dna?.confirmed,
+  });
+  const remote = recommendation.data;
+  const task = DATA_MODE === "api" && remote ? remote.task : storedTask;
 
   const [other, setOther] = useState(false);
   const [contextMember, setContextMember] = useState<Member | null>(null);
@@ -69,30 +69,6 @@ export function Candidates({ params }: { params: Promise<{ id: string }> }) {
       void api.tasks.flowStart(id).catch(() => undefined);
     }
   }, [dispatch, id]);
-
-  const candidateKey = `${id}:${preset}:${tasks.length}`;
-
-  useEffect(() => {
-    if (DATA_MODE !== "api" || !task?.dna?.confirmed) return;
-    let active = true;
-    api.tasks
-      .candidates(id, preset)
-      .then((res) => {
-        if (active) {
-          setRemote(res);
-          setLocalFallbackFor("");
-        }
-      })
-      .catch(() => {
-        if (active) {
-          setRemote(null);
-          setLocalFallbackFor(candidateKey);
-        }
-      });
-    return () => {
-      active = false;
-    };
-  }, [candidateKey, id, preset, task?.dna?.confirmed, tasks.length]);
 
   if (loading && !task) {
     return (
@@ -134,15 +110,22 @@ export function Candidates({ params }: { params: Promise<{ id: string }> }) {
     );
   }
 
+  if (DATA_MODE === "api" && recommendation.status !== "ready") {
+    return <div className="page-enter"><PageHeading title="Pilih penerima tugas" subtitle={task.title} />
+      {recommendation.status === "error" ? <section className="card"><EmptyState icon={CircleAlert} title="Rekomendasi belum dapat dimuat" text={recommendation.message} action={<button type="button" className="button primary" onClick={recommendation.retry}>Coba lagi</button>} /><Link className="text-link spaced" href={`/tugas/${id}`}>Kembali ke tugas</Link></section>
+        : <section className="card" role="status" aria-busy="true"><h2>Menghitung penerima yang sesuai</h2><p className="muted">Memeriksa keahlian, waktu tersedia dan beban kerja terbaru.</p><div className="answer-skeleton" aria-hidden="true"><div /><div /><div /></div></section>}
+    </div>;
+  }
+
   const replacement = Boolean(task.pendingHandover);
-  const eligibleMembers = replacement ? members.filter(member => !task.assignments.some(assignment => assignment.memberId === member.id)) : members;
-  const rankingTasks = replacement ? tasks.filter(item => item.id !== task.id) : tasks;
-  const localRanked = rankCandidates(task, eligibleMembers, rankingTasks, { ...settings, preset }, names, today);
-  const candidates = remote ? remote.candidates : localRanked.candidates;
-  const filtered = remote ? remote.filtered : localRanked.filtered;
-  const effort = localRanked.effort;
+  const directory = remote ? [...remote.candidates.map(candidate => candidate.member), ...remote.filtered.map(candidate => candidate.member)] : members;
+  const eligibleMembers = replacement ? directory.filter(member => !task.assignments.some(assignment => assignment.memberId === member.id)) : directory;
+  const localRanked = DATA_MODE === "mock" ? rankCandidates(task, eligibleMembers, replacement ? tasks.filter(item => item.id !== task.id) : tasks, { ...settings, preset }, names, today) : null;
+  const candidates = remote?.candidates ?? localRanked?.candidates ?? [];
+  const filtered = remote?.filtered ?? localRanked?.filtered ?? [];
+  const effort = remote ? remote.task.dna!.effortHours : localRanked!.effort;
   const w = remote ? remote.weights : effectiveWeights(preset, task.dna.complexity);
-  const overrun = remote ? { factor: remote.overrun.ratio || 1 } : overrunFactor(tasks);
+  const overrun = remote ? { factor: remote.overrun.ratio } : overrunFactor(tasks);
   const top = candidates.slice(0, 3);
   const best = top[0];
   const simHref = (memberId: string) => `/tugas/${id}/simulasi?karyawan=${memberId}&preset=${preset}`;
@@ -194,7 +177,7 @@ export function Candidates({ params }: { params: Promise<{ id: string }> }) {
         conflictsSeen: 0,
       },
     });
-    if (reason === "tunda") dispatch({ type: "updateTask", id, patch: { status: "draf" } });
+    if (reason === "tunda") dispatch({ type: "setStatus", id, status: "draf" });
     router.push(reason === "kebutuhan" ? `/tugas/${id}/kebutuhan` : `/tugas/${id}`);
   }
 
@@ -211,13 +194,8 @@ export function Candidates({ params }: { params: Promise<{ id: string }> }) {
           </div></details>
         </>}
       />
-      {DATA_MODE === "api" && localFallbackFor === candidateKey && (
-        <div className="decision-banner warn spaced" role="status">
-          <Icon icon={CircleAlert} />
-          <span><strong>Mode fallback lokal</strong><span>Hasil kandidat dihitung di browser karena server tidak merespons.</span></span>
-        </div>
-      )}
       <FlowSteps current={2} />
+      {recommendation.explanations?.status === "unavailable" && remote?.recommendationId && <aside className="decision-banner warn spaced" role="status"><span><strong>Ringkasan penjelasan belum tersedia</strong><span>Persentase, alasan perhitungan dan peringatan tetap bisa digunakan.</span></span><button type="button" className="button secondary" onClick={recommendation.retryExplanations}>Coba muat ringkasan</button></aside>}
       {replacement && <aside className="decision-banner warn"><span><strong>Memilih pengganti</strong><span>{task.pendingHandover?.note} Penanggung jawab sebelumnya tetap berlaku sampai pengganti ditetapkan.</span></span><Link className="button secondary" href={`/tugas/${id}`}>Kembali tanpa mengganti</Link></aside>}
       <details className="disclosure card spaced"><summary>Prioritas penugasan dan rincian perhitungan</summary>
       <p className="small muted spaced">Prioritas {PRESETS[preset].label} sudah diterapkan. Ubah hanya bila ada pertimbangan lain.</p>
@@ -229,11 +207,12 @@ export function Candidates({ params }: { params: Promise<{ id: string }> }) {
             </button>
           ))}
         </div>
-        <span className="small muted">
-          {PRESETS[preset].when} · bobot K {number(w.k, 2)}, C {number(w.c, 2)}, A {number(w.a, 2)}, R {number(w.r, 2)}, F {number(w.f, 2)}
-          {w !== PRESETS[preset].weights ? " (kompetensi dinaikkan karena tugas kompleks)" : ""}
-        </span>
-      </div><p className="mono small spaced">S = w1K + w2C + w3A + w4R - w5F</p><p className="small muted">Selisih skor di bawah {number(TIE_GAP, 2)} berarti pilihan praktis setara.</p><p className="small muted">Perkiraan {hours(effort)} dapat menjadi {hours(Math.round(effort * overrun.factor))} bila pekerjaan bertambah seperti riwayat sebelumnya.</p></details>
+      </div>
+      <RecommendationWeights weights={w} bonus={PRESETS[preset].spreadBonus} />
+      <p className="small muted spaced">{PRESETS[preset].when}{preset === "seimbang" && task.dna.complexity >= 2 ? " · Keahlian lebih diutamakan karena tugas kompleks." : ""}</p>
+      <p className="small muted">Selisih kurang dari {number(TIE_GAP * 100)} poin persentase kecocokan dianggap hampir sama. Bandingkan alasan dan beban kerja sebelum memilih.</p>
+      <p className="small muted">Perkiraan {hours(effort)} dapat menjadi {hours(Math.round(effort * overrun.factor))} bila pekerjaan bertambah seperti riwayat sebelumnya.</p></details>
+      <p className="small muted candidate-intro">Kecocokan tugas merangkum keahlian, waktu, beban kerja, dan pengalaman. Bandingkan persentase bersama alasan di setiap kartu.</p>
 
       {!best ? (
         <section className="card">
@@ -258,7 +237,7 @@ export function Candidates({ params }: { params: Promise<{ id: string }> }) {
                 </p>
               </div>
               <div>
-                <strong className="highlight-score">{score(best.score)}</strong>
+                <RecommendationScore value={best.score} inverse />
                 <p>{hours(Math.abs(best.available - best.allocated - effort))} {best.available - best.allocated - effort >= 0 ? "tersisa setelah penugasan" : "melebihi jam tersedia"}</p>
               </div>
             </div>
@@ -295,7 +274,7 @@ export function Candidates({ params }: { params: Promise<{ id: string }> }) {
                     <span className="rank">{i + 1}</span>
                     <Person member={c.member} />
                   </span>
-                  <strong className="score-value" aria-label={`Skor kecocokan ${score(c.score)}`}>{score(c.score)}</strong>
+                  <RecommendationScore value={c.score} />
                 </div>
                 {(i === 0 || c.tiedWithPrev) && (
                   <div className="chips">
@@ -303,6 +282,7 @@ export function Candidates({ params }: { params: Promise<{ id: string }> }) {
                     {c.tiedWithPrev && <Badge>Praktis setara dengan #{i}</Badge>}
                   </div>
                 )}
+                <CandidateExplanation candidate={c} explanations={recommendation.explanations} />
                 <CapacityBar allocated={c.allocated} available={c.available} added={effort} />
                 <ul className="reason-list">
                   {c.reasons.slice(0, 2).map((r) => (
@@ -319,21 +299,8 @@ export function Candidates({ params }: { params: Promise<{ id: string }> }) {
                   ))}
                 </ul>
                 <details className="disclosure">
-                  <summary>Rincian faktor kecocokan</summary>
-                  <div className="factor-bars spaced">
-                    {FACTORS.map((f) => (
-                      <div key={f.key} className={`factor-bar ${f.minus ? "minus" : ""}`}>
-                        <span>{f.label}</span>
-                        <div>
-                          <span style={{ width: `${c.factors[f.key] * 100}%` }} />
-                        </div>
-                        <strong>
-                          {f.minus ? "-" : ""}
-                          {score(c.factors[f.key])}
-                        </strong>
-                      </div>
-                    ))}
-                  </div>
+                  <summary>Mengapa disarankan?</summary>
+                  <RecommendationFactors factors={c.factors} weights={w} />
                 </details>
                 <div className="candidate-actions">
                   <button type="button" className="button secondary" aria-label={`Lihat konteks ${c.member.name}`} onClick={() => setContextMember(c.member)}><Icon icon={Network} size={16} />Lihat konteks</button>

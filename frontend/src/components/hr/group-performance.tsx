@@ -1,3 +1,4 @@
+import { percent } from "@/lib/format";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import type { ReactNode } from "react";
@@ -80,7 +81,7 @@ export function GroupPerformance({ rows, allRows, tasks, month, selected, teamKe
       <nav className={styles.pills} aria-label="Filter anggota menurut status">{Object.entries({ "": "Semua", ...statuses }).map(([key, label]) =>
         <Link key={key} href={to("members", key)} scroll={false} aria-current={memberSegment === key ? "true" : undefined}>{label} <b>{scopedRows.filter(row => !key || row.status === key).length}</b></Link>)}</nav>
       {membersShown.length ? <div className="hr-people-grid">{membersShown.map(({ member, status, score }) => <Link key={member.id} href={memberHref(member.id)} className="hr-person-card">
-        <Person member={member} /><div className="hr-card-result"><span data-status={status}>{statuses[status]}</span>{score !== null && <strong>{Math.round(score)} / 100</strong>}</div>
+        <Person member={member} /><div className="hr-card-result"><span data-status={status}>{statuses[status]}</span>{score !== null && <strong>{percent(score / 100)}</strong>}</div>
       </Link>)}</div> : <p className={styles.note}>Tidak ada anggota dengan status ini dalam cakupan terpilih.</p>}
     </section>}
     {active === "skills" && <CompetencyEvidence people={fullPeople} competencies={competencies} draft={drafts[JSON.stringify([group, groupKey, month])]} editable={Boolean(plan)} planHref={to("plan")} />}

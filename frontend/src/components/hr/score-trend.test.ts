@@ -12,9 +12,9 @@ function render(scores: (number | null)[]) {
 it("labels individual month buttons, including a single recorded zero score", () => {
   const html = render([null, null, null, null, null, 0]);
   expect(html.match(/<button /g)).toHaveLength(6);
-  expect(html).toContain('aria-label="September 2026, skor 0 dari 100" aria-pressed="true"');
+  expect(html).toContain('aria-label="September 2026, hasil penilaian 0%" aria-pressed="true"');
   expect(html).toContain('aria-label="Agustus 2026, belum ada skor lengkap"');
-  expect(html).toContain("0 / 100");
+  expect(html).toContain("0%");
 });
 
 it("joins adjacent measured months and leaves reporting gaps open", () => {
