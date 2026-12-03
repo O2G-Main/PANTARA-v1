@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Badge } from "@/components/ui";
 import { WorkNetwork } from "./work-network";
+import { GraphLegend } from "@/components/tim/graph-legend";
 import { useDemo } from "@/lib/demo/store";
 import { workGraph } from "@/lib/engine/graph-status";
 import { connections, type NodeKind } from "@/lib/engine/graph";
@@ -27,7 +28,7 @@ export function WorkGraph({ project }: { project: Project }) {
 
   return <section className={`card spaced work-graph ${styles.root}`} aria-label="Peta hubungan pekerjaan">
     <div className="work-graph-heading"><div><h2>Peta hubungan</h2><p className="muted small">Pilih pekerjaan, tugas, atau profil untuk melihat status dan hubungannya.</p></div><label className="check-row"><input type="checkbox" checked={includeCompleted} onChange={e => setIncludeCompleted(e.target.checked)} /><span>Tampilkan tugas selesai</span></label></div>
-    <ul className="work-graph-legend" aria-label="Arti warna"><li><span className="work-health-dot warn" />Kuning: belum selesai / hampir penuh</li><li><span className="work-health-dot crit" />Merah: perlu perhatian / kapasitas penuh</li><li><span className="work-health-dot ok" />Hijau: selesai / kapasitas tersedia</li><li><span className="work-health-dot neutral" />Abu-abu: draf / data belum tersedia</li></ul>
+    <GraphLegend />
     <div className="work-graph-layout">
       <div><WorkNetwork graph={graph} picked={selected.id} onPick={setPicked} />
         <p className="small muted work-graph-hint">Kotak = pekerjaan · titik = tugas · foto / lingkaran besar = anggota · wajik = kompetensi. Klik simpul untuk melihat rincian. Seret simpul atau latar untuk menjelajah.</p>

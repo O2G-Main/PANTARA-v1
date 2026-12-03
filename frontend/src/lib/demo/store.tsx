@@ -20,6 +20,8 @@ import {
   type ServerNotice,
   type WorkPeriod,
 } from "@/lib/api";
+import { canExecuteTask, canPatchTask, canReviewTask } from "@/lib/task-permissions";
+import type { Account } from "@/lib/session";
 import { emptyFollowUps, type HrFollowUps } from "@/lib/hr/follow-up";
 import { withWorkPolicy } from "@/lib/engine/work-capacity";
 import { completeHrDemoHistory } from "./hr-history";
@@ -61,6 +63,7 @@ export interface DemoState {
 }
 
 type Action =
+  | { type: "authorized"; account: Account | null; action: Action }
   | { type: "workRequest"; request: WorkRequest }
   | { type: "decideWorkRequest"; id: string; accept: boolean; response?: string; at: string }
   | { type: "reviewWork"; id: string; approve: boolean; actor: string; at: string; note?: string }
@@ -144,6 +147,7 @@ const mapTask = (s: DemoState, id: string, fn: (t: Task) => Task) => ({
 
 function reducer(s: DemoState, a: Action): DemoState {
   switch (a.type) {
+    case "authorized": return s;
     case "workRequest":
       return { ...s, workRequests: [a.request, ...(s.workRequests ?? []).filter(request => request.id !== a.request.id)] };
     case "decideWorkRequest": {
@@ -291,7 +295,21 @@ function updateWorkCycle(state: DemoState, id: string, update: (task: Task) => T
   return next ? { ...result, tasks: [next, ...result.tasks] } : result;
 }
 
-export function reduceWorkspace(state: DemoState, action: Action) {
+export function reduceWorkspace(state: DemoState, action: Action): DemoState {
+  if (action.type === "authorized") {
+    const { account, action: next } = action;
+    if (next.type === "authorized") return state;
+    const task = "id" in next ? state.tasks.find(task => task.id === next.id) : undefined;
+    if (next.type === "setStatus") {
+      if (!task || !account || account.role === "hr" || next.status === "selesai") return state;
+      if (account.role !== "manager" && !(task.status === "menunggu" && task.assignments.some(a => a.memberId === account.memberId) && (next.status === "berjalan" || next.status === "belum"))) return state;
+    }
+    if (["assign", "updateDna", "createTask", "removeTask", "decideWorkRequest"].includes(next.type) && account?.role !== "manager") return state;
+    if (next.type === "workflow" && (!task || !canExecuteTask(task, account))) return state;
+    if (next.type === "reviewWork" && (!task || !canReviewTask(task, account))) return state;
+    if (next.type === "updateTask" && (!task || !canPatchTask(task, next.patch, account))) return state;
+    return reduceWorkspace(state, next);
+  }
   const next = reducer(state, action);
   if (next.members !== state.members || next.divisions !== state.divisions) {
     return { ...next, departments: syncDepartments(next.departments ?? [], next.divisions ?? [], next.members) };
@@ -546,7 +564,10 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     ],
   );
 
-  const value = useMemo(() => ({ state, dispatch, meta }), [state, meta]);
+  const authorizedDispatch = useCallback((action: Action) => {
+    dispatch(DATA_MODE === "mock" ? { type: "authorized", account: session, action } : action);
+  }, [session]);
+  const value = useMemo(() => ({ state, dispatch: authorizedDispatch, meta }), [state, authorizedDispatch, meta]);
   return <DemoContext.Provider value={value}>{mockReady ? children : <div className="answer-skeleton" role="status" aria-label="Memuat ruang kerja"><div /><div /><div /></div>}</DemoContext.Provider>;
 }
 

@@ -11,7 +11,7 @@ import { number, percent } from "@/lib/format";
 
 // Potongan UI area aplikasi yang dipakai banyak layar (pola K-DASP).
 
-export function PageHeading({ title, subtitle, actions }: { title: string; subtitle: string; actions?: ReactNode }) {
+export function PageHeading({ title, subtitle, actions }: { title: string; subtitle: ReactNode; actions?: ReactNode }) {
   return <div className="page-heading"><div><h1>{title}</h1><p>{subtitle}</p></div>{actions && <div className="page-actions">{actions}</div>}</div>;
 }
 

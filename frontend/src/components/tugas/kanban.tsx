@@ -1,4 +1,5 @@
 "use client";
+import { canExecuteTask } from "@/lib/task-permissions";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -29,15 +30,14 @@ export function Kanban({ tasks }: { tasks: Task[] }) {
   const manager = account?.role === "manager";
   const back = path + "?" + params.toString();
   const people = (item: Task) => item.assignments.map(a => memberById(a.memberId)?.name ?? a.memberId).join(", ") || "Belum ada penanggung jawab";
-  const movable = (item: Task) => item.status === "berjalan" && item.workStage !== "review" && !item.proposal && item.assignments.length > 0 &&
-    (manager || item.assignments.some(a => a.memberId === account?.memberId));
+  const movable = (item: Task) => canExecuteTask(item, account);
   function choose(item: Task, next: WorkStage) {
     if (!movable(item) || next === workStage(item)) return;
     if (next === "review") next = "done";
     open(item.id); setInput(""); setTarget(next); setError("");
   }
   function close() { open(""); setTarget(""); setInput(""); setError(""); }
-  return <><nav className="work-board-jumps spaced" aria-label="Lompat ke status tugas">{Object.entries(WORK_STAGES).map(([key, label]) => <button type="button" className="button secondary" key={key} onClick={() => board.current?.querySelector(`[data-stage="${key}"]`)?.scrollIntoView({ block: "nearest", inline: "start", behavior: "instant" })}>{label} <strong>{tasks.filter(task => workStage(task) === key).length}</strong></button>)}</nav><p className="small muted spaced">Pilih status atau geser papan. Buka kartu untuk memperbarui progres.</p><div ref={board} className="workspace-board spaced" tabIndex={0} role="region" aria-label="Papan tugas lima tahap">{Object.entries(WORK_STAGES).map(([key, label]) => {
+  return <><nav className="work-board-jumps spaced" aria-label="Lompat ke status tugas">{Object.entries(WORK_STAGES).map(([key, label]) => <button type="button" className="button secondary" key={key} onClick={() => board.current?.querySelector(`[data-stage="${key}"]`)?.scrollIntoView({ block: "nearest", inline: "start", behavior: "instant" })}>{label} <strong>{tasks.filter(task => workStage(task) === key).length}</strong></button>)}</nav><p className="small muted spaced">{manager ? "Pantau progres tim. Buka kartu untuk melihat rincian dan meninjau hasil." : "Buka kartu tugasmu untuk memperbarui progres atau geser ke status berikutnya."}</p><div ref={board} className="workspace-board spaced" tabIndex={0} role="region" aria-label="Papan tugas lima tahap">{Object.entries(WORK_STAGES).map(([key, label]) => {
     const stage = key as WorkStage;
     const cards = tasks.filter(item => workStage(item) === stage);
     return <section key={stage} className="workspace-column" data-stage={stage}
@@ -83,7 +83,7 @@ export function Kanban({ tasks }: { tasks: Task[] }) {
     {error && <p className="field-error spaced" role="alert">{error}</p>}
     {movable(task) && <form className="spaced" onSubmit={async event => {
       event.preventDefault();
-      if (busy || !target || (target === "blocked" && input.trim().length < 10) || (target === "done" && (!validActualHours(Number(input)) || task.checklist?.some(item => !item.done)))) return;
+      if (busy || !movable(task) || !target || (target === "blocked" && input.trim().length < 10) || (target === "done" && (!validActualHours(Number(input)) || task.checklist?.some(item => !item.done)))) return;
       if (DATA_MODE === "api") {
         setBusy(true); setError("");
         try {

@@ -1555,18 +1555,19 @@ html:active-view-transition-type(leave-login)::view-transition-old(login-visual)
 .task-owner-link .person strong { overflow-wrap: anywhere; }
 .task-detail-sections { margin-top: 24px; }
 .task-detail-tabs { margin-bottom: 20px; width: fit-content; max-width: 100%; overflow-x: auto; flex-wrap: nowrap; }
-.task-detail-tabs > button { min-height: 44px; flex-shrink: 0; border: 1px solid transparent; }
-.task-detail-tabs > button[aria-selected=true] { border-color: var(--color-border); }
+.task-detail-tabs > button { min-height: 44px; flex-shrink: 0; }
+.task-detail-tabs > button:hover:not(.selected) { color: var(--color-on-surface-muted); background: transparent; }
+.task-detail-tabs > button:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 1px; }
 .task-detail-sections [role=tabpanel] { scroll-margin-top: 100px; }
+@media (prefers-reduced-motion: no-preference) {
+  .task-detail-sections [role=tabpanel]:not([hidden]) { animation: task-section-enter 220ms var(--ease) backwards; }
+}
+@keyframes task-section-enter { from { opacity: .25; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 .task-detail-sections .task-workspace { margin-top: 0; }
 .task-workspace-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 20px; margin-bottom: 12px; }
 .task-workspace .work-description { margin-top: 0; max-inline-size: 75ch; }
 .task-phase-hint { margin-top: 16px; padding: 12px 16px; background: var(--color-surface-muted); border-radius: var(--radius-sm); color: var(--color-on-surface-muted); line-height: 1.6; }
 .task-reference-stack { gap: 20px; }
-.task-reference-facts { display: grid; gap: 16px; }
-.task-reference-facts > div { display: grid; grid-template-columns: minmax(120px, 1fr) minmax(0, 2fr); gap: 16px; }
-.task-reference-facts dt { color: var(--color-on-surface-muted); }
-.task-reference-facts dd { margin: 0; overflow-wrap: anywhere; }
 .task-activity-list { display: grid; gap: 20px; }
 .task-activity-list article { display: grid; gap: 6px; }
 .work-result-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
@@ -1578,11 +1579,10 @@ html:active-view-transition-type(leave-login)::view-transition-old(login-visual)
   .task-quick-facts { padding: 16px; }
   .task-detail-tabs { width: 100%; }
   .task-detail-tabs > button { flex: 1 0 auto; }
-  .task-reference-facts > div { grid-template-columns: 1fr; gap: 6px; }
   .work-section-heading > .work-result-actions { grid-column: 2; justify-content: flex-start; }
 }
 @media (forced-colors: active) {
-  .task-detail-tabs > button[aria-selected=true] { border-color: Highlight; }
+  .task-detail-tabs > button[aria-selected=true], .task-detail-tabs > button[aria-selected=true]:hover { background: Highlight; color: HighlightText; border-color: Highlight; }
 }
 
 /* Tenggat lama tetap berlaku selama persetujuan belum diberikan. */

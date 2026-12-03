@@ -1,0 +1,4 @@
+.facts { display: flex; flex-wrap: wrap; gap: 12px 24px; margin: 16px 0 0; padding: 12px 0; border-block: 1px solid var(--color-border); }
+.facts > div { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; }
+.facts dt { color: var(--color-on-surface-muted); font-size: 12px; }
+.facts dd { margin: 0; font-size: 13px; font-weight: 500; }

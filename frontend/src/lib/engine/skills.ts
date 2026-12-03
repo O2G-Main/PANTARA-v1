@@ -1,8 +1,18 @@
-import type { Competency, Member } from "@/lib/demo/types";
+import type { Competency, Member, Task } from "@/lib/demo/types";
 import { memberLevel } from "./score";
 
 /** Level minimum dianggap "menguasai": Mandiri (bisa mengerjakan tanpa didampingi). */
 const MASTERY = 2;
+
+/** Pemakaian katalog: kebutuhan tugas aktif, dan semua referensi yang harus dipertahankan saat menghapus. */
+export function competencyUsage(id: string, members: Member[], tasks: Task[]) {
+  const related = tasks.filter(task => task.dna?.requirements.some(item => item.competencyId === id) || task.competencyIds?.includes(id));
+  return {
+    holders: members.filter(member => memberLevel(member, id) > 0),
+    activeTasks: related.filter(task => task.status !== "selesai" && task.status !== "draf"),
+    canDelete: !related.length && !members.some(member => member.competencies.some(item => item.id === id) || member.prefers.includes(id) || member.avoids.includes(id)),
+  };
+}
 
 export interface AtRiskSkill { competency: Competency; holders: Member[] }
 

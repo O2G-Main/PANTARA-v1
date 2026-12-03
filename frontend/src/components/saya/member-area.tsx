@@ -1,5 +1,6 @@
 "use client";
 
+import { canExecuteTask } from "@/lib/task-permissions";
 import { canReadMemberTask, validActualHours } from "@/lib/demo/workflow";
 import { ExtraTimeModal } from "./extra-time-modal";
 import { TaskWorkspace } from "@/components/tugas/task-workspace";
@@ -70,6 +71,7 @@ export function MyHome() {
   const periodLabel = period?.label ?? PERIOD.label;
 
   const openProgress = (t: Task) => {
+    if (!canExecuteTask(t, account)) return;
     setProgTask(t);
     setRemHours(String(t.remainingHours));
     setActHours(String(t.assignments.reduce((s, a) => s + a.hours, 0) || t.dna?.effortHours || 4));
@@ -80,9 +82,11 @@ export function MyHome() {
   const saveProgress = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!progTask || busy) return;
+    const current = tasks.find(task => task.id === progTask.id);
+    if (!current || !canExecuteTask(current, account)) return setProgErr("Tugas ini sudah berubah atau tidak dapat kamu perbarui. Buka ulang detail tugas.");
     setProgErr("");
     if (complete) {
-      if (progTask.checklist?.some(item => !item.done)) return setProgErr("Selesaikan checklist melalui detail tugas terlebih dahulu.");
+      if (current.checklist?.some(item => !item.done)) return setProgErr("Selesaikan checklist melalui detail tugas terlebih dahulu.");
       if (progTask.workStage === "review") return setProgErr("Hasil sedang menunggu persetujuan manager.");
       const a = Number(actHours);
       if (!validActualHours(a)) return setProgErr("Isi jam aktual lebih dari 0.");
@@ -174,14 +178,14 @@ export function MyHome() {
                     <Badge tone={t.workStage === "review" ? "warn" : "neutral"}>{WORK_STAGES[workStage(t)]}</Badge>
                     <Link className="row-link" href={`/saya/tugas/${t.id}`}>Buka tugas</Link>
                     {DATA_MODE === "mock" && canRequestDeadline(t, account) && <Link className="row-link" href={`/saya/tugas/${t.id}#perpanjangan-tenggat`}>Ajukan perpanjangan</Link>}
-                    {canRequestExtraTime(t, now, me) && (
+                    {canExecuteTask(t, account) && canRequestExtraTime(t, now, me) && (
                       <button type="button" className="row-link accent" onClick={() => setExtraTask(t)}>
                         Minta tambahan jam
                       </button>
                     )}
-                    <button type="button" className="row-link" onClick={() => openProgress(t)}>
+                    {canExecuteTask(t, account) && <button type="button" className="row-link" onClick={() => openProgress(t)}>
                       Perbarui progres
-                    </button>
+                    </button>}
                   </div>
                 </div>
               ))
@@ -262,7 +266,7 @@ export function MyHome() {
           task={extraTask}
           onClose={() => setExtraTask(null)}
           onSubmit={async (h, reason) => {
-            if (!canRequestExtraTime(extraTask, now, me)) return;
+            if (!canExecuteTask(extraTask, account) || !canRequestExtraTime(extraTask, now, me)) return;
             if (DATA_MODE === "api") {
               const res = await api.self.requestExtraTime(extraTask.id, { hours: h, reason });
               dispatch({ type: "upsertTask", task: res.task });

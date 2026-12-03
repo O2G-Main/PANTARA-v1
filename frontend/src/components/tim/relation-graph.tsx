@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import graphStyles from "./relation-graph.module.css";
+import { GraphLegend } from "./graph-legend";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, Pin } from "lucide-react";
 import { PageHeading } from "@/components/app/parts";
@@ -13,7 +14,7 @@ import { buildGraph, connections, layoutStep, settle, type EdgeKind, type Graph,
 
 const SIZE = { w: 900, h: 560 };
 const KINDS: { kind: NodeKind; label: string }[] = [
-  { kind: "karyawan", label: "Karyawan" }, { kind: "kompetensi", label: "Kompetensi" }, { kind: "tugas", label: "Tugas" }, { kind: "proyek", label: "Proyek" },
+  { kind: "karyawan", label: "Karyawan" }, { kind: "kompetensi", label: "Kompetensi" }, { kind: "tugas", label: "Tugas" }, { kind: "proyek", label: "Pekerjaan" },
 ];
 export const EDGE_LABEL: Record<EdgeKind, string> = { menguasai: "menguasai", membutuhkan: "membutuhkan", dikerjakan: "dikerjakan oleh", milik: "bagian dari", tercatat: "penugasan tercatat", menggunakan: "kompetensi pekerjaan" };
 
@@ -146,7 +147,7 @@ export function GraphCanvas({ graph, hidden, picked, onPick }: { graph: Graph; h
       const labelled = n.kind === "karyawan" || n.kind === "proyek" || (!!focus && near.has(n.id)) || picked === n.id;
       const labels = [n.label.length > 26 ? `${n.label.slice(0, 25)}…` : n.label];
       return <g key={n.id} ref={el => { if (el) nodeEls.current.set(n.id, el); else nodeEls.current.delete(n.id); }} className={`kg-node kg-${n.kind} ${n.health ? `kg-health-${n.health.tone}` : ""} ${dim ? "dim" : ""} ${picked === n.id ? "picked" : ""}`} transform={`translate(${n.x} ${n.y})`}
-        tabIndex={0} role="button" aria-pressed={picked === n.id} aria-label={`${n.label}, ${n.kind}${n.health ? `, ${n.health.label}: ${n.health.detail}` : ""}`}
+        tabIndex={0} role="button" aria-pressed={picked === n.id} aria-label={`${n.label}, ${KINDS.find(kind => kind.kind === n.kind)?.label}${n.health ? `, ${n.health.label}: ${n.health.detail}` : ""}`}
         onPointerDown={e => start(e, n.id)} onPointerUp={() => end(n.id)} onPointerCancel={() => end(n.id)}
         onPointerEnter={() => setHover(n.id)} onPointerLeave={() => setHover(null)} onFocus={() => setHover(n.id)} onBlur={() => setHover(null)}
         onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onPick(n.id); } }}>
@@ -169,7 +170,7 @@ export function RelationGraph() {
   const list = picked ? connections(graph, picked) : [];
 
   return <div className="page-enter">
-    <PageHeading title="Graf relasi" subtitle="Karyawan, kompetensi, tugas, dan proyek yang saling terhubung. Seret node untuk menggeser, klik untuk melihat hubungannya. Menunjukkan struktur keahlian dan penugasan, bukan kinerja." />
+    <PageHeading title="Graf relasi" subtitle="Karyawan, kompetensi, tugas, dan pekerjaan yang saling terhubung. Seret node untuk menggeser, klik untuk melihat hubungannya. Menunjukkan struktur keahlian dan penugasan, bukan kinerja." />
     <section className="card">
       <div className="kg-toolbar">
         <div className="toggle" role="group" aria-label="Tampilkan jenis node">
@@ -179,7 +180,7 @@ export function RelationGraph() {
         </div>
         <span className="small muted">{graph.nodes.length} node · {graph.edges.length} hubungan</span>
       </div>
-      <p className="small muted spaced">Cincin merah: tugas perlu perhatian atau kapasitas penuh. Kuning: belum selesai atau hampir penuh. Hijau: selesai atau kapasitas tersedia. Pilih simpul untuk melihat alasannya.</p>
+      <GraphLegend />
       <div className="kg-layout">
         <GraphCanvas graph={graph} hidden={hidden} picked={picked} onPick={id => setPicked(p => (p === id ? null : id))} />
         <aside className="kg-detail" aria-live="polite">

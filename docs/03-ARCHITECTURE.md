@@ -252,3 +252,9 @@ Urutan disusun supaya alur inti bisa didemokan paling cepat; task bertanda ∥ b
 ### Penyaringan daftar Tugas
 
 `lib/task-list.ts` berisi fungsi murni untuk kategori tindakan, pilihan tindak lanjut, kelompok daftar, tenggat WIB dan pengurutan stabil. Komponen menyimpan filter pada query URL memakai helper yang sudah ada. Pagination direset ketika query berubah. Pintasan keputusan menggunakan lingkup pekerjaan tanpa mengubah data; persetujuan tetap memakai alur detail yang ada. CSS module mengatur tabel desktop menjadi baris kartu di ponsel, tanpa dependency baru.
+
+### Otorisasi pengerjaan preview — 3 Desember 2026
+
+`lib/task-permissions.ts` adalah kebijakan bersama untuk pelaksana, penyusun kriteria dan peninjau. TaskWorkspace, WorkExecution, Kanban dan progres halaman Saya menggunakan kebijakan yang sama. Dispatch publik DemoProvider membungkus aksi dengan akun sesi; reducer memeriksa tugas terkini sebelum menjalankan workflow, reviewWork dan updateTask, sehingga modal lama tidak dapat mengubah tugas yang sudah diajukan/selesai/dialihkan. Transisi setStatus tidak boleh menyelesaikan tugas; penyelesaian melalui workflow pelaksana atau persetujuan Manager. Reducer murni tanpa akun tetap dipakai untuk hidrasi/internal dan pengujian mesin.
+
+Ini merupakan pembatasan perilaku frontend demo, bukan batas keamanan server. Mode API tetap membutuhkan pemeriksaan peran, organisasi dan kepemilikan tugas pada setiap endpoint backend. Backend Django yang tersedia memiliki kontrak berbeda dari endpoint frontend; perubahan ini tidak menyelaraskan atau menggantikan otorisasi backend.

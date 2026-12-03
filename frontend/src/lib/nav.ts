@@ -68,7 +68,7 @@ const PAGE_MAP = {
   "/tim": { id: "P18", label: "Tim", group: "Ruang kerja", icon: Users, description: "Mengelola profil kerja (Profil kerja), kompetensi, dan kelengkapan data karyawan." },
   "/tim/keahlian": { id: "P40", label: "Peta keahlian", group: "Tim", icon: Network, description: "Melihat siapa menguasai apa untuk semua karyawan, termasuk kompetensi rawan." },
   "/tim/graf": { id: "P41", label: "Graf relasi", group: "Tim", icon: Waypoints, description: "Melihat hubungan karyawan, kompetensi, tugas, dan proyek dalam bentuk graf." },
-  "/tim/kompetensi": { id: "P30", label: "Katalog kompetensi", group: "Tim", icon: Library, description: "Mengelola daftar kompetensi ruang kerja yang dipakai Analisis kebutuhan dan Profil kerja." },
+  "/tim/kompetensi": { id: "P30", label: "Daftar keahlian", group: "Tim", icon: Library, description: "Mengelola daftar kompetensi ruang kerja yang dipakai Analisis kebutuhan dan Profil kerja." },
   "/tim/[id]": { id: "P19", label: "Profil kerja karyawan", group: "Tim", icon: UserRound, description: "Memahami kapasitas, ketersediaan, dan kompetensi satu karyawan." },
   "/proyek": { id: "P20", label: "Pekerjaan", group: "Ruang kerja", icon: FolderKanban, description: "Proyek, kegiatan dan operasional rutin beserta papan, progres dan anggotanya." },
   "/proyek/[id]": { id: "P20", label: "Detail pekerjaan", group: "Ruang kerja", icon: Building2, description: "Menjalankan pekerjaan melalui papan, daftar, kalender dan tim." },
@@ -143,7 +143,7 @@ export const SUBNAV: Partial<Record<PageRoute, { href: PageRoute; label: string;
     { href: "/tim", label: "Anggota", icon: IdCard },
     { href: "/tim/keahlian", label: "Peta keahlian", icon: Network },
     { href: "/tim/graf", label: "Graf relasi", icon: Waypoints },
-    { href: "/tim/kompetensi", label: "Kompetensi", icon: Library },
+    { href: "/tim/kompetensi", label: "Daftar keahlian", icon: Library },
   ],
   "/pengaturan": [
     { href: "/pengaturan", label: "Umum", icon: Building2 },

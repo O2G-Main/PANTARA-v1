@@ -1,0 +1,28 @@
+.root { min-width: 0; }
+.header { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 24px; }
+.header h2 { font-size: 18px; line-height: 1.4; }
+.header p { margin-top: 8px; color: var(--color-on-surface-muted); font-size: 13px; line-height: 1.6; }
+.plan { display: grid; grid-template-columns: minmax(0, 2fr) minmax(220px, 1fr); gap: 32px; }
+.root h3 { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; line-height: 1.5; }
+.skills ul, .prerequisites ul { list-style: none; padding: 0; margin: 12px 0 0; }
+.skills li { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; padding: 12px 0; border-bottom: 1px solid var(--color-border); }
+.skills strong { font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
+.skills li > span { padding: 5px 10px; border-radius: var(--radius-full); background: var(--color-accent-soft); color: var(--color-primary); font-size: 12px; }
+.effort { display: grid; align-content: start; gap: 12px; padding-left: 24px; border-left: 1px solid var(--color-border); }
+.effort > strong { font-size: 28px; line-height: 1.2; font-weight: 600; font-variant-numeric: tabular-nums; }
+.effort p, .hint { font-size: 13px; line-height: 1.6; color: var(--color-on-surface-muted); max-width: 40ch; }
+.prerequisites { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--color-border); }
+.hint { margin-top: 8px; }
+.prerequisites li { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 20px; padding: 12px 0; }
+.prerequisites li + li { border-top: 1px solid var(--color-border); }
+.prerequisites a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--color-primary); font-size: 14px; }
+.prerequisites a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.prerequisites a svg { flex-shrink: 0; }
+.empty { display: flex; align-items: flex-start; gap: 8px; margin-top: 12px; font-size: 13px; line-height: 1.6; color: var(--color-on-surface-muted); }
+.empty svg { flex-shrink: 0; margin-top: 2px; }
+.actions { display: flex; margin-top: 24px; }
+@media (max-width: 767px) {
+  .plan { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .effort { border-left: 0; padding-left: 0; }
+  .prerequisites li { align-items: flex-start; }
+}

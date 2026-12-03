@@ -2,6 +2,7 @@
 
 import { DeadlineRequest } from "./deadline-request";
 import { TaskWorkspace } from "./task-workspace";
+import { TaskRequirements } from "./task-requirements";
 import { Tabs } from "@ark-ui/react/tabs";
 import { taskProgress } from "@/lib/task-presentation";
 import { updateQuery } from "@/lib/hr/query";
@@ -14,13 +15,13 @@ import { Badge, ConfirmRemoval, Icon, Modal } from "@/components/ui";
 import { DatePicker } from "@/components/ui/date-picker";
 import { api, ApiError, DATA_MODE } from "@/lib/api";
 import { REASON_LABEL } from "@/lib/demo/reasons";
-import { canManagerStartTask, validActualHours } from "@/lib/demo/workflow";
+import { canManagerStartTask } from "@/lib/demo/workflow";
 import { prepareHandover } from "@/lib/demo/work-management";
 import { useSession } from "@/lib/session";
 import { useDemo } from "@/lib/demo/store";
 import type { Priority, TaskStatus } from "@/lib/demo/types";
 import { decideExtraTime } from "@/lib/engine/capacity";
-import { LEVEL_LABEL, PRESETS } from "@/lib/engine/score";
+import { PRESETS } from "@/lib/engine/score";
 import { date, hours, minutes, shortDate, time } from "@/lib/format";
 
 const NEXT_STATUS: Partial<Record<TaskStatus, TaskStatus[]>> = { menunggu: ["berjalan"], berjalan: ["selesai"] };
@@ -30,17 +31,12 @@ export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
   const account = useSession();
   const search = useSearchParams();
   const router = useRouter();
-  const { taskById, projects, members, memberById, projectById, decisions, names, today, now, loading, dispatch } = useDemo();
-  const [finishing, setFinishing] = useState(false);
+  const { taskById, projects, members, memberById, projectById, decisions, today, now, loading, dispatch } = useDemo();
   const [editing, setEditing] = useState(false);
   const [removing, setRemoving] = useState(false);
   const [editForm, setEditForm] = useState({ title: "", description: "", projectId: "", dueDate: "", dueTime: "17:00", priority: "normal" as Priority });
-  const [actual, setActual] = useState("");
-  const [quality, setQuality] = useState("");
-  const [actualError, setActualError] = useState("");
   const [actionError, setActionError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [note, setNote] = useState<string | null>(null);
   const [reassigning, setReassigning] = useState(false);
   const [handoverNote, setHandoverNote] = useState("");
 
@@ -104,34 +100,20 @@ export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
     router.push(`/tugas/${id}/kandidat`);
   };
 
-  const handleSetStatus = async (status: TaskStatus, actualHours?: number) => {
-    if (busy) return;
-    if (status === "berjalan" && task && !canManagerStartTask(task, members)) return;
+  const handleSetStatus = async (status: TaskStatus) => {
+    if (busy || account?.role !== "manager" || status !== "berjalan" || !task || !canManagerStartTask(task, members)) return;
     setActionError("");
-    const parsedQuality = quality.trim() === "" ? undefined : Number(quality);
     if (DATA_MODE === "api") {
       setBusy(true);
       try {
-        const res = await api.tasks.updateStatus(id, { status, actualHours, qualityScore: parsedQuality });
+        const res = await api.tasks.updateStatus(id, { status });
         dispatch({ type: "upsertTask", task: res.task });
-        setFinishing(false);
       } catch (err) {
-        const msg = err instanceof ApiError ? err.message : "Gagal memperbarui status tugas.";
-        if (finishing) setActualError(msg);
-        else setActionError(msg);
-      } finally {
-        setBusy(false);
-      }
+        setActionError(err instanceof ApiError ? err.message : "Gagal memperbarui penugasan.");
+      } finally { setBusy(false); }
       return;
     }
-    if (status === "selesai") {
-      if (task?.checklist?.some(item => !item.done)) { setActualError("Selesaikan seluruh checklist sebelum mengajukan hasil."); return; }
-      dispatch({ type: "workflow", id, stage: "done", actor: account?.name ?? "Manajer", at: now, actualHours });
-      if (parsedQuality !== undefined) dispatch({ type: "updateTask", id, patch: { qualityScore: parsedQuality } });
-    } else {
-      dispatch({ type: "setStatus", id, status });
-    }
-    setFinishing(false);
+    dispatch({ type: "setStatus", id, status });
   };
 
   const handleExtraTimeDecision = async (approve: boolean) => {
@@ -168,28 +150,6 @@ export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
       return;
     }
     dispatch({ type: "updateTask", id, patch: { changeRequest: { ...task.changeRequest, status: "reviewed" } } });
-  };
-
-  const handleSaveNote = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (busy || note === null) return;
-    const trimmed = note.trim();
-    setActionError("");
-    if (DATA_MODE === "api") {
-      setBusy(true);
-      try {
-        const res = await api.tasks.updateResultNote(id, trimmed);
-        dispatch({ type: "upsertTask", task: res.task });
-        setNote(null);
-      } catch (err) {
-        setActionError(err instanceof ApiError ? err.message : "Gagal menyimpan catatan hasil.");
-      } finally {
-        setBusy(false);
-      }
-      return;
-    }
-    dispatch({ type: "updateTask", id, patch: { resultNote: trimmed || undefined } });
-    setNote(null);
   };
 
   const handleEditSave = async (e: React.FormEvent) => {
@@ -254,7 +214,7 @@ export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
     <div className="page-enter task-detail-page">
       <PageHeading
         title={task.title}
-        subtitle={`${task.id} · ${project?.name ?? ""}`}
+        subtitle={<>{task.id}{project && <> · <Link className="text-link" href={`/proyek/${project.id}`}>{project.name}</Link></>}</>}
         actions={
           <>
             {(task.status === "belum" || task.status === "draf" || NEXT_STATUS[task.status]?.some(status => status !== "berjalan" || canManagerStartTask(task, members))) ? (
@@ -304,7 +264,7 @@ export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
                 Lanjutkan analisis
               </Link>
             )}
-            {canManagerStartTask(task, members) && <button type="button" className="button primary" disabled={busy} onClick={() => void handleSetStatus("berjalan")}><Icon icon={CircleCheck} size={16} />Mulai pengerjaan</button>}
+            {canManagerStartTask(task, members) && <button type="button" className="button primary" disabled={busy} onClick={() => void handleSetStatus("berjalan")}><Icon icon={CircleCheck} size={16} />Aktifkan penugasan</button>}
           </>
         }
       />
@@ -386,47 +346,14 @@ export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
       </section>
       <Tabs.Root value={section} onValueChange={({ value }) => updateQuery({ bagian: value }, true)} lazyMount={false} unmountOnExit={false} activationMode="manual" className="task-detail-sections">
         <Tabs.List className="toggle task-detail-tabs" aria-label="Bagian detail tugas">
-          <Tabs.Trigger value="work" className={section === "work" ? "active" : ""}>Pengerjaan</Tabs.Trigger>
-          <Tabs.Trigger value="needs" className={section === "needs" ? "active" : ""}>Kebutuhan</Tabs.Trigger>
-          <Tabs.Trigger value="history" className={section === "history" ? "active" : ""}>Riwayat</Tabs.Trigger>
+          <Tabs.Trigger value="work" className={section === "work" ? "selected" : ""}>Pengerjaan</Tabs.Trigger>
+          <Tabs.Trigger value="needs" className={section === "needs" ? "selected" : ""}>Kebutuhan</Tabs.Trigger>
+          <Tabs.Trigger value="history" className={section === "history" ? "selected" : ""}>Riwayat</Tabs.Trigger>
         </Tabs.List>
         <Tabs.Content value="work">
-          <TaskWorkspace task={task} showContext={false}
-            onComplete={task.status === "berjalan" && task.workStage !== "review" ? () => { setActual(String(task.assignments.reduce((sum, assignment) => sum + assignment.hours, 0) || task.dna?.effortHours || "")); setActualError(""); setFinishing(true); } : undefined}
-            onEditCompletedResult={task.status === "selesai" ? () => setNote(task.resultNote ?? "") : undefined} />
+          <TaskWorkspace task={task} showContext={false} />
         </Tabs.Content>
-        <Tabs.Content value="needs"><div className="stack task-reference-stack">
-          <section className="card">
-            <SectionTitle title="Kebutuhan tugas" subtitle={task.dna?.confirmed ? "Sudah diperiksa dan dikonfirmasi" : "Perlu diperiksa sebelum memilih penerima"} />
-            {task.dna ? (
-              <>
-                <div className="chips">
-                  {task.dna.requirements.map((r) => (
-                    <span key={r.competencyId} className="chip accent">
-                      {names[r.competencyId] ?? r.competencyId} · {LEVEL_LABEL[r.level]}
-                    </span>
-                  ))}
-                </div>
-                <p className="small muted spaced">
-                  Estimasi {hours(task.dna.effortHours)} · kompleksitas {["rendah", "sedang", "tinggi", "sangat tinggi"][task.dna.complexity]} · dependensi{" "}
-                  {task.dna.dependencies.length ? task.dna.dependencies.map((d) => taskById(d.taskId)?.title ?? d.taskId).join(", ") : "tidak ada"}
-                </p>
-                <details className="disclosure spaced"><summary>Sumber analisis</summary><p className="small muted">{task.dna.model} · {task.dna.prompt} · ukuran upaya {task.dna.effortSize}</p></details>
-              </>
-            ) : (
-              <p className="small muted">
-                Tugas lama, dibuat sebelum Analisis kebutuhan.
-                {task.competencyIds.length ? ` Kompetensi: ${task.competencyIds.map((c) => names[c] ?? c).join(", ")}.` : ""}
-              </p>
-            )}
-          </section>
-          <section className="card"><SectionTitle title="Rincian tugas" />
-            <dl className="task-reference-facts"><div><dt>Pekerjaan</dt><dd>{project ? <Link className="text-link" href={`/proyek/${project.id}`}>{project.name}</Link> : "Tugas mandiri"}</dd></div>
-            {task.externalSource && <div><dt>Dikelola di</dt><dd>{task.externalSource}</dd></div>}
-            {task.actualHours !== undefined && <div><dt>Jam aktual</dt><dd>{hours(task.actualHours)}</dd></div>}
-            {task.extraTime && task.extraTime.status !== "menunggu" && <div><dt>Tambahan waktu</dt><dd>{hours(task.extraTime.hours)} · {task.extraTime.status}</dd></div>}</dl>
-          </section>
-        </div></Tabs.Content>
+        <Tabs.Content value="needs"><TaskRequirements task={task} canEdit={account?.role === "manager" && (task.status === "belum" || task.status === "draf")} /></Tabs.Content>
         <Tabs.Content value="history"><div className="stack task-reference-stack">
           <section className="card">
             <SectionTitle title="Riwayat penugasan" subtitle="Siapa yang dipilih, kapan, dan alasan keputusan. Catatan ini tidak diubah." />
@@ -455,73 +382,6 @@ export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
           <section className="card"><SectionTitle title="Aktivitas tugas" />{task.activity?.length ? <div className="task-activity-list">{task.activity.map(item => <article key={item.id}><strong>{item.actor}</strong><p>{item.text}</p><time className="small muted">{date(item.at)} {time(item.at)}</time></article>)}</div> : <p className="muted small">Belum ada perubahan progres yang dicatat.</p>}</section>
         </div></Tabs.Content>
       </Tabs.Root>
-      {note !== null && <Modal title="Catatan hasil pekerjaan" onClose={() => setNote(null)}>
-                <form onSubmit={(e) => void handleSaveNote(e)}>
-                  <label className="field">
-                    <span className="field-label">Catatan hasil pekerjaan</span>
-                    <textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder="Fitur dirilis ke staging, klien minta revisi kecil di tampilan laporan." />
-                  </label>
-                  <div className="dialog-actions">
-                    <button type="button" className="button secondary" onClick={() => setNote(null)}>
-                      Batal
-                    </button>
-                    <button type="submit" className="button primary" disabled={busy}>
-                      {busy ? "Menyimpan..." : "Simpan catatan"}
-                    </button>
-                  </div>
-                </form>
-      </Modal>}
-      {finishing && (
-        <Modal title={task.requiresReview ? "Ajukan hasil untuk ditinjau" : "Selesaikan tugas"} onClose={() => setFinishing(false)}>
-          <form
-            noValidate
-            onSubmit={(e) => {
-              e.preventDefault();
-              const value = Number(actual.replace(",", "."));
-              if (!actual.trim() || !validActualHours(value)) {
-                return setActualError("Isi perkiraan jam aktual, lebih dari 0.");
-              }
-              if (quality.trim() && (!Number.isFinite(Number(quality)) || Number(quality) < 0 || Number(quality) > 100)) {
-                return setActualError("Nilai kualitas harus antara 0 dan 100.");
-              }
-              void handleSetStatus("selesai", value);
-            }}
-          >
-            <p className="dialog-summary">Satu angka perkiraan total jam yang benar-benar dipakai. Dipakai untuk mengkalibrasi estimasi tugas berikutnya, bukan untuk menilai kinerja.</p>
-            <label className="field">
-              <span className="field-label">Jam aktual dikerjakan</span>
-              <input
-                className="input"
-                type="number"
-                inputMode="decimal"
-                min="0"
-                step="any"
-                value={actual}
-                onChange={(e) => {
-                  setActual(e.target.value);
-                  setActualError("");
-                }}
-                aria-invalid={actualError ? true : undefined}
-                aria-describedby={actualError ? "actual-error" : undefined}
-              />
-            </label>
-            <label className="field spaced"><span className="field-label">Kualitas hasil (0 sampai 100, opsional)</span><input className="input" type="number" min="0" max="100" value={quality} onChange={(event) => setQuality(event.target.value)} /></label>
-            {actualError && (
-              <p id="actual-error" className="field-error spaced" role="alert">
-                {actualError}
-              </p>
-            )}
-            <div className="dialog-actions">
-              <button type="button" className="button secondary" onClick={() => setFinishing(false)}>
-                Batal
-              </button>
-              <button type="submit" className="button primary" disabled={busy}>
-                {busy ? "Menyimpan..." : task.requiresReview ? "Ajukan hasil" : "Simpan dan tandai selesai"}
-              </button>
-            </div>
-          </form>
-        </Modal>
-      )}
       {editing && (
         <Modal title="Ubah tugas" onClose={() => setEditing(false)}>
           <form noValidate onSubmit={(e) => void handleEditSave(e)}>

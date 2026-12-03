@@ -17,7 +17,7 @@ import { capacityBreakdown } from "@/lib/engine/work-capacity";
 import { hours, shortDate } from "@/lib/format";
 import styles from "./candidate-context.module.css";
 
-const KINDS: Record<NodeKind, string> = { karyawan: "Profil", kompetensi: "Kompetensi", tugas: "Tugas", proyek: "Proyek" };
+const KINDS: Record<NodeKind, string> = { karyawan: "Profil", kompetensi: "Kompetensi", tugas: "Tugas", proyek: "Pekerjaan" };
 const NO_HIDDEN = new Set<NodeKind>();
 
 function relationLabel(kind: EdgeKind, selected: NodeKind) {

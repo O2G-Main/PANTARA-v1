@@ -1,0 +1,56 @@
+import { describe, expect, it } from "vitest";
+import { canConfigureTask, canExecuteTask, canPatchTask, canReviewTask } from "./task-permissions";
+import { TASKS } from "./demo/seed";
+import { reduceWorkspace, type DemoState } from "./demo/store";
+import { DEFAULT_SETTINGS } from "./engine/score";
+import type { Account } from "./session";
+import type { Task } from "./demo/types";
+
+const task: Task = { ...TASKS[0], status: "berjalan", workStage: "doing", proposal: false,
+  assignments: [{ memberId: "bima", hours: 3 }], requiresReview: true,
+  checklist: [{ id: "one", text: "Dokumen disetujui", done: false }] };
+const actor = (role: Account["role"], memberId = "bima"): Account => ({ role, memberId, email: "test@pantara.id", name: "Pengguna", title: role, initials: "P", home: "/saya" });
+const state: DemoState = { tasks: [task], members: [], projects: [], competencies: [], decisions: [], settings: DEFAULT_SETTINGS, readNotifications: [], flowStart: {} };
+
+describe("task responsibilities", () => {
+  it.each(["manager", "hr", "karyawan", "freelance"] as const)("restricts execution by role %s even when memberId matches", role => {
+    expect(canExecuteTask(task, actor(role))).toBe(role === "karyawan" || role === "freelance");
+    expect(canConfigureTask(task, actor(role))).toBe(role === "manager");
+    expect(canReviewTask({ ...task, workStage: "review" }, actor(role))).toBe(role === "manager");
+  });
+  it("denies unassigned, unaccepted, submitted, completed and anonymous execution", () => {
+    expect(canExecuteTask(task, actor("karyawan", "hana"))).toBe(false);
+    expect(canExecuteTask(task, null)).toBe(false);
+    for (const patch of [{ status: "menunggu" }, { status: "selesai" }, { proposal: true }, { workStage: "review" }] as Partial<Task>[]) {
+      expect(canExecuteTask({ ...task, ...patch }, actor("karyawan"))).toBe(false);
+    }
+  });
+  it("separates checklist criteria from worker checkmarks and submitted results", () => {
+    const tick = { checklist: [{ ...task.checklist![0], done: true }] };
+    const add = { checklist: [...task.checklist!, { id: "two", text: "Bukti tersedia", done: false }] };
+    expect(canPatchTask(task, tick, actor("manager"))).toBe(false);
+    expect(canPatchTask(task, tick, actor("karyawan"))).toBe(true);
+    expect(canPatchTask(task, add, actor("manager"))).toBe(true);
+    expect(canPatchTask(task, add, actor("karyawan"))).toBe(false);
+    expect(canPatchTask(task, { resultNote: "Hasil" }, actor("manager"))).toBe(false);
+    expect(canPatchTask(task, { resultNote: "Hasil" }, actor("hr"))).toBe(false);
+    expect(canPatchTask(task, { dueDate: "2026-12-10" }, actor("karyawan"))).toBe(false);
+    expect(canPatchTask({ ...task, workStage: "review" }, { requiresReview: false }, actor("manager"))).toBe(false);
+  });
+  it("enforces permissions inside the mock state transition, including stale submissions", () => {
+    const action = { type: "workflow" as const, id: task.id, stage: "doing" as const, actor: "Bima", at: "2026-09-29" };
+    expect(reduceWorkspace(state, { type: "authorized", account: actor("manager"), action })).toBe(state);
+    expect(reduceWorkspace(state, { type: "authorized", account: actor("hr"), action: { type: "updateTask", id: task.id, patch: { resultNote: "Hasil" } } })).toBe(state);
+    const reviewed = { ...state, tasks: [{ ...task, workStage: "review" as const }] };
+    expect(reduceWorkspace(reviewed, { type: "authorized", account: actor("karyawan"), action })).toBe(reviewed);
+  });
+  it("keeps completion pending until the manager approves submitted work", () => {
+    const ready = { ...state, tasks: [{ ...task, checklist: [] }] };
+    const submitted = reduceWorkspace(ready, { type: "authorized", account: actor("karyawan"), action: { type: "workflow", id: task.id, stage: "done", actor: "Bima", at: "2026-09-29", actualHours: 3 } });
+    expect(submitted.tasks[0].workStage).toBe("review");
+    expect(submitted.tasks[0].status).toBe("berjalan");
+    const review = { type: "reviewWork" as const, id: task.id, approve: true, actor: "Manager", at: "2026-09-29" };
+    expect(reduceWorkspace(submitted, { type: "authorized", account: actor("karyawan"), action: review })).toBe(submitted);
+    expect(reduceWorkspace(submitted, { type: "authorized", account: actor("manager"), action: review }).tasks[0].status).toBe("selesai");
+  });
+});

@@ -409,3 +409,10 @@ Baris menampilkan nama/konteks pekerjaan, tahap aktual, penanggung jawab, tengga
 ### Penugasan massal: centang semua
 
 Checkbox Centang semua memilih atau melepas seluruh tugas yang memiliki usulan penerima valid, termasuk halaman pagination lainnya. Tugas tanpa penerima tetap tidak dapat dipilih. Status sebagian ditampilkan saat sebagian tugas dilepas; jumlah terpilih dan beban mengikuti pilihan aktual. Penetapan tetap memerlukan tombol Tetapkan terpilih.
+
+### Pemisahan tanggung jawab pengerjaan — 3 Desember 2026
+
+- Manager menyusun kebutuhan dan checklist hasil, menetapkan atau memindahkan penanggung jawab, mengatur persetujuan/pengulangan, meninjau hasil serta memutuskan permintaan perpanjangan. Aktivasi penugasan internal tetap merupakan tindakan administrasi; progres pelaksanaan dicatat penerima tugas.
+- Karyawan/Freelance yang sudah menerima penugasan memperbarui progres tugasnya, mencentang checklist, mencatat hasil dan jam aktual. Hasil yang memerlukan tinjauan tetap menunggu keputusan Manager. Pengajuan perpanjangan tenggat karyawan tetap mengikuti persetujuan yang sudah ada.
+- HR mengurus administrasi anggota, ketersediaan, cuti dan area HR. HR tidak mengubah progres, checklist, hasil atau keputusan penyelesaian tugas operasional.
+- Manager tidak mengisi atau mengubah hasil/jam aktual atas nama pelaksana. Checklist dan pengaturan penyelesaian dibekukan saat hasil sedang ditinjau. Pelaksana tidak dapat mengubah kriteria checklist, tenggat langsung, atau menyetujui hasilnya sendiri.

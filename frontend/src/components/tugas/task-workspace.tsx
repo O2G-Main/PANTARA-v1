@@ -1,5 +1,6 @@
 "use client";
 
+import { canExecuteTask } from "@/lib/task-permissions";
 import { Choice } from "@/components/hr/filter-combobox";
 import { Modal } from "@/components/ui";
 import { useState } from "react";
@@ -11,11 +12,12 @@ import { api, ApiError, DATA_MODE } from "@/lib/api";
 import { canRequestExtraTime } from "@/lib/engine/capacity";
 import { ExtraTimeModal } from "@/components/saya/extra-time-modal";
 import { WorkExecution } from "@/components/pekerjaan/work-execution";
-import { shortDate } from "@/lib/format";
+import { hours, shortDate } from "@/lib/format";
+import styles from "./task-workspace.module.css";
 import { DeadlineRequest } from "./deadline-request";
 import { taskProgress } from "@/lib/task-presentation";
 
-export function TaskWorkspace({ task, showContext = true, onComplete, onEditCompletedResult }: { task: Task; showContext?: boolean; onComplete?: () => void; onEditCompletedResult?: () => void }) {
+export function TaskWorkspace({ task, showContext = true }: { task: Task; showContext?: boolean }) {
   const { members, dispatch, now } = useDemo();
   const account = useSession();
   const [actualHours, setActualHours] = useState(String(task.actualHours ?? task.assignments.reduce((sum, assignment) => sum + assignment.hours, 0)));
@@ -32,8 +34,8 @@ export function TaskWorkspace({ task, showContext = true, onComplete, onEditComp
   const actor = account?.name ?? "Anggota";
   const mine = task.assignments.some(a => a.memberId === account?.memberId);
   const manager = account?.role === "manager";
-  const writable = mine || manager;
-  const canDiscuss = writable || (task.comments ?? []).some(comment => comment.mentions.includes(account?.memberId ?? ""));
+  const writable = canExecuteTask(task, account);
+  const canDiscuss = manager || ((account?.role === "karyawan" || account?.role === "freelance") && (mine || (task.comments ?? []).some(comment => comment.mentions.includes(account.memberId ?? ""))));
   const stage = workStage(task);
   const [nextStage, setNextStage] = useState<WorkStage | null>(null);
   const selectedStage = nextStage ?? stage;
@@ -62,12 +64,18 @@ export function TaskWorkspace({ task, showContext = true, onComplete, onEditComp
     <div className="task-workspace-heading"><h2>{showContext ? "Progres pekerjaan" : "Pengerjaan"}</h2>
     {writable && task.status === "berjalan" && task.workStage !== "review" && <button type="button" className="button secondary" onClick={() => { setBlocker(task.blockerMemberId ?? ""); setProgressError(""); setProgressOpen(true); }}>Perbarui progres</button>}</div>
     {showContext && <p className="muted">{taskProgress(task).label} · {task.assignments.map(assignment => members.find(member => member.id === assignment.memberId)?.name ?? assignment.memberId).join(", ") || "Belum ada penanggung jawab"} · tenggat {shortDate(task.dueDate)}</p>}
+    {manager && <p className="task-phase-hint small">Progres, checklist selesai, dan hasil diperbarui oleh penanggung jawab. Anda meninjau hasil yang diajukan.</p>}
     <p className="work-description">{task.description}</p>
+    {(task.actualHours !== undefined || task.externalSource || (task.extraTime && task.extraTime.status !== "menunggu")) && <dl className={styles.facts} aria-label="Catatan pengerjaan">
+      {task.actualHours !== undefined && <div><dt>Jam aktual</dt><dd>{hours(task.actualHours)}</dd></div>}
+      {task.externalSource && <div><dt>Dikelola di</dt><dd>{task.externalSource}</dd></div>}
+      {task.extraTime && task.extraTime.status !== "menunggu" && <div><dt>Tambahan jam</dt><dd>{hours(task.extraTime.hours)} · {task.extraTime.status}</dd></div>}
+    </dl>}
     {(task.status === "belum" || task.status === "draf" || task.status === "menunggu") && <p className="task-phase-hint small">{task.status === "menunggu" ? "Penugasan masih menunggu jawaban. Pengerjaan dimulai setelah penerima mengonfirmasi." : "Periksa kebutuhan dan tetapkan penanggung jawab sebelum pekerjaan dimulai."}</p>}
     {!manager && <DeadlineRequest task={task} />}
     {progressOpen && <Modal title="Perbarui progres" onClose={() => setProgressOpen(false)}><form className="work-form" onSubmit={async event => {
       event.preventDefault();
-      if (busy) return;
+      if (busy || !canExecuteTask(task, account)) return;
       if ((selectedStage === "done" || selectedStage === "review") && task.checklist?.some(item => !item.done)) { setProgressError("Selesaikan seluruh checklist sebelum mengajukan hasil."); return; }
       if (selectedStage === "blocked" && reason.trim().length < 10) { setProgressError("Tulis alasan hambatan minimal 10 karakter."); return; }
       const actual = Number(actualHours);
@@ -88,12 +96,12 @@ export function TaskWorkspace({ task, showContext = true, onComplete, onEditComp
       if (selectedStage === "blocked") dispatch({ type: "updateTask", id: task.id, patch: { blockerMemberId: blocker || undefined } });
       dispatch({ type: "workflow", id: task.id, stage: selectedStage, actor, at: now, reason, actualHours: selectedStage === "done" || selectedStage === "review" ? actual : undefined });
       setFeedback("Progres diperbarui."); setReason(""); setNextStage(null); setProgressOpen(false);
-    }}><label className="field"><span className="field-label">Status pekerjaan</span><select className="select" aria-label="Status pekerjaan" value={selectedStage} onChange={event => setNextStage(event.target.value as WorkStage)}>{Object.entries(WORK_STAGES).filter(([key]) => key !== "review" && !(onComplete && key === "done")).map(([key, label]) => <option key={key} value={key}>{key === "done" && task.requiresReview ? "Ajukan hasil untuk ditinjau" : label}</option>)}</select></label>
+    }}><label className="field"><span className="field-label">Status pekerjaan</span><select className="select" aria-label="Status pekerjaan" value={selectedStage} onChange={event => setNextStage(event.target.value as WorkStage)}>{Object.entries(WORK_STAGES).filter(([key]) => key !== "review").map(([key, label]) => <option key={key} value={key}>{key === "done" && task.requiresReview ? "Ajukan hasil untuk ditinjau" : label}</option>)}</select></label>
       {(selectedStage === "done" || selectedStage === "review") && <label className="field"><span className="field-label">Jam aktual</span><input className="input" type="number" min="0" step="any" required value={actualHours} onChange={event => setActualHours(event.target.value)} /></label>}
       {selectedStage === "blocked" && <><label className="field"><span className="field-label">Alasan hambatan</span><textarea required minLength={10} value={reason} onChange={event => setReason(event.target.value)} /></label><label className="field spaced"><span className="field-label">Menunggu siapa? (opsional)</span><select className="select" aria-label="Menunggu siapa? (opsional)" value={blocker} onChange={event => setBlocker(event.target.value)}><option value="">Pihak luar atau belum diketahui</option>{members.map(member => <option key={member.id} value={member.id}>{member.name}</option>)}</select></label></>}{progressError && <p role="alert" className="field-error">{progressError}</p>}<div className="dialog-actions"><button type="button" className="button secondary" onClick={() => setProgressOpen(false)}>Batal</button><button className="button primary" disabled={busy}>{busy ? "Menyimpan..." : "Simpan progres"}</button></div></form></Modal>}
     {writable && mine && canRequestExtraTime(task, now, members.find(member => member.id === account?.memberId)) && <button type="button" className="button secondary spaced" onClick={() => setExtra(true)}>Minta tambahan jam</button>}
     {extra && <ExtraTimeModal task={task} onClose={() => setExtra(false)} onSubmit={async (hours, reasonText) => {
-      if (!mine || !canRequestExtraTime(task, now, members.find(member => member.id === account?.memberId)) || !account?.memberId) return;
+      if (!writable || !canRequestExtraTime(task, now, members.find(member => member.id === account?.memberId)) || !account?.memberId) return;
       if (DATA_MODE === "api") {
         setBusy(true); setFeedback("");
         try {
@@ -110,7 +118,7 @@ export function TaskWorkspace({ task, showContext = true, onComplete, onEditComp
       dispatch({ type: "updateTask", id: task.id, patch: { extraTime: { memberId: account.memberId, hours, reason: reasonText, requestedAt: now, status: "menunggu" } } });
       setExtra(false); setFeedback("Permintaan tambahan jam dikirim.");
     }} />}
-    <WorkExecution task={task} onComplete={onComplete} onEditCompletedResult={onEditCompletedResult} />
+    <WorkExecution task={task} />
     <h3 className="spaced">Komentar</h3>
     {(task.comments ?? []).map(item => <article className="workspace-comment" key={item.id}><strong>{item.author}</strong><small> · {new Date(item.at).toLocaleString("id-ID")}</small><p style={{ whiteSpace: "pre-wrap" }}>{item.text}</p>{item.mentions.length > 0 && <small>Ditandai · {item.mentions.map(id => members.find(member => member.id === id)?.name ?? id).join(", ")}</small>}</article>)}
     {!task.comments?.length && <p className="muted">Belum ada komentar.</p>}
