@@ -1,3 +1,5 @@
+import { parseCandidatesPayload, parseCandidateExplanations, RecommendationContractError, type CandidatesPayload } from "./recommendation-contract";
+export type { CandidatesPayload } from "./recommendation-contract";
 import type {
   Assignment,
   Competency,
@@ -16,13 +18,12 @@ import type {
   Task,
   TaskDna,
   TaskStatus,
-  Weights,
 } from "@/lib/demo/types";
 import type { BatchPair } from "@/lib/engine/batch";
 import type { ReplanRisk, WeekBucket } from "@/lib/engine/capacity";
 import type { Graph } from "@/lib/engine/graph";
 import type { AtRiskSkill } from "@/lib/engine/skills";
-import type { Candidate, EngineSettings, FilteredOut } from "@/lib/engine/score";
+import type { EngineSettings } from "@/lib/engine/score";
 import type { Tone } from "@/lib/engine/whatif";
 import type { Department } from "@/lib/demo/departments";
 import type { Announcement } from "@/lib/demo/hub";
@@ -137,14 +138,6 @@ interface OverrunSummary {
   ratio: number;
   n: number;
   estimated: boolean;
-}
-
-export interface CandidatesPayload {
-  task: Task;
-  candidates: Candidate[];
-  filtered: FilteredOut[];
-  weights: Weights;
-  overrun: OverrunSummary;
 }
 
 export interface SimulationPayload {
@@ -420,6 +413,7 @@ export const api = {
       departmentId?: string;
       title: string;
       description: string;
+      startDate?: string;
       dueDate: string;
       dueTime?: string;
       priority: Priority;
@@ -432,6 +426,7 @@ export const api = {
         departmentId: string;
         title: string;
         description: string;
+        startDate: string;
         dueDate: string;
         dueTime: string;
         priority: Priority;
@@ -455,8 +450,22 @@ export const api = {
     analyzeDna: (id: string) => request<{ task: Task }>(`/tasks/${encodeURIComponent(id)}/analyze-dna`, { method: "POST" }),
     confirmDna: (id: string, dna: TaskDna) =>
       request<{ task: Task }>(`/tasks/${encodeURIComponent(id)}/confirm-dna`, { method: "PUT", body: JSON.stringify(dna) }),
-    candidates: (id: string, preset?: PresetId) =>
-      request<CandidatesPayload>(`/tasks/${encodeURIComponent(id)}/candidates${preset ? `?preset=${encodeURIComponent(preset)}` : ""}`),
+    candidates: async (id: string, preset?: PresetId, signal?: AbortSignal) => {
+      const payload = await request<unknown>(`/tasks/${encodeURIComponent(id)}/candidates${preset ? `?preset=${encodeURIComponent(preset)}` : ""}`, { signal });
+      try { return parseCandidatesPayload(payload, id, preset); }
+      catch (error) {
+        if (error instanceof RecommendationContractError) throw new ApiError(502, "invalid_recommendation", error.message);
+        throw error;
+      }
+    },
+    candidateExplanations: async (snapshot: CandidatesPayload, signal?: AbortSignal) => {
+      const payload = await request<unknown>(`/tasks/${encodeURIComponent(snapshot.task.id)}/candidates/explanations?recommendationId=${encodeURIComponent(snapshot.recommendationId ?? "")}`, { signal });
+      try { return parseCandidateExplanations(payload, snapshot); }
+      catch (error) {
+        if (error instanceof RecommendationContractError) throw new ApiError(502, "invalid_explanation", error.message);
+        throw error;
+      }
+    },
     simulate: (id: string, assignments: Assignment[]) =>
       request<{ simulation: SimulationPayload }>(`/tasks/${encodeURIComponent(id)}/simulate`, { method: "POST", body: JSON.stringify({ assignments }) }),
     assign: (id: string, body: { assignments: Assignment[]; preset: PresetId; reasonCode?: string; note?: string }) =>
