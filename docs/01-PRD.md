@@ -416,3 +416,13 @@ Checkbox Centang semua memilih atau melepas seluruh tugas yang memiliki usulan p
 - Karyawan/Freelance yang sudah menerima penugasan memperbarui progres tugasnya, mencentang checklist, mencatat hasil dan jam aktual. Hasil yang memerlukan tinjauan tetap menunggu keputusan Manager. Pengajuan perpanjangan tenggat karyawan tetap mengikuti persetujuan yang sudah ada.
 - HR mengurus administrasi anggota, ketersediaan, cuti dan area HR. HR tidak mengubah progres, checklist, hasil atau keputusan penyelesaian tugas operasional.
 - Manager tidak mengisi atau mengubah hasil/jam aktual atas nama pelaksana. Checklist dan pengaturan penyelesaian dibekukan saat hasil sedang ditinjau. Pelaksana tidak dapat mengubah kriteria checklist, tenggat langsung, atau menyetujui hasilnya sendiri.
+
+### Penjelasan kandidat dinamis — 3 Desember 2026
+
+P14 menampilkan kandidat dan perhitungan BE lebih dahulu; ringkasan AI dapat menyusul. Ringkasan memakai fakta/alasan/peringatan dari snapshot kandidat yang sama dengan bukti yang dapat dibuka. Perubahan tugas/prioritas/kondisi ruang kerja tidak boleh menampilkan hasil permintaan lama. Kegagalan narasi tidak menghalangi simulasi atau menyembunyikan risiko; kegagalan BE tidak diganti diam-diam dengan ranking lokal. Mode mock mempertahankan alasan dinamis berbasis aturan tanpa panggilan AI. Implementasi FE dan kontrak lengkap di `CANDIDATE-API-CONTRACT.md`; penyambungan BE/AI nyata tetap pekerjaan integrasi berikutnya.
+
+### Kalender tenggat bersama — 3 Desember 2026
+
+Tugas dan Pekerjaan menggunakan kalender baca dengan navigasi bulan, penanda hari ini, pilihan tanggal serta agenda lengkap (judul, jam, penanggung jawab, tahap). Karyawan/Freelance dapat memilih Daftar atau Kalender dalam Kerja saya; kalender hanya berisi penugasan miliknya dan membuka detail /saya/tugas. HR menggunakan pemilih bulan/tanggal yang sama pada fungsi HR; batas akses tugas operasional tidak berubah. Rute tetap, konteks tampilan/bulan/tanggal disimpan dalam query.
+
+Revisi kalender (3 Desember 2026, permintaan user): tanggal mulai opsional ditambahkan pada buat/ubah tugas Manager. Kalender bersama menampilkan bilah jadwal inklusif sampai tenggat, penanda status, kelanjutan antarpekan dan perluasan pekan padat. Karyawan/Freelance membaca jadwal tugas miliknya; hak HR tetap pada area HR. Tidak mengubah algoritma rekomendasi/kapasitas.

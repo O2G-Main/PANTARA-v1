@@ -13,6 +13,13 @@ const actor = (role: Account["role"], memberId = "bima"): Account => ({ role, me
 const state: DemoState = { tasks: [task], members: [], projects: [], competencies: [], decisions: [], settings: DEFAULT_SETTINGS, readNotifications: [], flowStart: {} };
 
 describe("task responsibilities", () => {
+  it("allows only the manager to plan valid calendar ranges", () => {
+    const patch = { startDate: "2026-09-29", dueDate: "2026-10-02" };
+    expect(canPatchTask(task, patch, actor("manager"))).toBe(true);
+    for (const role of ["hr", "karyawan", "freelance"] as const) expect(canPatchTask(task, patch, actor(role))).toBe(false);
+    expect(canPatchTask(task, { ...patch, startDate: "2026-10-03" }, actor("manager"))).toBe(false);
+    expect(canPatchTask({ ...task, ...patch }, { dueDate: "2026-09-28" }, actor("manager"))).toBe(false);
+  });
   it.each(["manager", "hr", "karyawan", "freelance"] as const)("restricts execution by role %s even when memberId matches", role => {
     expect(canExecuteTask(task, actor(role))).toBe(role === "karyawan" || role === "freelance");
     expect(canConfigureTask(task, actor(role))).toBe(role === "manager");

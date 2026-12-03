@@ -1,6 +1,8 @@
 import type { Assignment, Task, WorkRequest } from "./types";
 import { mockDna } from "./mock-dna";
 import { validActualHours } from "./workflow";
+import { addDays } from "../calendar";
+import { calendarScheduleError } from "../task-calendar";
 
 export const WORK_KINDS = { project: "Proyek", activity: "Kegiatan", operations: "Operasional rutin" } as const;
 
@@ -33,6 +35,8 @@ export function recurringTask(task: Task, id: string, at: string): Task | undefi
   } else date.setUTCDate(date.getUTCDate() + (task.recurrence === "daily" ? 1 : 7));
   return { id, projectId: task.projectId, departmentId: task.departmentId, title: task.title, description: task.description,
     priority: task.priority, dueDate: date.toISOString().slice(0, 10), dueTime: task.dueTime,
+    startDate: task.startDate && !calendarScheduleError(task.startDate, task.dueDate)
+      ? addDays(date.toISOString().slice(0, 10), Math.round((Date.parse(task.startDate) - Date.parse(task.dueDate)) / 86400000)) : undefined,
     status: "belum", assignments: [], remainingHours: task.dna?.effortHours ?? task.remainingHours,
     createdAt: at, competencyIds: [], requiresReview: task.requiresReview, recurrence: task.recurrence, recurrenceSourceId: task.id,
     checklist: task.checklist?.map(item => ({ ...item, done: false })), dna: task.dna ? { ...task.dna, confirmed: false, dependencies: [] } : undefined };

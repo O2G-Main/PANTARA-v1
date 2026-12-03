@@ -3,6 +3,8 @@
 import { canExecuteTask } from "@/lib/task-permissions";
 import { canReadMemberTask, validActualHours } from "@/lib/demo/workflow";
 import { ExtraTimeModal } from "./extra-time-modal";
+import { TaskViews } from "@/components/tugas/task-views";
+import { updateQuery } from "@/lib/hr/query";
 import { TaskWorkspace } from "@/components/tugas/task-workspace";
 import { ReplacementOffers } from "@/components/pekerjaan/replacement-offers";
 import { WORK_STAGES, workStage } from "@/lib/demo/workflow";
@@ -10,7 +12,7 @@ import { DailyWork } from "@/components/tugas/daily-work";
 import { Paged } from "@/components/ui/pager";
 import { DatePicker } from "@/components/ui/date-picker";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { use, useState } from "react";
 import { CalendarOff, Check, CircleAlert, CircleCheck, History, MessageSquareWarning, ShieldCheck, X } from "lucide-react";
 import { CapacityBar, EmptyState, PageHeading, PriorityBadge, SectionTitle } from "@/components/app/parts";
@@ -31,6 +33,8 @@ function useMemberId() {
 }
 
 export function MyHome() {
+  const params = useSearchParams();
+  const calendarView = params.get("view") === "calendar";
   const account = useSession();
   const memberId = useMemberId();
   const { tasks, memberById, period, now, loading, dispatch } = useDemo();
@@ -132,7 +136,11 @@ export function MyHome() {
       <PageHeading title="Kerja saya" subtitle={`Penugasan baru, tugas berjalan, dan kapasitasmu periode ${periodLabel}.`} />
       <DailyWork />
       <ReplacementOffers />
-      <div className="split-main">
+      <div className="toggle spaced" role="group" aria-label="Tampilan tugas saya">
+        <button type="button" className={calendarView ? "" : "selected"} aria-pressed={!calendarView} onClick={() => updateQuery({ view: "" })}>Daftar</button>
+        <button type="button" className={calendarView ? "selected" : ""} aria-pressed={calendarView} onClick={() => updateQuery({ view: "calendar" })}>Kalender</button>
+      </div>
+      {calendarView ? <TaskViews tasks={mine} view="calendar" /> : <div className="split-main">
         <div className="stack">
           <section className="card">
             <SectionTitle
@@ -226,7 +234,7 @@ export function MyHome() {
             </p>
           </section>
         </div>
-      </div>
+      </div>}
 
       {progTask && (
         <Modal title={`Progres: ${progTask.title}`} onClose={() => setProgTask(null)}>
@@ -652,6 +660,7 @@ export function IncomingAssignment({ params }: { params: Promise<{ id: string }>
             <span className="muted small">Prioritas</span>
             <PriorityBadge priority={task.priority} />
           </div>
+          {task.startDate && <div className="dna-row"><span className="muted small">Tanggal mulai</span><strong>{shortDate(task.startDate)}</strong></div>}
           <div className="dna-row">
             <span className="muted small">Tenggat</span>
             <strong>{shortDate(task.dueDate)}</strong>

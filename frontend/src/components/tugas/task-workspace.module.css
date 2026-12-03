@@ -2,3 +2,26 @@
 .facts > div { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; }
 .facts dt { color: var(--color-on-surface-muted); font-size: 12px; }
 .facts dd { margin: 0; font-size: 13px; font-weight: 500; }
+
+.root { display: grid; gap: 24px; min-inline-size: 0; }
+.overview { display: grid; gap: 12px; }
+.overview :global(.task-workspace-heading) { margin: 0; }
+.overview :global(.task-phase-hint) { margin: 0; }
+.overview :global(.work-description) { margin: 0; max-inline-size: 75ch; white-space: pre-wrap; }
+.discussion { display: grid; gap: 16px; padding-block-start: 24px; border-block-start: 1px solid var(--color-border); }
+.discussion h2 { margin: 0; }
+.comments { display: grid; gap: 12px; }
+.comments :global(.workspace-comment) { margin: 0; padding: 12px 0; }
+.composer { display: grid; gap: 12px; padding-block-start: 16px; border-block-start: 1px solid var(--color-border); }
+.composer :global(.field) { margin: 0; }
+.composer textarea { min-block-size: 88px; resize: vertical; }
+.commentActions { display: flex; align-items: end; flex-wrap: wrap; gap: 12px; }
+.commentActions > :first-child { inline-size: 18rem; max-inline-size: 100%; }
+.commentActions > button { min-block-size: 44px; }
+.feedback { margin: 0; color: var(--color-primary); font-size: .8125rem; line-height: 1.6; }
+@media (max-width: 600px) { .commentActions > :first-child, .commentActions > button { inline-size: 100%; } }
+
+.sectionTitle { display: flex; align-items: center; gap: 10px; font-size: 1rem; line-height: 1.5; }
+.sectionTitle > svg { color: var(--color-primary); }
+.root :global(.work-execution) { padding-block-start: 24px; border-block-start: 1px solid var(--color-border); gap: 24px; }
+.root :global(.work-section + .work-section), .root :global(.work-settings-actions) { padding-block-start: 24px; border-block-start: 1px solid var(--color-border); }

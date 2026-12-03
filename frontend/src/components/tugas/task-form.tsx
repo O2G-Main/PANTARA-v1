@@ -8,6 +8,7 @@ import { FlowSteps, PageHeading } from "@/components/app/parts";
 import { Icon } from "@/components/ui";
 import { api, ApiError, DATA_MODE } from "@/lib/api";
 import { mockDna } from "@/lib/demo/mock-dna";
+import { calendarScheduleError } from "@/lib/task-calendar";
 import { NOW } from "@/lib/demo/seed";
 import { useDemo } from "@/lib/demo/store";
 import type { Priority, Task } from "@/lib/demo/types";
@@ -16,6 +17,7 @@ interface Errors {
   title?: string;
   description?: string;
   dueDate?: string;
+  startDate?: string;
   projectId?: string;
   form?: string;
 }
@@ -32,6 +34,7 @@ export function TaskForm({ initialProjectId }: { initialProjectId?: string }) {
     projectId: initialProjectId ?? "",
     title: "",
     description: "",
+    startDate: today,
     dueDate: "",
     dueTime: "17:00",
     priority: "normal" as Priority,
@@ -57,6 +60,8 @@ export function TaskForm({ initialProjectId }: { initialProjectId?: string }) {
       e.description = "Deskripsi minimal 20 karakter supaya kebutuhan bisa diurai.";
     if (!dueDate) e.dueDate = "Pilih tenggat.";
     else if (dueDate < today) e.dueDate = "Tenggat sudah lewat. Pilih hari ini atau sesudahnya.";
+    const scheduleError = calendarScheduleError(form.startDate, dueDate);
+    if (scheduleError) e.startDate = scheduleError;
     return e;
   }
 
@@ -75,6 +80,7 @@ export function TaskForm({ initialProjectId }: { initialProjectId?: string }) {
           departmentId: selectedDept,
           title: form.title.trim(),
           description: form.description.trim(),
+          startDate: form.startDate || undefined,
           dueDate,
           dueTime: form.dueTime,
           priority: form.priority,
@@ -97,6 +103,7 @@ export function TaskForm({ initialProjectId }: { initialProjectId?: string }) {
       projectId,
       title: form.title.trim(),
       description: form.description.trim(),
+      startDate: form.startDate || undefined,
       dueDate,
       dueTime: form.dueTime,
       priority: form.priority,
@@ -191,6 +198,12 @@ export function TaskForm({ initialProjectId }: { initialProjectId?: string }) {
             )}
           </label>
           {DATA_MODE === "mock" && <><label className="field"><span className="field-label">Pengulangan</span><select className="select" aria-label="Pengulangan" value={recurrence} onChange={event => setRecurrence(event.target.value)}><option value="">Sekali saja</option><option value="daily">Setiap hari</option><option value="weekly">Setiap minggu</option><option value="monthly">Setiap bulan</option></select><span className="field-hint">Siklus berikutnya dibuat saat hasil selesai. Penerima dipilih ulang.</span></label><label className="check-row field full"><input type="checkbox" checked={requiresReview} onChange={event => setRequiresReview(event.target.checked)} /><span>Hasil perlu persetujuan manager sebelum selesai</span></label></>}
+          <label className="field">
+            <span className="field-label">Tanggal mulai</span>
+            <DatePicker value={form.startDate} onChange={v => set("startDate", v)} {...field("startDate")} />
+            <span className="field-hint">Jadwal mulai sampai tenggat ditampilkan sebagai bilah di kalender.</span>
+            {errors.startDate && <span id="startDate-error" className="field-error">{errors.startDate}</span>}
+          </label>
           <label className="field">
             <span className="field-label">Tenggat</span>
             <DatePicker min={today} value={dueDate} onChange={(v) => set("dueDate", v)} {...field("dueDate")} />

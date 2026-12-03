@@ -24,9 +24,10 @@ describe("general work lifecycle", () => {
     expect(acceptWorkRequest(accepted.request, "TGS-2001", at).task).toBeUndefined();
   });
   it("creates unassigned routine work once, clearing results and clamping month ends", () => {
-    const done: Task = { ...task, dueDate: "2026-01-31", status: "selesai", recurrence: "monthly", resultNote: "Hasil lama", checklist: [{ id: "c", text: "Periksa", done: true }] };
+    const done: Task = { ...task, startDate: "2026-01-29", dueDate: "2026-01-31", status: "selesai", recurrence: "monthly", resultNote: "Hasil lama", checklist: [{ id: "c", text: "Periksa", done: true }] };
     const next = recurringTask(done, "TGS-2001", "2026-01-31T12:00:00+07:00");
     expect(next?.dueDate).toBe("2026-02-28"); expect(next?.assignments).toEqual([]); expect(next?.resultNote).toBeUndefined(); expect(next?.checklist?.[0].done).toBe(false); expect(next?.dna?.confirmed).toBe(false);
+    expect(next?.startDate).toBe("2026-02-26");
     expect(recurringTask({ ...done, nextOccurrenceId: "existing" }, "new", at)).toBeUndefined();
     expect(recurringTask(task, "new", at)).toBeUndefined();
   });

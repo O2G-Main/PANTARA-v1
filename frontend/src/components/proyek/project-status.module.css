@@ -1,0 +1,8 @@
+.root { display: grid; gap: 12px; margin-block-start: 16px; }
+.heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: .875rem; line-height: 1.5; }
+.heading strong { font-weight: 550; }
+.heading > span { flex-shrink: 0; color: var(--color-on-surface-muted); font-variant-numeric: tabular-nums; }
+.signals { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 0; }
+.signals li { padding: 6px 10px; font-size: .75rem; line-height: 1.5; border-radius: var(--radius-sm); color: var(--color-on-surface-muted); background: var(--color-surface-muted); }
+.signals [data-tone=crit] { color: var(--color-status-crit); background: var(--color-status-crit-soft); }
+.signals [data-tone=warn] { color: var(--color-status-warn); background: var(--color-status-warn-soft); }

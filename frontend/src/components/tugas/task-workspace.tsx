@@ -1,5 +1,6 @@
 "use client";
 
+import { FileText, MessageSquare } from "lucide-react";
 import { canExecuteTask } from "@/lib/task-permissions";
 import { Choice } from "@/components/hr/filter-combobox";
 import { Modal } from "@/components/ui";
@@ -60,18 +61,19 @@ export function TaskWorkspace({ task, showContext = true }: { task: Task; showCo
     setText(""); setMentions([]); setFeedback("Komentar dikirim.");
   }
 
-  return <section className={`card task-workspace ${showContext ? "spaced" : ""}`}>
-    <div className="task-workspace-heading"><h2>{showContext ? "Progres pekerjaan" : "Pengerjaan"}</h2>
+  return <section className={`card task-workspace ${styles.root} ${showContext ? "spaced" : ""}`}>
+    <section className={styles.overview} aria-label="Deskripsi tugas">
+    <div className="task-workspace-heading"><h2 className={styles.sectionTitle}><FileText size={18} aria-hidden="true" />Deskripsi tugas</h2>
     {writable && task.status === "berjalan" && task.workStage !== "review" && <button type="button" className="button secondary" onClick={() => { setBlocker(task.blockerMemberId ?? ""); setProgressError(""); setProgressOpen(true); }}>Perbarui progres</button>}</div>
     {showContext && <p className="muted">{taskProgress(task).label} · {task.assignments.map(assignment => members.find(member => member.id === assignment.memberId)?.name ?? assignment.memberId).join(", ") || "Belum ada penanggung jawab"} · tenggat {shortDate(task.dueDate)}</p>}
-    {manager && <p className="task-phase-hint small">Progres, checklist selesai, dan hasil diperbarui oleh penanggung jawab. Anda meninjau hasil yang diajukan.</p>}
-    <p className="work-description">{task.description}</p>
+    <p className="work-description">{task.description || "Belum ada deskripsi tugas."}</p>
     {(task.actualHours !== undefined || task.externalSource || (task.extraTime && task.extraTime.status !== "menunggu")) && <dl className={styles.facts} aria-label="Catatan pengerjaan">
       {task.actualHours !== undefined && <div><dt>Jam aktual</dt><dd>{hours(task.actualHours)}</dd></div>}
       {task.externalSource && <div><dt>Dikelola di</dt><dd>{task.externalSource}</dd></div>}
       {task.extraTime && task.extraTime.status !== "menunggu" && <div><dt>Tambahan jam</dt><dd>{hours(task.extraTime.hours)} · {task.extraTime.status}</dd></div>}
     </dl>}
     {(task.status === "belum" || task.status === "draf" || task.status === "menunggu") && <p className="task-phase-hint small">{task.status === "menunggu" ? "Penugasan masih menunggu jawaban. Pengerjaan dimulai setelah penerima mengonfirmasi." : "Periksa kebutuhan dan tetapkan penanggung jawab sebelum pekerjaan dimulai."}</p>}
+    </section>
     {!manager && <DeadlineRequest task={task} />}
     {progressOpen && <Modal title="Perbarui progres" onClose={() => setProgressOpen(false)}><form className="work-form" onSubmit={async event => {
       event.preventDefault();
@@ -119,17 +121,20 @@ export function TaskWorkspace({ task, showContext = true }: { task: Task; showCo
       setExtra(false); setFeedback("Permintaan tambahan jam dikirim.");
     }} />}
     <WorkExecution task={task} />
-    <h3 className="spaced">Komentar</h3>
+    <section className={styles.discussion} aria-labelledby={`discussion-${task.id}`}><h2 className={styles.sectionTitle} id={`discussion-${task.id}`}><MessageSquare size={18} aria-hidden="true" />Diskusi tugas</h2>
+    <div className={styles.comments}>
     {(task.comments ?? []).map(item => <article className="workspace-comment" key={item.id}><strong>{item.author}</strong><small> · {new Date(item.at).toLocaleString("id-ID")}</small><p style={{ whiteSpace: "pre-wrap" }}>{item.text}</p>{item.mentions.length > 0 && <small>Ditandai · {item.mentions.map(id => members.find(member => member.id === id)?.name ?? id).join(", ")}</small>}</article>)}
-    {!task.comments?.length && <p className="muted">Belum ada komentar.</p>}
-    {canDiscuss && <form className="spaced" onSubmit={comment}><label className="field"><span className="field-label">Tulis komentar</span><textarea required maxLength={4000} value={text} onChange={event => setText(event.target.value)} placeholder="Tulis perkembangan atau pertanyaan tentang tugas ini" /></label>
-      <div className="toolbar"><Choice label="@mention" choices={{ "": "Tandai anggota", ...Object.fromEntries(members.map(member => [member.id, member.name])) }} value={mention} onChange={id => {
+    {!task.comments?.length && <p className="small muted">Belum ada komentar. Tanyakan atau sampaikan perkembangan tugas di sini.</p>}
+    </div>
+    {canDiscuss && <form className={styles.composer} onSubmit={comment}><label className="field"><span className="field-label">Tulis komentar</span><textarea rows={3} required maxLength={4000} value={text} onChange={event => setText(event.target.value)} placeholder="Tulis perkembangan atau pertanyaan tentang tugas ini" /></label>
+      <div className={styles.commentActions}><Choice label="Tandai anggota (opsional)" choices={{ "": "Tandai anggota", ...Object.fromEntries(members.map(member => [member.id, member.name])) }} value={mention} onChange={id => {
         setMention("");
         if (id && !mentions.includes(id)) { setMentions([...mentions, id]); setText(text + " @" + members.find(member => member.id === id)?.name); }
-      }} /><button type="submit" className="button primary" disabled={busy}>Kirim komentar</button></div>
+      }} /><button type="submit" className="button primary" disabled={busy || !text.trim()}>Kirim komentar</button></div>
       {mentions.length > 0 && <button className="inline-link" type="button" onClick={() => setMentions([])}>Hapus penerima mention</button>}
     </form>}
-    <p role="status">{feedback}</p>
-    {showContext && <details className="disclosure spaced"><summary>Aktivitas tugas</summary>{(task.activity ?? []).map(item => <p key={item.id}><strong>{item.actor}</strong> · {item.text} · {new Date(item.at).toLocaleString("id-ID")}</p>)}{!task.activity?.length && <p className="muted">Belum ada perubahan progres.</p>}</details>}
+    {feedback && <p role="status" className={styles.feedback}>{feedback}</p>}
+    </section>
+    {showContext && <details className="disclosure"><summary>Aktivitas tugas</summary>{(task.activity ?? []).map(item => <p key={item.id}><strong>{item.actor}</strong> · {item.text} · {new Date(item.at).toLocaleString("id-ID")}</p>)}{!task.activity?.length && <p className="muted">Belum ada perubahan progres.</p>}</details>}
   </section>;
 }

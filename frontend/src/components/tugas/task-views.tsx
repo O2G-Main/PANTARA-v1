@@ -1,24 +1,35 @@
 "use client";
-import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useDemo } from "@/lib/demo/store";
+import { useSession } from "@/lib/session";
 import { Kanban } from "./kanban";
+import { TaskCalendar } from "./task-calendar";
 import type { Task } from "@/lib/demo/types";
-import { MonthPicker } from "@/components/hr/month-picker";
-import { monthGrid, WEEKDAYS } from "@/lib/calendar";
+import { calendarTaskScope, initialCalendarDay, validCalendarMonth, visibleMonthDays } from "@/lib/task-calendar";
 import { updateQuery } from "@/lib/hr/query";
 
 export function TaskViews({ tasks, view }: { tasks: Task[]; view: string }) {
-  const { today } = useDemo();
+  const { today, now, members } = useDemo();
+  const account = useSession();
   const params = useSearchParams();
   const path = usePathname();
+  const scoped = calendarTaskScope(tasks, account);
   const raw = params.get("month") ?? "";
-  const firstDue = tasks.map(task => task.dueDate).filter(day => day >= today).sort()[0];
-  const month = /^\d{4}-(0[1-9]|1[0-2])$/.test(raw) ? raw : (firstDue ?? today).slice(0, 7);
-  if (view === "board") return <Kanban tasks={tasks} />;
-  return <><div className="spaced"><MonthPicker label="Bulan tenggat" value={month} onChange={month => updateQuery({ month })} /></div>
-    <div className="workspace-calendar spaced">{WEEKDAYS.map(label => <strong key={label}>{label}</strong>)}{monthGrid(month + "-01").map(day => {
-      const items = tasks.filter(task => task.dueDate.slice(0, 10) === day);
-      return <section className={day.startsWith(month) ? "" : "muted"} key={day} aria-label={day}><time dateTime={day}>{Number(day.slice(-2))}</time>{items.map(task => <Link key={task.id} href={"/tugas/" + task.id + "?returnTo=" + encodeURIComponent(path + "?" + params.toString())}><small>{task.dueTime ?? "17:00"} · {task.title}</small></Link>)}</section>;
-    })}</div></>;
+  const firstDue = scoped.map(task => task.dueDate).filter(day => day >= today).sort()[0];
+  const month = validCalendarMonth(raw) ? raw : (firstDue ?? today).slice(0, 7);
+  const requested = params.get("day") ?? "";
+  const selectedDay = requested.startsWith(month) && visibleMonthDays(month).includes(requested) ? requested : initialCalendarDay(month, today, scoped);
+  if (view === "board") return <Kanban tasks={scoped} />;
+  const returnTo = path + "?" + new URLSearchParams({ ...Object.fromEntries(params), view: "calendar", month, day: selectedDay }).toString();
+  return <TaskCalendar tasks={scoped} month={month} selectedDay={selectedDay} today={today} now={now}
+    people={members}
+    names={Object.fromEntries(members.map(member => [member.id, member.name]))}
+    onMonthChange={change => {
+      // Native history changes before React renders; rapid clicks must use the latest URL.
+      const latest = new URLSearchParams(window.location.search).get("month") ?? month;
+      const next = typeof change === "function" ? change(validCalendarMonth(latest) ? latest : month) : change;
+      if (validCalendarMonth(next)) updateQuery({ month: next, day: "" });
+    }}
+    onSelectDay={day => { if (validCalendarMonth(day.slice(0, 7))) updateQuery({ month: day.slice(0, 7), day }); }}
+    taskHref={task => `${account?.role === "manager" ? "/tugas/" : "/saya/tugas/"}${task.id}?returnTo=${encodeURIComponent(returnTo)}`} />;
 }

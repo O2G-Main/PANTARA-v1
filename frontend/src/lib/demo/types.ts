@@ -134,6 +134,8 @@ export interface Task {
   dueDate: string;
   /** Jam tenggat "HH:MM" WIB; kosong = 17:00. */
   dueTime?: string;
+  /** Jadwal mulai kalender; tanpa nilai, tugas ditampilkan hanya pada hari tenggat. */
+  startDate?: string;
   priority: Priority;
   status: TaskStatus;
   assignments: Assignment[];

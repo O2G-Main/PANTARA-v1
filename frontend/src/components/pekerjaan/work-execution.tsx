@@ -66,28 +66,26 @@ export function WorkExecution({ task }: { task: Task }) {
 
     <section className="work-section" aria-label="Yang perlu diselesaikan">
       <div className="work-section-heading">
-        <span className="work-section-icon" aria-hidden="true"><CheckSquare2 size={18} /></span>
-        <div><h3>Yang perlu diselesaikan</h3><p className="muted small">{checklist.length ? `${completed} dari ${checklist.length} langkah selesai` : "Karyawan mencentang daftar ini setelah dikerjakan."}</p></div>
+        <span className="work-section-icon" aria-hidden="true"><CheckSquare2 size={18} /></span><div><h3>Yang perlu diselesaikan</h3><p className="muted small">{checklist.length ? `${completed} dari ${checklist.length} langkah selesai` : (configurable ? "Tambahkan langkah untuk memperjelas hasil yang diharapkan." : "Manager belum menambahkan langkah penyelesaian.")}</p></div>
         {configurable && <button type="button" className="button secondary" onClick={() => { setStep(""); setError(""); setEditor("checklist"); }}><Plus size={16} />Tambah langkah</button>}
       </div>
       {checklist.length > 0 && <progress className="work-progress" aria-label="Langkah yang sudah selesai" max={checklist.length} value={completed} />}
-      <ul className="work-checklist">{checklist.map(item => <li key={item.id}>
+      {checklist.length > 0 && <ul className="work-checklist">{checklist.map(item => <li key={item.id}>
         <label><input type="checkbox" checked={item.done} disabled={!writable} onChange={() => { if (writable) dispatch({ type: "updateTask", id: task.id, patch: { checklist: checklist.map(row => row.id === item.id ? { ...row, done: !row.done } : row) } }); }} /><span>{item.text}</span></label>
         {configurable && <button type="button" className="icon-button" aria-label={`Hapus langkah ${item.text}`} onClick={() => dispatch({ type: "updateTask", id: task.id, patch: { checklist: checklist.filter(row => row.id !== item.id) } })}><Trash2 size={16} /></button>}
-      </li>)}</ul>
+      </li>)}</ul>}
     </section>
 
     {hasResults && task.workStage !== "review" && <section className="work-section" aria-label="Hasil pekerjaan">
       <div className="work-section-heading">
-        <span className="work-section-icon" aria-hidden="true"><FileCheck2 size={18} /></span>
-        <div><h3>Hasil pekerjaan</h3><p className="muted small">Ringkasan dan berkas untuk ditinjau atau dilanjutkan.</p></div>
+        <span className="work-section-icon" aria-hidden="true"><FileCheck2 size={18} /></span><div><h3>Hasil pekerjaan</h3><p className="muted small">{task.resultNote || task.deliverableUrl ? "Hasil yang dicatat oleh penanggung jawab." : writable ? "Catat hasil yang sudah tersedia untuk tugas ini." : "Menunggu hasil dari penanggung jawab."}</p></div>
         <div className="work-result-actions">{writable && <button type="button" className="button secondary" onClick={() => { setNote(task.resultNote ?? ""); setUrl(task.deliverableUrl ?? ""); setError(""); setEditor("result"); }}><Pencil size={16} />{task.resultNote || task.deliverableUrl ? "Ubah hasil" : "Tulis hasil"}</button>}</div>
       </div>
-      {task.resultNote ? <p className="work-result-copy">{task.resultNote}</p> : <p className="muted small">Hasil belum ditambahkan.</p>}
+      {task.resultNote && <p className="work-result-copy">{task.resultNote}</p>}
       {safeUrl && <a className="text-link" href={safeUrl} target="_blank" rel="noopener noreferrer">Buka hasil pekerjaan</a>}
     </section>}
 
-    {configurable && <div className="work-settings-actions"><p className="small muted">{task.requiresReview ? "Perlu persetujuan manager" : "Selesai tanpa tinjauan"}{task.recurrence ? " · " + ({ daily: "Harian", weekly: "Mingguan", monthly: "Bulanan" }[task.recurrence]) : " · Sekali saja"}</p><button type="button" className="button secondary" onClick={() => setEditor("settings")}><Settings2 size={16} />Pengaturan tugas</button></div>}
+    {configurable && <section className="work-settings-actions" aria-label="Aturan tugas"><div><h3 className="work-settings-title"><Settings2 size={18} aria-hidden="true" />Aturan tugas</h3><dl className="work-settings-summary"><div><dt>Persetujuan hasil</dt><dd>{task.requiresReview ? "Oleh manager" : "Tidak diperlukan"}</dd></div><div><dt>Pengulangan</dt><dd>{task.recurrence ? ({ daily: "Setiap hari", weekly: "Setiap minggu", monthly: "Setiap bulan" }[task.recurrence]) : "Tidak berulang"}</dd></div></dl></div><button type="button" className="button secondary" onClick={() => setEditor("settings")}><Settings2 size={16} />Pengaturan tugas</button></section>}
     {task.nextOccurrenceId && manager && <Link className="button secondary" href={`/tugas/${task.nextOccurrenceId}/kebutuhan`}>Periksa kebutuhan siklus berikutnya</Link>}
     {task.pendingHandover && manager && <aside className="work-note"><strong>{task.replacementOffer ? "Menunggu jawaban pengganti" : "Rencana serah terima"}</strong><p>{task.pendingHandover.note}</p><p className="small muted">Penanggung jawab saat ini tetap berlaku sampai pengganti ditetapkan atau menerima tawaran.</p><div className="page-actions">{!task.replacementOffer && <Link className="button secondary" href={`/tugas/${task.id}/kandidat`}>Lanjut pilih pengganti</Link>}<button type="button" className="button secondary" onClick={() => dispatch({ type: "updateTask", id: task.id, patch: { pendingHandover: undefined, replacementOffer: undefined } })}>Batalkan rencana serah terima</button></div></aside>}
     {!!task.handovers?.length && <details className="disclosure"><summary>Riwayat serah terima ({task.handovers.length})</summary><div className="work-form spaced">{task.handovers.map((handover, index) => <article className="work-note" key={handover.at + index}><strong>{handover.from.map(id => memberById(id)?.name ?? id).join(", ")} → {handover.to.map(id => memberById(id)?.name ?? id).join(", ")}</strong><p>{handover.note}</p>{handover.resultNote && <p>Hasil saat dipindah: {handover.resultNote}</p>}{handover.checklist.map((item, row) => <p key={row} className="small">{item.done ? "Selesai" : "Belum"}: {item.text}</p>)}<p className="small muted">{handover.actor} · {handover.at.slice(0, 10)}</p></article>)}</div></details>}

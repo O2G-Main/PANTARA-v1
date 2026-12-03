@@ -280,6 +280,8 @@ function BackLink() {
   const { back } = trailOf(usePathname());
   if (returnTo?.startsWith("/hub?")) return <Link href={returnTo} className="back-link"><Icon icon={ChevronLeft} size={16} />Kembali ke Hub</Link>;
   if (returnTo?.startsWith("/tugas?")) return <Link href={returnTo} className="back-link"><Icon icon={ChevronLeft} size={16} />Kembali ke Tugas</Link>;
+  if (returnTo?.startsWith("/saya?")) return <Link href={returnTo} className="back-link"><Icon icon={ChevronLeft} size={16} />Kembali ke Kerja saya</Link>;
+  if (returnTo && /^\/proyek\/[a-zA-Z0-9_-]+\?/.test(returnTo)) return <Link href={returnTo} className="back-link"><Icon icon={ChevronLeft} size={16} />Kembali ke Pekerjaan</Link>;
   if (!back?.href) return null;
   return <Link href={back.href} className="back-link"><Icon icon={ChevronLeft} size={16} />Kembali ke {back.label}</Link>;
 }

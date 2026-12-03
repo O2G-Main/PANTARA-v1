@@ -1,4 +1,5 @@
 "use client";
+import { calendarScheduleError } from "@/lib/task-calendar";
 
 import { DeadlineRequest } from "./deadline-request";
 import { TaskWorkspace } from "./task-workspace";
@@ -34,7 +35,7 @@ export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
   const { taskById, projects, members, memberById, projectById, decisions, today, now, loading, dispatch } = useDemo();
   const [editing, setEditing] = useState(false);
   const [removing, setRemoving] = useState(false);
-  const [editForm, setEditForm] = useState({ title: "", description: "", projectId: "", dueDate: "", dueTime: "17:00", priority: "normal" as Priority });
+  const [editForm, setEditForm] = useState({ title: "", description: "", projectId: "", startDate: "", dueDate: "", dueTime: "17:00", priority: "normal" as Priority });
   const [actionError, setActionError] = useState("");
   const [busy, setBusy] = useState(false);
   const [reassigning, setReassigning] = useState(false);
@@ -71,6 +72,7 @@ export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
       title: task.title,
       description: task.description,
       projectId: task.projectId,
+      startDate: task.startDate ?? "",
       dueDate: task.dueDate,
       dueTime: task.dueTime ?? "17:00",
       priority: task.priority,
@@ -156,6 +158,8 @@ export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
     e.preventDefault();
     if (busy) return;
     if (!editForm.title.trim()) return setActionError("Judul tugas wajib diisi.");
+    const scheduleError = calendarScheduleError(editForm.startDate, editForm.dueDate);
+    if (scheduleError) return setActionError(scheduleError);
     if (DATA_MODE === "api") {
       setBusy(true);
       try {
@@ -163,6 +167,7 @@ export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
           title: editForm.title.trim(),
           description: editForm.description.trim(),
           projectId: editForm.projectId,
+          startDate: editForm.startDate || undefined,
           dueDate: editForm.dueDate,
           dueTime: editForm.dueTime || "17:00",
           priority: editForm.priority,
@@ -183,6 +188,7 @@ export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
         title: editForm.title.trim(),
         description: editForm.description.trim(),
         projectId: editForm.projectId,
+        startDate: editForm.startDate || undefined,
         dueDate: editForm.dueDate,
         dueTime: editForm.dueTime || "17:00",
         priority: editForm.priority,
@@ -340,7 +346,7 @@ export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
       <section className="card task-quick-facts" aria-label="Ringkasan tugas">
         <div className="task-quick-fact task-owner-fact"><span className="field-label">Penanggung jawab</span>{assignees.length ? assignees.map(({ member, hours: allocated }) => <Link className="task-owner-link" key={member!.id} href={`/tim/${member!.id}`}><Person member={member!} /><span className="small muted">{hours(allocated)}</span></Link>) : <strong className="small">Belum ditetapkan</strong>}</div>
         <div className="task-quick-fact"><span className="field-label">Status pekerjaan</span><Badge tone={progress.tone}>{progress.label}</Badge></div>
-        <div className="task-quick-fact"><span className="field-label">Tenggat</span><strong>{shortDate(task.dueDate)}</strong><span className="small muted">{task.dueTime ?? "17:00"} WIB</span></div>
+        <div className="task-quick-fact"><span className="field-label">Tenggat</span><strong>{shortDate(task.dueDate)}</strong><span className="small muted">{task.dueTime ?? "17:00"} WIB{task.startDate ? ` · Mulai ${shortDate(task.startDate)}` : ""}</span></div>
         <div className="task-quick-fact"><span className="field-label">Prioritas</span><PriorityBadge priority={task.priority} /></div>
         <div className="task-quick-fact"><span className="field-label">{task.status === "berjalan" ? "Sisa estimasi" : task.status === "selesai" && task.actualHours !== undefined ? "Jam aktual" : "Estimasi"}</span><strong>{hours(task.status === "berjalan" ? task.remainingHours : task.status === "selesai" && task.actualHours !== undefined ? task.actualHours : task.dna?.effortHours ?? task.assignments.reduce((sum, assignment) => sum + assignment.hours, 0))}</strong></div>
       </section>
@@ -403,6 +409,11 @@ export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
                   </option>
                 ))}
               </select>
+            </label>
+            <label className="field spaced">
+              <span className="field-label">Tanggal mulai (opsional)</span>
+              <DatePicker value={editForm.startDate} onChange={v => setEditForm(f => ({ ...f, startDate: v }))} />
+              <span className="field-hint">Menentukan awal bilah jadwal di kalender.</span>
             </label>
             <label className="field spaced">
               <span className="field-label">Tenggat</span>

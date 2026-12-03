@@ -20,7 +20,7 @@ import styles from "./task-list.module.css";
 import { date, hours, shortDate } from "@/lib/format";
 
 const STATUS_CHOICES = { semua: "Semua status penugasan", belum: "Belum dibagikan", menunggu: "Menunggu jawaban", berjalan: "Sudah ditetapkan", selesai: "Selesai", draf: "Draf" };
-const TABS = { attention: "Perlu tindakan", active: "Semua aktif", done: "Selesai", all: "Semua tugas" };
+const TABS = { active: "Semua aktif", attention: "Perlu tindakan", done: "Selesai", all: "Semua tugas" };
 const ACTION_ICONS = { unassigned: Layers, blocked: CircleAlert, review: ClipboardCheck, deadline: CalendarClock };
 
 export function TaskList() {

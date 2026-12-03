@@ -369,3 +369,75 @@ Scope disetujui: poin 1-4 `MAPPING-FRONTEND.md`, branch `hadooyy`. Backend tidak
 
 - [x] Ganti judul menjadi “Yang perlu diselesaikan”, tombol/dialog “Tambah langkah”, label isian berbentuk pertanyaan dan contoh hasil yang konkret. Pertahankan hitungan langkah ketika daftar sudah terisi.
 - [x] Test, typecheck, lint, Knip dan build produksi lulus. Browser memverifikasi teks kosong, dialog Tambah langkah, penyimpanan langkah dan hitungan 0 dari 1, serta tampilan 375/1440 piksel tanpa overflow atau error runtime.
+
+### Urutan kelompok tugas — 3 Desember 2026
+
+- [x] Tempatkan Semua aktif paling kiri, diikuti Perlu tindakan, Selesai dan Semua tugas. Pembukaan halaman tanpa filter tetap memilih Semua aktif; tautan tindakan khusus tetap mempertahankan tujuannya.
+- [x] Browser: urutan Semua aktif → Perlu tindakan → Selesai → Semua tugas; pilihan awal melalui URL langsung, sidebar dan reload; tab lain tetap berfungsi; layar 375 piksel tanpa overflow. Test, typecheck, lint, Knip dan build produksi lulus.
+
+### Persentase dan penjelasan penilaian — 3 Desember 2026
+
+- [x] Ubah kecocokan kandidat dan penugasan massal dari desimal ke persen dengan label Kecocokan tugas.
+- [x] Ganti singkatan faktor, rumus teknis dan risiko negatif pada UI dengan nama lengkap, bobot persen, penjelasan per faktor dan pengurang risiko yang jelas.
+- [x] Seragamkan aturan rekomendasi serta bantuan bersama di semua role. Pertahankan engine, data dan hak akses.
+- [x] Seragamkan penilaian HR, grafik, bukti kualitas dan formulir Manager menjadi persen; bedakan hasil penilaian, kecocokan tugas dan progres pekerjaan. Pertahankan data kosong/0 dan normalisasi bobot relatif.
+- [x] Verifikasi: 41 berkas tes lulus, termasuk regresi persentase 0/68%, risiko positif dengan bobot pengurang, bobot tugas kompleks/bonus, serta bulan bernilai 0 dan data kosong pada grafik HR. Typecheck, lint tanpa peringatan, Knip, build produksi dan diff check lulus. Browser menguji kandidat, pergantian prioritas, massal, aturan rekomendasi, bantuan empat role, serta persentase penilaian HR pada 375/768/1440 piksel tanpa overflow/error runtime. Alur inti membuat tugas → kebutuhan → rekomendasi → simulasi → penetapan tetap menaikkan beban Bima 16→19 jam di Dashboard, Tim dan Beban kerja. Tabel bobot ponsel diperbaiki menjadi pasangan label–nilai per baris.
+- Referensi desain: Impeccable clarify dan Better Writing untuk bahasa serta pengungkapan bertahap; panduan Modern Web Guidance Typography untuk ukuran rem, line-height, pembungkusan teks dan reflow. Pencarian khusus UI/UX Pro Max tidak menghasilkan panduan yang cocok untuk skor berbobot; keputusan presentasi mengikuti docs/08-DESIGN.md dan pemeriksaan browser sebagai fallback, tanpa mengadopsi hasil pencarian yang tidak relevan.
+
+### Persiapan FE kandidat untuk BE dan penjelasan AI — 3 Desember 2026
+
+- [x] Kontrak respons kandidat dan narasi berbasis snapshot, bukti terikat kandidat, validasi runtime dan spesifikasi integrasi BE.
+- [x] Gunakan estimasi/faktor/urutan dari BE secara utuh; hapus fallback ranking lokal dalam mode API.
+- [x] Loading/error/coba lagi perhitungan, pembatalan respons lama, dan pemuatan narasi terpisah dengan polling terbatas serta retry.
+- [x] Ringkasan plain text, bukti dapat dibuka, status AI menunggu/tidak tersedia dan alasan/peringatan deterministik tetap tampil.
+- [x] Pengujian kontrak salah tugas/preset/snapshot, skor di luar rentang, bukti invalid, output berbahaya, timeout dan pembatalan.
+- [x] Verifikasi akhir: 44 berkas tes lulus, termasuk 12 pengujian kontrak/polling/render penjelasan baru. Typecheck, lint tanpa peringatan, Knip, diff check dan build produksi mode API maupun mock lulus. Browser produksi dengan API simulasi memverifikasi hasil kandidat tampil sebelum narasi, estimasi 17 jam dari BE, narasi/bukti, kegagalan AI/retry, perubahan prioritas mengabaikan respons lama, snapshot salah, HTTP gagal tanpa fallback lokal, respons deterministik lama tanpa polling AI, serta data inti invalid. Layar 375/1440 piksel tanpa overflow dan tanpa error runtime. Alur inti demo kembali lulus di 375/768/1440 piksel; penetapan memperbarui beban Bima 16→19 jam di Dashboard/Tim/Beban kerja. Server API sementara dihentikan dan build mock dipulihkan; preview dev tetap pada 3001.
+- [ ] Integrasi BE nyata: implementasikan endpoint sesuai CANDIDATE-API-CONTRACT.md, verifikasi semantik narasi, otorisasi dan cakupan data server. Belum termasuk pekerjaan frontend ini.
+
+### Jarak pengantar rekomendasi — 3 Desember 2026
+
+- [x] Beri margin atas/bawah 20px dan line-height 1,6 pada teks pengantar kecocokan agar terpisah dari kartu kandidat maupun panel prioritas.
+- [x] Browser pada 1440/375 piksel mengukur jarak teks–kartu tepat 20px dan margin atas 20px, tanpa overflow horizontal. Test, typecheck, lint, Knip, build dan diff check lulus.
+
+### Kalender soft glass dan agenda — 3 Desember 2026
+
+- [x] Ganti kalender mentah dengan grid bulanan ringkas, navigasi/Today, jumlah tenggat, agenda lengkap dan kondisi kosong yang jelas.
+- [x] Kalender bersama Tugas/Pekerjaan serta Daftar/Kalender pada Kerja saya, filter kepemilikan dan link detail sesuai role; HR tetap pada cakupan HR.
+- [x] Navigasi keyboard tanggal/bulan, label tanggal Indonesia, urutan tenggat per jam, pemilih bulan shared, fokus/pilihan terlihat serta waktu hari ini dari ruang kerja.
+- [x] Konteks bulan/tanggal/tampilan dipertahankan pada query saat kembali dari detail; bulan invalid tidak menjalankan aritmetika tanggal.
+- [x] Lima pengujian murni kalender mencakup pekan utuh, tahun kabisat, bulan invalid, pengurutan jam dan batas kepemilikan.
+- [x] Verifikasi akhir: 45 berkas tes, typecheck, lint tanpa peringatan, Knip, build produksi dan diff check lulus. Browser 1440/768/375 piksel tanpa overflow: Manager pada Tugas/Pekerjaan, kalender pribadi Karyawan/Freelance dengan link /saya/tugas dan pembatasan kepemilikan, MonthPicker HR, DatePicker cuti, panah/PageDown/Hari ini, kembali ke konteks kalender. Kasus tambahan: kalender kosong, URL bulan invalid, 16 tugas pada satu hari tetap lengkap dan terurut jam, popover membuka ke bawah/Escape mengembalikan fokus, reduced-transparency/motion, navigasi bulan cepat dua klik tetap maju dua bulan. Tidak ada error runtime. Alur inti demo membuat tugas sampai penetapan tetap lulus dan beban Bima diperbarui 16→19 jam pada Dashboard/Tim/Beban kerja. Panduan Modern Web Guidance Accessibility, UI/UX Pro Max Date Formatting/Keyboard Navigation dan skill layout/aksesibilitas digunakan bersama token docs/08-DESIGN.md.
+
+### Agenda seluruh bulan — 3 Desember 2026
+
+- [x] Panel agenda menampilkan semua tenggat pada bulan yang dibuka, dikelompokkan per tanggal dan diurutkan per jam. Klik tanggal hanya menandai pilihan, tidak menyaring agenda. Berlaku pada kalender Tugas/Pekerjaan/Kerja saya dengan cakupan role yang sama.
+- [x] Browser: seluruh 18 tugas September tetap tampil setelah memilih tanggal 11/29/30; pergantian bulan mengganti isi agenda dan mengecualikan tanggal bulan tetangga; kelompok tanggal/jam terurut, kalender pribadi tetap sesuai kepemilikan Karyawan/Freelance, kondisi bulan kosong jelas, 1440/375 piksel tanpa overflow/error runtime. Seluruh 45 berkas tes, typecheck, lint, Knip, build dan diff check lulus.
+
+### Perapian agenda bulanan - 3 Desember 2026
+
+- [x] Susun setiap tugas menjadi satu tautan ringkas dengan judul, penanggung jawab, jam WIB dan status; tanggal pendek sebagai pemisah, label Hari ini, tanpa hitungan berulang/kolom jam terpisah.
+- [x] Verifikasi: 45 berkas tes, typecheck, lint, Knip, build dan diff check lulus. Browser 1440/375 tanpa overflow/error runtime; semua 18 tugas tetap tampil setelah memilih tanggal, pergantian bulan dan urutan jam benar, cakupan Karyawan/Freelance dan kondisi kosong lulus. Tampilan desktop dan ponsel diperiksa melalui screenshot.
+
+### Bilah jadwal dan status kalender - 3 Desember 2026
+
+- [x] Tanggal mulai opsional pada model, form buat/ubah Manager dan payload API; validasi rentang serta pembatasan hak pekerja; siklus berulang mempertahankan panjang rentang.
+- [x] Bilah lintas hari/pekan/bulan, lajur tanpa tabrakan, tiga lajur awal dengan perluasan, status ikon+warna dan label aksesibel; komponen sama pada semua kalender operasional sesuai role.
+- [x] Verifikasi: 45 berkas tes, typecheck, lint, Knip, build produksi, diff check dan detektor Impeccable lulus. Browser 1440/768/375 tanpa overflow/error runtime: bilah lintas pekan/bulan, penanda selesai, perluasan pekan, keyboard, kepemilikan Karyawan/Freelance, kalender Pekerjaan, validasi serta simpan tanggal mulai pada form buat/ubah Manager. Screenshot tampilan ringkas dan diperluas diperiksa. Alur inti buat-kebutuhan-kandidat-simulasi-penetapan lulus, kapasitas Bima 16 ke 19 jam pada Dashboard/Tim/Beban kerja.
+
+### Kalender ringkas dan ringkasan pekerjaan - 3 Desember 2026
+
+- [x] Maksimal tiga lajur tetap, +jumlah per tanggal membuka daftar di panel, klik tugas membuka rincian baca satu tugas dan tautan lengkap sesuai role; tidak memperpanjang grid/panel. Agenda bulan tetap awal, kembali ke daftar tanggal dan reset saat pindah bulan.
+- [x] Ringkasan progres pekerjaan dipisah menjadi angka selesai, persentase, batang progres dan status nonnol; panduan panjang berulang dihapus.
+- [x] Verifikasi: seluruh 45 berkas tes, typecheck, lint, Knip, build produksi, diff check dan detektor Impeccable lulus. Browser hari padat 39 tugas: seluruh daftar dapat dibuka tanpa perubahan tinggi kalender, rincian satu tugas tanpa pindah halaman, kembali ke daftar tanggal, reset bulan, kalender Pekerjaan dan pembatasan Karyawan/Freelance lulus. Tampilan 1440/768/375 tanpa overflow/error runtime. Screenshot panel rincian desktop/ponsel diperiksa: satu judul, foto profil, jadwal berkelompok dan tombol utama tetap terlihat.
+
+- [x] Revisi panel rincian: satu judul, profil penerima, jadwal berkelompok, hambatan aktual dan aksi utama di footer tetap.
+
+### Perapian area Pengerjaan - 3 Desember 2026
+
+- [x] Kelompokkan deskripsi, langkah, hasil, aturan dan diskusi; hapus banner role berulang dan pengaturan yang bercampur hasil. Koreksi terbaru: seluruhnya satu card dengan ikon berlabel.
+- [x] Pemeriksaan kode dan browser alur langkah/hasil/tinjauan/diskusi serta batas hak akses lulus; rincian verifikasi satu kartu di bawah.
+
+### Koreksi Pengerjaan satu kartu - 3 Desember 2026
+
+- [x] Satukan area Pengerjaan ke satu card; kelompok deskripsi/langkah/hasil/aturan/diskusi diberi ikon lucide, alignment dan pemisah konsisten. Pertahankan komentar ringkas dan pemisahan tindakan tiap role.
+- [x] Verifikasi satu kartu: 45 berkas tes, typecheck, lint, Knip, build, diff check dan detektor Impeccable lulus. Browser 1440/768/375: tambah langkah dan progres 0/1, komentar terkirim/draf dibersihkan, Manager tidak menjalankan tugas, Karyawan mengajukan hasil, Manager mengembalikan/menyetujui, HR ditolak dari operasi, Freelance hanya tugasnya/serah terima. Tidak ada overflow/error runtime; screenshot desktop/ponsel diperiksa.

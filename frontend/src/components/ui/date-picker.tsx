@@ -3,11 +3,10 @@
 import { useRef, useState, type ComponentProps } from "react";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { Icon } from "@/components/ui";
-import { NOW } from "@/lib/demo/seed";
+import { useDemo } from "@/lib/demo/store";
 import { addDays, addMonths, dayLabel, monthGrid, monthLabel, WEEKDAYS } from "@/lib/calendar";
 import { date } from "@/lib/format";
 
-const TODAY = NOW.slice(0, 10);
 const MOVES: Record<string, (iso: string) => string> = {
   ArrowLeft: d => addDays(d, -1), ArrowRight: d => addDays(d, 1), ArrowUp: d => addDays(d, -7), ArrowDown: d => addDays(d, 7),
   PageUp: d => addMonths(d, -1), PageDown: d => addMonths(d, 1),
@@ -20,6 +19,7 @@ type Props = { value: string; onChange: (iso: string) => void; min?: string; pla
  * Keyboard: panah menggeser hari, PageUp/PageDown bulan, Enter memilih, Esc menutup (bawaan popover).
  */
 export function DatePicker({ value, onChange, min, placeholder = "Pilih tanggal", ...trigger }: Props) {
+  const { today: TODAY } = useDemo();
   const pop = useRef<HTMLDivElement>(null);
   const btn = useRef<HTMLButtonElement>(null);
   // Bulan awal: nilai terpilih, atau hari ini, digeser ke batas min bila hari ini sudah tidak bisa dipilih.
@@ -62,7 +62,7 @@ export function DatePicker({ value, onChange, min, placeholder = "Pilih tanggal"
           <button type="button" className="icon-button subtle" aria-label="Bulan berikutnya" onClick={() => go(addMonths(cursor, 1))}><Icon icon={ChevronRight} size={16} /></button>
         </span>
       </div>
-      <div className="date-grid" role="grid" aria-label={monthLabel(cursor)}>
+      <div className="date-grid" role="group" aria-label={monthLabel(cursor)}>
         {WEEKDAYS.map(d => <span key={d} className="date-weekday" aria-hidden="true">{d}</span>)}
         {monthGrid(cursor).map(iso => {
           const out = iso.slice(0, 7) !== cursor.slice(0, 7), off = Boolean(min && iso < min);

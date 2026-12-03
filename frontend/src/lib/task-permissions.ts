@@ -1,5 +1,6 @@
 import type { Account } from "./session";
 import type { Task } from "./demo/types";
+import { calendarScheduleError } from "./task-calendar";
 
 export function canExecuteTask(task: Task, account: Account | null): boolean {
   return (account?.role === "karyawan" || account?.role === "freelance") &&
@@ -20,6 +21,8 @@ export function canPatchTask(task: Task, patch: Partial<Task>, account: Account 
   if (!account || account.role === "hr") return false;
   const keys = Object.keys(patch) as (keyof Task)[];
   if (!keys.length) return false;
+  if ((keys.includes("startDate") || keys.includes("dueDate")) && calendarScheduleError(
+    keys.includes("startDate") ? patch.startDate : task.startDate, patch.dueDate ?? task.dueDate)) return false;
   const execution: (keyof Task)[] = ["resultNote", "deliverableUrl", "remainingHours", "blockerMemberId"];
   if (keys.some(key => ["workStage", "actualHours", "completedAt", "status"].includes(key))) return false;
   if (keys.includes("checklist")) {
