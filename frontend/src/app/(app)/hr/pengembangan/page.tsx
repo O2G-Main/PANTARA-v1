@@ -98,7 +98,7 @@ export default function HrDevelopmentPage() {
     <PageHeading title="Pengembangan" subtitle="Hubungkan rencana individu dengan kebutuhan kompetensi divisi."
       actions={<MonthPicker label="Bulan pengembangan" value={month} onChange={next => updateQuery({ month: next }, true)} />} />
     {error && <p role="alert" className="decision-banner warn">{error}</p>}
-    {loading && !members.length ? <p className="card" role="status">Memuat rencana pengembangan…</p> : !editable && !hrFollowUps ? (
+    {loading && !members.length ? <p className="card" role="status">Memuat rencana pengembangan…</p> : !editable && !hrFollowUps?.development ? (
       <p className="card" role="status">Data rencana pengembangan belum tersedia dari ruang kerja.</p>
     ) : <>
       <nav className="toggle" aria-label="Tampilan pengembangan">
@@ -118,7 +118,7 @@ export default function HrDevelopmentPage() {
             {!!coverage?.contributions && <details className={styles.disclosure}>
               <summary>Kontribusi tervalidasi · {coverage.contributions}</summary>
               <ul className={styles.list}>{linked.filter(item => coverage.contributorIds.includes(item.id)).map(item =>
-                <li key={item.id}><Link className="text-link" href={memberHref(item.id, division)}>{item.name} · Lihat bukti</Link></li>
+                <li key={item.id}><Link className="text-link" href={memberHref(item.id, division) + "#progres-pengembangan"}>{item.name} · Lihat bukti</Link></li>
               )}</ul>
             </details>}
             {cycle && !coverage && <p role="status" className="spaced">Kompetensi atau level target berubah. Tinjau dan tautkan ulang rencana terkait.</p>}
@@ -186,8 +186,8 @@ export default function HrDevelopmentPage() {
         <div className={styles.filters}>
           <label className="field"><span className="field-label">Cari anggota</span>
             <input className="input" value={query} onChange={event => updateQuery({ q: event.target.value })} /></label>
-          <label className="field"><span className="field-label">Divisi</span>
-            <select className="input" value={selectedDivision ?? ""} onChange={event => updateQuery({ division: event.target.value, fromDivision: "" })}>
+          <label className="field"><span className="field-label" id="development-division-filter">Divisi</span>
+            <select aria-labelledby="development-division-filter" className="input" value={selectedDivision ?? ""} onChange={event => updateQuery({ division: event.target.value, fromDivision: "" })}>
               <option value="">Semua divisi</option>{divisions.map(name => <option key={name}>{name}</option>)}
             </select></label>
         </div>
