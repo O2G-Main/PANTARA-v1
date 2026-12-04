@@ -5,12 +5,13 @@ import { useSearchParams } from "next/navigation";
 import { Building2, Users } from "lucide-react";
 import { EmptyState, PageHeading, SectionTitle } from "@/components/app/parts";
 import { MonthPicker } from "@/components/hr/month-picker";
+import { DevelopmentWorkflow } from "@/components/hr/development-workflow";
 import { DevelopmentFollowUp } from "@/components/hr/review-follow-up";
 import { DATA_MODE } from "@/lib/api";
 import { useDemo } from "@/lib/demo/store";
 import { date } from "@/lib/format";
 import { LEVEL_LABEL } from "@/lib/engine/score";
-import { developmentCoverage, developmentKey, developmentRelation, developmentStatus, developmentStatuses,
+import { developmentCoverage, developmentEvidence, developmentKey, developmentRelation, developmentStatus, developmentStatuses,
   cycleMatches, emptyDevelopmentCycles } from "@/lib/hr/development-cycle";
 import { emptyFollowUps, groupIdentity, type DevelopmentDraft } from "@/lib/hr/follow-up";
 import { monthName } from "@/lib/hr/overview";
@@ -22,7 +23,7 @@ const editable = DATA_MODE === "mock";
 
 export default function HrDevelopmentPage() {
   const params = useSearchParams();
-  const { members, competencies, hrFollowUps = emptyFollowUps, hrDevelopment = emptyDevelopmentCycles,
+  const { members, tasks, competencies, hrFollowUps = emptyFollowUps, hrDevelopment = emptyDevelopmentCycles,
     today, now, dispatch, loading, error } = useDemo();
   const drafts = hrFollowUps.development;
   const rawMonth = params.get("month") ?? "";
@@ -103,7 +104,7 @@ export default function HrDevelopmentPage() {
               <span>{developmentRelation(item, month, itemProgress, hrDevelopment, drafts) === "stale"
                 ? "Perlu ditinjau" : developmentStatuses[developmentStatus(itemProgress)]}</span></li>;
           })}</ul> : <p className="muted">Belum ada rencana tertaut.</p>}
-          <Link className="button secondary spaced" href={getHref({ view: "individual", division, member: null, q: null })}>Pilih anggota divisi</Link>
+          <Link className="button secondary spaced" href={getHref({ view: "individual", division, fromDivision: division, member: null, q: null })}>Pilih anggota divisi</Link>
         </section>
         {editable ? <DevelopmentFollowUp key={divisionKey} draft={divisionDraft} people={people} competencies={competencies}
           save={draft => save(divisionKey, draft)} demo /> :
@@ -136,6 +137,10 @@ export default function HrDevelopmentPage() {
             })}>Jadikan rencana mandiri</button>}
           </div>}
         </section>
+        {editable && memberDraft && <DevelopmentWorkflow key={memberKey + developmentStatus(progress)}
+          progress={progress} evidence={developmentEvidence(tasks, member.id)} stale={relation === "stale"} now={now}
+          minimum={relation === "linked" ? ownTarget?.level : undefined}
+          apply={step => dispatch({ type: "advanceHrDevelopment", memberId: member.id, month, step })} />}
         {editable ? <DevelopmentFollowUp key={memberKey} draft={memberDraft} competencies={competencies} save={draft => save(memberKey, draft)} demo /> :
           <Link className="button secondary spaced" href={"/hr/riwayat?" + new URLSearchParams({ month, member: member.id })}>Buka rencana individu</Link>}
       </> : <section className="card spaced">
@@ -154,7 +159,7 @@ export default function HrDevelopmentPage() {
           return filtered.length ? <ul className={styles.list}>{filtered.map(item => {
             const key = developmentKey("individual", item.id, month);
             const itemProgress = hrDevelopment.plans[key];
-            return <li key={item.id}><Link className="text-link" href={memberHref(item.id)}>{item.name}</Link>
+            return <li key={item.id}><Link className="text-link" href={memberHref(item.id, fromDivision ?? undefined)}>{item.name}</Link>
               <span>{developmentRelation(item, month, itemProgress, hrDevelopment, drafts) === "stale"
                 ? "Perlu ditinjau" : drafts[key] ? developmentStatuses[developmentStatus(itemProgress)] : "Belum ada rencana"}</span></li>;
           })}</ul> : <EmptyState icon={Users} title="Tidak ada anggota yang cocok" text="Pilih divisi lain atau ubah pencarian." />;

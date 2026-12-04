@@ -1,6 +1,6 @@
 "use client";
 
-import { createDevelopmentCycle, cycleMatches, developmentKey, emptyDevelopmentCycles, type DevelopmentCycles } from "@/lib/hr/development-cycle";
+import { advanceDevelopment, createDevelopmentCycle, cycleMatches, developmentEvidence, developmentKey, developmentRelation, emptyDevelopmentCycles, type DevelopmentAction, type DevelopmentCycles } from "@/lib/hr/development-cycle";
 import { onboardingDates, type OnboardingPlan } from "@/lib/hr/onboarding";
 import { appendHrMessage, ownHrRequest } from "@/lib/hr/request-flow";
 
@@ -92,6 +92,7 @@ type Action =
   | { type: "setStatus"; id: string; status: TaskStatus; reason?: string }
   | { type: "sendHrRequest"; request: HrRequest }
   | { type: "requestTaskChange"; id: string; memberId: string; reason: string; request: HrRequest }
+  | { type: "advanceHrDevelopment"; memberId: string; month: string; step: DevelopmentAction }
   | { type: "linkHrDevelopment"; memberId: string; month: string; targetKey?: string; cycleId: string; at: string }
   | { type: "saveHrOnboarding"; memberId: string; plan: OnboardingPlan }
   | { type: "postHrMessage"; id: string; message: HrRequestMessage }
@@ -246,6 +247,20 @@ function reducer(s: DemoState, a: Action): DemoState {
       return { ...mapTask(s, a.id, (task) => ({ ...task, changeRequest: { memberId: a.memberId, reason: a.reason, status: "pending" } })), hrRequests: [a.request, ...(s.hrRequests ?? [])] };
     case "sendHrRequest":
       return { ...s, hrRequests: [a.request, ...(s.hrRequests ?? [])] };
+    case "advanceHrDevelopment": {
+      if (DATA_MODE !== "mock") return s;
+      const member = s.members.find(item => item.id === a.memberId);
+      const key = developmentKey("individual", a.memberId, a.month);
+      const drafts = s.hrFollowUps?.development ?? {};
+      if (!member || member.employmentType === "freelancer" || !drafts[key]) return s;
+      const cycles = s.hrDevelopment ?? emptyDevelopmentCycles;
+      const progress = cycles.plans[key] ?? { events: [] };
+      if (developmentRelation(member, a.month, progress, cycles, drafts) === "stale") return s;
+      const minimum = progress.target ? cycles.targets[progress.target.key]?.level : undefined;
+      const updated = advanceDevelopment(progress, a.step, developmentEvidence(s.tasks, a.memberId), minimum);
+      return updated === progress ? s :
+        { ...s, hrDevelopment: { ...cycles, plans: { ...cycles.plans, [key]: updated } } };
+    }
     case "linkHrDevelopment": {
       if (DATA_MODE !== "mock") return s;
       const member = s.members.find(item => item.id === a.memberId);
@@ -355,7 +370,7 @@ export function reduceWorkspace(state: DemoState, action: Action): DemoState {
       if (!request || !account) return state;
       if (next.message.kind === "question" ? account.role !== "hr" : !ownHrRequest(request, account.email)) return state;
     }
-    if ((next.type === "saveHrOnboarding" || next.type === "linkHrDevelopment") && account?.role !== "hr") return state;
+    if ((next.type === "saveHrOnboarding" || next.type === "linkHrDevelopment" || next.type === "advanceHrDevelopment") && account?.role !== "hr") return state;
     if ((next.type === "handleHrRequest" || next.type === "readHrRequest") && account?.role !== "hr") return state;
     const task = "id" in next ? state.tasks.find(task => task.id === next.id) : undefined;
     if (next.type === "setStatus") {
