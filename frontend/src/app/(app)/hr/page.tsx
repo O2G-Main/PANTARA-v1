@@ -11,6 +11,8 @@ import { useDemo } from "@/lib/demo/store";
 import { gaps, missing, monthlyResults, monthName } from "@/lib/hr/overview";
 import { contractFilters, contractQueue } from "@/lib/hr/contract-queue";
 import { emptyFollowUps } from "@/lib/hr/follow-up";
+import { developmentSchedule } from "@/lib/hr/development-queue";
+import { date } from "@/lib/format";
 import { hrQueue } from "@/lib/hr/queue";
 import { DivisionComposition, ReviewCoverageHistory } from "./dashboard-insights";
 import styles from "./dashboard.module.css";
@@ -23,6 +25,7 @@ export default function HrPage() {
   const month = selectedMonth || defaultMonth;
   const queue = hrQueue(members, hrRequests);
   const contracts = contractQueue(members.map(member => ({ member })), hrFollowUps.contracts, today);
+  const dueReviews = developmentSchedule(members, hrFollowUps.development).filter(item => item.reviewDate <= today);
   const results = monthlyResults(members, performanceReviews, month);
   const reviewed = results.filter(result => result.status === "complete").length;
   const gapEntries = Object.entries(gaps);
@@ -56,6 +59,11 @@ export default function HrPage() {
             return <li key={key}><span>{contractFilters[key]} · {count} kontrak</span>
               <Link className="text-link" href={history + "&contracts=1&contractDeadline=" + key} aria-label={`Tinjau kontrak: ${contractFilters[key]}`}>Tinjau</Link></li>;
           })}
+          {dueReviews.map(item => <li key={item.key}>
+            <div><strong>Tinjauan pengembangan · {item.label}</strong>
+              <p className="small muted">{item.reviewDate === today ? "Jatuh tempo hari ini" : "Tanggal tinjauan lewat"} · {date(item.reviewDate)} · Draf tersimpan</p></div>
+            <Link className="text-link" href={item.href} aria-label={`Tinjau rencana pengembangan ${item.label}`}>Tinjau</Link>
+          </li>)}
           {queue.slice(0, 3).map(request => <li key={request.id}>
             <div><strong>{request.title}</strong><p className="small muted">{request.sender} · {"start" in request && typeof request.start === "string" ? "Mulai " : ""}{new Date("start" in request && typeof request.start === "string" ? request.start : request.createdAt).toLocaleDateString("id-ID", { dateStyle: "medium", timeZone: "Asia/Jakarta" })}</p></div>
             <Link className="text-link" href={request.href} aria-label={`Tinjau ${request.title} dari ${request.sender}`}>Tinjau <ArrowRight size={14} aria-hidden="true" /></Link>
@@ -77,10 +85,10 @@ export default function HrPage() {
             <div className={`small muted ${styles.scale}`} aria-hidden="true"><span>0</span><span>{gapScale} orang</span></div>
           </> : <p className="muted">{members.length ? "Semua profil anggota sudah lengkap." : "Data profil muncul setelah anggota ditambahkan."}</p>}
         </section>
-        <ReviewDonut rows={results} href={status => `${history}&status=${status}`} action={<MonthPicker value={month} onChange={value => {
+        <div className={styles.monthlySummary}><ReviewDonut rows={results} href={status => `${history}&status=${status}`} action={<MonthPicker value={month} onChange={value => {
           setSelectedMonth(value);
           setHistoryEnd(value);
-        }} />} />
+        }} />} /></div>
         <ReviewCoverageHistory members={members} reviews={performanceReviews} month={month} endMonth={historyEnd || defaultMonth} onMonthChange={setSelectedMonth} />
         <DivisionComposition members={members} />
       </div>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { useId, useState } from "react";
 import { SectionTitle } from "@/components/app/parts";
 import type { Member, PerformanceReview } from "@/lib/demo/types";
 import { monthlyResults, monthName } from "@/lib/hr/overview";
@@ -12,6 +13,8 @@ export function ReviewCoverageHistory({ members, reviews, month, endMonth, onMon
   endMonth: string;
   onMonthChange: (month: string) => void;
 }) {
+  const [expanded, setExpanded] = useState(false);
+  const chartId = useId();
   const points = monthsEnding(endMonth).map(period => {
     const rows = monthlyResults(members, reviews, period);
     return {
@@ -23,6 +26,9 @@ export function ReviewCoverageHistory({ members, reviews, month, endMonth, onMon
 
   return <section className="card">
     <SectionTitle title="Cakupan penilaian 6 bulan" subtitle="Penilaian lengkap berdasarkan anggota yang terdaftar saat ini." />
+    <button className={`button secondary ${styles.mobileTrendToggle}`} type="button" aria-expanded={expanded} aria-controls={chartId}
+      onClick={() => setExpanded(value => !value)}>{expanded ? "Tutup tren enam bulan" : "Buka tren enam bulan"}</button>
+    <div id={chartId} className={styles.mobileTrendContent} data-expanded={expanded}>
     {!points.some(point => point.recorded) ? <p className="muted">Belum ada penilaian tercatat dalam enam bulan ini.</p> : <>
       <div className={styles.historyChart}>
         <div className={styles.historyAxis} aria-hidden="true"><span>100%</span><span>50%</span><span>0%</span></div>
@@ -45,6 +51,7 @@ export function ReviewCoverageHistory({ members, reviews, month, endMonth, onMon
       </div>
       <p className="small muted">Pilih bulan untuk memperbarui ringkasan penilaian. Tanda — berarti belum ada penilaian tercatat.</p>
     </>}
+    </div>
   </section>;
 }
 

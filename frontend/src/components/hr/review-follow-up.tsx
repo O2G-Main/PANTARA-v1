@@ -93,7 +93,7 @@ export function DevelopmentFollowUp({ draft, save, competencies, people, demo = 
     setSaved("");
   }
 
-  return <section className="card spaced">
+  return <section className="card spaced" id="rencana-pengembangan">
     <SectionTitle title="Rencana pengembangan" subtitle={people ? "Tetapkan cakupan kompetensi yang dibutuhkan kelompok." : "Catat sasaran, bukti kerja, dan aksi yang disepakati."} />
     {demo && <p className="small muted">Draf disimpan di sesi tab ini.</p>}
     {coverage !== null && <p className="hr-score-card" aria-live="polite">

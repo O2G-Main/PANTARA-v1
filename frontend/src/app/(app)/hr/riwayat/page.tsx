@@ -186,11 +186,13 @@ export default function HrHistory() {
           const profile = hrFollowUps.contracts[member.id];
           const employment = employmentKind(member, profile);
           const contractInfo = contractByMember.get(member.id);
+          const plan = hrFollowUps.development[JSON.stringify(["individual", member.id, month])];
           const renewal = hrFollowUps.renewals[JSON.stringify([member.id, month])];
           return <Link key={member.id} className="hr-person-card" href={memberHref(member.id)}>
             <Person member={member} />
             <p className="muted">{employmentLabels[employment]} · {member.division || "Divisi belum diisi"}{member.team && " · " + member.team}</p>
             {contractView && <p>Akhir kontrak {contractInfo?.endDate ? date(contractInfo.endDate) : "belum diisi"}{contractInfo?.deadline && " · " + contractFilters[contractInfo.deadline]}{renewal && " · Draf tersimpan"}</p>}
+            {plan && <p>Draf pengembangan tersimpan{plan.reviewDate && " · Tinjauan " + date(plan.reviewDate)}</p>}
             <p>{completed.filter(task => task.assignments.some(a => a.memberId === member.id)).length} tugas selesai</p>
             <div className="hr-card-result"><span data-status={status}>{statuses[status]}</span>{score !== null && <strong>{percent(score / 100)}</strong>}</div>
           </Link>;
