@@ -446,3 +446,7 @@ Scope disetujui: poin 1-4 `MAPPING-FRONTEND.md`, branch `hadooyy`. Backend tidak
 
 - [x] Pindahkan spacing penjelasan kecocokan ke CSS Module komponen: padding blok 20px di atas/bawah agar jarak tidak bergantung pada margin global yang tidak terbaca pada preview.
 - [x] Verifikasi browser 1440/768/375: padding atas/bawah 20px, jarak teks aktual minimal 20px dari kedua kartu, tanpa overflow/error runtime, pergantian prioritas tetap berfungsi. Semua 45 berkas tes, typecheck, lint, Knip, build, diff check dan detektor style lulus. Siap disinkronkan ke dewa-hadooyy-main.
+
+### Audit ulang frontend HR — 4 Desember 2026
+
+- [x] Tindak lanjut Dashboard, Inbox, profil anggota, Riwayat & Performa, dan detail pengembangan. Hasil browser, batas pengujian, dan saran perbaikan dicatat di [audit HR](HR-UX-AUDIT-2026-12-04.md).
