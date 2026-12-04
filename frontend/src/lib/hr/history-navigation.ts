@@ -27,3 +27,13 @@ export function historyHref(params: URLSearchParams, changes: Record<string, str
   }
   return "/hr/riwayat?" + next;
 }
+
+export function historyMemberHref(params: URLSearchParams, month: string, member: string, detailMonth = month) {
+  const overviewMonth = params.get("fromMonth") || month;
+  if (!member) return historyHref(params, { member: "", month: overviewMonth, fromMonth: "" });
+  return historyHref(params, {
+    member,
+    month: detailMonth,
+    fromMonth: overviewMonth,
+  });
+}

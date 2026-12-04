@@ -19,7 +19,7 @@ import { useSession } from "@/lib/session";
 import { emptyFollowUps, employmentKind, employmentLabels } from "@/lib/hr/follow-up";
 import { monthlyResults, monthName, statuses } from "@/lib/hr/overview";
 import { finishedForPeople } from "@/lib/hr/division-report";
-import { historyHref, historyParams } from "@/lib/hr/history-navigation";
+import { historyHref, historyMemberHref, historyParams } from "@/lib/hr/history-navigation";
 import styles from "./history.module.css";
 
 const overview = { groupKey: "", teamKey: "", section: "", segment: "" };
@@ -71,7 +71,7 @@ export default function HrHistory() {
     href({ ...overview, group: "division", groupKey: key, ...(key && key === groupKey ? {
       teamKey: params.get("teamKey") ?? "", section: params.get("section") ?? "", segment: params.get("segment") ?? "",
     } : {}), ...patch });
-  const memberHref = (member: string, period = month) => href({ member, month: period });
+  const memberHref = (member: string, period = month) => historyMemberHref(params, month, member, period);
 
   return <div className="page-enter">
     <PageHeading title="Riwayat & performa" subtitle="Tinjau penilaian, bukti kerja, dan kebutuhan pengembangan anggota."
