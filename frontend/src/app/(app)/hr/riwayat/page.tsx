@@ -8,7 +8,6 @@ import { GroupPerformance } from "@/components/hr/group-performance";
 import { MonthlySummary } from "@/components/hr/monthly-summary";
 import { MonthPicker } from "@/components/hr/month-picker";
 import { Choice, FilterCombobox } from "@/components/hr/filter-combobox";
-import { MemberOnboarding } from "@/components/hr/onboarding-plan";
 import { PerformanceDetail } from "@/components/hr/performance-detail";
 import { developmentRecords } from "@/lib/hr/development-records";
 import { DevelopmentFollowUp } from "@/components/hr/development-editor";
@@ -31,7 +30,7 @@ const clearFilters = { q: "", division: "", team: "", status: "", employment: ""
 
 export default function HrHistory() {
   const account = useSession();
-  const { members, tasks, competencies, performanceReviews = [], period, hrDemoHistoryReady, hrFollowUps = emptyFollowUps, hrOnboarding, dispatch, loading, error, today } = useDemo();
+  const { members, tasks, competencies, performanceReviews = [], period, hrDemoHistoryReady, hrFollowUps = emptyFollowUps, dispatch, loading, error, today } = useDemo();
   const params = historyParams(useSearchParams());
   const [filtersOpen, setFiltersOpen] = useState(false);
   const rawMonth = params.get("month") ?? "";
@@ -162,17 +161,11 @@ export default function HrHistory() {
       </aside>}
     </>}
     {selected ? <>
-      <Link className="button secondary" href={memberHref("")}>{group === "division" && groupKey ? "Kembali ke divisi" : "Kembali ke ringkasan"}</Link>
-      <PerformanceDetail member={selected.member} month={month} reviews={performanceReviews} tasks={tasks}
-        followUp={editable && <>{DATA_MODE === "mock" && <p className="small muted spaced">Draf tindak lanjut disimpan di sesi tab ini.</p>}
-          {isContract && contract}
-          <div id="rencana-pengembangan">{development}</div>
-          {DATA_MODE === "mock" && account?.role === "hr" && selected.member.employmentType !== "freelancer" && (
-            <MemberOnboarding key={selected.member.id} saved={hrOnboarding?.[selected.member.id]}
-              onSave={plan => dispatch({ type: "saveHrOnboarding", memberId: selected.member.id, plan })} />
-          )}
-          {!isContract && contract}
-        </>} />
+      <div className="toolbar">
+        <Link className="button secondary" href={memberHref("")}>{group === "division" && groupKey ? "Kembali ke divisi" : "Kembali ke ringkasan"}</Link>
+        {editable && <><div id="rencana-pengembangan">{development}</div>{contract}</>}
+      </div>
+      <PerformanceDetail member={selected.member} month={month} reviews={performanceReviews} tasks={tasks} />
     </> : <>
       {group === "individual" && <MonthlySummary rows={scoped} members={members} tasks={scopedTasks} status={status} segment={params.get("segment") ?? ""} href={href} />}
       {group === "division" ? <GroupPerformance

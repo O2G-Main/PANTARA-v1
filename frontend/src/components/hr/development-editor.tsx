@@ -42,7 +42,7 @@ export function DevelopmentFollowUp(props: Props) {
     ? props.draft ? "Edit target divisi" : "Tambah target divisi"
     : props.draft ? "Edit rencana individu" : "Tambah rencana individu");
   function close() { setOpen(false); props.onClose?.(); }
-  return <div className="spaced">
+  return <div>
     <button className="button secondary" type="button" onClick={() => { setSaved(false); setOpen(true); }}>{title}</button>
     {saved && <p role="status">Rencana pengembangan tersimpan.</p>}
     {open && <DevelopmentDialog {...props} title={title} close={close} done={() => { setSaved(true); close(); }} />}
@@ -93,7 +93,18 @@ function DevelopmentDialog({ draft, save, competencies, people, demo, month, sta
     if (suggestedSkill) {
       setPlan(value => ({ ...value, competencyId: suggestedSkill })); setDirty(true);
     }
-    setReading(result.question ?? "Periksa kompetensi yang disarankan sebelum lanjut.");
+    if (result.question) {
+      setReading(result.question);
+      return;
+    }
+    const ready = (!owners || !!owner) && (!division ||
+      (!!(suggestedSkill || skillName) && Number.isInteger(plan.target) && plan.target > 0));
+    if (ready) {
+      setReading("");
+      go(2);
+    } else {
+      setReading("Lengkapi anggota atau divisi dan kebutuhan yang masih kosong, lalu pilih Lanjut.");
+    }
   }
   async function finish(submit: boolean) {
     if (busy) return;
@@ -138,9 +149,9 @@ function DevelopmentDialog({ draft, save, competencies, people, demo, month, sta
           }}><option value="">Pilih {division ? "divisi" : "anggota"}</option>{owners.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>}
           <label>Hasil kerja yang ingin dicapai<textarea rows={2} value={plan.goal} required={!division || !draft} onChange={event => change({ goal: event.target.value })} /></label>
           {demo && <div className={styles.buttons}><button type="button" className="button secondary" disabled={!plan.goal.trim()} onClick={read}>
-            <Sparkles size={15} /> Bantu susun dengan Jev</button>
+            <Sparkles size={15} /> Sarankan pendekatan</button>
             <button type="button" className="text-link" onClick={() => { version.current++; setReading(""); setAssisted(false); }}>Isi sendiri</button></div>}
-          {reading && <p role="status" className={styles.note}>Simulasi Jev · {reading}</p>}
+          {reading && <p role="status" className={styles.note}>{reading}</p>}
           {(division || demo) && <label>Kompetensi {division ? "prioritas" : "(opsional)"}<select className="input" required={division} value={plan.competencyId} onChange={event => change({ competencyId: event.target.value })}>
             <option value="">Pilih kompetensi</option>{competencies.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>}
           {division && <div className={styles.pair}><label>Level minimum<select className="input" value={plan.level} onChange={e => change({ level: Number(e.target.value) as Level })}>
@@ -150,12 +161,13 @@ function DevelopmentDialog({ draft, save, competencies, people, demo, month, sta
             <option value="">Rencana mandiri</option>{choices.map(item => <option key={item.key} value={item.key}>{item.label}</option>)}</select></label>}
         </>}
         {step === 2 && <>
+          {assisted && skillName && <p className={styles.note}>Kompetensi · {skillName}</p>}
           {demo && <><fieldset className={styles.resources}><legend>Dukungan yang tersedia</legend>{(Object.keys(resources) as Approach[]).map(key =>
             <label key={key}><input type="checkbox" checked={available.includes(key)} onChange={e => {
               if (!e.target.checked && plan.approach === key) change({ approach: undefined });
               setAssisted(true); setAvailable(e.target.checked ? [...available, key] : available.filter(value => value !== key));
             }} />{resources[key]}</label>)}</fieldset>
-            {assisted && !options.length && <p className="small muted">Dukungan apa yang tersedia? Pilih di atas untuk membandingkan opsi, atau isi aktivitas sendiri.</p>}
+            {assisted && !options.length && <p className="small muted">Centang dukungan yang tersedia untuk menampilkan rekomendasi, atau tulis aktivitas sendiri.</p>}
             {assisted && <div className={styles.options}>{options.map(option => <button key={option.id} type="button" aria-pressed={plan.approach === option.id}
               onClick={() => change({ approach: option.id, action: option.action, evidence: option.evidence, support: option.support })}>
               <strong>{approaches[option.id]}</strong><span>{option.reason}</span><span>{option.action}</span><small>Dukungan · {option.support}</small><small>Bukti · {option.evidence}</small></button>)}</div>}</>}

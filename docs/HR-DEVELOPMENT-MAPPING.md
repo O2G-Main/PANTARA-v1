@@ -6,7 +6,7 @@
 | Cuti dan layanan HR | Antrean, persetujuan, dan status | Cuti dan Inbox. Kategori dan balasan dalam mode demo | WorkForms dan template cuti | Forms dan tugas yang dapat dikonfigurasi | Pertahankan jalur yang sudah ada |
 | Performa | Bukti, periode, dan hasil tinjauan | Riwayat individu dan divisi serta bukti pekerjaan | Template performance review | Template performance review | Gunakan tugas selesai sebagai bukti praktik |
 | Pengembangan kompetensi dan karier | Target, rencana, pendamping, bukti, validasi | Draf individu/divisi, cakupan, dan jadwal tinjauan. Hubungan dan validasi ditambahkan pada rilis ini | Connect Boards dan Mirror | Goals, Targets, dan template pengembangan | Prioritas rilis |
-| Kontrak dan onboarding | Tinjauan akhir kontrak dan tahapan masuk kerja | Filter 30 hari, draf kontrak, onboarding 30/60/90 demo | Template dan workflow | Template dan task | Pertahankan sebagai alur tersendiri |
+| Kontrak dan onboarding | Tinjauan akhir kontrak dan tahapan masuk kerja | Filter 30 hari, draf kontrak, onboarding 30/60/90 demo | Template dan workflow | Template dan task | Tinjauan kontrak di Riwayat. Onboarding di Pengembangan |
 | Rekrutmen, offboarding, suksesi | Pipeline kandidat, checklist keluar, rencana penerus | Belum ada alur khusus | Template HR, termasuk rekrutmen dan offboarding | Forms dan daftar untuk rekrutmen | Masuk backlog |
 | Payroll, benefit, absensi dan kasus sensitif | Transaksi resmi dan akses terbatas | Di luar cakupan pengembangan area ini | Koordinasi melalui template atau integrasi | Koordinasi melalui tugas atau integrasi | Evaluasi sistem khusus bila dibutuhkan |
 
@@ -36,3 +36,5 @@ Dalam mode API, respons tanpa data pengembangan menampilkan pesan ketersediaan d
 | Cakupan setelah validasi | Preview aktual dan proyeksi sebelum simpan, keputusan HR dapat dibuka lagi, kontribusi aktual dapat ditelusuri sampai bukti |
 
 Target baru membekukan cakupan awal ketika diterbitkan. Target lama yang belum mempunyai snapshot mengambilnya saat penautan pertama. [Kontrak dan skenario integrasi](HR-DEVELOPMENT-HANDOFF.md)
+
+**Onboarding 30/60/90** tersedia di bagian atas Pengembangan. Dari ringkasan, pilih anggota. Dari detail individu, tombol membuka rencana anggota tersebut. Data memakai rencana yang sudah tersimpan di sesi demo. Tombol **Sarankan pendekatan** membuka langkah Pendekatan saat kebutuhan sudah lengkap. Centang dukungan untuk melihat kartu rekomendasi.
