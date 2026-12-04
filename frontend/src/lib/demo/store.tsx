@@ -1,5 +1,6 @@
 "use client";
 
+import { createDevelopmentCycle, cycleMatches, developmentKey, emptyDevelopmentCycles, type DevelopmentCycles } from "@/lib/hr/development-cycle";
 import { onboardingDates, type OnboardingPlan } from "@/lib/hr/onboarding";
 import { appendHrMessage, ownHrRequest } from "@/lib/hr/request-flow";
 
@@ -25,7 +26,7 @@ import {
 } from "@/lib/api";
 import { canExecuteTask, canPatchTask, canReviewTask } from "@/lib/task-permissions";
 import type { Account } from "@/lib/session";
-import { emptyFollowUps, type HrFollowUps } from "@/lib/hr/follow-up";
+import { emptyFollowUps, groupIdentity, type HrFollowUps } from "@/lib/hr/follow-up";
 import { withWorkPolicy } from "@/lib/engine/work-capacity";
 import { completeHrDemoHistory } from "./hr-history";
 import { completeGeneralWork } from "./general-work";
@@ -46,6 +47,7 @@ export interface DemoState {
   workRequests?: WorkRequest[];
   hrDemoHistoryReady?: boolean;
   hrFollowUps?: HrFollowUps;
+  hrDevelopment?: DevelopmentCycles;
   hrOnboarding?: Record<string, OnboardingPlan>;
   departments?: Department[];
   announcements?: Announcement[];
@@ -90,6 +92,7 @@ type Action =
   | { type: "setStatus"; id: string; status: TaskStatus; reason?: string }
   | { type: "sendHrRequest"; request: HrRequest }
   | { type: "requestTaskChange"; id: string; memberId: string; reason: string; request: HrRequest }
+  | { type: "linkHrDevelopment"; memberId: string; month: string; targetKey?: string; cycleId: string; at: string }
   | { type: "saveHrOnboarding"; memberId: string; plan: OnboardingPlan }
   | { type: "postHrMessage"; id: string; message: HrRequestMessage }
   | { type: "handleHrRequest"; id: string }
@@ -243,6 +246,36 @@ function reducer(s: DemoState, a: Action): DemoState {
       return { ...mapTask(s, a.id, (task) => ({ ...task, changeRequest: { memberId: a.memberId, reason: a.reason, status: "pending" } })), hrRequests: [a.request, ...(s.hrRequests ?? [])] };
     case "sendHrRequest":
       return { ...s, hrRequests: [a.request, ...(s.hrRequests ?? [])] };
+    case "linkHrDevelopment": {
+      if (DATA_MODE !== "mock") return s;
+      const member = s.members.find(item => item.id === a.memberId);
+      const drafts = s.hrFollowUps?.development ?? {};
+      const key = developmentKey("individual", a.memberId, a.month);
+      if (!member || member.employmentType === "freelancer" || !drafts[key]) return s;
+      const cycles = s.hrDevelopment ?? emptyDevelopmentCycles;
+      const progress = cycles.plans[key];
+      if (!a.targetKey) {
+        if (!progress?.target) return s;
+        return { ...s, hrDevelopment: { ...cycles, plans: { ...cycles.plans,
+          [key]: { events: [...progress.events, { status: "draft", at: a.at, note: "Tautan target dilepas." }] },
+        } } };
+      }
+      const division = groupIdentity(member, "division").key;
+      if (division === "null" || a.targetKey !== developmentKey("division", division, a.month)) return s;
+      const draft = drafts[a.targetKey];
+      if (!draft?.competencyId) return s;
+      const prior = cycles.targets[a.targetKey];
+      const cycle = prior && cycleMatches(prior, draft) ? prior : createDevelopmentCycle(a.cycleId, draft,
+        s.members.filter(item => groupIdentity(item, "division").key === division));
+      if (progress?.target?.cycleId === cycle.id && progress.target.key === a.targetKey) return s;
+      return { ...s, hrDevelopment: {
+        targets: { ...cycles.targets, [a.targetKey]: cycle },
+        plans: { ...cycles.plans, [key]: {
+          target: { key: a.targetKey, cycleId: cycle.id },
+          events: [...progress?.events ?? [], { status: "draft", at: a.at, note: "Rencana ditautkan ke target divisi." }],
+        } },
+      } };
+    }
     case "saveHrOnboarding":
       if (DATA_MODE !== "mock" || !onboardingDates(a.plan.startDate) ||
           !s.members.some(member => member.id === a.memberId && member.employmentType !== "freelancer")) return s;
@@ -322,7 +355,7 @@ export function reduceWorkspace(state: DemoState, action: Action): DemoState {
       if (!request || !account) return state;
       if (next.message.kind === "question" ? account.role !== "hr" : !ownHrRequest(request, account.email)) return state;
     }
-    if (next.type === "saveHrOnboarding" && account?.role !== "hr") return state;
+    if ((next.type === "saveHrOnboarding" || next.type === "linkHrDevelopment") && account?.role !== "hr") return state;
     if ((next.type === "handleHrRequest" || next.type === "readHrRequest") && account?.role !== "hr") return state;
     const task = "id" in next ? state.tasks.find(task => task.id === next.id) : undefined;
     if (next.type === "setStatus") {

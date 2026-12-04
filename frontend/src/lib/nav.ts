@@ -55,6 +55,7 @@ const PAGE_MAP = {
   "/hr/pengaturan": { id: "HR5", label: "Pengaturan HR", group: "HR", icon: Settings, description: "Atur jam kerja dan kapasitas cadangan." },
   "/hr/anggota": { id: "HR2", label: "Anggota", group: "HR", icon: Users, description: "Kelola profil anggota." },
   "/hr/tim": { id: "HR3", label: "Tim & divisi", group: "HR", icon: Building2, description: "Lihat anggota menurut tim dan divisi." },
+  "/hr/pengembangan": { id: "HR6", label: "Pengembangan", group: "HR", icon: Users, description: "Tinjau rencana individu dan target kompetensi divisi." },
   "/hr/riwayat": { id: "HR4", label: "Riwayat & performa", group: "HR", icon: History, description: "Tinjau riwayat pekerjaan anggota." },
   "/hr": { id: "HR", label: "Dashboard HR", group: "HR", icon: Gauge, description: "Pantau pengajuan, kelengkapan profil, dan progres penilaian." },
   "/dashboard": { id: "P10", label: "Dashboard", group: "Ruang kerja", icon: LayoutDashboard, description: "Memantau proyek, membagikan tugas, dan menangani hambatan tim." },
