@@ -30,7 +30,16 @@ export function DevelopmentWorkflow({ progress, evidence, minimum, stale, now, a
     <p role="status"><strong>{stale ? "Perlu ditinjau" : developmentStatuses[status]}</strong></p>
     {stale ? <p className="muted">Tinjau tautan target sebelum melanjutkan rencana.</p> : <>
       {status === "draft" && <button className="button primary spaced" type="button"
-        onClick={() => apply({ kind: "start", at: now })}>Tandai berjalan</button>}
+        onClick={() => apply({ kind: "requestAgreement", at: now })}>Ajukan untuk disepakati</button>}
+      {(status === "agreement" || status === "manager") && <form className="hr-follow-up-form spaced" onSubmit={event => {
+        event.preventDefault();
+        apply({ kind: status === "agreement" ? "memberInput" : "managerAgree", at: now, note });
+      }}>
+        {status === "manager" && <p>Masukan anggota · {event?.note}</p>}
+        <label className="field"><span className="field-label">{status === "agreement" ? "Masukan anggota tentang sasaran dan dukungan" : "Kesepakatan waktu praktik dan kriteria bukti"}</span>
+          <textarea required maxLength={500} value={note} onChange={event => setNote(event.target.value)} /></label>
+        <button className="button primary" disabled={!note.trim()}>{status === "agreement" ? "Simulasikan masukan anggota" : "Simulasikan kesepakatan manajer"}</button>
+      </form>}
       {(status === "active" || status === "returned") && (evidence.length ? <form className="hr-follow-up-form spaced"
         onSubmit={event => {
           event.preventDefault();

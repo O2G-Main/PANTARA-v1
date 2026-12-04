@@ -1,8 +1,10 @@
 import type { Level, Member, Task } from "@/lib/demo/types";
 import { groupIdentity, type DevelopmentDraft } from "./follow-up";
 
+import { recordIdentity } from "./development-records";
+
 export const developmentStatuses = {
-  draft: "Draf", active: "Berjalan", review: "Menunggu validasi",
+  draft: "Draf", agreement: "Menunggu masukan anggota", manager: "Menunggu kesepakatan manajer", active: "Berjalan", review: "Menunggu validasi",
   returned: "Perlu perbaikan", validated: "Tervalidasi",
 } as const;
 type DevelopmentStatus = keyof typeof developmentStatuses;
@@ -51,23 +53,29 @@ export function developmentRelation(member: Member, month: string, progress: Dev
   cycles: DevelopmentCycles, drafts: Record<string, DevelopmentDraft>) {
   const target = progress?.target;
   if (!target) return "independent";
-  const currentKey = developmentKey("division", groupIdentity(member, "division").key, month);
+  const identity = recordIdentity(target.key);
   const draft = drafts[target.key];
   const cycle = cycles.targets[target.key];
-  return target.key === currentKey && draft && cycle?.id === target.cycleId && cycleMatches(cycle, draft)
+  return identity?.scope === "division" && identity.owner === groupIdentity(member, "division").key && identity.start <= month && draft && cycle?.id === target.cycleId && cycleMatches(cycle, draft)
     ? "linked" : "stale";
 }
 
 export function developmentCoverage(people: Member[], month: string, cycle: DevelopmentCycle,
   cycles: DevelopmentCycles, drafts: Record<string, DevelopmentDraft>) {
   const baseline = new Set(cycle.baseline);
-  const contributions = new Set(people.flatMap(member => {
-    const progress = cycles.plans[developmentKey("individual", member.id, month)];
-    return !baseline.has(member.id) && progress?.target?.cycleId === cycle.id &&
-      developmentRelation(member, month, progress, cycles, drafts) === "linked" &&
-      developmentStatus(progress) === "validated" ? [member.id] : [];
-  }));
-  return { baseline: baseline.size, contributions: contributions.size, contributorIds: [...contributions], total: baseline.size + contributions.size };
+  const byId = new Map(people.map(person => [person.id, person]));
+  const contributions = new Set<string>();
+  const projected = new Set(baseline);
+  for (const [key, progress] of Object.entries(cycles.plans)) {
+    const identity = recordIdentity(key);
+    if (identity?.scope !== "individual" || identity.start > month || progress.target?.cycleId !== cycle.id) continue;
+    const member = byId.get(identity.owner);
+    if (!member || baseline.has(member.id) || developmentRelation(member, month, progress, cycles, drafts) !== "linked") continue;
+    projected.add(member.id);
+    if (developmentStatus(progress) === "validated") contributions.add(member.id);
+  }
+  return { baseline: baseline.size, contributions: contributions.size, contributorIds: [...contributions],
+    total: baseline.size + contributions.size, projected: projected.size };
 }
 
 export function developmentEvidence(tasks: Task[], memberId: string) {
@@ -75,7 +83,8 @@ export function developmentEvidence(tasks: Task[], memberId: string) {
 }
 
 export type DevelopmentAction =
-  | { kind: "start"; at: string }
+  | { kind: "requestAgreement"; at: string }
+  | { kind: "memberInput" | "managerAgree"; at: string; note: string }
   | { kind: "submit"; at: string; taskId: string; note: string }
   | { kind: "return"; at: string; note: string }
   | { kind: "validate"; at: string; level?: Level };
@@ -85,9 +94,17 @@ export function advanceDevelopment(progress: DevelopmentProgress, action: Develo
   const status = developmentStatus(progress);
   let next: DevelopmentEvent;
   switch (action.kind) {
-    case "start":
+    case "requestAgreement":
       if (status !== "draft") return progress;
-      next = { status: "active", at: action.at };
+      next = { status: "agreement", at: action.at };
+      break;
+    case "memberInput":
+      if (status !== "agreement" || !action.note.trim()) return progress;
+      next = { status: "manager", at: action.at, note: action.note.trim() };
+      break;
+    case "managerAgree":
+      if (status !== "manager" || !action.note.trim()) return progress;
+      next = { status: "active", at: action.at, note: action.note.trim() };
       break;
     case "submit":
       if ((status !== "active" && status !== "returned") || !action.note.trim() ||

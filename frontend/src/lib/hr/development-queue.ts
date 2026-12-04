@@ -16,7 +16,7 @@ export function developmentSchedule(members: Member[], drafts: Record<string, De
   return Object.entries(drafts).flatMap(([key, draft]) => {
     let parts: unknown;
     try { parts = JSON.parse(key); } catch { return []; }
-    if (!Array.isArray(parts) || parts.length !== 3) return [];
+    if (!Array.isArray(parts) || ![3, 4].includes(parts.length)) return [];
     const [scope, id, month] = parts;
     if (typeof scope !== "string" || typeof id !== "string" || typeof month !== "string" ||
         !/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) return [];

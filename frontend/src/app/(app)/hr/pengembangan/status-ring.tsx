@@ -9,6 +9,7 @@ export type PlanStatus = keyof typeof planLabels;
 const colors: Record<PlanStatus, string> = {
   none: "--color-border", draft: "--color-on-surface-muted", active: "--color-accent-fill",
   review: "--color-status-warn-fill", returned: "--color-status-crit", validated: "--color-status-ok",
+  agreement: "--color-status-warn-fill", manager: "--color-status-warn",
   stale: "--color-status-warn", unknown: "--color-neutral-fill",
 };
 

@@ -33,14 +33,14 @@ export default function HrPage() {
     const status = developmentStatus(progress);
     const member = item.scope === "individual" ? members.find(person => person.id === item.id) : undefined;
     const stale = member && developmentRelation(member, item.month, progress, hrDevelopment, hrFollowUps.development) === "stale";
-    const needsResponse = stale || status === "review" || status === "returned";
+    const needsResponse = stale || status === "agreement" || status === "manager" || status === "review" || status === "returned";
     if (!needsResponse && (item.reviewDate > today || status === "validated")) return [];
     const label = stale ? "Tautan target perlu ditinjau" : needsResponse ? developmentStatuses[status] :
       item.reviewDate === today ? "Jatuh tempo hari ini" : "Tanggal tinjauan lewat";
     const href = item.scope === "team" || DATA_MODE !== "mock" ? item.href :
       "/hr/pengembangan?" + new URLSearchParams(item.scope === "individual"
-        ? { view: "individual", member: item.id, month: item.month }
-        : { view: "division", division: item.label, month: item.month });
+        ? { view: "individual", member: item.id, month: item.month, goal: item.key }
+        : { view: "division", division: item.label, month: item.month, target: item.key });
     return [{ ...item, statusLabel: label, needsResponse, href }];
   }).sort((a, b) => Number(b.needsResponse) - Number(a.needsResponse));
   const results = monthlyResults(members, performanceReviews, month);

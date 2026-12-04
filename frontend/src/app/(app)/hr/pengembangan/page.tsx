@@ -15,7 +15,8 @@ import { date } from "@/lib/format";
 import { LEVEL_LABEL } from "@/lib/engine/score";
 import { developmentCoverage, developmentEvidence, developmentKey, developmentRelation, developmentStatus, developmentStatuses,
   cycleMatches, emptyDevelopmentCycles } from "@/lib/hr/development-cycle";
-import { emptyFollowUps, groupIdentity, type DevelopmentDraft } from "@/lib/hr/follow-up";
+import { developmentRecords } from "@/lib/hr/development-records";
+import { emptyFollowUps, type DevelopmentDraft } from "@/lib/hr/follow-up";
 import { monthName } from "@/lib/hr/overview";
 import { updateQuery } from "@/lib/hr/query";
 import { validCalendarMonth } from "@/lib/task-calendar";
@@ -30,6 +31,9 @@ export default function HrDevelopmentPage() {
   const drafts = hrFollowUps?.development ?? emptyFollowUps.development;
   const rawMonth = params.get("month") ?? "";
   const month = validCalendarMonth(rawMonth) ? rawMonth : today.slice(0, 7);
+  const records = developmentRecords(drafts, month);
+  const selectedGoal = params.get("goal");
+  const selectedTarget = params.get("target");
   const view = params.get("view") === "individual" ? "individual" : "division";
   const selectedDivision = params.get("division");
   const selectedMember = params.get("member");
@@ -47,15 +51,18 @@ export default function HrDevelopmentPage() {
     }
     return "/hr/pengembangan?" + next.toString();
   };
-  const memberHref = (id: string, division?: string) => getHref({
-    view: "individual", member: id, fromDivision: division ?? null,
+  const memberHref = (id: string, division?: string, goal?: string) => getHref({
+    view: "individual", member: id, goal: goal ?? null, fromDivision: division ?? null,
   });
-  const divisionHref = (division: string) => getHref({ view: "division", division, member: null, fromDivision: null });
+  const divisionHref = (division: string, target?: string) => getHref({ view: "division", division, target: target ?? null, member: null, fromDivision: null });
   const save = (key: string, draft: DevelopmentDraft) => dispatch({ type: "hrFollowUp", section: "development", key, draft });
   const division = divisions.find(name => name === selectedDivision);
   const member = eligible.find(item => item.id === selectedMember);
-  function divisionReport(name: string) {
-    const key = developmentKey("division", JSON.stringify(name), month);
+  const targetsOf = (name: string) => records.filter(row => row.scope === "division" && row.owner === JSON.stringify(name));
+  const goalsOf = (id: string) => records.filter(row => row.scope === "individual" && row.owner === id);
+  function divisionReport(name: string, selection?: string | null) {
+    const targets = targetsOf(name);
+    const key = (targets.find(row => row.key === selection) ?? targets[0])?.key ?? developmentKey("division", JSON.stringify(name), month);
     const draft = drafts[key];
     const cycle = hrDevelopment.targets[key];
     const people = members.filter(item => item.division?.trim() === name);
@@ -63,18 +70,26 @@ export default function HrDevelopmentPage() {
       ? developmentCoverage(people, month, cycle, hrDevelopment, drafts) : undefined;
     return { key, draft, cycle, people, coverage };
   }
-  const selected = division ? divisionReport(division) : undefined;
+  const selected = division ? divisionReport(division, selectedTarget) : undefined;
   const divisionKey = selected?.key ?? "";
   const divisionDraft = selected?.draft;
   const cycle = selected?.cycle;
   const coverage = selected?.coverage;
-  const linked = eligible.filter(item => hrDevelopment.plans[developmentKey("individual", item.id, month)]?.target?.key === divisionKey);
-  const memberKey = member ? developmentKey("individual", member.id, month) : "";
+  const linkedGoals = records.flatMap(row => {
+    const item = eligible.find(person => person.id === row.owner);
+    const target = hrDevelopment.plans[row.key]?.target;
+    return item && row.scope === "individual" && target?.key === divisionKey ? [{ item, row }] : [];
+  });
+  const goals = member ? goalsOf(member.id) : [];
+  const memberKey = member ? (goals.find(row => row.key === selectedGoal) ?? goals[0])?.key
+    ?? developmentKey("individual", member.id, month) : "";
   const memberDraft = drafts[memberKey];
   const progress = hrDevelopment.plans[memberKey];
   const relation = member ? developmentRelation(member, month, progress, hrDevelopment, drafts) : "independent";
   const memberDivision = member?.division?.trim();
-  const ownTargetKey = member ? developmentKey("division", groupIdentity(member, "division").key, month) : "";
+  const ownTargets = memberDivision ? targetsOf(memberDivision).filter(row => row.draft.published !== false) : [];
+  const ownTargetKey = (ownTargets.find(row => row.key === selectedTarget) ??
+    ownTargets.find(row => row.key === progress?.target?.key) ?? ownTargets[0])?.key ?? "";
   const ownTarget = drafts[ownTargetKey];
   const fromDivision = params.get("fromDivision");
 
@@ -82,14 +97,14 @@ export default function HrDevelopmentPage() {
   const selectedStatus = rawStatus && Object.hasOwn(planLabels, rawStatus) ? rawStatus as PlanStatus : undefined;
   const matching = eligible.filter(item => (!selectedDivision || item.division?.trim() === selectedDivision)
     && item.name.toLowerCase().includes(term)).map(item => {
-    const key = developmentKey("individual", item.id, month);
-    const plan = hrDevelopment.plans[key];
-    let status: PlanStatus = "none";
-    if (drafts[key]) {
-      if (!editable && !plan) status = "unknown";
-      else if (developmentRelation(item, month, plan, hrDevelopment, drafts) === "stale") status = "stale";
-      else status = developmentStatus(plan);
-    }
+    const statuses = goalsOf(item.id).map(({ key }): PlanStatus => {
+      const plan = hrDevelopment.plans[key];
+      if (!editable && !plan) return "unknown";
+      if (developmentRelation(item, month, plan, hrDevelopment, drafts) === "stale") return "stale";
+      return developmentStatus(plan);
+    });
+    const priority: PlanStatus[] = ["stale", "review", "returned", "agreement", "manager", "active", "draft", "unknown", "validated"];
+    const status = priority.find(value => statuses.includes(value)) ?? "none";
     return { item, status };
   });
   const filtered = selectedStatus ? matching.filter(row => row.status === selectedStatus) : matching;
@@ -109,16 +124,23 @@ export default function HrDevelopmentPage() {
       </nav>
       {view === "division" && (division ? <>
         <Link className="back-link spaced" href={getHref({ division: null })}>Kembali ke daftar divisi</Link>
+        {targetsOf(division).length > 1 && <nav className={styles.actions} aria-label="Target divisi">
+          {targetsOf(division).map(row => <Link className="button secondary" aria-current={row.key === divisionKey ? "page" : undefined}
+            href={divisionHref(division, row.key)} key={row.key}>{row.draft.goal || skillName(row.draft.competencyId)}</Link>)}
+        </nav>}
         <section className="card spaced">
           <SectionTitle title={division} subtitle={monthName(month)} />
           {divisionDraft ? <>
+            {divisionDraft.goal && <p>{divisionDraft.goal}</p>}
+            {divisionDraft.published === false && <p className="muted">Draf target divisi</p>}
             <p><strong>{skillName(divisionDraft.competencyId)}</strong> · Minimum {LEVEL_LABEL[divisionDraft.level]}</p>
             {divisionDraft.reviewDate && <p className="muted">Tinjauan {date(divisionDraft.reviewDate)}</p>}
             <CoverageBar target={divisionDraft.target} coverage={coverage} />
+            {coverage && <p>Jika semua sasaran tertaut tervalidasi · {coverage.projected} dari {divisionDraft.target} anggota</p>}
             {!!coverage?.contributions && <details className={styles.disclosure}>
               <summary>Kontribusi tervalidasi · {coverage.contributions}</summary>
-              <ul className={styles.list}>{linked.filter(item => coverage.contributorIds.includes(item.id)).map(item =>
-                <li key={item.id}><Link className="text-link" href={memberHref(item.id, division) + "#progres-pengembangan"}>{item.name} · Lihat bukti</Link></li>
+              <ul className={styles.list}>{eligible.filter(item => coverage.contributorIds.includes(item.id)).map(item =>
+                <li key={item.id}><Link className="text-link" href={memberHref(item.id, division, linkedGoals.find(({ row }) => row.owner === item.id && developmentStatus(hrDevelopment.plans[row.key]) === "validated")?.row.key) + "#progres-pengembangan"}>{item.name} · Lihat bukti</Link></li>
               )}</ul>
             </details>}
             {cycle && !coverage && <p role="status" className="spaced">Kompetensi atau level target berubah. Tinjau dan tautkan ulang rencana terkait.</p>}
@@ -126,15 +148,20 @@ export default function HrDevelopmentPage() {
         </section>
         <section className="card spaced">
           <SectionTitle title="Rencana individu terkait" />
-          {linked.length ? <ul className={styles.list}>{linked.map(item => {
-            const key = developmentKey("individual", item.id, month);
+          {linkedGoals.length ? <ul className={styles.list}>{linkedGoals.map(({ item, row }) => {
+            const key = row.key;
             const itemProgress = hrDevelopment.plans[key];
-            return <li key={item.id}><Link href={memberHref(item.id, division)} className="text-link">{item.name}</Link>
+            return <li key={key}><Link href={memberHref(item.id, division, key)} className="text-link">{item.name} · {row.draft.goal}</Link>
               <span>{developmentRelation(item, month, itemProgress, hrDevelopment, drafts) === "stale"
                 ? "Perlu ditinjau" : developmentStatuses[developmentStatus(itemProgress)]}{drafts[key]?.reviewDate && " · Tinjauan " + date(drafts[key].reviewDate)}</span></li>;
           })}</ul> : <p className="muted">Belum ada rencana tertaut.</p>}
           <Link className="button secondary spaced" href={getHref({ view: "individual", division, fromDivision: division, member: null, q: null, status: null })}>Pilih anggota divisi</Link>
         </section>
+        {editable && divisionDraft && <DevelopmentFollowUp label="Tambah target divisi" people={selected?.people} competencies={competencies} demo
+          save={draft => {
+            const key = JSON.stringify(["division", JSON.stringify(division), month, crypto.randomUUID()]);
+            save(key, draft); updateQuery({ target: key }, true);
+          }} />}
         {editable ? <DevelopmentFollowUp key={divisionKey} draft={divisionDraft} people={selected?.people} competencies={competencies}
           save={draft => save(divisionKey, draft)} demo showProfileCoverage={!cycle} /> :
           <Link className="button secondary spaced" href={"/hr/riwayat?" + new URLSearchParams({ month, group: "division", groupKey: JSON.stringify(division), section: "plan" })}>Buka rencana divisi</Link>}
@@ -156,26 +183,40 @@ export default function HrDevelopmentPage() {
         <Link className="back-link spaced" href={fromDivision ? divisionHref(fromDivision) : getHref({ member: null })}>
           {fromDivision ? "Kembali ke target divisi" : "Kembali ke daftar individu"}
         </Link>
+        {goals.length > 1 && <nav aria-label="Sasaran individu" className={styles.actions}>
+          {goals.map(row => <Link key={row.key} className="button secondary" aria-current={row.key === memberKey ? "page" : undefined}
+            href={memberHref(member.id, fromDivision ?? undefined, row.key)}>{row.draft.goal}</Link>)}
+        </nav>}
         <section className="card spaced">
           <SectionTitle title={member.name} subtitle={`${memberDivision || "Divisi belum diisi"} · ${monthName(month)}`} />
           {memberDraft && <><p><strong>{memberDraft.goal}</strong></p>
             <p className="muted">{memberDraft.action}</p>{memberDraft.reviewDate && <p>Tinjauan {date(memberDraft.reviewDate)}</p>}</>}
           <p className="spaced">{!memberDraft ? "Belum ada rencana" : !editable ? "Progres validasi belum tersedia" : relation === "stale" ? "Perlu ditinjau · target atau penempatan berubah" :
-            relation === "linked" && memberDivision ? <Link className="text-link" href={divisionHref(memberDivision)}>Lihat target {memberDivision}</Link> : "Rencana mandiri"}</p>
-          {relation === "linked" && ownTarget && <p className="muted">{skillName(ownTarget.competencyId)} · Minimum {LEVEL_LABEL[ownTarget.level]}</p>}
+            relation === "linked" && memberDivision ? <Link className="text-link" href={divisionHref(memberDivision, progress?.target?.key)}>Lihat target {memberDivision}</Link> : "Rencana mandiri"}</p>
+          {relation === "linked" && progress?.target && <p className="muted">{skillName(drafts[progress.target.key].competencyId)} · Minimum {LEVEL_LABEL[drafts[progress.target.key].level]}</p>}
           {editable && memberDraft && <div className={styles.actions}>
-            {memberDivision && ownTarget && relation !== "linked" && <button type="button" className="button secondary" onClick={() => dispatch({
-              type: "linkHrDevelopment", memberId: member.id, month, targetKey: ownTargetKey, cycleId: crypto.randomUUID(), at: now,
+            {ownTargets.length > 1 && <label className="field"><span>Target untuk sasaran ini</span>
+              <select className="input" value={ownTargetKey} onChange={event => updateQuery({ target: event.target.value })}>
+                {ownTargets.map(row => <option key={row.key} value={row.key}>{row.draft.goal || skillName(row.draft.competencyId)}</option>)}
+              </select></label>}
+            {memberDivision && ownTarget && (relation !== "linked" || progress?.target?.key !== ownTargetKey) && <button type="button" className="button secondary" onClick={() => dispatch({
+              type: "linkHrDevelopment", memberId: member.id, month, goalKey: memberKey, targetKey: ownTargetKey, cycleId: crypto.randomUUID(), at: now,
             })}>{relation === "stale" ? "Tautkan ulang target divisi" : "Tautkan ke target divisi"}</button>}
             {progress?.target && <button type="button" className="button secondary" onClick={() => dispatch({
-              type: "linkHrDevelopment", memberId: member.id, month, cycleId: "", at: now,
+              type: "linkHrDevelopment", memberId: member.id, month, goalKey: memberKey, cycleId: "", at: now,
             })}>Jadikan rencana mandiri</button>}
           </div>}
         </section>
         {editable && memberDraft && <DevelopmentWorkflow key={memberKey + developmentStatus(progress)}
           progress={progress} evidence={developmentEvidence(tasks, member.id)} stale={relation === "stale"} now={now}
-          minimum={relation === "linked" ? ownTarget?.level : undefined}
-          apply={step => dispatch({ type: "advanceHrDevelopment", memberId: member.id, month, step })} />}
+          minimum={relation === "linked" && progress?.target ? drafts[progress.target.key].level : undefined}
+          apply={step => dispatch({ type: "advanceHrDevelopment", memberId: member.id, month, goalKey: memberKey, step })} />}
+        {editable && memberDraft && <DevelopmentFollowUp label="Tambah sasaran individu" competencies={competencies} demo
+          save={draft => {
+            const start = goals.find(row => row.key === memberKey)!.start;
+            const key = JSON.stringify(["individual", member.id, start, crypto.randomUUID()]);
+            save(key, draft); updateQuery({ goal: key }, true);
+          }} />}
         {editable ? <DevelopmentFollowUp key={memberKey} draft={memberDraft} competencies={competencies} save={draft => save(memberKey, draft)} demo /> :
           <Link className="button secondary spaced" href={"/hr/riwayat?" + new URLSearchParams({ month, member: member.id })}>Buka rencana individu</Link>}
       </> : <section className="card spaced">

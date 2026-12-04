@@ -1,6 +1,7 @@
 "use client";
 
 import { advanceDevelopment, createDevelopmentCycle, cycleMatches, developmentEvidence, developmentKey, developmentRelation, emptyDevelopmentCycles, type DevelopmentAction, type DevelopmentCycles } from "@/lib/hr/development-cycle";
+import { recordIdentity } from "@/lib/hr/development-records";
 import { onboardingDates, type OnboardingPlan } from "@/lib/hr/onboarding";
 import { appendHrMessage, ownHrRequest } from "@/lib/hr/request-flow";
 
@@ -100,8 +101,8 @@ type Action =
   | { type: "setStatus"; id: string; status: TaskStatus; reason?: string }
   | { type: "sendHrRequest"; request: HrRequest }
   | { type: "requestTaskChange"; id: string; memberId: string; reason: string; request: HrRequest }
-  | { type: "advanceHrDevelopment"; memberId: string; month: string; step: DevelopmentAction }
-  | { type: "linkHrDevelopment"; memberId: string; month: string; targetKey?: string; cycleId: string; at: string }
+  | { type: "advanceHrDevelopment"; memberId: string; month: string; goalKey?: string; step: DevelopmentAction }
+  | { type: "linkHrDevelopment"; memberId: string; month: string; goalKey?: string; targetKey?: string; cycleId: string; at: string }
   | { type: "saveHrOnboarding"; memberId: string; plan: OnboardingPlan }
   | { type: "postHrMessage"; id: string; message: HrRequestMessage }
   | { type: "handleHrRequest"; id: string }
@@ -260,7 +261,9 @@ function reducer(s: DemoState, a: Action): DemoState {
     case "advanceHrDevelopment": {
       if (DATA_MODE !== "mock") return s;
       const member = s.members.find(item => item.id === a.memberId);
-      const key = developmentKey("individual", a.memberId, a.month);
+      const key = a.goalKey ?? developmentKey("individual", a.memberId, a.month);
+      const identity = recordIdentity(key);
+      if (identity?.scope !== "individual" || identity.owner !== a.memberId || identity.start > a.month) return s;
       const drafts = s.hrFollowUps?.development ?? {};
       if (!member || member.employmentType === "freelancer" || !drafts[key]) return s;
       const cycles = s.hrDevelopment ?? emptyDevelopmentCycles;
@@ -275,7 +278,9 @@ function reducer(s: DemoState, a: Action): DemoState {
       if (DATA_MODE !== "mock") return s;
       const member = s.members.find(item => item.id === a.memberId);
       const drafts = s.hrFollowUps?.development ?? {};
-      const key = developmentKey("individual", a.memberId, a.month);
+      const key = a.goalKey ?? developmentKey("individual", a.memberId, a.month);
+      const identity = recordIdentity(key);
+      if (identity?.scope !== "individual" || identity.owner !== a.memberId || identity.start > a.month) return s;
       if (!member || member.employmentType === "freelancer" || !drafts[key]) return s;
       const cycles = s.hrDevelopment ?? emptyDevelopmentCycles;
       const progress = cycles.plans[key];
@@ -286,9 +291,10 @@ function reducer(s: DemoState, a: Action): DemoState {
         } } };
       }
       const division = groupIdentity(member, "division").key;
-      if (division === "null" || a.targetKey !== developmentKey("division", division, a.month)) return s;
+      const target = recordIdentity(a.targetKey);
+      if (division === "null" || target?.scope !== "division" || target.owner !== division || target.start > a.month) return s;
       const draft = drafts[a.targetKey];
-      if (!draft?.competencyId) return s;
+      if (!draft?.competencyId || draft.published === false) return s;
       const prior = cycles.targets[a.targetKey];
       const cycle = prior && cycleMatches(prior, draft) ? prior : createDevelopmentCycle(a.cycleId, draft,
         s.members.filter(item => groupIdentity(item, "division").key === division));

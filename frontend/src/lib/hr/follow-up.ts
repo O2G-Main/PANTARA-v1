@@ -12,6 +12,9 @@ export interface ContractDraft {
 }
 
 export interface DevelopmentDraft {
+  approach?: string;
+  support?: string;
+  published?: boolean;
   goal: string;
   evidence: string;
   action: string;
