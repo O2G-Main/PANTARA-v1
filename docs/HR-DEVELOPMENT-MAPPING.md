@@ -37,4 +37,4 @@ Dalam mode API, respons tanpa data pengembangan menampilkan pesan ketersediaan d
 
 Target baru membekukan cakupan awal ketika diterbitkan. Target lama yang belum mempunyai snapshot mengambilnya saat penautan pertama. [Kontrak dan skenario integrasi](HR-DEVELOPMENT-HANDOFF.md)
 
-**Onboarding 30/60/90** tersedia di bagian atas Pengembangan. Dari ringkasan, pilih anggota. Dari detail individu, tombol membuka rencana anggota tersebut. Data memakai rencana yang sudah tersimpan di sesi demo. Tombol **Sarankan pendekatan** membuka langkah Pendekatan saat kebutuhan sudah lengkap. Centang dukungan untuk melihat kartu rekomendasi.
+**Onboarding 30/60/90** tersedia di grid aksi di samping tab Divisi dan Individu pada halaman Pengembangan. Dari ringkasan, pilih anggota. Dari detail individu, tombol membuka rencana anggota tersebut. Data memakai rencana yang sudah tersimpan di sesi demo. Tombol **Sarankan pendekatan** membuka langkah Pendekatan saat kebutuhan sudah lengkap. Centang dukungan untuk melihat kartu rekomendasi.

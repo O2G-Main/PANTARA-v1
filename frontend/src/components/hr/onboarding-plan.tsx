@@ -9,10 +9,11 @@ import { onboardingDates, onboardingDays, onboardingOwners, onboardingTemplate,
   type OnboardingPlan, type OnboardingStep } from "@/lib/hr/onboarding";
 import { Choice } from "./filter-combobox";
 
-export function MemberOnboarding({ members, defaultMember, plans, onSave }: {
+export function MemberOnboarding({ members, defaultMember, plans, onSave, triggerClassName = "secondary" }: {
   members: { id: string; name: string }[];
   defaultMember?: string;
   plans?: Record<string, OnboardingPlan>;
+  triggerClassName?: string;
   onSave: (memberId: string, plan: OnboardingPlan) => void;
 }) {
   const entry = useRef<HTMLButtonElement>(null);
@@ -27,7 +28,7 @@ export function MemberOnboarding({ members, defaultMember, plans, onSave }: {
   }
 
   return <>
-    <button ref={entry} className="button secondary" type="button" disabled={!members.length} onClick={() => {
+    <button ref={entry} className={`button ${triggerClassName}`} type="button" disabled={!members.length} onClick={() => {
       setMemberId(defaultMember ?? "");
       setSelection("");
       setOpen(true);

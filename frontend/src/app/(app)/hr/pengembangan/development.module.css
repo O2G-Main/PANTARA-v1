@@ -52,3 +52,44 @@
 .statusLegend i { width: 12px; height: 12px; border-radius: 50%; }
 .statusLegend b { margin-left: auto; }
 .resultTitle { border-top: 1px solid var(--color-border); margin-top: 12px; padding-top: 16px; font-weight: 600; }
+
+.planningBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin-bottom: 16px;
+}
+
+.actionGrid {
+  display: grid;
+  flex: 0 1 680px;
+  min-width: 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 148px), 1fr));
+  gap: 8px;
+}
+
+.actionGrid:empty { display: none; }
+
+.actionGrid .actionTile {
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  background: var(--action-surface);
+  color: var(--action-text);
+  white-space: normal;
+  text-align: center;
+}
+
+.actionGrid .actionTile:hover:enabled,
+.actionGrid a.actionTile:hover {
+  border-color: currentColor;
+}
+
+.createAction { --action-surface: var(--color-primary); --action-text: var(--color-on-primary); }
+.editAction { --action-surface: var(--color-accent-soft); --action-text: var(--color-primary); }
+.contextAction { --action-surface: var(--color-surface-muted); --action-text: var(--color-on-surface); }
+.onboardingAction { --action-surface: #eee8fa; --action-text: #4a336c; }

@@ -109,7 +109,8 @@ export default function HrDevelopmentPage() {
       .filter(row => row.draft.published !== false)
       .map(row => ({ key: row.key, label: row.draft.goal || skillName(row.draft.competencyId) }));
     return <DevelopmentFollowUp key={JSON.stringify([scope, owner, editKey, label, month])}
-      draft={existing} competencies={competencies} label={label} people={forDivision ? selected?.people ?? [] : undefined}
+      draft={existing} competencies={competencies} label={label}
+      triggerClassName={`${styles.actionTile} ${existing ? styles.editAction : styles.createAction}`} people={forDivision ? selected?.people ?? [] : undefined}
       month={month} startMonth={editKey ? recordIdentity(editKey)?.start : month} owner={owner} owners={owners} demo targets={forDivision ? undefined : targets}
       targetKey={linkedTarget} canSubmit={forDivision ? !existing || existing.published === false :
         !existing || developmentStatus(hrDevelopment.plans[editKey!]) === "draft"}
@@ -178,34 +179,36 @@ export default function HrDevelopmentPage() {
 
   return <div className="page-enter">
     <PageHeading title="Pengembangan" subtitle="Hubungkan rencana individu dengan kebutuhan kompetensi divisi."
-      actions={<>
-        <MonthPicker label="Bulan pengembangan" value={month} onChange={next => updateQuery({ month: next }, true)} />
-        {editable ? <>
-          {view === "division" ? <>
-            {divisionDraft && editor("division", division, undefined, "Tambah target divisi")}
-            {editor("division", division, division ? divisionKey : undefined)}
-            {division && <Link className="button secondary" href={getHref({ view: "individual", division, fromDivision: division, member: null, q: null, status: null })}>Pilih anggota divisi</Link>}
-          </> : <>
-            {memberDraft && editor("individual", member?.id, undefined, "Tambah sasaran individu")}
-            {editor("individual", member?.id, member ? memberKey : undefined)}
-          </>}
-          <MemberOnboarding members={eligible} defaultMember={view === "individual" ? member?.id : undefined} plans={hrOnboarding}
-            onSave={(memberId, plan) => dispatch({ type: "saveHrOnboarding", memberId, plan })} />
-        </> : view === "division" && division ?
-          <Link className="button secondary" href={"/hr/riwayat?" + new URLSearchParams({ month, group: "division", groupKey: JSON.stringify(division), section: "plan" })}>Buka rencana divisi</Link> :
-          view === "individual" && member &&
-          <Link className="button secondary" href={"/hr/riwayat?" + new URLSearchParams({ month, member: member.id })}>Buka rencana individu</Link>}
-      </>} />
+      actions={<MonthPicker label="Bulan pengembangan" value={month} onChange={next => updateQuery({ month: next }, true)} />} />
     {error && <p role="alert" className="decision-banner warn">{error}</p>}
     {loading && !members.length ? <p className="card" role="status">Memuat rencana pengembangan…</p> : !editable && !hrFollowUps?.development ? (
       <p className="card" role="status">Data rencana pengembangan belum tersedia dari ruang kerja.</p>
     ) : <>
-      <nav className="toggle" aria-label="Tampilan pengembangan">
-        <Link className={`toggle-item ${view === "division" ? "selected" : ""}`} aria-current={view === "division" ? "page" : undefined}
-          href={getHref({ view: "division", division: null, member: null, fromDivision: null })}>Divisi</Link>
-        <Link className={`toggle-item ${view === "individual" ? "selected" : ""}`} aria-current={view === "individual" ? "page" : undefined}
-          href={getHref({ view: "individual", division: null, member: null, fromDivision: null })}>Individu</Link>
-      </nav>
+      <div className={styles.planningBar}>
+        <nav className="toggle" aria-label="Tampilan pengembangan">
+          <Link className={`toggle-item ${view === "division" ? "selected" : ""}`} aria-current={view === "division" ? "page" : undefined}
+            href={getHref({ view: "division", division: null, member: null, fromDivision: null })}>Divisi</Link>
+          <Link className={`toggle-item ${view === "individual" ? "selected" : ""}`} aria-current={view === "individual" ? "page" : undefined}
+            href={getHref({ view: "individual", division: null, member: null, fromDivision: null })}>Individu</Link>
+        </nav>
+        <div className={styles.actionGrid} role="group" aria-label="Aksi perencanaan">
+          {editable ? <>
+            {view === "division" ? <>
+              {divisionDraft && editor("division", division, undefined, "Tambah target divisi")}
+              {editor("division", division, division ? divisionKey : undefined)}
+              {division && <Link className={`button ${styles.actionTile} ${styles.contextAction}`} href={getHref({ view: "individual", division, fromDivision: division, member: null, q: null, status: null })}>Pilih anggota divisi</Link>}
+            </> : <>
+              {memberDraft && editor("individual", member?.id, undefined, "Tambah sasaran individu")}
+              {editor("individual", member?.id, member ? memberKey : undefined)}
+            </>}
+            <MemberOnboarding triggerClassName={`${styles.actionTile} ${styles.onboardingAction}`} members={eligible} defaultMember={view === "individual" ? member?.id : undefined} plans={hrOnboarding}
+              onSave={(memberId, plan) => dispatch({ type: "saveHrOnboarding", memberId, plan })} />
+          </> : view === "division" && division ?
+            <Link className={`button ${styles.actionTile} ${styles.contextAction}`} href={"/hr/riwayat?" + new URLSearchParams({ month, group: "division", groupKey: JSON.stringify(division), section: "plan" })}>Buka rencana divisi</Link> :
+            view === "individual" && member &&
+            <Link className={`button ${styles.actionTile} ${styles.contextAction}`} href={"/hr/riwayat?" + new URLSearchParams({ month, member: member.id })}>Buka rencana individu</Link>}
+        </div>
+      </div>
       {view === "division" && (division ? <>
         <Link className="back-link spaced" href={getHref({ division: null })}>Kembali ke daftar divisi</Link>
         {targetsOf(division).length > 1 && <nav className={styles.actions} aria-label="Target divisi">

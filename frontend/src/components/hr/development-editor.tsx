@@ -23,6 +23,7 @@ interface Props {
   people?: Member[];
   demo?: boolean;
   label?: string;
+  triggerClassName?: string;
   month?: string;
   startMonth?: string;
   owners?: { id: string; name: string }[];
@@ -43,7 +44,7 @@ export function DevelopmentFollowUp(props: Props) {
     : props.draft ? "Edit rencana individu" : "Tambah rencana individu");
   function close() { setOpen(false); props.onClose?.(); }
   return <div>
-    <button className="button secondary" type="button" onClick={() => { setSaved(false); setOpen(true); }}>{title}</button>
+    <button className={`button ${props.triggerClassName ?? "secondary"}`} type="button" onClick={() => { setSaved(false); setOpen(true); }}>{title}</button>
     {saved && <p role="status">Rencana pengembangan tersimpan.</p>}
     {open && <DevelopmentDialog {...props} title={title} close={close} done={() => { setSaved(true); close(); }} />}
   </div>;
