@@ -6,6 +6,7 @@
 | Halaman Anggota | Lihat rencana sendiri, catat progres dan hambatan, tautkan bukti, ajukan ulang setelah perbaikan, dan terima hasil tinjauan. |
 | Halaman Manajer | Tinjau rencana anggota yang menjadi tanggung jawabnya, periksa bukti, beri alasan perbaikan atau validasi, dan setujui perubahan level melalui alur organisasi. |
 | Produksi lintas peran | Otorisasi server, penyimpanan lintas perangkat, notifikasi, log perubahan, serta identitas divisi yang tetap saat berganti nama. |
+| Template onboarding divisi | Ketika ada kebutuhan onboarding bersama, sediakan templat kegiatan, materi, atau PIC per divisi untuk disalin ke rencana individu. Tanggal mulai dan penyelesaian tahap tercatat per anggota. |
 | Offboarding dan suksesi | Checklist serah terima, aset dan akses, serta kesiapan pengganti untuk kompetensi yang bergantung pada satu orang. |
 | Payroll, benefit, absensi, kasus sensitif | Evaluasi kebutuhan integrasi dan pembatasan akses sebelum memilih cakupan. |
 

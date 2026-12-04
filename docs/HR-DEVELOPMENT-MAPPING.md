@@ -6,7 +6,7 @@
 | Cuti dan layanan HR | Antrean, persetujuan, dan status | Cuti dan Inbox. Kategori dan balasan dalam mode demo | WorkForms dan template cuti | Forms dan tugas yang dapat dikonfigurasi | Pertahankan jalur yang sudah ada |
 | Performa | Bukti, periode, dan hasil tinjauan | Riwayat individu dan divisi serta bukti pekerjaan | Template performance review | Template performance review | Gunakan tugas selesai sebagai bukti praktik |
 | Pengembangan kompetensi dan karier | Target, rencana, pendamping, bukti, validasi | Draf individu/divisi, cakupan, dan jadwal tinjauan. Hubungan dan validasi ditambahkan pada rilis ini | Connect Boards dan Mirror | Goals, Targets, dan template pengembangan | Prioritas rilis |
-| Kontrak dan onboarding | Tinjauan akhir kontrak dan tahapan masuk kerja | Filter 30 hari, draf kontrak, onboarding 30/60/90 demo | Template dan workflow | Template dan task | Tinjauan kontrak di Riwayat. Onboarding di Pengembangan |
+| Kontrak dan onboarding | Tinjauan akhir kontrak dan tahapan masuk kerja | Filter 30 hari, draf kontrak, onboarding 30/60/90 demo | Template dan workflow | Template dan task | Tinjauan kontrak di Riwayat. Onboarding di Pengembangan Individu |
 | Rekrutmen, offboarding, suksesi | Pipeline kandidat, checklist keluar, rencana penerus | Belum ada alur khusus | Template HR, termasuk rekrutmen dan offboarding | Forms dan daftar untuk rekrutmen | Masuk backlog |
 | Payroll, benefit, absensi dan kasus sensitif | Transaksi resmi dan akses terbatas | Di luar cakupan pengembangan area ini | Koordinasi melalui template atau integrasi | Koordinasi melalui tugas atau integrasi | Evaluasi sistem khusus bila dibutuhkan |
 
@@ -37,4 +37,16 @@ Dalam mode API, respons tanpa data pengembangan menampilkan pesan ketersediaan d
 
 Target baru membekukan cakupan awal ketika diterbitkan. Target lama yang belum mempunyai snapshot mengambilnya saat penautan pertama. [Kontrak dan skenario integrasi](HR-DEVELOPMENT-HANDOFF.md)
 
-**Onboarding 30/60/90** tersedia di baris aksi di samping tab Divisi dan Individu pada halaman Pengembangan. Dari ringkasan, pilih anggota. Dari detail individu, tombol membuka rencana anggota tersebut. Data memakai rencana yang sudah tersimpan di sesi demo. Tombol **Sarankan pendekatan** membuka langkah Pendekatan saat kebutuhan sudah lengkap. Centang dukungan untuk melihat kartu rekomendasi.
+**Onboarding 30/60/90** tersedia di baris aksi tab Individu pada halaman Pengembangan. Dari ringkasan, pilih anggota. Dari detail individu, tombol membuka rencana anggota tersebut. Data memakai rencana yang sudah tersimpan di sesi demo. Tombol **Sarankan pendekatan** membuka langkah Pendekatan saat kebutuhan sudah lengkap. Centang dukungan untuk melihat kartu rekomendasi.
+
+
+## Parameter target divisi dan rencana individu
+
+| Alur | Diisi HR | Diambil dari workspace | Ukuran keberhasilan |
+| --- | --- | --- | --- |
+| Onboarding 30/60/90 | Tanggal mulai, target, aktivitas, penanggung jawab, dan status tahap | Profil anggota. Tanggal tahap dihitung dari tanggal mulai | Tiga tahap ditinjau per anggota |
+| Target divisi | Kebutuhan bisnis, kompetensi, level minimum, jumlah karyawan sasaran, intervensi, dukungan, PIC opsional, kriteria, dan tanggal tinjauan | Divisi, daftar karyawan, dan kompetensi profil. Saat target baru terbit, hanya level terverifikasi yang masuk snapshot awal | Cakupan awal, tambahan tervalidasi, serta proyeksi anggota unik yang tertaut |
+| Rencana kompetensi kerja | Hasil kerja, kompetensi dan level sasaran, aktivitas, dukungan, kriteria, dan tanggal tinjauan | Profil, sumber kompetensi, dan tugas selesai. Untuk rencana tertaut, kompetensi dan level diambil dari target terbit di divisi anggota | Manajer memeriksa bukti praktik dan mengonfirmasi level sasaran |
+| Rencana karier | Arah karier dan capaian yang bisa diamati, aktivitas, dukungan, kriteria, dan tanggal tinjauan | Profil dan tugas selesai opsional. Anggota dapat mengajukan catatan hasil praktik | Manajer membandingkan catatan atau tugas dengan kriteria yang disepakati |
+
+Tahapan 30/60/90 digunakan untuk perjalanan anggota baru. Template onboarding departemen dapat menyediakan tugas dan materi bersama. Rencana karier mengacu pada praktik Individual Growth Plan untuk pengembangan keahlian dan transisi peran. Target divisi mengikuti analisis kebutuhan belajar berbasis kesenjangan kemampuan. [Microsoft New Employee Onboarding](https://learn.microsoft.com/en-us/SharePoint/provision-neo-hub) · [GitLab Individual Growth Plan](https://handbook.gitlab.com/handbook/people-group/learning-and-development/career-development/igp-guide/) · [CIPD Learning Needs Analysis](https://www.cipd.org/uk/knowledge/factsheets/learning-needs-factsheet)

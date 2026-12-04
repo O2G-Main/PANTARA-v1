@@ -625,3 +625,5 @@ Implementasi mengikuti tasks/plan.md. Kontrak, pemetaan backend, konfigurasi gat
 - [x] Pindahkan onboarding 30/60/90 ke popup di Pengembangan, letakkan tombol entri HR di atas, dan hubungkan **Sarankan pendekatan** ke pemilihan dukungan dan opsi praktik.
 
 - [x] Samakan tampilan daftar Pengembangan Individu dengan tabel Anggota dan ringkas tombol aksi menjadi kapsul berwarna.
+
+- [x] Rapikan kartu onboarding dan batasi ke Individu. Tambahkan jenis rencana kompetensi atau karier, aturan cakupan karyawan terverifikasi untuk target baru, dan bukti catatan praktik karier.

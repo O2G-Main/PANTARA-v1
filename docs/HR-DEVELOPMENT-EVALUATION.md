@@ -42,3 +42,10 @@ Uji browser mode demo pada lebar 375, 768, dan 1440 piksel lulus, termasuk navig
 | Pembacaan kebutuhan | Tes fixture memeriksa opsi tunggal dan tiga opsi. Tes kasus lain mencakup tanpa dukungan, ambiguitas, hambatan izin, kompetensi aksesibilitas, respons kedaluwarsa, dan kegagalan pembacaan dengan jalur manual. |
 
 Sebanyak 332 tes frontend dari 58 berkas lulus. Typecheck, ESLint, Knip, build Turbopack mode mock, dan pemeriksaan diff lulus. Uji Chromium memakai situs lokal hasil build. Tidak ditemukan luapan horizontal atau galat JavaScript pada perjalanan yang diuji. Integrasi Jev melalui jaringan, persistensi lintas akun dan notifikasi produksi masih menunggu tim layanan. [Handoff backend dan AI](HR-DEVELOPMENT-HANDOFF.md)
+
+## Onboarding, kompetensi, dan karier · 5 Desember 2026
+
+- Pada lebar 375, 768, dan 1440 piksel, judul hari ke-30/60/90 berada di dalam kartu tahap. Status tahap tersimpan setelah membuka kembali rencana. Tombol onboarding tersedia di Individu.
+- Uji browser Finance memakai satu karyawan terverifikasi, satu karyawan dengan klaim, dan satu freelancer terverifikasi. Cakupan awal target baru adalah 1 dari 2 karyawan. Jumlah sasaran 3 ditolak. Bukti tugas dengan level minimum tervalidasi menambah cakupan menjadi 2 dari 2.
+- Sasaran terkait mewarisi kompetensi dan level target. Sasaran kompetensi mandiri bisa disimpan dengan level berbeda. Rencana karier mendukung catatan hasil praktik, pengembalian, perbaikan, dan validasi. Draf divisi lama tetap bisa disunting.
+- Sebanyak 335 tes frontend lulus. Typecheck, ESLint, Knip, build Turbopack mode demo, dan pemeriksaan diff lulus.

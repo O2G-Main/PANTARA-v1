@@ -88,3 +88,12 @@ Kirim teks kebutuhan dan subset katalog yang relevan. Nama anggota, isi evaluasi
 | 5. Peluncuran | Frontend HR | Aktifkan per capability setelah uji data lama, kegagalan jaringan, konflik, dan kesesuaian angka antara daftar, target, dan bukti |
 
 Gunakan [fixture Finance dan Mutu](fixtures/hr-development-cases.json) untuk menyamakan kosakata dan hasil antarimplementasi. Finance memakai data latihan. Mutu memiliki contoh tugas selesai dalam seed demo. [Mapping HR](HR-DEVELOPMENT-MAPPING.md) · [Evaluasi](HR-DEVELOPMENT-EVALUATION.md)
+
+## Parameter tambahan untuk integrasi
+
+- Target baru menyimpan `divisionPopulation: "employees"` dan PIC opsional. Saat terbit, snapshot awal memakai daftar ID karyawan di divisi dengan kompetensi profil bersumber `verifikasi` pada level minimum. Tampilkan cakupan awal, kontribusi tervalidasi, cakupan aktual, dan proyeksi secara terpisah. Pertahankan snapshot versi sebelumnya untuk audit. Draf lama tanpa penanda tetap mengikuti aturan baseline historis.
+- Rencana individu baru memakai `kind: "competency" | "career"`. Hanya sasaran kompetensi boleh menautkan target aktif di divisi anggota. Turunkan kompetensi dan level minimum dari target saat menyimpan atau menautkan ulang. Perubahan material membuka kesepakatan baru dengan riwayat tetap tersimpan.
+- Bukti kompetensi memakai referensi tugas selesai milik anggota, lalu validasi manajer memeriksa level. Karier mandiri juga menerima `submitObservation` dengan catatan hasil praktik hingga 500 karakter. Catatan ikut dibawa saat pengembalian atau validasi. Riwayat bukti karier ditampilkan pada rencana individu dan berada di luar penghitungan cakupan divisi.
+- Onboarding tetap memakai satu rencana per anggota dengan tanggal tahap relatif terhadap tanggal mulai. Ringkasan Individu menyediakan pemilih anggota. Detail individu membuka rencananya langsung.
+
+[Mapping dan rujukan praktik SDM](HR-DEVELOPMENT-MAPPING.md)
