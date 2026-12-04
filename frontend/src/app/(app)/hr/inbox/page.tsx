@@ -14,6 +14,7 @@ import { useDemo } from "@/lib/demo/store";
 import type { Member } from "@/lib/demo/types";
 import { decideLeave, leaveStatus } from "@/lib/engine/leave";
 import { shortDate } from "@/lib/format";
+import styles from "./inbox.module.css";
 
 export default function HrInbox() {
   const { hrRequests = [], members, dispatch, loading, error: loadError, now } = useDemo();
@@ -91,7 +92,7 @@ export default function HrInbox() {
 
   const views = { "": "Semua", pending: "Perlu ditindaklanjuti", ...(DATA_MODE === "mock" ? { waiting: "Menunggu pengirim" } : {}), unread: "Belum dibaca" };
   return <div className="page-enter"><PageHeading title="Inbox HR" subtitle="Tinjau pengajuan yang dikirim ke HR." />
-    <div className="toggle" role="group" aria-label="Filter inbox">
+    <div className={`toggle ${styles.filters}`} role="group" aria-label="Filter inbox">
       {Object.entries(views).map(([key, label]) => {
         const active = filter === key;
         return <button type="button" key={key} className={active ? "selected" : ""} aria-pressed={active} onClick={() => updateQuery({ filter: key })}>{label}</button>;

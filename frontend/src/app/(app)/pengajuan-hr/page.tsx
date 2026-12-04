@@ -43,7 +43,7 @@ export default function SubmitHrRequest() {
       }
       return;
     }
-    dispatch({ type: "sendHrRequest", request: { id: crypto.randomUUID(), sender: account.name, senderRole: account.title, category, title: title.trim(), description: description.trim(), createdAt: new Date().toISOString(), read: false } });
+    dispatch({ type: "sendHrRequest", request: { id: crypto.randomUUID(), sender: account.name, senderRole: account.title, category, title: title.trim(), description: description.trim(), createdAt: now, read: false } });
     setTitle("");
     setDescription("");
     setMessage("Pengajuan berhasil dikirim ke inbox HR.");

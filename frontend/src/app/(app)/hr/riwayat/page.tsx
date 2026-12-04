@@ -50,17 +50,16 @@ export default function HrHistory() {
   const results = monthlyResults(members, performanceReviews, month);
   const selected = results.find(row => row.member.id === params.get("member"));
   const completed = finishedForPeople(tasks, members, month);
-  const scoped = results.filter(({ member }) => {
+  const matching = results.filter(({ member }) => {
     const employment = employmentKind(member, hrFollowUps.contracts[member.id]);
     return (!division || member.division?.trim() === division) &&
       (!team || member.team?.trim() === team) &&
       (!kind || employment === kind) &&
-      (!contractView || group !== "individual" || employment !== "employee") &&
       (member.name + " " + member.email).toLowerCase().includes(query.trim().toLowerCase());
   });
-  const assessed = scoped.filter(row => !status || row.status === status);
-  const contracts = contractView ? contractQueue(assessed, hrFollowUps.contracts, today) : [];
-  const shown = contractView ? contracts.filter(item => !deadline || item.deadline === deadline).map(item => item.row) : assessed;
+  const contracts = contractView ? contractQueue(matching, hrFollowUps.contracts, today) : [];
+  const scoped = contractView ? contracts.filter(item => !deadline || item.deadline === deadline).map(item => item.row) : matching;
+  const shown = scoped.filter(row => !status || row.status === status);
   const contractByMember = new Map(contracts.map(item => [item.row.member.id, item]));
   const ids = new Set(shown.map(row => row.member.id));
   const scopedTasks = completed.filter(task => task.assignments.some(a => ids.has(a.memberId)));
