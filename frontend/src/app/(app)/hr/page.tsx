@@ -9,17 +9,20 @@ import { ReviewDonut } from "@/components/hr/division-charts";
 import { PERIOD } from "@/lib/demo/seed";
 import { useDemo } from "@/lib/demo/store";
 import { gaps, missing, monthlyResults, monthName } from "@/lib/hr/overview";
+import { contractFilters, contractQueue } from "@/lib/hr/contract-queue";
+import { emptyFollowUps } from "@/lib/hr/follow-up";
 import { hrQueue } from "@/lib/hr/queue";
 import { DivisionComposition, ReviewCoverageHistory } from "./dashboard-insights";
 import styles from "./dashboard.module.css";
 
 export default function HrPage() {
-  const { members, hrRequests = [], performanceReviews = [], period, loading, error } = useDemo();
+  const { members, hrRequests = [], performanceReviews = [], period, loading, error, today, hrFollowUps = emptyFollowUps } = useDemo();
   const [selectedMonth, setSelectedMonth] = useState("");
   const [historyEnd, setHistoryEnd] = useState("");
   const defaultMonth = (period?.start || PERIOD.start).slice(0, 7);
   const month = selectedMonth || defaultMonth;
   const queue = hrQueue(members, hrRequests);
+  const contracts = contractQueue(members.map(member => ({ member })), hrFollowUps.contracts, today);
   const results = monthlyResults(members, performanceReviews, month);
   const reviewed = results.filter(result => result.status === "complete").length;
   const gapEntries = Object.entries(gaps);
@@ -42,18 +45,23 @@ export default function HrPage() {
         <MetricCard icon={Users} label="Anggota" value={String(members.length)} note={`${members.length - freelancers} karyawan · ${freelancers} freelancer`} href="/hr/anggota" />
       </div>
 
-      {queue.length > 0 && <section className="card spaced" aria-labelledby="hr-queue-title">
+      <section className="card spaced" aria-labelledby="hr-queue-title">
         <div className={styles.queueHeading}>
-          <h2 id="hr-queue-title">Pengajuan perlu ditinjau</h2>
+          <h2 id="hr-queue-title">Perlu tindakan</h2>
           <Link className="button secondary" href="/hr/inbox?filter=pending">Buka inbox <ArrowRight size={16} aria-hidden="true" /></Link>
         </div>
         <ul className={styles.queue}>
+          {(["overdue", "soon", "undated"] as const).map(key => {
+            const count = contracts.filter(item => item.deadline === key).length;
+            return <li key={key}><span>{contractFilters[key]} · {count} kontrak</span>
+              <Link className="text-link" href={history + "&contracts=1&contractDeadline=" + key} aria-label={`Tinjau kontrak: ${contractFilters[key]}`}>Tinjau</Link></li>;
+          })}
           {queue.slice(0, 3).map(request => <li key={request.id}>
-            <div><strong>{request.title}</strong><p className="small muted">{request.sender} · {new Date(request.createdAt).toLocaleDateString("id-ID", { dateStyle: "medium", timeZone: "Asia/Jakarta" })}</p></div>
+            <div><strong>{request.title}</strong><p className="small muted">{request.sender} · {"start" in request && typeof request.start === "string" ? "Mulai " : ""}{new Date("start" in request && typeof request.start === "string" ? request.start : request.createdAt).toLocaleDateString("id-ID", { dateStyle: "medium", timeZone: "Asia/Jakarta" })}</p></div>
             <Link className="text-link" href={request.href} aria-label={`Tinjau ${request.title} dari ${request.sender}`}>Tinjau <ArrowRight size={14} aria-hidden="true" /></Link>
           </li>)}
         </ul>
-      </section>}
+      </section>
 
       <div className={`hr-overview-grid spaced ${styles.panels}`}>
         <section id="kelengkapan-profil" className={`card ${styles.profile}`}>
