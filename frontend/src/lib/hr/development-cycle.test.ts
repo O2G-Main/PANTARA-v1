@@ -24,11 +24,11 @@ it("hanya menambah cakupan setelah validasi dan tidak menghitung anggota dua kal
   const review = advanceDevelopment(returned, { kind: "submit", taskId: task.id, note: "Skenario lengkap", at }, [task], 2);
   const coverage = (progress: typeof review) => developmentCoverage([mentor, learner, learner], month, cycle,
     { targets: { [targetKey]: cycle }, plans: { [planKey]: progress } }, { [targetKey]: draft });
-  expect(coverage(review)).toEqual({ baseline: 1, contributions: 0, total: 1 });
+  expect(coverage(review)).toEqual({ baseline: 1, contributions: 0, contributorIds: [], total: 1 });
   expect(advanceDevelopment(review, { kind: "validate", level: 1, at }, [task], 2)).toBe(review);
   expect(advanceDevelopment(review, { kind: "validate", level: 2, at }, [], 2)).toBe(review);
   const validated = advanceDevelopment(review, { kind: "validate", level: 2, at }, [task], 2);
-  expect(coverage(validated)).toEqual({ baseline: 1, contributions: 1, total: 2 });
+  expect(coverage(validated)).toEqual({ baseline: 1, contributions: 1, contributorIds: [learner.id], total: 2 });
 });
 
 it("membedakan rencana mandiri dari tautan yang perlu ditinjau", () => {

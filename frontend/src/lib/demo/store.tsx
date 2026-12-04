@@ -488,7 +488,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
             departments: boot.departments,
             announcements: boot.announcements ?? [],
             hubDirectory: boot.hubDirectory ?? [],
-            hrFollowUps: boot.hrFollowUps ?? emptyFollowUps,
+            hrFollowUps: boot.hrFollowUps,
             hrSettings: boot.hrSettings,
             hrRequests: boot.hrRequests ?? [],
             performanceConfig: boot.performanceConfig,

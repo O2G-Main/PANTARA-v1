@@ -67,7 +67,7 @@ export function developmentCoverage(people: Member[], month: string, cycle: Deve
       developmentRelation(member, month, progress, cycles, drafts) === "linked" &&
       developmentStatus(progress) === "validated" ? [member.id] : [];
   }));
-  return { baseline: baseline.size, contributions: contributions.size, total: baseline.size + contributions.size };
+  return { baseline: baseline.size, contributions: contributions.size, contributorIds: [...contributions], total: baseline.size + contributions.size };
 }
 
 export function developmentEvidence(tasks: Task[], memberId: string) {

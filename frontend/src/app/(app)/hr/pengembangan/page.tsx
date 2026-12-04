@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Building2, Users } from "lucide-react";
+import { ArrowUpRight, Building2, Users } from "lucide-react";
 import { EmptyState, PageHeading, SectionTitle } from "@/components/app/parts";
+import { CoverageBar } from "./coverage-bar";
 import { MonthPicker } from "@/components/hr/month-picker";
 import { DevelopmentWorkflow } from "@/components/hr/development-workflow";
 import { DevelopmentFollowUp } from "@/components/hr/review-follow-up";
@@ -23,9 +24,9 @@ const editable = DATA_MODE === "mock";
 
 export default function HrDevelopmentPage() {
   const params = useSearchParams();
-  const { members, tasks, competencies, hrFollowUps = emptyFollowUps, hrDevelopment = emptyDevelopmentCycles,
+  const { members, divisions: savedDivisions, tasks, competencies, hrFollowUps, hrDevelopment = emptyDevelopmentCycles,
     today, now, dispatch, loading, error } = useDemo();
-  const drafts = hrFollowUps.development;
+  const drafts = hrFollowUps?.development ?? emptyFollowUps.development;
   const rawMonth = params.get("month") ?? "";
   const month = validCalendarMonth(rawMonth) ? rawMonth : today.slice(0, 7);
   const view = params.get("view") === "individual" ? "individual" : "division";
@@ -33,7 +34,7 @@ export default function HrDevelopmentPage() {
   const selectedMember = params.get("member");
   const query = params.get("q") ?? "";
   const term = query.trim().toLowerCase();
-  const divisions = [...new Set(members.flatMap(member => member.division?.trim() || []))].sort();
+  const divisions = [...new Set([...(savedDivisions ?? []), ...members.flatMap(member => member.division?.trim() || [])])].sort();
   const eligible = members.filter(member => member.employmentType !== "freelancer");
   const skillName = (id: string) => competencies.find(skill => skill.id === id)?.name ?? "Kompetensi belum tersedia";
   const getHref = (values: Record<string, string | null>) => {
@@ -52,12 +53,20 @@ export default function HrDevelopmentPage() {
   const save = (key: string, draft: DevelopmentDraft) => dispatch({ type: "hrFollowUp", section: "development", key, draft });
   const division = divisions.find(name => name === selectedDivision);
   const member = eligible.find(item => item.id === selectedMember);
-  const divisionKey = division ? developmentKey("division", JSON.stringify(division), month) : "";
-  const divisionDraft = drafts[divisionKey];
-  const cycle = hrDevelopment.targets[divisionKey];
-  const people = members.filter(item => item.division?.trim() === division);
-  const coverage = divisionDraft && cycle && cycleMatches(cycle, divisionDraft)
-    ? developmentCoverage(people, month, cycle, hrDevelopment, drafts) : undefined;
+  function divisionReport(name: string) {
+    const key = developmentKey("division", JSON.stringify(name), month);
+    const draft = drafts[key];
+    const cycle = hrDevelopment.targets[key];
+    const people = members.filter(item => item.division?.trim() === name);
+    const coverage = draft && cycle && cycleMatches(cycle, draft)
+      ? developmentCoverage(people, month, cycle, hrDevelopment, drafts) : undefined;
+    return { key, draft, cycle, people, coverage };
+  }
+  const selected = division ? divisionReport(division) : undefined;
+  const divisionKey = selected?.key ?? "";
+  const divisionDraft = selected?.draft;
+  const cycle = selected?.cycle;
+  const coverage = selected?.coverage;
   const linked = eligible.filter(item => hrDevelopment.plans[developmentKey("individual", item.id, month)]?.target?.key === divisionKey);
   const memberKey = member ? developmentKey("individual", member.id, month) : "";
   const memberDraft = drafts[memberKey];
@@ -72,7 +81,9 @@ export default function HrDevelopmentPage() {
     <PageHeading title="Pengembangan" subtitle="Hubungkan rencana individu dengan kebutuhan kompetensi divisi."
       actions={<MonthPicker value={month} onChange={next => updateQuery({ month: next }, true)} />} />
     {error && <p role="alert" className="decision-banner warn">{error}</p>}
-    {loading && !members.length ? <p className="card" role="status">Memuat rencana pengembangan…</p> : <>
+    {loading && !members.length ? <p className="card" role="status">Memuat rencana pengembangan…</p> : !editable && !hrFollowUps ? (
+      <p className="card" role="status">Data rencana pengembangan belum tersedia dari ruang kerja.</p>
+    ) : <>
       <nav className="toggle" aria-label="Tampilan pengembangan">
         <Link className={`toggle-item ${view === "division" ? "selected" : ""}`} aria-current={view === "division" ? "page" : undefined}
           href={getHref({ view: "division", division: null, member: null, fromDivision: null })}>Divisi</Link>
@@ -86,16 +97,16 @@ export default function HrDevelopmentPage() {
           {divisionDraft ? <>
             <p><strong>{skillName(divisionDraft.competencyId)}</strong> · Minimum {LEVEL_LABEL[divisionDraft.level]}</p>
             {divisionDraft.reviewDate && <p className="muted">Tinjauan {date(divisionDraft.reviewDate)}</p>}
-            {coverage ? <div className={styles.metrics}>
-              <p><strong>{coverage.baseline}</strong> Tercatat saat mulai</p>
-              <p><strong>{coverage.contributions}</strong> Kontribusi tervalidasi</p>
-              <p><strong>{coverage.total}/{divisionDraft.target}</strong> Cakupan target</p>
-              <p><strong>{Math.max(0, divisionDraft.target - coverage.total)}</strong> Tambahan dibutuhkan</p>
-            </div> : <p className="spaced muted">Target {divisionDraft.target} anggota. Cakupan awal dicatat saat rencana pertama ditautkan.</p>}
+            <CoverageBar target={divisionDraft.target} coverage={coverage} />
+            {!!coverage?.contributions && <details className={styles.disclosure}>
+              <summary>Kontribusi tervalidasi · {coverage.contributions}</summary>
+              <ul className={styles.list}>{linked.filter(item => coverage.contributorIds.includes(item.id)).map(item =>
+                <li key={item.id}><Link className="text-link" href={memberHref(item.id, division)}>{item.name} · Lihat bukti</Link></li>
+              )}</ul>
+            </details>}
             {cycle && !coverage && <p role="status" className="spaced">Kompetensi atau level target berubah. Tinjau dan tautkan ulang rencana terkait.</p>}
           </> : <p>Divisi ini belum memiliki target untuk periode terpilih.</p>}
         </section>
-        {coverage && <p className="small muted spaced">Cakupan awal berasal dari profil saat target pertama ditautkan. Kontribusi baru berasal dari validasi simulasi.</p>}
         <section className="card spaced">
           <SectionTitle title="Rencana individu terkait" />
           {linked.length ? <ul className={styles.list}>{linked.map(item => {
@@ -103,21 +114,27 @@ export default function HrDevelopmentPage() {
             const itemProgress = hrDevelopment.plans[key];
             return <li key={item.id}><Link href={memberHref(item.id, division)} className="text-link">{item.name}</Link>
               <span>{developmentRelation(item, month, itemProgress, hrDevelopment, drafts) === "stale"
-                ? "Perlu ditinjau" : developmentStatuses[developmentStatus(itemProgress)]}</span></li>;
+                ? "Perlu ditinjau" : developmentStatuses[developmentStatus(itemProgress)]}{drafts[key]?.reviewDate && " · Tinjauan " + date(drafts[key].reviewDate)}</span></li>;
           })}</ul> : <p className="muted">Belum ada rencana tertaut.</p>}
           <Link className="button secondary spaced" href={getHref({ view: "individual", division, fromDivision: division, member: null, q: null })}>Pilih anggota divisi</Link>
         </section>
-        {editable ? <DevelopmentFollowUp key={divisionKey} draft={divisionDraft} people={people} competencies={competencies}
-          save={draft => save(divisionKey, draft)} demo showProfileCoverage={!cycle} /> :
+        {editable ? <details key={divisionKey} className={styles.editor}><summary>{divisionDraft ? "Edit target divisi" : "Buat target divisi"}</summary>
+          <DevelopmentFollowUp draft={divisionDraft} people={selected?.people} competencies={competencies}
+          save={draft => save(divisionKey, draft)} demo showProfileCoverage={!cycle} /></details> :
           <Link className="button secondary spaced" href={"/hr/riwayat?" + new URLSearchParams({ month, group: "division", groupKey: JSON.stringify(division), section: "plan" })}>Buka rencana divisi</Link>}
       </> : <section className="card spaced">
         <SectionTitle title="Target divisi" />
         {selectedDivision && <p role="status">Divisi tersebut sudah tidak tersedia. Pilih divisi dari daftar.</p>}
-        {divisions.length ? <ul className={styles.list}>{divisions.map(name => {
-          const draft = drafts[developmentKey("division", JSON.stringify(name), month)];
-          return <li key={name}><Link className="text-link" href={divisionHref(name)}>{name}</Link>
-            <span>{draft ? skillName(draft.competencyId) + " · Target " + draft.target + " anggota" : "Belum ada target"}</span></li>;
-        })}</ul> : <EmptyState icon={Building2} title="Belum ada divisi" text="Tambahkan divisi dan anggota untuk membuat target." />}
+        {divisions.length ? <div className={styles.cards}>{divisions.map(name => {
+          const { draft, coverage } = divisionReport(name);
+          return <Link key={name} className={styles.divisionCard} href={divisionHref(name)}>
+            <span className={styles.cardTitle}><Building2 size={18} aria-hidden="true" /><strong>{name}</strong><ArrowUpRight size={16} aria-hidden="true" /></span>
+            {draft ? <>
+              <span>{skillName(draft.competencyId)} · {LEVEL_LABEL[draft.level]}</span>
+              <CoverageBar target={draft.target} coverage={coverage} compact />
+            </> : <><span>Belum ada target</span><span className="text-link">{editable ? "Tetapkan target" : "Lihat divisi"}</span></>}
+          </Link>;
+        })}</div> : <EmptyState icon={Building2} title="Belum ada divisi" text="Tambahkan divisi dan anggota untuk membuat target." />}
       </section>)}
       {view === "individual" && (member ? <>
         <Link className="back-link spaced" href={fromDivision ? divisionHref(fromDivision) : getHref({ member: null })}>
