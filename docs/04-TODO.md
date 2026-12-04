@@ -455,3 +455,9 @@ Scope disetujui: poin 1-4 `MAPPING-FRONTEND.md`, branch `hadooyy`. Backend tidak
 
 - [x] [Mapping riset](HR-FOLLOW-UP-MAPPING.md), prioritas kontrak, jadwal pengembangan, Inbox kategori dan balasan dalam sesi demo, serta onboarding 30/60/90 hari.
 - [x] [Evaluasi frontend](HR-FOLLOW-UP-EVALUATION.md) mencatat pemeriksaan alur HR, regresi penugasan, dan saran lanjutan.
+
+### Pengembangan individu dan divisi HR
+
+- [x] [Mapping HR](HR-DEVELOPMENT-MAPPING.md), target divisi, tautan rencana individu, simulasi bukti, validasi, dan antrean.
+- [x] [Evaluasi Pengembangan HR](HR-DEVELOPMENT-EVALUATION.md) mencatat uji browser, cakupan Mutu 1/2 menjadi 2/2, dan batas simulasi.
+- [ ] [Backlog HR](HR-DEVELOPMENT-BACKLOG.md) mencatat perubahan halaman Manajer dan Anggota, backend produksi, serta pipeline rekrutmen.
