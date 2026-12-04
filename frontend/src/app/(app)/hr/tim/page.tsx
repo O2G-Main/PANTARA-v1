@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Building2, ChevronDown, Pencil, Plus, Users } from "lucide-react";
-import { PageHeading, Person } from "@/components/app/parts";
+import { EmptyState, PageHeading, Person } from "@/components/app/parts";
 import { AddDivisionMembers } from "@/components/hr/add-members";
 import { AvatarGroup } from "@/components/ui/avatar";
 import { Icon, Modal } from "@/components/ui";
@@ -11,7 +12,8 @@ import { api, ApiError, DATA_MODE } from "@/lib/api";
 import { useDemo } from "@/lib/demo/store";
 
 export default function HrTeams() {
-  const { members, divisions: savedDivisions, dispatch } = useDemo();
+  const { members, divisions: savedDivisions, dispatch, loading, error: loadError } = useDemo();
+  const divisionFilter = useSearchParams().get("division");
   const [memberDivision, setMemberDivision] = useState<string | null>(null);
   const [dialog, setDialog] = useState<"add" | "edit" | null>(null);
   const [previous, setPrevious] = useState("");
@@ -25,6 +27,8 @@ export default function HrTeams() {
     const division = member.division?.trim() || "";
     groups.set(division, [...(groups.get(division) ?? []), member]);
   }
+
+  const shown = [...groups].filter(([division]) => divisionFilter === null || divisionFilter === division);
 
   function openDialog(division?: string) {
     setPrevious(division ?? "");
@@ -73,18 +77,20 @@ export default function HrTeams() {
         <Link className="button secondary" href="/hr/anggota">Kelola anggota</Link>
         <button className="button primary" type="button" onClick={() => openDialog()}><Icon icon={Plus} />Tambah divisi</button>
       </>} />
-      {groups.size === 0 ? (
-        <section className="card"><p>Belum ada divisi. Tambahkan divisi untuk menyusun anggota.</p></section>
+      {divisionFilter !== null && <p className="spaced">Divisi · {divisionFilter || "Belum diisi"} · <Link className="text-link" href="/hr/tim">Hapus filter</Link></p>}
+      {loadError && <p role="alert" className="decision-banner warn">{loadError}</p>}
+      {loading && !shown.length ? <p className="card" role="status">Memuat tim &amp; divisi…</p> : !shown.length ? (
+        <section className="card"><EmptyState icon={Building2} title={divisionFilter === null ? "Belum ada divisi" : "Divisi tidak ditemukan"} text={divisionFilter === null ? "Tambahkan divisi untuk menyusun anggota." : "Hapus filter untuk melihat semua divisi."} /></section>
       ) : (
         <div className="hr-divisions">
-          {[...groups].map(([division, people]) => {
+          {shown.map(([division, people]) => {
             const teams = new Map<string, typeof members>();
             for (const person of people) {
               const team = person.team?.trim() || "Tim belum diisi";
               teams.set(team, [...(teams.get(team) ?? []), person]);
             }
             return (
-              <details className="card hr-building" key={division}>
+              <details className="card hr-building" key={division} open={divisionFilter === division || undefined}>
                 <summary className="hr-building-summary">
                   <span className="hr-building-icon"><Icon icon={Building2} size={26} /></span>
                   <span className="hr-building-heading"><strong>{division || "Divisi belum diisi"}</strong><span>{teams.size} tim · {people.length} anggota</span></span>

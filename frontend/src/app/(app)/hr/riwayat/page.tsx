@@ -10,7 +10,7 @@ import { MonthPicker } from "@/components/hr/month-picker";
 import { Choice, FilterCombobox } from "@/components/hr/filter-combobox";
 import { PerformanceDetail } from "@/components/hr/performance-detail";
 import { ContractFollowUp, DevelopmentFollowUp } from "@/components/hr/review-follow-up";
-import { PageHeading, Person, SectionTitle } from "@/components/app/parts";
+import { EmptyState, PageHeading, Person, SectionTitle } from "@/components/app/parts";
 import { api, DATA_MODE } from "@/lib/api";
 import { date, percent } from "@/lib/format";
 import { PERIOD } from "@/lib/demo/seed";
@@ -27,7 +27,7 @@ const clearFilters = { q: "", division: "", team: "", status: "", employment: ""
 
 export default function HrHistory() {
   const account = useSession();
-  const { members, tasks, competencies, performanceReviews = [], period, hrDemoHistoryReady, hrFollowUps = emptyFollowUps, dispatch } = useDemo();
+  const { members, tasks, competencies, performanceReviews = [], period, hrDemoHistoryReady, hrFollowUps = emptyFollowUps, dispatch, loading, error } = useDemo();
   const params = historyParams(useSearchParams());
   const [filtersOpen, setFiltersOpen] = useState(false);
   const rawMonth = params.get("month") ?? "";
@@ -113,7 +113,9 @@ export default function HrHistory() {
   return <div className="page-enter">
     <PageHeading title="Riwayat & performa" subtitle="Tinjau penilaian, bukti kerja, dan kebutuhan pengembangan anggota."
       actions={<MonthPicker value={month} onChange={month => change({ month })} />} />
-    {!selected && <>
+    {error && <p className="decision-banner warn" role="alert">{error}</p>}
+    {loading && !members.length && <p className="card" role="status">Memuat riwayat &amp; performa…</p>}
+    {(!loading || members.length > 0) && <>{!selected && <>
       <div className={styles.controls}>
         <div className="toggle" role="group" aria-label="Tingkat rekap">
           <button type="button" aria-pressed={group === "individual"} className={group === "individual" ? "selected" : ""} onClick={() => change({ ...overview, group: "individual", contracts: "" })}><Users size={16} />Individu</button>
@@ -183,8 +185,11 @@ export default function HrHistory() {
             <p>{completed.filter(task => task.assignments.some(a => a.memberId === member.id)).length} tugas selesai</p>
             <div className="hr-card-result"><span data-status={status}>{statuses[status]}</span>{score !== null && <strong>{percent(score / 100)}</strong>}</div>
           </Link>;
-        })}</div> : <p>Tidak ada anggota yang cocok dengan filter ini.</p>}
+        })}</div> : <EmptyState icon={Users}
+          title={filters.length ? "Tidak ada anggota yang cocok" : contractView ? "Belum ada anggota kontrak" : "Belum ada anggota"}
+          text={filters.length ? "Ubah pilihan atau hapus filter untuk melihat hasil lain." : contractView ? "Freelancer dan karyawan bertanda kontrak akan muncul di sini." : "Tambahkan anggota dari halaman Anggota untuk memulai."}
+          action={filters.length ? <button type="button" className="button secondary" onClick={() => change({ ...overview, ...clearFilters })}>Hapus filter</button> : undefined} />}
       </section>}
-    </>}
+    </>}</>}
   </div>;
 }

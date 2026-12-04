@@ -39,7 +39,7 @@ export default function HrPage() {
         <MetricCard icon={Inbox} label="Pengajuan menunggu" value={String(queue.length)} note={queue.length ? "Perlu ditinjau HR" : "Antrean kosong"} href="/hr/inbox?filter=pending" tone={queue.length ? "warn" : undefined} />
         <MetricCard icon={UserRoundCheck} label="Profil belum lengkap" value={String(incomplete)} note="Cek divisi, ketersediaan, dan kompetensi" href="/hr/anggota?gap=any" tone={incomplete ? "warn" : undefined} />
         <MetricCard icon={ClipboardCheck} label="Penilaian lengkap" value={`${reviewed}/${members.length}`} note={monthName(month)} href={history + "&status=complete"} />
-        <MetricCard icon={Users} label="Anggota" value={String(members.length)} note={`${members.length - freelancers} karyawan · ${freelancers} freelance`} href="/hr/anggota" />
+        <MetricCard icon={Users} label="Anggota" value={String(members.length)} note={`${members.length - freelancers} karyawan · ${freelancers} freelancer`} href="/hr/anggota" />
       </div>
 
       {queue.length > 0 && <section className="card spaced" aria-labelledby="hr-queue-title">
