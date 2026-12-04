@@ -10,3 +10,5 @@
 | Payroll, benefit, absensi, kasus sensitif | Evaluasi kebutuhan integrasi dan pembatasan akses sebelum memilih cakupan. |
 
 Simulasi dalam area HR memakai data dan penyimpanan sesi demo. Perubahan level profil, keputusan kontrak, dan penilaian formal mempunyai alur masing-masing.
+
+Urutan berikutnya adalah persistensi target dan versi, adaptor pembacaan kebutuhan dan katalog pendekatan, lalu aksi anggota dan manajer melalui akun masing-masing. Rincian payload, otorisasi, konflik, serta uji terima ada di [handoff backend dan AI](HR-DEVELOPMENT-HANDOFF.md).

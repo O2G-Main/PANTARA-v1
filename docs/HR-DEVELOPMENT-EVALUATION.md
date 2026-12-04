@@ -30,3 +30,15 @@ Skenario utama lulus di Chromium pada 375, 768, dan 1440 piksel tanpa luapan hor
 | Data API | Browser dengan respons API uji menampilkan keterangan ketika bootstrap tidak memuat pengembangan. Respons dengan daftar draf kosong menampilkan divisi tanpa target dan akses ke rencana melalui Riwayat. Integrasi server produksi masih terbuka. |
 
 Uji browser mode demo pada lebar 375, 768, dan 1440 piksel lulus, termasuk navigasi menggunakan Enter, pemulihan sesi setelah muat ulang, dan pemeriksaan luapan horizontal. Akses langsung oleh karyawan menuju halaman 403. Sebanyak 325 tes frontend dari 56 berkas, typecheck, ESLint, Knip, dan build Turbopack mode demo lulus.
+
+## Evaluasi popup dan penyusunan sasaran · 4 Desember 2026
+
+| Skenario yang diuji | Hasil |
+| --- | --- |
+| Finance, lebar 375 dan 1440 piksel | Dengan fixture sesi khusus Finance, HR menerbitkan target rekonsiliasi dua anggota dan memilih pendampingan. Target tercatat dengan cakupan awal satu. Popup individu dibuka dari Riwayat, aktivitas diisi manual dan proyeksi menunjukkan dua. |
+| Mutu, lebar 768 piksel | HR membuat target tambahan Pengujian E2E, memilih kompetensi yang dibaca dari katalog, dan menautkan sasaran Gita ke target yang dimaksud. |
+| Kesepakatan dan bukti | Pada ketiga lebar, masukan anggota dan kesepakatan manajer membuka praktik. Tugas selesai diajukan dan validasi level Mandiri menghasilkan cakupan dua dari dua. Membuka kontribusi di bulan Oktober menuju ID sasaran yang sama beserta bukti. |
+| Beberapa sasaran dan batal | Pada desktop, menyimpan sasaran kedua memakai ID baru dalam siklus yang sama dan cakupan tetap dua. Pada ketiga lebar, Escape saat isian berubah meminta konfirmasi. Membuang perubahan mengembalikan fokus ke tombol pembuka. |
+| Pembacaan kebutuhan | Tes fixture memeriksa opsi tunggal dan tiga opsi. Tes kasus lain mencakup tanpa dukungan, ambiguitas, hambatan izin, kompetensi aksesibilitas, respons kedaluwarsa, dan kegagalan pembacaan dengan jalur manual. |
+
+Sebanyak 332 tes frontend dari 58 berkas lulus. Typecheck, ESLint, Knip, build Turbopack mode mock, dan pemeriksaan diff lulus. Uji Chromium memakai situs lokal hasil build. Tidak ditemukan luapan horizontal atau galat JavaScript pada perjalanan yang diuji. Integrasi Jev melalui jaringan, persistensi lintas akun dan notifikasi produksi masih menunggu tim layanan. [Handoff backend dan AI](HR-DEVELOPMENT-HANDOFF.md)

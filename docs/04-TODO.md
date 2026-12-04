@@ -616,3 +616,8 @@ Implementasi mengikuti tasks/plan.md. Kontrak, pemetaan backend, konfigurasi gat
 - [x] Tampilkan kartu cakupan divisi dengan rincian kontribusi. Commit `9ff40de`.
 - [x] Hubungkan diagram status, pencarian, filter divisi, linimasa individu, dan tautan langsung ke bukti. Commit `be661b4` dan `e5c71d0`.
 - [x] Uji alur Mutu dan Gita pada tiga ukuran layar, data API yang belum tersedia dengan respons uji, dan pemeriksaan frontend. [Evaluasi](HR-DEVELOPMENT-EVALUATION.md) · [Mapping](HR-DEVELOPMENT-MAPPING.md)
+
+### Penyusunan rencana pengembangan SDM
+
+- [x] Popup individu dan divisi, pendekatan manual atau simulasi Jev, simulasi kesepakatan dan proyeksi cakupan.
+- [ ] Backend mempersistenkan siklus, versi, keputusan dan bukti per aktor. Tim AI menyediakan adaptor pembacaan kebutuhan. [Urutan integrasi dan uji terima](HR-DEVELOPMENT-HANDOFF.md)
