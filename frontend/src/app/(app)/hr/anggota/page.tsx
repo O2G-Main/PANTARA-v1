@@ -1,6 +1,7 @@
 "use client";
 
 import { Choice, employmentChoices } from "@/components/hr/filter-combobox";
+import { HrSectionNav } from "@/components/hr/section-nav";
 import { useSearchParams } from "next/navigation";
 import { gaps, missing } from "@/lib/hr/overview";
 import { updateQuery } from "@/lib/hr/query";
@@ -191,6 +192,7 @@ export default function HrMembers() {
 
   return <div className="page-enter">
     <PageHeading title="Anggota" subtitle="Kelola profil kerja dan data anggota organisasi." actions={<><button className="button secondary" onClick={() => { setError(""); setImportOpen(true); }}>Impor anggota</button><button className="button primary" onClick={add}><Icon icon={Plus} />Tambah anggota</button></>} />
+    <HrSectionNav route="/hr/anggota" />
     {loadError && <p className="decision-banner warn" role="alert">{loadError}</p>}
     {message && <p role="status">{message}</p>}
     <section className="card">

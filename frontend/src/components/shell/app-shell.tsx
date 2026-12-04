@@ -5,7 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState, type ReactNode, type PointerEvent, type KeyboardEvent } from "react";
 import { ArrowUpRight, Bell, CalendarDays, ChevronDown, ChevronLeft, ChevronsLeft, ChevronsRight, CircleHelp, Maximize2, Minimize2, Menu, MoreHorizontal, X } from "lucide-react";
 import { lockScroll } from "@/lib/scroll-lock";
-import { navigationForRole, PAGES, SUBNAV, activeNav, activeSub, canAccess, trailOf, type PageRoute } from "@/lib/nav";
+import { navigationForRole, PAGES, SUBNAV, activeNav, activeSub, canAccess, hrSectionOf, trailOf, type PageRoute } from "@/lib/nav";
 import { Badge, Icon, Modal } from "@/components/ui";
 import { DATA_MODE } from "@/lib/api";
 import { noticesFor } from "@/lib/demo/notifications";
@@ -132,7 +132,7 @@ function Shell({ account, children }: { account: Account; children: ReactNode })
             <BrandWordmark />
           </Link>
           <Suspense fallback={<span className="breadcrumb">Ruang kerja</span>}>
-            <Breadcrumb />
+            <Breadcrumb role={account.role} />
           </Suspense>
         </div>
         <div className="topbar-actions">
@@ -220,11 +220,14 @@ function NavLinks({ navigation, pathname, onNavigate }: { navigation: Navigation
     {navigation.map(({ group, routes }) => {
       const links = routes.map(href => {
         const item = PAGES[href];
+        const hrSection = hrSectionOf(href);
+        const section = hrSection?.routes[0] === href ? hrSection : undefined;
+        const { label, icon } = section ?? item;
         const active = current === href;
         const sub = SUBNAV[href];
-        const link = <Link key={href} href={href} className={`nav-item ${active ? "active" : ""}`} title={`${item.label} · ${group}`} aria-label={`${item.label}, grup ${group}`} aria-current={active && !sub ? "page" : undefined} onClick={onNavigate}>
-          <span className="nav-icon"><Icon icon={item.icon} size={19} /></span>
-          <span className="nav-label">{item.label}</span>
+        const link = <Link key={href} href={href} className={`nav-item ${active ? "active" : ""}`} title={`${label} · ${group}`} aria-label={`${label}, grup ${group}`} aria-current={active && !sub ? (section ? "location" : "page") : undefined} onClick={onNavigate}>
+          <span className="nav-icon"><Icon icon={icon} size={19} /></span>
+          <span className="nav-label">{label}</span>
         </Link>;
         return sub ? <div key={href}>{link}<NavBranch items={sub} open={active} current={activeSub(pathname)} onNavigate={onNavigate} /></div> : link;
       });
@@ -260,8 +263,8 @@ function NavBranch({ items, open, current, onNavigate }: { items: NonNullable<(t
   </div>;
 }
 
-function Breadcrumb() {
-  const { trail } = trailOf(usePathname());
+function Breadcrumb({ role }: { role: Account["role"] }) {
+  const { trail } = trailOf(usePathname(), role);
   const { memberById, projectById } = useDemo();
   const label = (c: (typeof trail)[number]) => {
     if (c.entity?.kind === "tim") return memberById(c.entity.id)?.name ?? c.label;

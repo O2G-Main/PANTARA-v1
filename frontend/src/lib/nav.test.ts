@@ -53,19 +53,34 @@ describe("activeNav", () => {
     expect(activeNav("/saya/profil", EMPLOYEE_NAVIGATION)).toBe("/saya/profil");
     expect(activeNav("/saya/cuti", EMPLOYEE_NAVIGATION)).toBe("/saya/cuti");
   });
+
+  it("menandai menu induk HR pada kedua tab", () => {
+    const navigation = navigationForRole("hr");
+    expect(navigation[0].routes).toEqual(["/hr", "/hr/inbox", "/hr/anggota", "/hr/riwayat", "/hub", "/hr/pengaturan"]);
+    expect(activeNav("/hr", navigation)).toBe("/hr");
+    expect(activeNav("/hr/inbox", navigation)).toBe("/hr/inbox");
+    expect(activeNav("/permintaan", navigation)).toBe("/hr/inbox");
+    expect(activeNav("/hr/anggota", navigation)).toBe("/hr/anggota");
+    expect(activeNav("/hr/tim", navigation)).toBe("/hr/anggota");
+    expect(activeNav("/hr/riwayat", navigation)).toBe("/hr/riwayat");
+    expect(activeNav("/hr/pengembangan", navigation)).toBe("/hr/riwayat");
+    for (const role of ["manager", "karyawan", "freelance"] as const) {
+      expect(activeNav("/permintaan", navigationForRole(role))).toBe("/permintaan");
+    }
+  });
 });
 
 describe("canAccess", () => {
-  it("menempatkan Dashboard HR sebagai menu pertama dan menjaga akses peran", () => {
-    const navigation = navigationForRole("hr");
-    expect(navigation[0].routes[0]).toBe("/hr");
+  it("menjaga akses Dashboard HR, Pengembangan, dan Permintaan pekerjaan", () => {
     expect(matchPage("/hr")?.label).toBe("Dashboard HR");
-    expect(activeNav("/hr/anggota", navigation)).toBe("/hr/anggota");
-    expect(navigation[0].routes).toContain("/hr/pengembangan");
-    expect(activeNav("/hr/pengembangan", navigation)).toBe("/hr/pengembangan");
-    expect(canAccess("manager", "/hr/pengembangan")).toBe(false);
+    expect(canAccess("hr", "/hr/pengembangan")).toBe(true);
     expect(canAccess("hr", "/hr")).toBe(true);
-    expect(canAccess("manager", "/hr")).toBe(false);
+    expect(canAccess("hr", "/permintaan")).toBe(true);
+    for (const role of ["manager", "karyawan", "freelance"] as const) {
+      expect(canAccess(role, "/hr")).toBe(false);
+      expect(canAccess(role, "/hr/pengembangan")).toBe(false);
+      expect(canAccess(role, "/permintaan")).toBe(true);
+    }
   });
 
   it("menyediakan Hub dan lima tujuan utama Manager dan mengelompokkan fungsi lanjutan", () => {
@@ -132,6 +147,19 @@ describe("trailOf", () => {
   it("halaman tingkat atas tanpa induk", () => {
     expect(trailOf("/tugas")).toEqual({ trail: [{ label: "Ruang kerja" }, { label: "Tugas" }], back: undefined });
     expect(trailOf("/tugas/massal").back).toBeUndefined();
+  });
+
+  it("menampilkan nama grup dan tab pada breadcrumb HR tanpa tombol kembali", () => {
+    expect(trailOf("/hr/anggota", "hr").trail).toEqual([
+      { label: "Ruang kerja" }, { label: "Organisasi" }, { label: "Anggota" },
+    ]);
+    expect(trailOf("/hr/pengembangan", "hr").trail[1]).toEqual({ label: "Performa & pengembangan", href: "/hr/riwayat" });
+    expect(trailOf("/permintaan", "hr")).toEqual({ trail: [
+      { label: "Ruang kerja" }, { label: "Inbox & permintaan", href: "/hr/inbox" }, { label: "Permintaan pekerjaan" },
+    ] });
+    expect(trailOf("/permintaan", "manager").trail).toEqual([
+      { label: "Ruang kerja" }, { label: "Permintaan pekerjaan" },
+    ]);
   });
 
   it("Buat tugas berinduk Tugas", () => {

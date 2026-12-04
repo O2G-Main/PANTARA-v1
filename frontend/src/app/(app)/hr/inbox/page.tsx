@@ -2,6 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { RequestThread } from "@/components/hr/request-thread";
+import { HrSectionNav } from "@/components/hr/section-nav";
 import { requestCategories, requestStatus, requestStatusLabels } from "@/lib/hr/request-flow";
 import { updateQuery } from "@/lib/hr/query";
 import { useCallback, useEffect, useState } from "react";
@@ -92,6 +93,7 @@ export default function HrInbox() {
 
   const views = { "": "Semua", pending: "Perlu ditindaklanjuti", ...(DATA_MODE === "mock" ? { waiting: "Menunggu pengirim" } : {}), unread: "Belum dibaca" };
   return <div className="page-enter"><PageHeading title="Inbox HR" subtitle="Tinjau pengajuan yang dikirim ke HR." />
+    <HrSectionNav route="/hr/inbox" />
     <div className={`toggle ${styles.filters}`} role="group" aria-label="Filter inbox">
       {Object.entries(views).map(([key, label]) => {
         const active = filter === key;

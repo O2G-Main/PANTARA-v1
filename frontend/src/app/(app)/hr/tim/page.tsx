@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Building2, ChevronDown, Pencil, Plus, Users } from "lucide-react";
 import { EmptyState, PageHeading, Person } from "@/components/app/parts";
 import { AddDivisionMembers } from "@/components/hr/add-members";
+import { HrSectionNav } from "@/components/hr/section-nav";
 import { AvatarGroup } from "@/components/ui/avatar";
 import { Icon, Modal } from "@/components/ui";
 import { api, ApiError, DATA_MODE } from "@/lib/api";
@@ -73,10 +74,10 @@ export default function HrTeams() {
 
   return (
     <div className="page-enter">
-      <PageHeading title="Tim & divisi" subtitle="Lihat anggota dan susunan tim di setiap divisi." actions={<>
-        <Link className="button secondary" href="/hr/anggota">Kelola anggota</Link>
+      <PageHeading title="Tim & divisi" subtitle="Lihat anggota dan susunan tim di setiap divisi." actions={
         <button className="button primary" type="button" onClick={() => openDialog()}><Icon icon={Plus} />Tambah divisi</button>
-      </>} />
+      } />
+      <HrSectionNav route="/hr/tim" />
       {divisionFilter !== null && <p className="spaced">Divisi · {divisionFilter || "Belum diisi"} · <Link className="text-link" href="/hr/tim">Hapus filter</Link></p>}
       {loadError && <p role="alert" className="decision-banner warn">{loadError}</p>}
       {loading && !shown.length ? <p className="card" role="status">Memuat tim &amp; divisi…</p> : !shown.length ? (

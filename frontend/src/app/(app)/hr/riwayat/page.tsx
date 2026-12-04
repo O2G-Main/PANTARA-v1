@@ -11,6 +11,7 @@ import { Choice, FilterCombobox } from "@/components/hr/filter-combobox";
 import { MemberOnboarding } from "@/components/hr/onboarding-plan";
 import { PerformanceDetail } from "@/components/hr/performance-detail";
 import { ContractFollowUp, DevelopmentFollowUp } from "@/components/hr/review-follow-up";
+import { HrSectionNav } from "@/components/hr/section-nav";
 import { EmptyState, PageHeading, Person, SectionTitle } from "@/components/app/parts";
 import { api, DATA_MODE } from "@/lib/api";
 import { date, percent } from "@/lib/format";
@@ -119,6 +120,7 @@ export default function HrHistory() {
   return <div className="page-enter">
     <PageHeading title="Riwayat & performa" subtitle="Tinjau penilaian, bukti kerja, dan kebutuhan pengembangan anggota."
       actions={<MonthPicker value={month} onChange={month => change({ month })} />} />
+    <HrSectionNav route="/hr/riwayat" month={month} />
     {error && <p className="decision-banner warn" role="alert">{error}</p>}
     {loading && !members.length && <p className="card" role="status">Memuat riwayat &amp; performa…</p>}
     {(!loading || members.length > 0) && <>{!selected && <>
