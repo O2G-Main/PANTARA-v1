@@ -623,3 +623,5 @@ Implementasi mengikuti tasks/plan.md. Kontrak, pemetaan backend, konfigurasi gat
 - [ ] Backend mempersistenkan siklus, versi, keputusan dan bukti per aktor. Tim AI menyediakan adaptor pembacaan kebutuhan. [Urutan integrasi dan uji terima](HR-DEVELOPMENT-HANDOFF.md)
 
 - [x] Pindahkan onboarding 30/60/90 ke popup di Pengembangan, letakkan tombol entri HR di atas, dan hubungkan **Sarankan pendekatan** ke pemilihan dukungan dan opsi praktik.
+
+- [x] Samakan tampilan daftar Pengembangan Individu dengan tabel Anggota dan ringkas tombol aksi menjadi kapsul berwarna.

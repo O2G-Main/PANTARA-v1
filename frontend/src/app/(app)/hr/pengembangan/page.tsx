@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ArrowUpRight, Building2, Users } from "lucide-react";
-import { EmptyState, PageHeading, SectionTitle } from "@/components/app/parts";
-import { StatusRing, planLabels, type PlanStatus } from "./status-ring";
+import { ArrowUpRight, Building2, Search, Users } from "lucide-react";
+import { EmptyState, PageHeading, Person, SectionTitle } from "@/components/app/parts";
+import { Choice } from "@/components/hr/filter-combobox";
+import { Badge, Icon, type Tone } from "@/components/ui";
 import { CoverageBar } from "./coverage-bar";
 import { MonthPicker } from "@/components/hr/month-picker";
 import { DevelopmentWorkflow } from "@/components/hr/development-workflow";
@@ -25,6 +26,13 @@ import { validCalendarMonth } from "@/lib/task-calendar";
 import styles from "./development.module.css";
 
 const editable = DATA_MODE === "mock";
+const planLabels = {
+  none: "Belum ada rencana", ...developmentStatuses, stale: "Perlu ditinjau", unknown: "Progres belum tersedia",
+};
+type PlanStatus = keyof typeof planLabels;
+const planTones: Partial<Record<PlanStatus, Tone>> = {
+  validated: "ok", review: "warn", stale: "warn", returned: "crit",
+};
 
 export default function HrDevelopmentPage() {
   const params = useSearchParams();
@@ -164,7 +172,7 @@ export default function HrDevelopmentPage() {
   const rawStatus = params.get("status");
   const selectedStatus = rawStatus && Object.hasOwn(planLabels, rawStatus) ? rawStatus as PlanStatus : undefined;
   const matching = eligible.filter(item => (!selectedDivision || item.division?.trim() === selectedDivision)
-    && item.name.toLowerCase().includes(term)).map(item => {
+    && [item.name, item.role, item.team, item.division].some(value => value?.toLowerCase().includes(term))).map(item => {
     const statuses = goalsOf(item.id).map(({ key }): PlanStatus => {
       const plan = hrDevelopment.plans[key];
       if (!editable && !plan) return "unknown";
@@ -294,23 +302,31 @@ export default function HrDevelopmentPage() {
       </> : <section className="card spaced">
         <SectionTitle title="Rencana individu" />
         {selectedMember && <p role="status">Anggota tersebut sudah tidak tersedia untuk pengembangan.</p>}
-        <div className={styles.filters}>
-          <label className="field"><span className="field-label">Cari anggota</span>
-            <input className="input" value={query} onChange={event => updateQuery({ q: event.target.value })} /></label>
-          <label className="field"><span className="field-label" id="development-division-filter">Divisi</span>
-            <select aria-labelledby="development-division-filter" className="input" value={selectedDivision ?? ""} onChange={event => updateQuery({ division: event.target.value, fromDivision: "" })}>
-              <option value="">Semua divisi</option>{divisions.map(name => <option key={name}>{name}</option>)}
-            </select></label>
+        <div className="toolbar">
+          <label className="search-field"><Icon icon={Search} size={16} /><span className="sr-only">Cari anggota</span>
+            <input value={query} onChange={event => updateQuery({ q: event.target.value })} placeholder="Cari nama, jabatan, tim, atau divisi" />
+          </label>
+          <Choice label="Divisi" choices={{ "": "Semua divisi", ...Object.fromEntries(divisions.map(name => [name, name])) }}
+            value={selectedDivision ?? ""} onChange={division => updateQuery({ division, fromDivision: "" })} />
+          <Choice label="Status rencana" choices={{ "": "Semua status", ...planLabels }}
+            value={selectedStatus ?? ""} onChange={status => updateQuery({ status })} />
+          {(query || selectedDivision || selectedStatus) && <button type="button" className="text-link"
+            onClick={() => updateQuery({ q: "", division: "", fromDivision: "", status: "" })}>Hapus filter</button>}
         </div>
-        <StatusRing statuses={matching.map(row => row.status)} selected={selectedStatus}
-          href={status => getHref({ status, member: null })} />
-        <h3 className={styles.resultTitle} aria-live="polite">
-          {selectedStatus ? planLabels[selectedStatus] : "Anggota"} · {filtered.length}
-        </h3>
-        {filtered.length ? <ul className={styles.list}>{filtered.map(({ item, status }) =>
-          <li key={item.id}><Link className="text-link" href={memberHref(item.id, fromDivision ?? undefined)}>{item.name}</Link>
-            <span>{planLabels[status]}</span></li>
-        )}</ul> : <EmptyState icon={Users} title="Tidak ada anggota yang cocok" text="Ubah pencarian, divisi, atau status." />}
+        <p className="small muted" role="status">{filtered.length} anggota</p>
+        {filtered.length ? <div className="table-scroll stack-table spaced">
+          <table aria-label="Daftar rencana individu">
+            <thead><tr><th scope="col">Anggota</th><th scope="col">Tim</th><th scope="col">Divisi</th><th scope="col">Status rencana</th><th scope="col">Aksi</th></tr></thead>
+            <tbody>{filtered.map(({ item, status }) => <tr key={item.id}>
+              <td><Person member={item} /></td>
+              <td data-label="Tim">{item.team || "Belum diisi"}</td>
+              <td data-label="Divisi">{item.division || "Belum diisi"}</td>
+              <td data-label="Status rencana"><Badge tone={planTones[status]}>{planLabels[status]}</Badge></td>
+              <td><Link className="button secondary" aria-label={`Lihat rencana ${item.name}`}
+                href={memberHref(item.id, fromDivision ?? undefined)}>Lihat rencana</Link></td>
+            </tr>)}</tbody>
+          </table>
+        </div> : <EmptyState icon={Users} title="Tidak ada anggota yang cocok" text="Ubah pencarian, divisi, atau status." />}
       </section>)}
     </>}
   </div>;
