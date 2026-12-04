@@ -14,11 +14,12 @@ import { decideLeave, leaveStatus } from "@/lib/engine/leave";
 import { shortDate } from "@/lib/format";
 
 export default function HrInbox() {
-  const { hrRequests = [], members, dispatch } = useDemo();
+  const { hrRequests = [], members, dispatch, loading, error: loadError } = useDemo();
   const leaveQueue = members.flatMap((m) => (m.leaveRequests ?? []).filter((r) => r.hr === "menunggu" && leaveStatus(r) === "menunggu").map((r) => ({ m, r })));
   const waitingManager = members.flatMap(member => (member.leaveRequests ?? []).filter(request => request.hr === "disetujui" && request.manager === "menunggu").map(request => ({ member, request })));
   const params = useSearchParams();
-  const filter = params.get("filter");
+  const rawFilter = params.get("filter");
+  const filter = rawFilter === "pending" || rawFilter === "unread" ? rawFilter : "";
   const pending = filter === "pending";
   const [busyReqId, setBusyReqId] = useState<string | null>(null);
   const [busyLeaveId, setBusyLeaveId] = useState<string | null>(null);
@@ -90,15 +91,15 @@ export default function HrInbox() {
   return <div className="page-enter"><PageHeading title="Inbox HR" subtitle="Tinjau pengajuan yang dikirim ke HR." />
     <div className="toggle" role="group" aria-label="Filter inbox">
       {Object.entries(views).map(([key, label]) => {
-        const active = (filter ?? "") === key;
+        const active = filter === key;
         return <button type="button" key={key} className={active ? "selected" : ""} aria-pressed={active} onClick={() => updateQuery({ filter: key })}>{label}</button>;
       })}
     </div>
-    {error && <p className="field-error spaced" role="alert">{error}</p>}
+    {(error || loadError) && <p className="field-error spaced" role="alert">{error || loadError}</p>}
     {current && <section className="card spaced"><SectionTitle title={current.title} subtitle={current.sender + " · " + current.senderRole} action={<button type="button" className="button secondary" onClick={() => setSelected(null)}>Tutup detail</button>} /><p style={{ whiteSpace: "pre-wrap" }}>{current.description}</p>{current.handled ? <p role="status" className="spaced"><Badge tone="ok">Sudah ditindaklanjuti</Badge></p> : <div className="form-actions"><button type="button" className="button primary" disabled={busyReqId === current.id} onClick={() => void markHandled(current.id)}>Tandai sudah ditindaklanjuti</button></div>}</section>}
     <section className="card spaced"><SectionTitle title="Pengajuan masuk" subtitle={`${hrRequests.filter((item) => !item.read).length} belum dibaca`} />
 
-      {shown.length ? <Paged items={shown} unit="pengajuan">{(paged) => <div className="table-scroll stack-table spaced"><table><thead><tr><th>Pengajuan</th><th>Pengirim</th><th>Waktu</th><th>Status</th><th className="numeric">Aksi</th></tr></thead><tbody>{paged.map((item) => <tr key={item.id}><td><strong>{item.title}</strong></td><td data-label="Pengirim">{item.sender} · {item.senderRole}</td><td data-label="Waktu">{new Date(item.createdAt).toLocaleString("id-ID")}</td><td data-label="Status"><Badge tone={item.handled ? "ok" : item.read ? "neutral" : "warn"}>{item.handled ? "Ditindaklanjuti" : item.read ? "Dibaca" : "Baru"}</Badge></td><td className="numeric"><button type="button" className="button secondary" onClick={() => { setSelected(item.id); markRead(item.id); }}>Buka</button></td></tr>)}</tbody></table></div>}</Paged> : <EmptyState icon={Inbox} title={pending ? "Tidak ada pengajuan umum yang menunggu" : filter === "unread" ? "Semua pengajuan umum sudah dibaca" : "Belum ada pengajuan umum"} text={pending ? "Pengajuan cuti yang menunggu HR tampil di bagian Pengajuan cuti." : "Pengajuan yang dikirim ke HR akan muncul di sini."} />}
+      {shown.length ? <Paged items={shown} unit="pengajuan">{(paged) => <div className="table-scroll stack-table spaced"><table><thead><tr><th>Pengajuan</th><th>Pengirim</th><th>Waktu</th><th>Status</th><th className="numeric">Aksi</th></tr></thead><tbody>{paged.map((item) => <tr key={item.id}><td><strong>{item.title}</strong></td><td data-label="Pengirim">{item.sender} · {item.senderRole}</td><td data-label="Waktu">{new Date(item.createdAt).toLocaleString("id-ID")}</td><td data-label="Status"><Badge tone={item.handled ? "ok" : item.read ? "neutral" : "warn"}>{item.handled ? "Ditindaklanjuti" : item.read ? "Dibaca" : "Baru"}</Badge></td><td className="numeric"><button type="button" className="button secondary" onClick={() => { setSelected(item.id); markRead(item.id); }}>Buka</button></td></tr>)}</tbody></table></div>}</Paged> : loading ? <p className="spaced" role="status">Memuat pengajuan…</p> : <EmptyState icon={Inbox} title={pending ? leaveQueue.length ? "Tidak ada pengajuan umum yang menunggu" : "Tidak ada pengajuan yang menunggu HR" : filter === "unread" ? "Semua pengajuan umum sudah dibaca" : "Belum ada pengajuan umum"} text={pending && leaveQueue.length ? "Lanjutkan ke daftar pengajuan cuti di bawah." : "Pengajuan baru yang dikirim ke HR akan muncul di sini."} />}
     </section>
     {filter !== "unread" && leaveQueue.length > 0 && <section className="card spaced"><span id="pengajuan-cuti" /><SectionTitle title="Pengajuan cuti" subtitle="Cuti berlaku setelah manajer dan HR sama-sama setuju." action={<Badge tone="warn">{leaveQueue.length} menunggu</Badge>} />
       {leaveQueue.map(({ m, r }) => <div key={r.id} id={"cuti-" + encodeURIComponent(r.id)} tabIndex={-1} className="dna-row"><span><Person member={m} />
