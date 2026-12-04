@@ -5,7 +5,7 @@ export const developmentStatuses = {
   draft: "Draf", active: "Berjalan", review: "Menunggu validasi",
   returned: "Perlu perbaikan", validated: "Tervalidasi",
 } as const;
-export type DevelopmentStatus = keyof typeof developmentStatuses;
+type DevelopmentStatus = keyof typeof developmentStatuses;
 
 export interface DevelopmentCycle {
   id: string;
@@ -14,7 +14,7 @@ export interface DevelopmentCycle {
   baseline: string[];
 }
 
-export interface DevelopmentEvent {
+interface DevelopmentEvent {
   status: DevelopmentStatus;
   at: string;
   taskId?: string;
