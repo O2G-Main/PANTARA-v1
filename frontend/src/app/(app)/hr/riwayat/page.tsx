@@ -8,6 +8,7 @@ import { GroupPerformance } from "@/components/hr/group-performance";
 import { MonthlySummary } from "@/components/hr/monthly-summary";
 import { MonthPicker } from "@/components/hr/month-picker";
 import { Choice, FilterCombobox } from "@/components/hr/filter-combobox";
+import { MemberOnboarding } from "@/components/hr/onboarding-plan";
 import { PerformanceDetail } from "@/components/hr/performance-detail";
 import { ContractFollowUp, DevelopmentFollowUp } from "@/components/hr/review-follow-up";
 import { EmptyState, PageHeading, Person, SectionTitle } from "@/components/app/parts";
@@ -28,7 +29,7 @@ const clearFilters = { q: "", division: "", team: "", status: "", employment: ""
 
 export default function HrHistory() {
   const account = useSession();
-  const { members, tasks, competencies, performanceReviews = [], period, hrDemoHistoryReady, hrFollowUps = emptyFollowUps, dispatch, loading, error, today } = useDemo();
+  const { members, tasks, competencies, performanceReviews = [], period, hrDemoHistoryReady, hrFollowUps = emptyFollowUps, hrOnboarding, dispatch, loading, error, today } = useDemo();
   const params = historyParams(useSearchParams());
   const [filtersOpen, setFiltersOpen] = useState(false);
   const rawMonth = params.get("month") ?? "";
@@ -161,6 +162,10 @@ export default function HrHistory() {
         followUp={editable && <>{DATA_MODE === "mock" && <p className="small muted spaced">Draf tindak lanjut disimpan di sesi tab ini.</p>}
           {isContract && contract}
           {development}
+          {DATA_MODE === "mock" && account?.role === "hr" && selected.member.employmentType !== "freelancer" && (
+            <MemberOnboarding key={selected.member.id} saved={hrOnboarding?.[selected.member.id]}
+              onSave={plan => dispatch({ type: "saveHrOnboarding", memberId: selected.member.id, plan })} />
+          )}
           {!isContract && contract}
         </>} />
     </> : <>

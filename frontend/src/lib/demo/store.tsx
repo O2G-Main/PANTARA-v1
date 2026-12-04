@@ -1,5 +1,6 @@
 "use client";
 
+import { onboardingDates, type OnboardingPlan } from "@/lib/hr/onboarding";
 import { appendHrMessage, ownHrRequest } from "@/lib/hr/request-flow";
 
 import {
@@ -45,6 +46,7 @@ export interface DemoState {
   workRequests?: WorkRequest[];
   hrDemoHistoryReady?: boolean;
   hrFollowUps?: HrFollowUps;
+  hrOnboarding?: Record<string, OnboardingPlan>;
   departments?: Department[];
   announcements?: Announcement[];
   hubDirectory?: HubDirectoryEntry[];
@@ -88,6 +90,7 @@ type Action =
   | { type: "setStatus"; id: string; status: TaskStatus; reason?: string }
   | { type: "sendHrRequest"; request: HrRequest }
   | { type: "requestTaskChange"; id: string; memberId: string; reason: string; request: HrRequest }
+  | { type: "saveHrOnboarding"; memberId: string; plan: OnboardingPlan }
   | { type: "postHrMessage"; id: string; message: HrRequestMessage }
   | { type: "handleHrRequest"; id: string }
   | { type: "readHrRequest"; id: string }
@@ -240,6 +243,10 @@ function reducer(s: DemoState, a: Action): DemoState {
       return { ...mapTask(s, a.id, (task) => ({ ...task, changeRequest: { memberId: a.memberId, reason: a.reason, status: "pending" } })), hrRequests: [a.request, ...(s.hrRequests ?? [])] };
     case "sendHrRequest":
       return { ...s, hrRequests: [a.request, ...(s.hrRequests ?? [])] };
+    case "saveHrOnboarding":
+      if (DATA_MODE !== "mock" || !onboardingDates(a.plan.startDate) ||
+          !s.members.some(member => member.id === a.memberId && member.employmentType !== "freelancer")) return s;
+      return { ...s, hrOnboarding: { ...s.hrOnboarding, [a.memberId]: a.plan } };
     case "postHrMessage":
       return { ...s, hrRequests: s.hrRequests?.map(request => request.id === a.id ? appendHrMessage(request, a.message) : request) };
     case "handleHrRequest":
@@ -315,6 +322,7 @@ export function reduceWorkspace(state: DemoState, action: Action): DemoState {
       if (!request || !account) return state;
       if (next.message.kind === "question" ? account.role !== "hr" : !ownHrRequest(request, account.email)) return state;
     }
+    if (next.type === "saveHrOnboarding" && account?.role !== "hr") return state;
     if ((next.type === "handleHrRequest" || next.type === "readHrRequest") && account?.role !== "hr") return state;
     const task = "id" in next ? state.tasks.find(task => task.id === next.id) : undefined;
     if (next.type === "setStatus") {
