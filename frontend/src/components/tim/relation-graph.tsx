@@ -16,7 +16,7 @@ const SIZE = { w: 900, h: 560 };
 const KINDS: { kind: NodeKind; label: string }[] = [
   { kind: "karyawan", label: "Karyawan" }, { kind: "kompetensi", label: "Kompetensi" }, { kind: "tugas", label: "Tugas" }, { kind: "proyek", label: "Pekerjaan" },
 ];
-export const EDGE_LABEL: Record<EdgeKind, string> = { menguasai: "menguasai", membutuhkan: "membutuhkan", dikerjakan: "dikerjakan oleh", milik: "bagian dari", tercatat: "penugasan tercatat", menggunakan: "kompetensi pekerjaan" };
+export const EDGE_LABEL: Record<EdgeKind, string> = { menguasai: "menguasai", membutuhkan: "membutuhkan", dikerjakan: "dikerjakan oleh", milik: "bagian dari", tercatat: "penugasan tercatat", menggunakan: "kompetensi pekerjaan", didampingi: "didampingi oleh", bagian: "bagian tugas" };
 
 const hrefOf = (n: GraphNode) => n.kind === "karyawan" ? `/tim/${n.ref}` : n.kind === "tugas" ? `/tugas/${n.ref}` : n.kind === "proyek" ? `/proyek/${n.ref}` : "/tim/kompetensi";
 
@@ -35,8 +35,8 @@ function Shape({ node }: { node: GraphNode }) {
 }
 
 function useRelationGraph(): Graph {
-  const { members, competencies, tasks, projects, now, settings } = useDemo();
-  return useMemo(() => graphStatus(buildGraph(members, competencies, tasks, projects), members, tasks, now, settings.overloadAt), [members, competencies, tasks, projects, now, settings.overloadAt]);
+  const { members, competencies, tasks, taskContainers, projects, now, settings } = useDemo();
+  return useMemo(() => graphStatus(buildGraph(members, competencies, [...tasks,...taskContainers], projects), members, [...tasks,...taskContainers], now, settings.overloadAt), [members, competencies, tasks, taskContainers, projects, now, settings.overloadAt]);
 }
 
 /** Pemanasan: penataan dihitung sebelum frame pertama sampai `alpha` ini; sisanya jadi animasi singkat. */

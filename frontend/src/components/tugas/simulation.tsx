@@ -1,4 +1,5 @@
 "use client";
+import { ResolutionLauncher } from "./resolution";
 
 import { Paged } from "@/components/ui/pager";
 import Link from "next/link";
@@ -272,6 +273,7 @@ export function Simulation({ params }: { params: Promise<{ id: string }> }) {
         subtitle={`${task.title} · ${hours(effort)} · tenggat ${shortDate(task.dueDate)}`}
         actions={
           <>
+            <ResolutionLauncher taskId={task.id} />
             <button className="button secondary" disabled={busy} onClick={() => void saveDraft()}>
               <Icon icon={Save} size={16} />
               {replacement ? "Kembali tanpa mengganti" : "Simpan draf"}

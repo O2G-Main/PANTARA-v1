@@ -41,7 +41,7 @@ export function transitionTask(task: Task, stage: WorkStage, actor: string, at: 
 }
 
 export function canReadMemberTask(task: Task, memberId: string): boolean {
-  return Boolean(memberId) && (task.assignments.some(assignment => assignment.memberId === memberId) ||
+  return Boolean(memberId) && (task.assignments.some(assignment => assignment.memberId === memberId) || task.supportAssignments?.some(a => a.memberId === memberId) ||
     task.replacementOffer?.assignments.some(assignment => assignment.memberId === memberId) ||
     (task.comments ?? []).some(comment => comment.mentions.includes(memberId)));
 }

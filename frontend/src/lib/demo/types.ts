@@ -112,6 +112,12 @@ export interface Assignment {
 }
 
 export interface Task {
+  originalChecklist?: { id: string; text: string; done: boolean }[];
+  parentTaskId?: string;
+  parentTaskTitle?: string;
+  isContainer?: boolean;
+  supportAssignments?: { memberId: string; hours: number; note: string; confirmedAt: string; completedAt?: string }[];
+
   requiresReview?: boolean;
   checklist?: { id: string; text: string; done: boolean }[];
   deliverableUrl?: string;

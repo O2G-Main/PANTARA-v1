@@ -268,3 +268,21 @@ API kandidat divalidasi di `lib/recommendation-contract.ts` sebelum dirender. Mo
 ### Jadwal kalender (3 Desember 2026)
 
 Task.startDate?: string (ISO YYYY-MM-DD), opsional agar data lama kompatibel; harus <= dueDate. Manager mengatur saat membuat/mengubah tugas; pekerja hanya membaca. Kirim/simpan startDate pada POST/PATCH tugas; BE perlu memvalidasi urutan tanggal serta otorisasi yang sama. Kolom ini untuk visualisasi kalender, bukan bukti mulai aktual atau perubahan perhitungan kapasitas/rekomendasi. Recurrence menggeser rentang berdasarkan tenggat siklus baru dan mempertahankan selisih hari.
+
+
+### Beban kerja dan pengelolaan cuti (4 Desember 2026)
+
+`lib/workload.ts` menyusun proyeksi UI tanpa mengubah skor/pasangan engine. Kapasitas efektif sisa periode = jam dasar HR per minggu / 5 × hari kerja sejak max(hari ini, awal periode) hingga akhir periode, tidak termasuk tanggal cuti. Rencana tugas memakai remainingHours tugas aktif nonproposal, dibagi proporsi penugasan dan diratakan di hari kerja dari max(hari ini, tanggal mulai) sampai tenggat; bagian dalam periode yang ditampilkan dijumlahkan. Tugas terlambat tanpa hari tersisa direncanakan pada hari kerja hari ini. Tugas selesai/draf/belum dibagikan tidak masuk. Cadangan mengambil nilai terbesar antara minimum HR prorata dan rasio pengaturan, dibatasi kapasitas efektif. Tabel memakai sisa positif tiap orang. Ringkasan jam tim memakai saldo bersih total kapasitas − rencana − cadangan melalui teamWorkloadTotals; komponen presentasi dibulatkan satu desimal agar dapat dijumlahkan sesuai angka di layar. Overload individu tetap ditampilkan terpisah dan tidak dianggap selesai karena saldo tim positif. Rincian profil dan Ketersediaan saya memakai helper sama; jam dasar tetap disimpan sebagai input HR, tidak ditimpa oleh pengurangan cuti.
+
+`/cuti` mengonsumsi `member.leaveRequests` dan `leaveDates` yang sudah ada. Persetujuan tetap paralel Manager+HR melalui `engine/leave.ts`; hanya setelah kedua pihak setuju tanggal hari kerja dimasukkan ke leaveDates. Penolakan tidak mengubah kapasitas. UI menampilkan dampak tugas tetapi tidak memindahkan tugas otomatis. Endpoint tetap `api.members.decideLeave` / `api.hr.decideLeave`, respons upsertMember memperbarui seluruh halaman. Inbox HR menjadi pintasan ke antrean cuti yang sama; notifikasi mengarah ke `/cuti?request=...`, hasil pribadi ke `/saya/cuti`. Guard route hanya Manager/HR; karyawan/freelance tetap area sendiri. Otorisasi BE dan pembatasan organisasi tetap kewajiban server, bukan diganti pemeriksaan frontend.
+
+
+### Rencana penyesuaian pekerjaan — implementasi 4 Desember 2026
+
+Domain baru `frontend/src/lib/resolution/` memisahkan kontrak runtime, diagnosis, preview deterministik dan lifecycle rencana. Store memeriksa akun; perubahan tugas hanya saat apply. `Task.parentTaskId/isContainer`, `originalChecklist` dan `supportAssignments` membedakan ringkasan, eksekusi dan bantuan. Workload, ranking, profil, graf dan area pekerja menghitungnya konsisten.
+
+Adapter Django `work/resolution.py`, `resolution_api.py`, `resolution_tasks.py` membaca database, memeriksa role/workspace, snapshot SHA-256, transaksi/idempotency serta jawaban peserta. AI gateway hanya menghasilkan penjelasan berbasis bukti. Detail kontrak, konfigurasi dan batas dukungan legacy: RESOLUTION-API-CONTRACT.md. Tidak ada kredensial/HRIS/LLM produksi yang otomatis aktif.
+
+
+### Koreksi batas strategi penyesuaian
+Engine resolution dan adapter Django menjaga satu tugas asal per rencana. Nama internal reallocate tetap untuk kompatibilitas, tetapi perilaku UI adalah Ganti penanggung jawab. Penyesuaian tugas lain tidak dapat diselundupkan melalui changes, metadata lintas strategi, maupun narasi AI. Penggantian jenis membersihkan draft isian khusus; request/apply menghitung ulang dan menolak rencana lama yang melanggar batas ini. Regresi transaksi atomik diuji melalui pecah satu tugas menjadi beberapa anak, dengan kegagalan simpan anak setelah induk ditulis: seluruh transaksi harus rollback.

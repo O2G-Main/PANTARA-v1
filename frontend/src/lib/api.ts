@@ -84,6 +84,7 @@ export interface HubDirectoryEntry {
 }
 
 export interface BootstrapPayload {
+  resolutionPlans?: import("./resolution/types").ResolutionPlan[];
   organization: Organization;
   period: WorkPeriod;
   periods: WorkPeriod[];
@@ -226,8 +227,12 @@ async function tryRefreshSession(): Promise<boolean> {
   return inflightRefresh;
 }
 
-async function request<T>(path: string, init: RequestInit = {}, allowRefresh = true): Promise<T> {
+export async function request<T>(path: string, init: RequestInit = {}, allowRefresh = true): Promise<T> {
   const headers = new Headers(init.headers);
+  if (typeof document !== "undefined" && init.method && !["GET", "HEAD"].includes(init.method.toUpperCase())) {
+    const csrf = document.cookie.split("; ").find(cookie => cookie.startsWith("csrftoken="))?.slice(10);
+    if (csrf) headers.set("X-CSRFToken", decodeURIComponent(csrf));
+  }
   if (init.body !== undefined && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
   }
@@ -275,8 +280,10 @@ export const api = {
   auth: {
     register: (body: { orgName: string; name: string; email: string; password: string }) =>
       request<{ user: AuthUser }>("/auth/register", { method: "POST", body: JSON.stringify(body) }, false),
-    login: (body: { email: string; password: string; rememberMe: boolean }) =>
-      request<{ user: AuthUser }>("/auth/login", { method: "POST", body: JSON.stringify(body) }, false),
+    login: async (body: { email: string; password: string; rememberMe: boolean }) => {
+      await request<{ csrfToken: string }>("/auth/csrf", {}, false);
+      return request<{ user: AuthUser }>("/auth/login", { method: "POST", body: JSON.stringify(body) }, false);
+    },
     refresh: () => request<{ user: AuthUser }>("/auth/refresh", { method: "POST" }, false),
     logout: () => request<{ ok: boolean }>("/auth/logout", { method: "POST" }, false),
     logoutAll: () => request<{ ok: boolean }>("/auth/logout-all", { method: "POST" }),

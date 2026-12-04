@@ -207,7 +207,7 @@ Prasyarat agar alur jalan: Work Twin anggota terisi (P18, P19) dan manajer bisa 
 | P40 | Peta keahlian | `/tim/keahlian` | manajer | Melihat siapa menguasai apa untuk semua anggota | Kompetensi rawan (dikuasai ≤ 1 anggota di level Mandiri ke atas), matriks anggota × kompetensi per kategori | Tautan ke profil anggota dan preset Sebar pengetahuan | Buka profil | Atur preset | semua aman (tidak ada kompetensi rawan) | Should |
 | P41 | Graf relasi | `/tim/graf` | manajer | Melihat hubungan anggota, kompetensi, tugas, dan proyek sebagai graf (gaya Obsidian) | Graf node-link: anggota, kompetensi (garis tebal = level), tugas terbuka, proyek | Filter jenis node, panel hubungan node terpilih | Buka node terpilih | Seret node | reduced-motion (layout statis) | Could |
 | P20 | Proyek | `/proyek`, `/proyek/[id]` | manajer | Mengelompokkan tugas per proyek/klien | Nama proyek, tenggat, tugas terbuka, anggota terlibat | Klien | Buat proyek (modal) | Arsipkan | kosong | Should |
-| P21 | Kapasitas | `/kapasitas` | manajer | Melihat alokasi waktu semua anggota per periode | Tersedia vs teralokasi per anggota, utilisasi %, total | Status data ketersediaan | Perbarui ketersediaan | Ganti periode (mingguan/2 mingguan) | ketersediaan belum diisi, mendekati penuh (≥ 85%) | Must |
+| P21 | Beban kerja | `/kapasitas` | manajer | Merencanakan pembagian kerja untuk sisa periode aktif | Bento kapasitas efektif, anggota perlu perhatian, proyeksi 4 minggu, daftar 4 kolom | Filter dan pencarian anggota, rincian profil | Kelola cuti | Cadangan kapasitas tersimpan eksplisit | kosong, belum diisi HR, cuti, penuh, overload | Must |
 | P22 | Riwayat keputusan | `/keputusan` | manajer | Meninjau keputusan & override untuk belajar | Tugas, kandidat dipilih, peringkatnya, alasan override, waktu keputusan | Preset yang dipakai | Ekspor CSV | Filter | kosong | Should |
 | P23 | Laporan dampak | `/laporan` | manajer, admin | Mengukur dampak pilot | Tp rata-rata vs Tb, konflik terdeteksi, tingkat penerimaan, override, kelengkapan Work Twin | Periode, jumlah keputusan | Ekspor | Isi baseline Tb | data < 10 keputusan ("belum cukup data") | Should |
 
@@ -217,13 +217,14 @@ Prasyarat agar alur jalan: Work Twin anggota terisi (P18, P19) dan manajer bisa 
 | P24 | Beranda saya | `/saya` | anggota | Melihat tugas dan kapasitas sendiri | Penugasan baru (menunggu jawaban), tugas berjalan, kapasitas saya | Pengingat isi ketersediaan | Buka penugasan | — | kosong, ketersediaan belum diisi | Should |
 | P25 | Ketersediaan saya | `/saya/ketersediaan` | anggota | Melihat jam tersedia & cuti per periode (hanya baca; diatur HR, CORPORATE-FIRST) | Jam tersedia, batas mingguan, cuti terjadwal | Pengajuan cuti menunggu | Ajukan cuti | — | — | Should |
 | P42 | Pengajuan cuti | `/saya/cuti` | anggota | Mengajukan cuti, disetujui manajer & HR (paralel) | Rentang tanggal, jenis, alasan wajib; riwayat pengajuan | Status manajer & HR | Ajukan cuti | — | validasi rentang & alasan | Should |
+| P43 | Kelola cuti | `/cuti` | manajer, HR | Meninjau cuti dan dampak tugas sebelum keputusan | Antrean sesuai peran, status persetujuan dua pihak, jadwal cuti | Tugas yang beririsan, alasan hanya pada tinjauan | Setujui atau tolak bagian peran sendiri | Filter semua/disetujui/ditolak; deep-link pengajuan | kosong, menunggu pihak lain, sudah berlaku, error simpan | Should |
 | HR | Dashboard HR | `/hr` | hr | Menentukan tindak lanjut HR | Antrean, kelengkapan profil, penilaian, kontrak, jadwal pengembangan | Filter bulan | Buka tindak lanjut | Buka anggota | kosong | Should |
 | HR2 | Organisasi · Anggota | `/hr/anggota` | hr | Menambah, mengimpor CSV, mengubah anggota dan jenis hubungan kerja | Tabel anggota, jam kerja, ketersediaan | Pembacaan CV | Tambah, Impor | Ubah | kosong | Should |
 | HR3 | Organisasi · Tim & divisi | `/hr/tim` | hr | Menempatkan anggota ke tim dan divisi | Divisi, tim, anggota | — | Tambah divisi/anggota | Edit divisi | kosong | Should |
 | HR4 | Performa & pengembangan · Riwayat & performa | `/hr/riwayat` | hr | Meninjau bukti kerja, skor per periode, dan kontrak | Filter anggota, divisi, status, bulan, rincian skor | Tren enam bulan | Buka rincian | Tinjau kontrak dan rencana | kosong | Should |
 | HR5 | Pengaturan HR | `/hr/pengaturan` | hr | Menetapkan jam kerja standar, cadangan, kriteria performa | Jam, cadangan, bobot | — | Simpan | — | validasi | Should |
 | HR6 | Performa & pengembangan · Pengembangan | `/hr/pengembangan` | hr | Menautkan rencana individu dan target divisi | Target kompetensi, rencana individu, cakupan | Periode dan bukti kerja | Buka rencana atau target | Simulasi tinjauan bukti | kosong | Should |
-| HRI | Inbox & permintaan · Inbox HR | `/hr/inbox` | hr | Menangani pengajuan dan persetujuan cuti | Daftar pengajuan, antrean cuti | Filter status | Tandai ditangani, Setujui/Tolak cuti | Buka detail pengajuan | kosong | Should |
+| HRI | Inbox & permintaan · Inbox HR | `/hr/inbox` | hr | Menangani pengajuan umum dan bantuan terkait tugas | Pengajuan umum, permintaan bantuan, ringkasan cuti | Filter pengajuan umum | Tandai ditangani atau jawab bantuan | Buka Kelola cuti | kosong | Should |
 | GW1 | Permintaan pekerjaan | `/permintaan` | semua peran aplikasi | Mengajukan pekerjaan dan mengikuti tanggapan manajer | Judul, kebutuhan, tenggat, prioritas, status | Pekerjaan terkait | Ajukan pekerjaan | Tinjau permintaan (manajer) | kosong | Should |
 | HRQ | Pengajuan ke HR | `/pengajuan-hr` | semua | Mengirim pengajuan ke HR | Judul, uraian | — | Kirim | — | validasi | Should |
 | PEN | Penilaian anggota | `/penilaian` | manajer | Mencatat penilaian manajer per periode | Anggota, bulan, nilai per kriteria, catatan | Skor otomatis | Simpan | — | validasi, duplikat | Should |
@@ -259,7 +260,7 @@ Prasyarat agar alur jalan: Work Twin anggota terisi (P18, P19) dan manajer bisa 
   - Bawah sidebar: Panduan demo (dialog) + kartu akun (dialog profil: Akun saya, Notifikasi, Keluar). Halaman yang belum dibangun di mockup ditandai titik.
 - **Menu utama anggota (sidebar):** Beranda saya, Ketersediaan, Profil kerja saya.
 - **Menu utama HR (sidebar):** Dashboard HR, Inbox & permintaan, Organisasi, Performa & pengembangan, Collaboration Hub, dan Pengaturan HR. Tiga grup menampilkan tab di bawah judul halaman. Klik menu membuka tab pertama.
-  - Inbox & permintaan membuka Inbox HR dan Permintaan pekerjaan. Tab Permintaan pekerjaan tampil dalam grup ini khusus sesi HR.
+  - Inbox & permintaan membuka Inbox HR, Permintaan pekerjaan, dan Kelola cuti. Bagi Manajer, Kelola cuti berada di Beban kerja.
   - Organisasi membuka Anggota dan Tim & divisi.
   - Performa & pengembangan membuka Riwayat & performa dan Pengembangan.
   - Setiap tab memakai rute masing-masing. Lihat [riwayat perubahan ruang kerja HR](HR-NAVIGATION-EVOLUTION.md).
@@ -433,3 +434,8 @@ P14 menampilkan kandidat dan perhitungan BE lebih dahulu; ringkasan AI dapat men
 Tugas dan Pekerjaan menggunakan kalender baca dengan navigasi bulan, penanda hari ini, pilihan tanggal serta agenda lengkap (judul, jam, penanggung jawab, tahap). Karyawan/Freelance dapat memilih Daftar atau Kalender dalam Kerja saya; kalender hanya berisi penugasan miliknya dan membuka detail /saya/tugas. HR menggunakan pemilih bulan/tanggal yang sama pada fungsi HR; batas akses tugas operasional tidak berubah. Rute tetap, konteks tampilan/bulan/tanggal disimpan dalam query.
 
 Revisi kalender (3 Desember 2026, permintaan user): tanggal mulai opsional ditambahkan pada buat/ubah tugas Manager. Kalender bersama menampilkan bilah jadwal inklusif sampai tenggat, penanda status, kelanjutan antarpekan dan perluasan pekan padat. Karyawan/Freelance membaca jadwal tugas miliknya; hak HR tetap pada area HR. Tidak mengubah algoritma rekomendasi/kapasitas.
+
+
+### Penyesuaian pekerjaan saat rekomendasi belum memadai
+
+Permintaan pengguna 4 Desember 2026: lima penanganan dalam alur Pilih cara → Cek dampak → Tetapkan. Memakai detail/kandidat/simulasi/batch yang ada, tanpa menu utama baru. Pendamping menerima keterlibatan; freelance menerima perubahan; HR menangani bantuan/data; Manager menetapkan. Pemecahan memiliki bagian, keluaran, kebutuhan dan pekerja sendiri; induk menjadi ringkasan. Ruang lingkup dan bukti integrasi mengikuti RESOLUTION-API-CONTRACT.md dan checklist RP di 04-TODO.md.

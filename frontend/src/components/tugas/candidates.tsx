@@ -1,4 +1,5 @@
 "use client";
+import { ResolutionLauncher } from "./resolution";
 
 import styles from "./candidates.module.css";
 import { useCandidateRecommendations } from "./use-candidate-recommendations";
@@ -56,6 +57,7 @@ export function Candidates({ params }: { params: Promise<{ id: string }> }) {
   const [other, setOther] = useState(false);
   const [contextMember, setContextMember] = useState<Member | null>(null);
   const [picked, setPicked] = useState(0);
+  const [factorsOpen, setFactorsOpen] = useState(false);
   const [rejecting, setRejecting] = useState(false);
   const [reason, setReason] = useState("");
   const [note, setNote] = useState("");
@@ -188,6 +190,7 @@ export function Candidates({ params }: { params: Promise<{ id: string }> }) {
         title="Pilih penerima tugas"
         subtitle={`${task.title} · perkiraan ${hours(effort)} · tenggat ${shortDate(task.dueDate)}`}
         actions={<>
+          <ResolutionLauncher taskId={task.id} />
           {best && <Link className="button primary" href={simHref(best.member.id)}><Icon icon={GitCompareArrows} size={16} />Cek dampak ke {best.member.name.split(" ")[0]}</Link>}
           <details className="disclosure ux-options"><summary>Opsi penugasan lainnya</summary><div className="page-actions spaced">
             <button className="button secondary" onClick={() => { setRejecting(true); setError(""); }}><Icon icon={CircleX} size={16} />Tolak rekomendasi</button>
@@ -299,8 +302,8 @@ export function Candidates({ params }: { params: Promise<{ id: string }> }) {
                     </li>
                   ))}
                 </ul>
-                <details className="disclosure">
-                  <summary>Mengapa disarankan?</summary>
+                <details className="disclosure" open={factorsOpen}>
+                  <summary onClick={event => { event.preventDefault(); setFactorsOpen(open => !open); }}>Mengapa disarankan?</summary>
                   <RecommendationFactors factors={c.factors} weights={w} />
                 </details>
                 <div className="candidate-actions">

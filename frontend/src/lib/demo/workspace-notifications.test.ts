@@ -21,4 +21,14 @@ describe("workspace notifications", () => {
     expect(noticesFor(offer, account).some(notice => notice.id.startsWith("assigned-"))).toBe(false);
     expect(noticesFor(offer, account).some(notice => notice.id.startsWith("masuk-"))).toBe(true);
   });
+  it("routes leave approval to its dedicated page and results only to the affected employee", () => {
+    const leave = { id: "leave-flow", start: "2026-10-01", end: "2026-10-02", type: "izin" as const, reason: "Keperluan pribadi", requestedAt: "2026-09-29", manager: "menunggu" as const, hr: "menunggu" as const };
+    const pending = { ...state, members: state.members.map(member => member.id === "bima" ? { ...member, leaveRequests: [leave] } : member) };
+    const manager = { ...account, role: "manager" as const, memberId: undefined };
+    expect(noticesFor(pending, manager).find(notice => notice.id === "leave-manager-leave-flow")?.href).toBe("/cuti?request=leave-flow");
+    const approved = { ...pending, members: pending.members.map(member => member.id === "bima" ? { ...member, leaveRequests: [{ ...leave, manager: "disetujui" as const, hr: "disetujui" as const }] } : member) };
+    expect(noticesFor(approved, account).find(notice => notice.id === "leave-result-leave-flow-disetujui")?.href).toBe("/saya/cuti");
+    expect(noticesFor(approved, { ...account, memberId: "dimas" }).some(notice => notice.id.startsWith("leave-result-"))).toBe(false);
+  });
+
 });

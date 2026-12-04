@@ -110,3 +110,6 @@ SPECTACULAR_SETTINGS = {
     'SERVE_INCLUDE_SCHEMA': False,
     'COMPONENT_SPLIT_REQUEST': True,
 }
+
+# Same-origin Next.js proxy keeps Django session + CSRF cookies. Add deployment origin explicitly.
+CSRF_TRUSTED_ORIGINS = config("CSRF_TRUSTED_ORIGINS", default="http://localhost:3000,http://localhost:3001,http://127.0.0.1:3000,http://127.0.0.1:3001", cast=lambda v: [s.strip() for s in v.split(",") if s.strip()])

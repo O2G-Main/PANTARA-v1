@@ -17,7 +17,7 @@ export function Badge({ tone = "neutral", children }: { tone?: Tone; children: R
 }
 
 /** Dialog modal native: focus trap & Esc bawaan browser, fokus dikembalikan saat ditutup. */
-export function Modal({ title, onClose, children, className = "" }: { title: string; onClose: () => void; children: ReactNode; className?: string }) {
+export function Modal({ title, onClose, children, className = "", footer }: { title: string; onClose: () => void; children: ReactNode; className?: string; footer?: ReactNode }) {
   const titleId = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -34,6 +34,7 @@ export function Modal({ title, onClose, children, className = "" }: { title: str
       <div className="modal-body">
         {children}
       </div>
+      {footer && <div className="modal-footer">{footer}</div>}
     </dialog>
   );
 }

@@ -9,7 +9,7 @@ export function hrQueue(members: Member[], requests: HrRequest[]) {
   }));
   const leave = members.flatMap(member => (member.leaveRequests ?? [])
     .filter(item => item.hr === "menunggu" && leaveStatus(item) === "menunggu")
-    .map(item => ({ id: "leave-" + item.id, title: "Pengajuan cuti · " + item.type, sender: member.name, createdAt: item.requestedAt, start: item.start, href: "/hr/inbox?filter=pending#cuti-" + encodeURIComponent(item.id) })));
+    .map(item => ({ id: "leave-" + item.id, title: "Pengajuan cuti · " + item.type, sender: member.name, createdAt: item.requestedAt, start: item.start, href: "/cuti?request=" + encodeURIComponent(item.id) })));
   return [
     ...leave.sort((a, b) => a.start.localeCompare(b.start) || a.createdAt.localeCompare(b.createdAt)),
     ...general.sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt)),

@@ -33,9 +33,11 @@ export function hoursUntil(member: Member, dueDate: string, today: string): numb
 
 /** Porsi sisa jam karyawan pada satu tugas aktif (sisa jam dibagi sesuai porsi jam penugasan). */
 function memberShare(task: Task, memberId: string): number {
+  if (task.isContainer) return 0;
+  const support = (task.supportAssignments ?? []).filter(a => a.memberId === memberId && !a.completedAt).reduce((s,a) => s+a.hours,0);
   const total = task.assignments.reduce((s, a) => s + a.hours, 0);
   const mine = task.assignments.filter(a => a.memberId === memberId).reduce((s, a) => s + a.hours, 0);
-  return total ? task.remainingHours * (mine / total) : 0;
+  return (total ? task.remainingHours * (mine / total) : 0) + support;
 }
 
 /** Sisa jam yang sudah dijanjikan karyawan pada tugas aktif yang jatuh tempo paling lambat `dueDate`. */

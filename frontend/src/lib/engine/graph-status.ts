@@ -32,7 +32,7 @@ export function graphStatus(graph: Graph, members: Member[], tasks: Task[], now:
       }
     }
     if (node.kind === "proyek") {
-      const own = tasks.filter(t => t.projectId === node.ref), done = own.filter(t => t.status === "selesai").length;
+      const own = tasks.filter(t => !t.isContainer && t.projectId === node.ref), done = own.filter(t => t.status === "selesai").length;
       const risks = own.filter(t => t.status !== "selesai" && (t.workStage === "blocked" || (t.status !== "draf" && deadlineAt(t) < Date.parse(now)))).length;
       health = { tone: !own.length ? "neutral" : risks ? "crit" : done === own.length ? "ok" : "warn", label: !own.length ? "Belum ada tugas" : risks ? "Perlu perhatian" : done === own.length ? "Selesai" : "Belum selesai", detail: `${done} dari ${own.length} tugas selesai${risks ? ` · ${risks} terlambat atau terhambat` : ""}.` };
     }

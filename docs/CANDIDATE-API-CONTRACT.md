@@ -81,3 +81,33 @@ Contoh indeks di atas hanya valid jika kandidat Bima memang memiliki `reasons[0]
 Endpoint memakai autentikasi sesi yang sama dengan API lainnya. Batasi akses per organisasi dan kewenangan; jangan mengirim data pribadi yang tidak diperlukan ke FE atau model. Gunakan snapshot server yang sah dan hindari data tugas lain yang tidak boleh dilihat pemanggil. Jangan kirim API key/prompt internal ke browser. Backend harus memvalidasi output AI dan memisahkan instruksi dari teks tugas yang tidak tepercaya.
 
 HTTP 401/403 mengikuti penanganan sesi dan izin. Snapshot hilang/tidak lagi sah dapat menghasilkan 404/409; FE mempertahankan alasan terhitung dan pengguna dapat memuat ulang rekomendasi melalui halaman. Penetapan di tahap berikutnya wajib memeriksa kembali kapasitas dan otorisasi; pengikatan narasi bukan pengganti pemeriksaan itu.
+
+## Rincian penugasan massal (4 Desember 2026)
+
+`GET /api/v1/batch/preview?preset={preset}` tetap mengembalikan `{ pairs: BatchPair[] }`. Setiap pasangan boleh menambahkan metadata `review` berikut. Field ini opsional agar backend lama yang hanya mengirim `reason` tetap berjalan.
+
+```json
+{
+  "memberId": null,
+  "score": 0,
+  "reason": "Belum ada anggota yang memenuhi syarat.",
+  "review": {
+    "summary": "Kebutuhan keahlian belum terpenuhi.",
+    "candidates": [
+      {
+        "memberId": "id-anggota-dari-direktori",
+        "reasons": ["Memenuhi kebutuhan administrasi dokumen"],
+        "blockers": ["Ketersediaan pada tanggal pelaksanaan belum diisi"]
+      }
+    ]
+  }
+}
+```
+
+- `task` dan field pasangan lainnya tetap mengikuti kontrak awal. `review.summary` adalah string nonkosong. `candidates` adalah array; `memberId` wajib nonkosong dan unik, `reasons` serta `blockers` adalah array string nonkosong (array kosong diperbolehkan).
+- FE memvalidasi metadata melalui `normalizeBatchReview`. Metadata rusak diabaikan; alasan lama tetap ditampilkan, tanpa membuat profil pengganti atau menghitung ulang rekomendasi API.
+- FE menyelesaikan `memberId` melalui direktori profil yang sudah diizinkan. Profil yang tidak tersedia tidak menampilkan alasan/kendala personalnya. BE wajib membatasi payload sesuai organisasi dan hak akses; pengecekan FE bukan pengganti otorisasi BE.
+- BE menentukan daftar/urutan profil dan fakta kendala. AI boleh merapikan `summary`, `reasons`, dan `blockers` berdasarkan fakta tersebut; AI tidak mengubah kelayakan, skor atau pasangan penugasan. Semua narasi dirender sebagai teks biasa.
+- Profil yang ditampilkan untuk pasangan `memberId: null` masih belum memenuhi syarat; membuka rincian tidak membuatnya dapat dicentang atau ditetapkan. Commit tetap memakai pilihan pasangan yang lolos.
+- Mock frontend mengisi hingga tiga profil dengan jumlah kegagalan syarat paling sedikit, kompetensi yang memenuhi tingkat kebutuhan, dan kendala aktual dari engine. Ini penjelasan deterministik, bukan respons AI sungguhan.
+- Endpoint/AI backend belum diimplementasikan oleh perubahan FE ini. Integrasi nyata memerlukan respons backend yang sesuai kontrak di atas; tidak ada kredensial atau panggilan LLM langsung dari browser.

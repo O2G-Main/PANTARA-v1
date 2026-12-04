@@ -447,6 +447,143 @@ Scope disetujui: poin 1-4 `MAPPING-FRONTEND.md`, branch `hadooyy`. Backend tidak
 - [x] Pindahkan spacing penjelasan kecocokan ke CSS Module komponen: padding blok 20px di atas/bawah agar jarak tidak bergantung pada margin global yang tidak terbaca pada preview.
 - [x] Verifikasi browser 1440/768/375: padding atas/bawah 20px, jarak teks aktual minimal 20px dari kedua kartu, tanpa overflow/error runtime, pergantian prioritas tetap berfungsi. Semua 45 berkas tes, typecheck, lint, Knip, build, diff check dan detektor style lulus. Siap disinkronkan ke dewa-hadooyy-main.
 
+### Perbandingan alasan kandidat serentak - 3 Desember 2026
+
+- [x] Klik Mengapa disarankan pada salah satu kartu membuka/menutup rincian faktor seluruh kandidat bersama; tetap memakai disclosure native dan satu state bersama.
+- [x] Browser: klik dari setiap kartu membuka semua dan klik kartu lain menutup semua; Enter/Space bekerja, pergantian prioritas mempertahankan perbandingan dan faktor tiap kandidat tetap miliknya. 1440/768/375 tanpa overflow/error runtime. Seluruh 45 berkas tes, typecheck, lint, Knip, build, diff check dan detektor UI lulus.
+
+### Redesign papan tugas ala ClickUp - 3 Desember 2026
+
+- [x] Kolom netral, header kompak, kartu ringkas, foto+nama penerima satu kali, tenggat/prioritas/progres, sembunyikan kolom kosong dan shortcut buat tugas Manager dengan konteks pekerjaan.
+- [x] CSS Module papan menggantikan aturan global lama yang bertumpuk; alur pindah status/konfirmasi dan hak akses dipertahankan.
+- [x] Verifikasi: 45 berkas tes, typecheck, lint, Knip, build, diff check dan detektor UI lulus. Browser 1440/768/375 tanpa overflow/error runtime: kartu ringkas/foto penerima, hambatan lengkap di modal, sembunyikan kolom kosong dan kondisi papan kosong, pintasan status ponsel, konteks tambah tugas Pekerjaan/Hub. Manager dan HR tidak dapat mengubah progres, Karyawan drag dengan konfirmasi/validasi alasan, checklist belum lengkap menghalangi penyelesaian, tahap tinjauan terkunci, Freelance hanya memindahkan tugasnya lewat alternatif form. Screenshot kolom netral dan kartu diperiksa.
+
+### Header Hub departemen - 3 Desember 2026
+
+- [x] Sederhanakan pemilih departemen, peserta/aksi kelola dan tab berikon dalam satu header ringkas; hilangkan deretan inisial/ruang berlebih, pertahankan akses role dan primitive kontrol.
+- [x] Verifikasi: seluruh 45 berkas tes, typecheck, lint, Knip, build, diff check dan detektor UI lulus. Browser Manager/HR/Karyawan/Freelance: pergantian Hub/tab, pembersihan filter saat ganti departemen, modal peserta hanya Manager/HR, tab invalid kembali ke Papan. Ukuran 1440/768/375/320 tanpa overflow atau kontrol terpotong, tanpa error runtime; screenshot desktop/ponsel diperiksa. Kondisi belum bergabung tetap memakai pesan yang sama.
+
+### Perapian isi Aktivitas dan Pengumuman - 3 Desember 2026
+
+- [x] Ganti timeline dengan ringkasan satu tugas per tanggal, daftar kiri/rincian kanan sesuai pilihan user, filter ringkas, jam WIB dan pagination ringkasan yang tidak memotong riwayat.
+- [x] Pengumuman dengan hierarki judul/pengirim/waktu/isi, aksi ringkas, modal buat/ubah dan konfirmasi penarikan yang jelas; hak akses dipertahankan.
+- [x] Verifikasi: 46 berkas tes (termasuk grouping per tanggal WIB/tugas tanpa kehilangan perubahan), typecheck, lint, Knip, build, diff check dan detektor UI lulus. Browser 1440/768/375/320 tanpa overflow/error runtime: pilihan awal/satu baris aktif, rincian kanan dan tinggi tetap saat berganti, keyboard, pagination 13 ringkasan lengkap, filter Tugas baru, akses aktivitas Karyawan/Freelance dan privasi HR. Pengumuman: urutan terbaru, buat/ubah, validasi terbit, batal/konfirmasi penarikan dan hak penulis/Manager/HR serta baca-saja pekerja lulus. Screenshot panel kiri-kanan desktop/ponsel diperiksa.
+
+### UX penugasan massal - 3 Desember 2026
+
+- [x] Ringkas tabel lima menjadi tiga kolom, gabungkan centang dengan tugas dan kecocokan dengan penerima; status kapasitas serta tambahan jam pilihan dijelaskan. Usulan diprioritaskan, kebutuhan belum dikonfirmasi di bawah.
+- [x] Verifikasi browser 1440/768/375/320 tanpa overflow/error runtime: tiga kolom, label mobile, seleksi penuh/sebagian/kosong dan tombol nonaktif saat kosong, penetapan massal tersimpan. Fixture lintas halaman mencakup 19 tugas: centang semua berlaku global dan membatalkan tugas 4 jam mengurangi agregat penerima tepat 4 jam. Semua 46 berkas tes, typecheck, lint, Knip, build, diff check dan detektor UI lulus; screenshot desktop/ponsel diperiksa.
+
+### Penugasan massal: koreksi satu tabel ringkas - 3 Desember 2026
+
+- [x] Ikuti koreksi user: satu tabel tiga kolom, satu baris per tugas; hapus rancangan kartu per penerima. Ringkas ukuran profil, teks, jarak baris dan tombol. Rincian kecocokan opsional, beban akhir agregat semua pilihan, risiko didahulukan, tanpa penerima tidak dapat dicentang. Ringkasan penetapan satu permukaan dengan tabel.
+- [x] Verifikasi: 47 berkas tes, typecheck, lint, Knip, build produksi, detektor UI dan diff check lulus. Chromium 1440/768/375/320 tanpa overflow halaman/error runtime; screenshot desktop/ponsel diperiksa. Seleksi penuh/sebagian/kosong, tombol nonaktif saat kosong dan commit pilihan lulus. Fixture 19 tugas membuktikan centang semua lintas halaman dan pembatalan tugas mengurangi beban penerima tepat 6 jam. Bukti skrip dan screenshot di C:/Users/ASUS/.codex/tmp/pantara-batch-compact*.
+
+### Koreksi kolom penerima dan beban massal - 3 Desember 2026
+
+- [x] Ganti disclosure bawaan menjadi label kecocokan netral; sejajarkan foto, nama dan label melalui grid. Judul tugas memilih checkbox tanpa navigasi. Beban akhir memakai primitive CapacityBar untuk total setelah pilihan, dengan sisa/kelebihan jam; ketersediaan kosong/nol tetap teks jujur.
+- [x] Chromium: klik judul tidak mengubah URL dan mengurangi beban tepat sesuai estimasi, batang kapasitas tersedia, semua/sebagian/kosong serta commit pilihan lulus tanpa runtime error. Layout 1440/768/375/320 dan screenshot diperiksa. Semua 47 berkas tes, typecheck, lint, Knip, build, detektor UI dan diff check lulus.
+
+### Penyebab tugas tanpa penerima langsung di tabel - 3 Desember 2026
+
+- [x] Ganti tautan Periksa tugas yang membuka kandidat di tab baru dengan tombol Lihat penyebab/Tutup penyebab. Alasan engine/API ditampilkan di baris tabel terkait; fallback jujur bila alasan belum tersedia. Pilihan checkbox tetap tersimpan dan tugas tanpa penerima tetap tidak dapat ditetapkan.
+- [x] Chromium membuktikan buka/tutup rincian tanpa perubahan URL, tanpa tab baru, tanpa kehilangan pilihan; regresi seleksi, batang kapasitas, commit dan 1440/768/375/320 lulus tanpa runtime error. 47 berkas tes, typecheck, lint, Knip, build produksi, detektor UI dan diff check lulus. Bukti C:/Users/ASUS/.codex/tmp/pantara-batch-inline.cjs.
+
+### Rincian massal ringkas dan siap kontrak BE/AI - 4 Desember 2026
+
+- [x] Tombol kecil Lihat rincian di kanan, status tanpa teks tambahan di bawah. Dialog berisi satu pengantar singkat, profil aktual dan kendala/keahlian relevan. Nama, label Kendala dan isi alasan sejajar, tanpa indentasi daftar tambahan. Escape/fokus dan pilihan tabel dipertahankan.
+- [x] Tambahkan metadata opsional `BatchPair.review` dan validator; dukung teks/profil dinamis dari BE, fallback metadata lama, sembunyikan isi profil yang tidak tersedia dalam direktori. Mock menyusun profil dari kegagalan syarat aktual tanpa mengubah kelayakan/ranking/commit. Dokumentasikan kontrak di CANDIDATE-API-CONTRACT.md; backend/AI nyata belum terhubung oleh pekerjaan FE ini.
+- [x] Verifikasi 47 berkas tes, typecheck, lint, Knip, build produksi, detektor UI dan diff check lulus. Tes baru mencakup metadata dinamis/rusak/duplikat, profil gagal tetap tidak layak dan input engine tidak termutasi. Browser 1440/768/375/320 menguji dialog, tiga profil, Escape/pemulihan fokus, seleksi dan commit, tanpa overflow/runtime error. Pengukuran setelah animasi membuktikan batas kiri nama/label/alasan, pusat vertikal badge/tombol dan inset kanan tombol konsisten dalam toleransi 1px. Screenshot diperiksa. Bukti C:/Users/ASUS/.codex/tmp/pantara-batch-precision.cjs.
+
+### Audit dan pembangunan ulang Beban kerja - 4 Desember 2026
+
+- [x] Audit seluruh halaman dari sisi keputusan Manager: hilangkan pengulangan delapan kolom, pisahkan pengaturan sekunder/cuti, ganti dua tabel panjang dengan bento Kapasitas tim, Perlu perhatian, Pandangan 4 minggu dan Ketersediaan & cuti. Referensi bento user dipelajari; primitive/token Pantara dipertahankan tanpa dependency baru.
+- [x] Daftar empat kolom, enam anggota per halaman, pencarian/filter/reset dan pintasan perhatian; prioritas overload/hampir penuh/data kosong. Cadangan disimpan eksplisit dengan status simpan/error. Proyeksi memakai sisa tugas aktif, hari kerja tersisa, tanggal mulai dan cuti; jam dasar HR tidak diubah. Profil dan Ketersediaan saya memakai sumber proyeksi yang sama dan membedakan jam dasar/efektif.
+- [x] Verifikasi: 48 berkas tes, typecheck, lint, Knip, build produksi, detektor UI dan diff check lulus. Browser 1440/768/375/320, filter/pencarian/reset, tombol perhatian, cadangan 10% tersimpan, tanpa overflow/runtime error. Regresi centang/penetapan massal lulus. Audit di WORKLOAD-UX-AUDIT.md; screenshot dan skrip pantara-workload-flow.cjs di C:/Users/ASUS/.codex/tmp.
+
+### Halaman Kelola cuti dan integrasi - 4 Desember 2026
+
+- [x] Tambah /cuti untuk Manager dan HR, dengan antrean per peran, filter riwayat, jadwal cuti dan dialog tinjauan dampak tugas. Persetujuan dua pihak, penolakan, error simpan, Escape/fokus dan deep-link pengajuan. Jadwal tidak menampilkan alasan pribadi. Karyawan/Freelance tetap /saya/cuti.
+- [x] Hubungkan submenu Beban kerja, menu HR, Inbox HR, antrean/notifikasi, profil dan ketersediaan pribadi. Endpoint lama dipakai, tidak ada proses persetujuan atau model cuti terpisah. Peta halaman/arsitektur/desain diperbarui.
+- [x] Uji browser dari form karyawan → keputusan Manager (kapasitas belum berubah) → keputusan HR (32→16 jam) → overload, profil dan ketersediaan/riwayat pribadi konsisten. Uji penolakan tidak mengubah cuti, akses karyawan/freelance ditolak, tampilan 1440/768/375/320 tanpa overflow/runtime error. Tes mencakup null/nol, pembagian multianggota, proyeksi kosong, cuti dua pihak, guard dan notifikasi hasil hanya untuk pemilik. Semua pemeriksaan di atas lulus. Integrasi ini masih mock lokal/kontrak API yang sudah ada; koneksi HRIS nyata bukan bagian perubahan ini.
+
+### Jadwal cuti mudah dipindai - 4 Desember 2026
+
+- [x] Ubah tanggal/nama berulang di dua kolom menjadi satu baris per anggota dan rentang cuti: profil, tanggal mulai–selesai dengan tahun, jumlah hari kerja. Kelompokkan hari kerja berturutan, pertahankan rentang sedang berjalan, pisahkan jeda dan sembunyikan yang telah selesai. Pagination enam jadwal utuh dan layout ponsel.
+- [x] Verifikasi: 48 berkas tes, typecheck, lint, Knip, build produksi, detektor UI dan diff check lulus. Tes mencakup duplikasi/tanpa mutasi, Jumat–Senin, rentang berjalan/selesai, jeda dan urutan antaranggota. Browser membuktikan Dewi hanya satu baris untuk 30 Sep–2 Okt, 3 hari kerja; pagination 13 jadwal (6/6/1), tampilan 1440/768/375/320 tanpa overflow/error runtime. Regresi pengajuan → persetujuan Manager/HR → perubahan kapasitas/profil, penolakan dan guard peran lulus. Screenshot diperiksa; bukti C:/Users/ASUS/.codex/tmp/pantara-leave-grouped.cjs dan pantara-leave-grouped-*.png.
+
+### Urutan tabel dari overload ke ringan - 4 Desember 2026
+
+- [x] Urutkan utilisasi efektif menurun sebelum filter/pagination; jam tersedia nol dengan tugas aktif di atas, anggota tanpa tugas ringan, ketersediaan belum diisi di bawah. Pengurutan stabil untuk rasio setara tanpa mengubah ranking penugasan.
+- [x] Verifikasi 48 berkas tes, typecheck, lint, Knip, build dan diff check lulus. Tes rasio, overload, penuh, ringan, nol/null dan input tidak termutasi; browser memeriksa seluruh 23 anggota lintas empat halaman (125%, 74%, …, 0%, data kosong) serta filter Masih tersedia, tanpa runtime error. Bukti C:/Users/ASUS/.codex/tmp/pantara-workload-sort.cjs.
+
+### Pertahankan ringkasan jam dengan istilah yang jelas - 4 Desember 2026
+
+- [x] Ikuti preferensi user kembali ke bentuk ringkasan jam. Angka utama lebih seimbang dengan unit jam; label Sisa waktu tim dan penjelasan singkat. Batang diberi tiga label/warna sesuai: Untuk tugas, Untuk mendadak, Belum terpakai. Jumlah anggota menjadi tautan sekunder seperti sebelumnya.
+- [x] Selaraskan saldo tim dengan pengurangan komponen yang ditampilkan (bukan penjumlahan sisa individu yang dijepit nol); bulatkan komponen satu desimal, sebutkan kekurangan bila total negatif. Tidak mengubah skor/penugasan atau menghilangkan overload individu. Shortcut membersihkan pencarian lama.
+- [x] Verifikasi: 48 berkas tes, typecheck, lint, Knip, build, detektor UI dan diff check lulus. Tes keseimbangan saldo ketika ada orang overload, kekurangan total dan data kosong. Browser memeriksa susunan lama, tiga label/bar yang seimbang dengan total, shortcut, 1440/768/375/320 tanpa overflow/runtime error. Screenshot desktop/ponsel diperiksa. Bukti C:/Users/ASUS/.codex/tmp/pantara-workload-hours.cjs.
+
+### Rencana pekerjaan tetap berjalan saat rekomendasi tidak memadai (RP) — 4 Desember 2026
+
+Status: implementasi dan verifikasi selesai untuk alur mock serta adapter v1 yang didokumentasikan. Rincian, kriteria penerimaan, dependensi, ukuran dan verifikasi: tasks/plan.md. Empat role terintegrasi dengan kewenangan berbeda; bukan memberikan semua tombol kepada semua role.
+
+- [x] RP1: Kontrak rencana, snapshot/idempotency dan matriks izin empat peran.
+- [x] RP2: Diagnosis faktual → pilihan penanganan pada kandidat/detail/batch.
+- [x] RP3: Preview pengaturan ulang beban lintas tugas tanpa mengubah data aktif.
+- [x] RP4: Commit atomik, respons pihak terkait, notifikasi dan riwayat bersama.
+- [x] Checkpoint A: atur ulang beban end-to-end, termasuk kasus HR/freelance menunggu, stale, gagal, ditolak dan batal.
+- [x] RP5: Draf pemecahan dengan keluaran/estimasi/dependensi dan DNA per bagian.
+- [x] RP6: Commit induk–anak dengan jam/progres/histori tanpa duplikasi.
+- [x] RP7: Integrasi bagian pekerjaan pada detail, papan, kalender, profil, graf dan area pekerja.
+- [x] Checkpoint B: 12 jam → 4+8 jam, penanggung jawab/hasil per anak dan agregasi induk benar.
+- [x] RP8: Pendampingan dengan jam dukungan dan kapasitas nyata.
+- [x] RP9: Jawaban pendamping/freelance serta akses terbatas tanpa hak eksekusi utama.
+- [x] Checkpoint C: bantuan tercatat pada kedua profil tanpa menggandakan beban/akses.
+- [x] RP10: Penyesuaian tenggat/lingkup melalui rencana yang terhubung pengajuan yang sudah ada.
+- [x] RP11: Bantuan lintas tim/freelance atau permintaan ke HR tanpa profil/rekrutmen fiktif.
+- [x] RP12: Integrasi BE otoritatif dan narasi AI berbasis fakta/snapshot; mock tidak dianggap API produksi.
+- [x] RP13: Penerimaan empat peran, sinkronisasi antarlaman dan seluruh pemeriksaan/regresi wajib proyek.
+
+Implementasi mengikuti tasks/plan.md. Kontrak, pemetaan backend, konfigurasi gateway AI, bukti dan batas integrasi dijelaskan di docs/RESOLUTION-API-CONTRACT.md. Preview pengguna tetap mode mock; tidak menganggap kredensial/HRIS/LLM produksi sudah aktif.
+
+
+#### Hasil RP dan audit final — 4 Desember 2026
+
+- Frontend: 49 berkas / 292 tes lulus, typecheck, lint, Knip, build dan diff check lulus. Backend: 45 tes lulus (termasuk rollback penulisan kedua, session/CSRF, akses kerja dan HTTP gateway AI uji), system check tanpa temuan, makemigrations --check --dry-run tidak menghasilkan perubahan.
+- Browser: penyesuaian jadwal dan split 12 → 4+8; induk tidak terhitung dua kali; tugas bagian tersedia pada daftar dan pekerja sendiri. Pendamping freelance menerima sebelum Manager menetapkan; bantuan selesai membebaskan komitmennya. HR tidak dapat menetapkan penerima fiktif.
+- Pengujian HTTP sungguhan melalui Chrome → Next proxy → Django memakai database sementara terisolasi: login session/CSRF, preview/save/request/apply/retry, data privat, empat role dan penyelesaian karyawan lulus. Tidak mengubah database pengguna atau mengaktifkan LLM/HRIS produksi.
+- Audit UI: kelima formulir, langkah preview, footer, field standar, DatePicker aplikasi, teks panjang, fokus langkah/error, Esc/focus return dan 1440/768/375/320 px diperiksa. Tombol yang semula terpotong diperbaiki; gutter bawah dialog juga dijaga di ponsel. Screenshot desktop/ponsel ditinjau. Detektor Impeccable pada modul baru dan eksekusi terkait menghasilkan [].
+- Regresi browser batch (centang, beban, commit) dan cuti/kapasitas dua persetujuan lintas role tetap lulus tanpa runtime error.
+- Bukti skrip lokal: C:/Users/ASUS/.codex/tmp/pantara-resolution-flow.cjs, pantara-resolution-audit.cjs, pantara-resolution-form-audit.cjs, pantara-resolution-http.cjs, pantara-batch-final.cjs dan pantara-workload-flow.cjs. Screenshot memakai prefiks pantara-resolution-* pada direktori yang sama.
+- Batas deployment dan dependensi Python 3.13 dijelaskan pada RESOLUTION-API-CONTRACT.md. Adapter bukan klaim seluruh endpoint legacy/keamanan API produksi telah selesai. Kredensial gateway AI belum diberikan; fallback aturan tidak dilabeli sebagai AI aktif. Tidak ada dependency runtime frontend baru.
+
+
+## Audit enam tangkapan layar — 4 Desember 2026
+- [x] Pisahkan ringkasan pecah tugas dari riwayat; perbaiki kepemilikan ID kosong dan Bantuan 0 jam.
+- [x] Detail karyawan: judul tugas, ringkasan jadwal/status/jam, satu deskripsi, aksi pengerjaan dekat konteks.
+- [x] Pratinjau: perbandingan sebelum/sesudah, penambahan pendamping terlihat, pemeriksaan lingkup yang sudah dikonfirmasi tidak diminta ulang.
+- [x] Pendamping: foto, nama, estimasi dan status berkelompok; fakta tugas tampil sebelum riwayat penyesuaian.
+- [x] Freelance: satu kartu bantuan aktif; hilangkan pengulangan dan kartu kosong yang bersaing dengan bantuan.
+- [x] HR: kebutuhan bantuan dan batas kewenangan jelas, catatan per rencana, aksi tindak lanjut ringkas.
+- [x] Pemeriksaan browser desktop/ponsel (1440, 768, 375, 320px): pratinjau, detail karyawan, HR, pendamping manajer/freelance; split 12 menjadi 4+8; persetujuan pendamping; penyelesaian bantuan; HR tidak bisa menetapkan penerima. Tanpa page error pada alur yang dijalankan. Test frontend, typecheck, lint, Knip, build dan diff-check lulus; backend 46 test lulus, makemigrations --check tidak ada perubahan. Pemeriksaan tidak mengaktifkan layanan AI/HRIS produksi.
+
+
+## Audit fungsi penyesuaian — cakupan satu tugas
+- [x] Ganti penanggung jawab hanya memilih penerima tugas saat ini; tidak mengubah jadwal/estimasi dan tidak menambah tugas lain.
+- [x] Ubah jadwal/lingkup tidak mengganti penanggung jawab; tambah pendamping tidak mengubah penerima utama.
+- [x] Pergantian jenis penyesuaian membersihkan isian milik jenis sebelumnya.
+- [x] Batas cakupan yang sama diterapkan pada engine frontend dan API backend; rencana lama yang memuat tugas lain ditolak saat preview/request/apply.
+- [x] Pendamping aktif tidak boleh hilang saat pecah tugas atau dihitung ganda sebagai penerima utama.
+- [x] Verifikasi: test frontend (302), backend (47), typecheck, lint, Knip, build, diff-check. Browser lima formulir pada 1440/768/375/320px; fokus langkah/Escape; ganti penerima hanya satu tugas; ganti jenis membersihkan data; jadwal tidak mengganti penerima; pendamping menerima/menyelesaikan bantuan; pecah 12 menjadi 4+8; HR tidak menetapkan penerima; regresi penugasan massal, cuti dan kapasitas lintas peran lulus. Rencana lama berisi banyak tugas tidak dihapus, tetapi diblokir untuk penetapan. Pilihan pendamping tidak ditawarkan sebelum ada pekerja utama.
+
+
+## Dialog tinjauan cuti — perbaikan UI/UX
+- [x] Ringkasan tanggal (termasuk tahun), durasi dan jenis memiliki label terpisah.
+- [x] Identitas/status, alasan, tugas terdampak, lalu persetujuan disusun menurut urutan keputusan.
+- [x] Tugas terdampak ringkas, detail dibuka di dialog; lebih dari dua tugas melalui disclosure.
+- [x] Manager/HR yang sedang bertindak ditandai Anda; akibat persetujuan dijelaskan sebelum tombol.
+- [x] Audit browser 1440/768/375/320px dan layar 320x560: 0/2/8 tugas, detail tugas tetap dalam dialog, footer selalu terlihat, target tombol >=44px, Escape/fokus kembali, Manager lalu HR menyetujui dan penolakan lulus tanpa runtime error. Regresi lima dialog penyesuaian juga lulus. Test (302), typecheck, lint, Knip, build dan diff-check lulus. Perubahan hanya UI/penjelasan status; model dan aturan persetujuan tidak berubah.
+
 ### Audit ulang frontend HR — 4 Desember 2026
 
 - [x] Tindak lanjut Dashboard, Inbox, profil anggota, Riwayat & Performa, dan detail pengembangan. Hasil browser, batas pengujian, dan saran perbaikan dicatat di [audit HR](HR-UX-AUDIT-2026-12-04.md).

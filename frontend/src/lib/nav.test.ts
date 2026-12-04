@@ -54,12 +54,14 @@ describe("activeNav", () => {
     expect(activeNav("/saya/cuti", EMPLOYEE_NAVIGATION)).toBe("/saya/cuti");
   });
 
-  it("menandai menu induk HR pada kedua tab", () => {
+  it("menandai menu induk HR pada setiap tab", () => {
     const navigation = navigationForRole("hr");
     expect(navigation[0].routes).toEqual(["/hr", "/hr/inbox", "/hr/anggota", "/hr/riwayat", "/hub", "/hr/pengaturan"]);
     expect(activeNav("/hr", navigation)).toBe("/hr");
     expect(activeNav("/hr/inbox", navigation)).toBe("/hr/inbox");
     expect(activeNav("/permintaan", navigation)).toBe("/hr/inbox");
+    expect(activeNav("/cuti", navigation)).toBe("/hr/inbox");
+    expect(activeNav("/cuti", navigationForRole("manager"))).toBe("/kapasitas");
     expect(activeNav("/hr/anggota", navigation)).toBe("/hr/anggota");
     expect(activeNav("/hr/tim", navigation)).toBe("/hr/anggota");
     expect(activeNav("/hr/riwayat", navigation)).toBe("/hr/riwayat");
@@ -76,6 +78,10 @@ describe("canAccess", () => {
     expect(canAccess("hr", "/hr/pengembangan")).toBe(true);
     expect(canAccess("hr", "/hr")).toBe(true);
     expect(canAccess("hr", "/permintaan")).toBe(true);
+    expect(canAccess("hr", "/cuti")).toBe(true);
+    expect(canAccess("manager", "/cuti")).toBe(true);
+    expect(canAccess("karyawan", "/cuti")).toBe(false);
+    expect(canAccess("freelance", "/cuti")).toBe(false);
     for (const role of ["manager", "karyawan", "freelance"] as const) {
       expect(canAccess(role, "/hr")).toBe(false);
       expect(canAccess(role, "/hr/pengembangan")).toBe(false);

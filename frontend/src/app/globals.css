@@ -1368,39 +1368,18 @@ html:active-view-transition-type(leave-login)::view-transition-old(login-visual)
 @media(max-width:1150px){.hr-people-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.hr-people-grid{grid-template-columns:1fr}}
 
-.workspace-board {display:grid;grid-template-columns:repeat(4,minmax(13.25rem,1fr));gap:1rem;overflow-x:auto;padding-bottom:1rem}
-.workspace-column {background:var(--color-surface-muted);border-radius:1rem;padding:1rem;min-width:0}
-.workspace-task {display:flex;flex-direction:column;gap:.5rem;background:var(--color-surface);border:1px solid var(--color-border);border-radius:.8rem;padding:1rem;margin-top:.8rem;overflow-wrap:anywhere}
-.workspace-task:hover,.workspace-task:focus-visible {border-color:var(--color-primary)}
 .workspace-comment {border-bottom:1px solid var(--color-border);padding:1rem 0;overflow-wrap:anywhere}
-@media(max-width:767px){
-  .workspace-board {grid-template-columns:repeat(4,minmax(14rem,1fr))}
-}
-.workspace-board {max-width:100%;min-width:0}
 .toolbar>.field {min-width:0;max-width:100%}
 @media(max-width:650px){.toolbar>.field{flex:1 1 100%}}
 @media(max-width:650px){.workspace-tasks .page-heading .page-actions{flex-wrap:wrap;min-width:0;max-width:100%}}
 
-.workspace-column[data-stage] {min-height:18rem;border:1px solid color-mix(in srgb,var(--stage-color) 22%,transparent);background:color-mix(in srgb,var(--stage-color) 9%,var(--color-surface))}
-.workspace-column[data-stage=todo]{--stage-color:var(--color-on-surface-muted)}
-.workspace-column[data-stage=doing]{--stage-color:var(--color-primary)}
-.workspace-column[data-stage=blocked]{--stage-color:var(--color-status-warn)}
-.workspace-column[data-stage=done]{--stage-color:var(--color-status-ok)}
-.workspace-column h3{display:flex;align-items:center;gap:.5rem}
-.workspace-column h3::before{content:"";width:.55rem;height:.55rem;border-radius:50%;background:var(--stage-color)}
-.workspace-column h3 small{margin-left:auto}
-.workspace-column button.workspace-task{width:100%;text-align:start;color:inherit;background:var(--color-surface)}
-.workspace-task[draggable=true]{cursor:grab}
 .hub-avatar {display:inline-grid;place-items:center;width:2rem;height:2rem;border-radius:50%;background:var(--color-accent-soft);color:var(--color-primary);font-weight:600;font-size:.75rem}
 .hub-participant {display:flex;align-items:center;gap:.75rem;padding:.6rem 0}
 
 /* Scrollbar tipis untuk area geser horizontal/tabel tanpa mengganggu tepi navigasi. */
-.workspace-board, .table-scroll, .kg-scroll, .hr-options, .hub-participant-list { scrollbar-width: thin; }
+.table-scroll, .kg-scroll, .hr-options, .hub-participant-list { scrollbar-width: thin; }
 .app-frame.content-full > .sidebar { display: none; }
 .app-frame.content-full { --sidebar-width: 0px; }
-.hub-participant-summary { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.hub-participant-summary .hub-avatar { flex: 0 0 32px; }
-.hub-participant-summary > span:last-child { margin-left: 8px; color: var(--color-on-surface-muted); font-size: 13px; }
 .hub-participant-list { display: flex; flex-direction: column; max-height: 48dvh; overflow-y: auto; margin-top: 16px; }
 .hub-participant-list .hub-participant { display: flex; width: 100%; align-items: center; gap: 12px; padding: 12px 4px; border-bottom: 1px solid var(--color-border); cursor: pointer; }
 .hub-participant-list .hub-participant input { flex: 0 0 18px; width: 18px; height: 18px; margin: 0; }
@@ -1475,10 +1454,6 @@ html:active-view-transition-type(leave-login)::view-transition-old(login-visual)
 .work-progress::-webkit-progress-bar { background: var(--color-surface-muted); border-radius: var(--radius-full); }
 .work-progress::-webkit-progress-value { background: var(--color-primary); border-radius: var(--radius-full); }
 .work-progress::-moz-progress-bar { background: var(--color-primary); border-radius: var(--radius-full); }
-.work-board-jumps { display: flex; flex-wrap: wrap; gap: 8px; }
-.work-board-jumps .button { font-size: 12px; gap: 8px; }
-.work-board-jumps strong { font-variant-numeric: tabular-nums; }
-.workspace-column { scroll-margin-top: 100px; }
 .work-description { max-inline-size: 75ch; margin-top: 12px; line-height: 1.6; overflow-wrap: anywhere; }
 .work-checklist { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
 .work-checklist li, .work-checklist label, .check-row { display: flex; align-items: center; gap: 12px; }
@@ -1506,17 +1481,6 @@ html:active-view-transition-type(leave-login)::view-transition-old(login-visual)
 .work-triage-item { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; padding: 20px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); text-decoration: none; }
 .work-triage-item strong { grid-column: 2; grid-row: 1 / 3; align-self: center; font-size: 28px; font-variant-numeric: tabular-nums; }
 .work-triage-item small { color: var(--color-primary); }
-.work-avatars { display: flex; gap: 4px; }
-.work-avatars .avatar-chip { width: 28px; height: 28px; font-size: 10px; }
-.workspace-board { grid-template-columns: repeat(5, minmax(220px, 1fr)); scroll-snap-type: x proximity; }
-.workspace-column { scroll-snap-align: start; }
-.workspace-column[data-stage=todo] { --stage-color: var(--color-on-surface-muted); }
-.workspace-column[data-stage=doing] { --stage-color: var(--color-primary); }
-.workspace-column[data-stage=blocked] { --stage-color: var(--color-status-warn); }
-.workspace-column[data-stage=review] { --stage-color: var(--color-status-warn); }
-.workspace-column[data-stage=done] { --stage-color: var(--color-status-ok); }
-.workspace-task { overflow-wrap: anywhere; }
-.workspace-task .warn-text { max-height: 4.8em; overflow: hidden; }
 @media (max-width: 767px) {
   .work-triage { grid-template-columns: 1fr; gap: 12px; }
   .work-triage-item { padding: 16px; }

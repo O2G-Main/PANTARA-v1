@@ -1,5 +1,8 @@
 "use client";
+import detailStyles from "./task-detail.module.css";
+import { ResolutionInbox, TaskFamily } from "../tugas/resolution";
 
+import { workloadRows } from "@/lib/workload";
 import { canExecuteTask } from "@/lib/task-permissions";
 import { canReadMemberTask, validActualHours } from "@/lib/demo/workflow";
 import { ExtraTimeModal } from "./extra-time-modal";
@@ -14,7 +17,7 @@ import { DatePicker } from "@/components/ui/date-picker";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { use, useState } from "react";
-import { CalendarOff, Check, CircleAlert, CircleCheck, History, MessageSquareWarning, ShieldCheck, X } from "lucide-react";
+import { CalendarClock, Clock3, Flag, CalendarOff, Check, CircleAlert, CircleCheck, History, MessageSquareWarning, ShieldCheck, X } from "lucide-react";
 import { CapacityBar, EmptyState, PageHeading, PriorityBadge, SectionTitle } from "@/components/app/parts";
 import { Badge, Icon, Modal } from "@/components/ui";
 import { api, ApiError, DATA_MODE } from "@/lib/api";
@@ -25,7 +28,7 @@ import type { LeaveRequest, LeaveType, Level, Member, Task } from "@/lib/demo/ty
 import { canRequestDeadline } from "@/lib/demo/deadline-request";
 import { canRequestExtraTime } from "@/lib/engine/capacity";
 import { leaveError, leaveStatus } from "@/lib/engine/leave";
-import { allocatedHours, LEVEL_LABEL, rankCandidates } from "@/lib/engine/score";
+import { allocatedHours, LEVEL_LABEL } from "@/lib/engine/score";
 import { hours, shortDate } from "@/lib/format";
 
 function useMemberId() {
@@ -69,6 +72,7 @@ export function MyHome() {
   }
 
   const mine = tasks.filter((t) => t.assignments.some((a) => a.memberId === me.id));
+  const supporting = tasks.filter(t=>t.status !== "selesai" && t.supportAssignments?.some(a=>a.memberId === me.id && !a.completedAt));
   const waiting = mine.filter((t) => t.status === "menunggu");
   const running = mine.filter((t) => t.status === "berjalan");
   const done = mine.filter((t) => t.status === "selesai");
@@ -134,15 +138,16 @@ export function MyHome() {
   return (
     <div className="page-enter">
       <PageHeading title="Kerja saya" subtitle={`Penugasan baru, tugas berjalan, dan kapasitasmu periode ${periodLabel}.`} />
-      <DailyWork />
+      <ResolutionInbox />
+      {(mine.length > 0 || !supporting.length) && <DailyWork />}
       <ReplacementOffers />
       <div className="toggle spaced" role="group" aria-label="Tampilan tugas saya">
         <button type="button" className={calendarView ? "" : "selected"} aria-pressed={!calendarView} onClick={() => updateQuery({ view: "" })}>Daftar</button>
         <button type="button" className={calendarView ? "selected" : ""} aria-pressed={calendarView} onClick={() => updateQuery({ view: "calendar" })}>Kalender</button>
       </div>
-      {calendarView ? <TaskViews tasks={mine} view="calendar" /> : <div className="split-main">
+      {calendarView ? <TaskViews tasks={[...new Map([...mine,...supporting].map(t=>[t.id,t])).values()]} view="calendar" /> : <div className={supporting.length && !mine.length ? detailStyles.supportOnly : "split-main"}>
         <div className="stack">
-          <section className="card">
+          {(waiting.length > 0 || !supporting.length) && <section className="card">
             <SectionTitle
               title="Penugasan baru"
               subtitle={me.employmentType === "freelancer" ? "Terima atau tolak dengan alasan. Manajer melihat jawabanmu." : "Buka untuk menerima penugasan."}
@@ -165,8 +170,8 @@ export function MyHome() {
             ) : (
               <p className="muted">Belum ada penugasan baru. Tugas dari manager akan muncul di sini.</p>
             )}
-          </section>
-          <section className="card">
+          </section>}
+          {(running.length > 0 || !supporting.length) && <section className="card">
             <SectionTitle title="Tugas berjalan" />
             {running.length ? (
               running.map((t) => (
@@ -201,8 +206,8 @@ export function MyHome() {
               <p className="small muted">Belum ada tugas berjalan.</p>
             )}
             {running.length > 0 && me.employmentType !== "freelancer" && <p className="small muted spaced">Pengajuan tambahan jam tersedia pada hari kerja pukul 15.00 sampai 17.00 WIB, di luar tanggal cuti.</p>}
-          </section>
-          <section className="card">
+          </section>}
+          {(done.length > 0 || !supporting.length) && <section className="card">
             <SectionTitle title="Riwayat kerja saya" subtitle="Tugas yang sudah kamu selesaikan." />
             {done.length ? (
               done.map((t) => (
@@ -220,7 +225,7 @@ export function MyHome() {
             ) : (
               <p className="small muted">Belum ada tugas selesai.</p>
             )}
-          </section>
+          </section>}
         </div>
         <div className="stack">
           <section className="card">
@@ -321,9 +326,10 @@ function useMe() {
 }
 
 export function MyAvailability() {
-  const { period } = useDemo();
+  const { period, tasks, today, settings } = useDemo();
   const { me, fallback } = useMe();
   if (!me) return fallback;
+  const effective = workloadRows([me], tasks, period ?? PERIOD, today, settings.reserveRatio ?? 0)[0];
   const pending = (me.leaveRequests ?? []).filter((r) => leaveStatus(r) === "menunggu").length;
 
   return (
@@ -341,9 +347,11 @@ export function MyAvailability() {
       <section className="card">
         <SectionTitle title="Ketersediaan periode ini" subtitle="Hanya baca. Hubungi HR bila ada yang perlu diubah." />
         <div className="dna-row">
-          <span className="muted small">Jam tersedia</span>
+          <span className="muted small">Jam dasar HR per minggu</span>
           <strong>{me.availableHours === null ? "Belum diisi HR" : hours(me.availableHours)}</strong>
         </div>
+        <div className="dna-row"><span className="muted small">Kapasitas efektif sisa periode</span><strong>{effective.capacity === null ? "Belum diketahui" : `${new Intl.NumberFormat("id-ID", { maximumFractionDigits: 1 }).format(effective.capacity)} jam`}</strong></div>
+        <p className="small muted spaced">Kapasitas efektif mengikuti hari kerja yang tersisa, dikurangi cuti yang sudah disetujui.</p>
         <div className="dna-row">
           <span className="muted small">Batas kerja mingguan</span>
           <strong>{hours(me.weeklyLimit)}</strong>
@@ -501,7 +509,7 @@ export function IncomingAssignment({ params }: { params: Promise<{ id: string }>
   const { id } = use(params);
   const router = useRouter();
   const memberId = useMemberId();
-  const { taskById, memberById, members, tasks, settings, names, today, loading, dispatch } = useDemo();
+  const { taskById, memberById, names, loading, dispatch } = useDemo();
   const task = taskById(id);
   const me = memberById(memberId);
   const [rejecting, setRejecting] = useState(false);
@@ -538,15 +546,6 @@ export function IncomingAssignment({ params }: { params: Promise<{ id: string }>
   const mine = task.assignments.find((a) => a.memberId === memberId);
   // CORPORATE-FIRST: karyawan tidak menolak penugasan (pakai tambahan waktu); freelancer tetap boleh menolak.
   const canReject = Boolean(mine) && me?.employmentType === "freelancer";
-  const why = rankCandidates(
-    { ...task, status: "belum", assignments: [] },
-    members,
-    tasks.map((t) => (t.id === id ? { ...t, status: "belum" as const, assignments: [] } : t)),
-    settings,
-    names,
-    today,
-  ).candidates.find((c) => c.member.id === memberId);
-
   const accept = async () => {
     if (busy) return;
     setError("");
@@ -599,8 +598,8 @@ export function IncomingAssignment({ params }: { params: Promise<{ id: string }>
   return (
     <div className="page-enter">
       <PageHeading
-        title={task.status === "menunggu" ? "Tawaran masuk" : "Detail pekerjaan"}
-        subtitle={task.title}
+        title={task.title}
+        subtitle={mine ? "Tugas saya" : "Tugas pendampingan"}
         actions={
           task.status === "menunggu" && mine ? (
             <>
@@ -633,58 +632,18 @@ export function IncomingAssignment({ params }: { params: Promise<{ id: string }>
           <span><strong>Permintaan perubahan dikirim</strong><span>Menunggu tinjauan manajer.</span></span>
         </div>
       )}
-      {task.status !== "menunggu" && (
-        <div className="decision-banner">
-          <Icon icon={CircleCheck} />
-          <span>
-            <strong>Status pekerjaan</strong>
-            <span>Status sekarang: {task.status === "belum" ? "dikembalikan ke manajer" : task.status}.</span>
-          </span>
-        </div>
-      )}
-      <div className="split-detail">
-        <section className="card">
-          <SectionTitle title="Detail tugas" />
-          <p className="dna-quote">{task.description}</p>
-          <div className="chips spaced">
-            {task.dna?.requirements.map((r) => (
-              <span key={r.competencyId} className="chip accent">
-                {names[r.competencyId] ?? r.competencyId} · {LEVEL_LABEL[r.level]}
-              </span>
-            ))}
-          </div>
-        </section>
-        <section className="card">
-          <SectionTitle title="Ringkasan" />
-          <div className="dna-row">
-            <span className="muted small">Prioritas</span>
-            <PriorityBadge priority={task.priority} />
-          </div>
-          {task.startDate && <div className="dna-row"><span className="muted small">Tanggal mulai</span><strong>{shortDate(task.startDate)}</strong></div>}
-          <div className="dna-row">
-            <span className="muted small">Tenggat</span>
-            <strong>{shortDate(task.dueDate)}</strong>
-          </div>
-          <div className="dna-row">
-            <span className="muted small">Jam untukmu</span>
-            <strong>{mine ? hours(mine.hours) : "-"}</strong>
-          </div>
-          {why && (
-            <>
-              <h3 className="spaced">Kenapa kamu dipilih</h3>
-              <ul className="reason-list">
-                {why.reasons.map((r) => (
-                  <li key={r} className="ok-text">
-                    <Icon icon={Check} size={13} />
-                    <span className="muted">{r}</span>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
-        </section>
-      </div>
-      <TaskWorkspace task={task} />
+      <section className={`card ${detailStyles.summary}`} aria-label="Ringkasan tugas">
+        <div className={detailStyles.status}><Badge tone={task.status === "selesai" ? "ok" : task.workStage === "blocked" ? "warn" : "neutral"}>{WORK_STAGES[workStage(task)]}</Badge><PriorityBadge priority={task.priority}/></div>
+        <dl className={detailStyles.facts}>
+          <div><dt><Icon icon={CalendarClock} size={16}/>Jadwal kerja</dt><dd>{task.startDate ? `${shortDate(task.startDate)} – ` : ""}{shortDate(task.dueDate)}<small>Tenggat {task.dueTime ?? "17:00"} WIB</small></dd></div>
+          <div><dt><Icon icon={Clock3} size={16}/>{mine ? "Estimasi tugasmu" : "Estimasi bantuanmu"}</dt><dd>{hours(mine?.hours ?? task.supportAssignments?.find(a=>a.memberId===memberId)?.hours ?? 0)}<small>{mine ? `Sisa tugas ${hours(task.remainingHours)}` : "Pengerjaan utama oleh penanggung jawab"}</small></dd></div>
+          <div><dt><Icon icon={Flag} size={16}/>Penanggung jawab</dt><dd>{memberById(task.assignments[0]?.memberId)?.name ?? "Belum ditetapkan"}<small>{mine ? "Kamu memperbarui progres dan hasil tugas ini." : "Kamu membantu sesuai lingkup pendampingan."}</small></dd></div>
+        </dl>
+        {!!task.dna?.requirements.length && <details className="disclosure"><summary>Keahlian yang dibutuhkan</summary><div className="chips spaced">{task.dna.requirements.map(r=><span key={r.competencyId} className="chip accent">{names[r.competencyId] ?? r.competencyId} · {LEVEL_LABEL[r.level]}</span>)}</div></details>}
+      </section>
+      <TaskWorkspace task={task} showContext={false}/>
+      <TaskFamily task={task}/>
+      <ResolutionInbox taskId={task.id}/>
       {task.status === "menunggu" && mine && !canReject && (
         <p className="small muted spaced">Bila jam kerja ternyata kurang, minta tambahan waktu dari Kerja saya pada hari kerja pukul 15.00 sampai 17.00 WIB, di luar tanggal cuti.</p>
       )}

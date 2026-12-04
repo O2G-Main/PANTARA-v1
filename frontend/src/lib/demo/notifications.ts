@@ -1,3 +1,4 @@
+import { leaveStatus } from "@/lib/engine/leave";
 import { replanRisks, type ReplanRisk } from "@/lib/engine/capacity";
 import { clashingDeadline } from "@/lib/engine/score";
 import { shortDate } from "@/lib/format";
@@ -24,6 +25,19 @@ export function noticesFor(s: DemoState, account: Account): Notice[] {
     : account.memberId ? memberNotices(s, account.memberId) : managerNotices(s);
   const memberId = account.memberId ?? s.members.find(member => member.email === account.email)?.id;
   const extra: Notice[] = [];
+  for (const plan of s.resolutionPlans ?? []) {
+    const pending = plan.status === "waiting" && plan.approvals.some(a => a.status === "pending" && (a.kind === "hr" ? account.role === "hr" : a.memberId === account.memberId));
+    const managerResult = account.role === "manager" && ["ready","cancelled","stale"].includes(plan.status);
+    const primaryAffected = plan.status === "applied" && s.tasks.some(t => t.id === plan.input.taskId && t.assignments.some(a => a.memberId === account.memberId));
+    if (pending || managerResult || primaryAffected) extra.push({id: "resolution-"+plan.id+"-"+plan.status, title: pending ? "Permintaan penyesuaian pekerjaan" : managerResult ? "Rencana penyesuaian: " + (plan.status === "ready" ? "siap ditetapkan" : "perlu diperiksa") : "Pekerjaan Anda telah disesuaikan",subtitle:s.tasks.find(t=>t.id===plan.input.taskId)?.title ?? "Rencana pekerjaan",href:account.role === "hr" ? "/hr/inbox" : account.role === "manager" ? "/tugas/"+plan.input.taskId : "/saya"});
+  }
+  for (const person of s.members) {
+    for (const request of person.leaveRequests ?? []) {
+      const status = leaveStatus(request);
+      if (account.role === "manager" && status === "menunggu" && request.manager === "menunggu") extra.push({ id: "leave-manager-" + request.id, title: "Pengajuan cuti " + person.name, subtitle: shortDate(request.start) + " – " + shortDate(request.end), href: "/cuti?request=" + encodeURIComponent(request.id) });
+      if (account.memberId === person.id && status !== "menunggu") extra.push({ id: "leave-result-" + request.id + "-" + status, title: "Pengajuan cuti " + status, subtitle: shortDate(request.start) + " – " + shortDate(request.end), href: "/saya/cuti" });
+    }
+  }
   for (const task of s.tasks) {
     const href = account.memberId ? "/saya/tugas/" + task.id : "/tugas/" + task.id;
     for (const request of task.deadlineRequests ?? []) {

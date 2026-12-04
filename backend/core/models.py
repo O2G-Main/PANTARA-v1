@@ -27,6 +27,8 @@ class MemberRole(models.TextChoices):
     TEAM_LEAD = 'TEAM_LEAD', 'Team Lead'
     EMPLOYEE = 'EMPLOYEE', 'Employee'
     ADMIN = 'ADMIN', 'Admin'
+    HR = 'HR', 'HR'
+    FREELANCE = 'FREELANCE', 'Freelance'
 
 
 class Member(models.Model):
@@ -49,6 +51,9 @@ class Member(models.Model):
 
 
 class WorkProfile(models.Model):
+    available_hours = models.FloatField(null=True, blank=True)
+    weekly_limit = models.FloatField(default=40)
+    leave_dates = models.JSONField(default=list)
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     member = models.OneToOneField(Member, on_delete=models.CASCADE, related_name='work_profile')
     skills = models.JSONField(default=list)  # list of str e.g. ["Python", "Django"]

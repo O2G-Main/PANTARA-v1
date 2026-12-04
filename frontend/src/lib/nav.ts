@@ -74,6 +74,7 @@ const PAGE_MAP = {
   "/proyek": { id: "P20", label: "Pekerjaan", group: "Ruang kerja", icon: FolderKanban, description: "Proyek, kegiatan dan operasional rutin beserta papan, progres dan anggotanya." },
   "/proyek/[id]": { id: "P20", label: "Detail pekerjaan", group: "Ruang kerja", icon: Building2, description: "Menjalankan pekerjaan melalui papan, daftar, kalender dan tim." },
   "/permintaan": { id: "GW1", label: "Permintaan pekerjaan", group: "Ruang kerja", icon: Inbox, description: "Ajukan kebutuhan dan tinjau permintaan sebelum membagikannya." },
+  "/cuti": { id: "P43", label: "Kelola cuti", group: "Tim", icon: CalendarOff, description: "Meninjau pengajuan cuti dan dampaknya pada pekerjaan serta kapasitas." },
   "/kapasitas": { id: "P21", label: "Beban kerja", group: "Ruang kerja", icon: Gauge, description: "Alokasi waktu dan ketersediaan semua karyawan dalam periode aktif. Jam kerja, bukan ukuran produktivitas." },
   "/keputusan": { id: "P22", label: "Riwayat keputusan", group: "Analisis", icon: History, description: "Meninjau keputusan dan override untuk mengkalibrasi rekomendasi." },
   "/laporan": { id: "P23", label: "Laporan dampak", group: "Analisis", icon: BarChart3, description: "Mengukur dampak pilot: waktu keputusan, konflik terdeteksi, penerimaan, dan override." },
@@ -107,8 +108,8 @@ export const EMPLOYEE_NAVIGATION: { group: string; routes: PageRoute[] }[] = [
 ];
 
 // Rute pertama menjadi tujuan tautan induk di sidebar HR.
-const HR_SECTIONS: { label: string; icon: LucideIcon; routes: readonly [PageRoute, PageRoute] }[] = [
-  { label: "Inbox & permintaan", icon: Inbox, routes: ["/hr/inbox", "/permintaan"] },
+const HR_SECTIONS: { label: string; icon: LucideIcon; routes: readonly [PageRoute, ...PageRoute[]] }[] = [
+  { label: "Inbox & permintaan", icon: Inbox, routes: ["/hr/inbox", "/permintaan", "/cuti"] },
   { label: "Organisasi", icon: Building2, routes: ["/hr/anggota", "/hr/tim"] },
   { label: "Performa & pengembangan", icon: BarChart3, routes: ["/hr/riwayat", "/hr/pengembangan"] },
 ];
@@ -128,6 +129,7 @@ const SHARED_ROUTES = ["/hub", "/permintaan", "/pengajuan-hr", "/akun", "/notifi
 /** Karyawan/Freelance hanya /saya; HR administrasi; Manager operasi dan pengaturan. */
 export function canAccess(role: AccessRole, pathname: string): boolean {
   if (SHARED_ROUTES.some(href => isActive(pathname, href))) return true;
+  if (isActive(pathname, "/cuti")) return role === "manager" || role === "hr";
   if (role === "hr") return isActive(pathname, "/hr");
   if (isActive(pathname, "/hr")) return false;
   if (role === "karyawan" || role === "freelance") return isActive(pathname, "/saya");
@@ -142,6 +144,10 @@ export function isActive(pathname: string, href: string): boolean {
 
 /** Sub-menu bercabang di sidebar (Tim dan Pengaturan). */
 export const SUBNAV: Partial<Record<PageRoute, { href: PageRoute; label: string; icon: LucideIcon }[]>> = {
+  "/kapasitas": [
+    { href: "/kapasitas", label: "Beban kerja", icon: Gauge },
+    { href: "/cuti", label: "Kelola cuti", icon: CalendarOff },
+  ],
   "/tugas": [
     { href: "/tugas", label: "Daftar tugas", icon: ListTodo },
     { href: "/tugas/massal", label: "Penugasan massal", icon: Layers },

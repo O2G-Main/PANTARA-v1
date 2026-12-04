@@ -535,3 +535,77 @@ TaskWorkspace memakai satu card. Deskripsi, langkah penyelesaian, hasil, aturan 
 ### Koreksi user: Pengerjaan dalam satu kartu
 
 Permintaan terbaru menggantikan pemisahan kartu sebelumnya: TaskWorkspace memakai satu card sebagai bingkai. Deskripsi, langkah, hasil, aturan dan diskusi tetap berada di dalamnya, memakai ikon lucide 18px dengan label, jarak 24px antar kelompok dan pemisah border token 1px. Tidak ada kartu bersarang. Header ikon berada pada garis sejajar; aksi tetap dekat bagian yang dikelola dan membungkus di ponsel. Kolom komentar tetap ringkas, pengaturan tetap terkelompok, hak akses tidak berubah.
+
+Mengapa disarankan pada kartu kandidat memakai satu state buka/tutup bersama. Memilih salah satu disclosure membuka seluruh faktor kandidat untuk perbandingan sejajar; memilih lagi menutup semuanya. Konten faktor tetap berbeda sesuai kandidat, mendukung Enter/Space bawaan summary dan mempertahankan keadaan saat prioritas berubah.
+
+### Papan tugas: pola Board ClickUp, identitas Pantara
+
+Kolom lima status memakai permukaan netral tanpa blok warna/outline besar. Header berisi titik status, judul dan jumlah; kartu kompak menampilkan judul, hambatan maksimal dua baris, tenggat WIB, prioritas berikon bendera, penerima foto+nama satu kali, serta progres langkah/komentar jika ada. Hambatan lengkap dan pihak yang ditunggu tersedia saat kartu dibuka. Lebar kolom 16-19rem; area papan bergeser horizontal, halaman tetap tidak meluber. Ponsel memiliki pintasan status untuk navigasi tanpa drag. Pilihan Sembunyikan kolom kosong hanya mengubah tampilan. Manager memiliki pintasan Tambah tugas di kolom awal dengan konteks pekerjaan, tetap melalui alur kebutuhan/penugasan. Manager hanya membaca progres; drag dan pemindahan tetap hanya pekerja yang berhak, selalu melalui konfirmasi yang sudah ada (hambatan/jam aktual/checklist/tinjauan tetap divalidasi). Rujukan: https://help.clickup.com/hc/en-us/articles/35342044832279-Customize-Board-view dan https://help.clickup.com/hc/en-us/articles/6310080798615-Create-and-share-a-Board-view ; tidak menambah dependency/source eksternal.
+
+### Header Collaboration Hub
+
+Satu card ringkas: konteks departemen pada baris utama, jumlah peserta beserta aksi kelola pada sisi tindakan, lalu tab pill berikon Papan/Aktivitas/Pengumuman dipisah garis tipis. Hapus deretan inisial tanpa konteks. Jika hanya satu Hub, tampilkan nama departemen statis yang jelas; pemilih hanya muncul bila ada pilihan. Manager/HR dapat membuka Kelola peserta, pekerja hanya melihat jumlah. Pertahankan primitive toggle/Choice yang sama, aktif memakai pill selected tanpa underline/hover baru. Ponsel menyusun kontrol vertikal dengan tab memenuhi lebar; peralihan isi 180ms dan reduced-motion dihormati. Parameter tab invalid kembali ke Papan, perpindahan departemen membersihkan filter tugas seperti sebelumnya.
+
+### Aktivitas dan pengumuman Hub
+
+Aktivitas memakai satu ringkasan per tugas per tanggal WIB, bukan timeline panjang yang mengulang judul. Pilihan user: daftar tugas di kiri dan rincian di kanan. Ringkasan menampilkan judul, jam terakhir tanpa detik dan jumlah aktivitas; satu pilihan aktif dengan accent-soft, tugas pertama terpilih otomatis. Panel kanan berisi judul, tanggal dan seluruh perubahan dengan tautan tugas sesuai role. Kedua panel tidak memanjang saat dipilih; daftar/riwayat dapat digulir. Ponsel menumpuk rincian di bawah dan memindahkan fokus/gulir ke judul saat tugas dipilih, dengan reduced-motion. Pagination 10 ringkasan tidak memotong riwayat satu tugas; filter menambahkan jenis Tugas baru dan reset tampilan. Kontrol filter dibatasi 17rem di desktop, penuh pada ponsel. Pengumuman tetap organisasi: judul/pengirim/tanggal/isi dipisah jelas, isi maksimal 75ch, terbaru di atas, aksi Ubah/Tarik kecil di area tindakan. Modal membedakan Buat/Ubah dan Terbitkan/Simpan perubahan; penarikan tetap melalui konfirmasi. Tidak mengubah visibilitas aktivitas, cakupan pengumuman atau kewenangan penulis.
+
+### Penugasan massal: satu tabel ringkas
+
+Mengikuti koreksi user, semua usulan berada dalam satu tabel, satu baris per tugas. Tiga kolom: Tugas (centang, judul, estimasi dan tenggat), Penerima (foto/nama dan label kecocokan netral), Beban akhir (batang kapasitas, total/tersedia dan sisa/kelebihan jam). Hindari kartu per penerima, kolom skor sendiri dan panduan panjang. Beban akhir menghitung seluruh pilihan untuk orang yang sama, termasuk halaman lain; header menyebutnya eksplisit. Usulan berisiko tampil dahulu dengan urutan stabil saat centang berubah. Tugas tanpa penerima tetap satu tabel, centang nonaktif, label Belum ada penerima di kolom penerima, serta tombol kecil Lihat rincian rata kanan pada kolom terakhir. Teks Tidak ikut ditetapkan tidak ditampilkan. Tombol membuka dialog native, tanpa navigasi atau tab baru. Centang semua ada di atas; jumlah tugas/orang dan tombol Tetapkan ada di bawah dalam permukaan yang sama. Pagination 10 baris, kontrol 44px; pada ponsel tabel digulir horizontal dalam kontainernya, tanpa memperlebar halaman. Ketersediaan nol/belum diisi tidak membuat persentase palsu. Kebutuhan belum dikonfirmasi tetap di bawah. Judul tugas menjadi label checkbox, bukan tautan navigasi; klik judul memilih tugas tanpa keluar halaman. Foto membentang dua baris nama/label kecocokan dalam grid konsisten. Ranking dan alur penetapan tidak berubah.
+
+
+#### Rincian kendala massal, koreksi 4 Desember 2026
+
+Dialog Kendala penugasan berisi judul tugas, satu ringkasan singkat, lalu profil terkait dengan keahlian yang sesuai (jika tersedia) dan kendalanya. Hilangkan dua pengantar/judul yang mengulang alasan belum ada penerima. Foto 36px dan gap 10px menjadi acuan; nama, judul Kendala dan isi alasan sejajar pada kolom teks yang sama (46px dari awal baris profil). Daftar alasan tidak menambah indentasi lagi. Gunakan pemisah antarprofil tanpa kartu bertumpuk. Escape menutup dialog dan mengembalikan fokus ke tombol; pilihan tabel tetap tersimpan. Konten dinamis dari `review` API, fallback alasan lama bila metadata tidak tersedia; jangan mengarang profil/teks AI. Status dan tombol rincian sejajar di tengah baris tabel, tombol rata kanan dengan inset yang sama seperti sel lainnya.
+
+
+### Beban kerja bento dan Kelola cuti (4 Desember 2026)
+
+Bento untuk area aplikasi mengikuti referensi user https://bento-ui-motion-skill.vercel.app/ pada pengelompokan ukuran kartu, permukaan lembut dan hierarki; bukan menyalin video demonstrasi atau gerakan berulang. Pertahankan Onest, radius/shadow dan token Pantara. Desktop memakai 3 track dengan kartu Kapasitas tim dan Pandangan 4 minggu span 2, kartu Perlu perhatian dan Ketersediaan & cuti span 1. Tablet 2 track; ponsel 1 track, urutan baca dan fokus tetap urutan DOM. Tidak ada masonry/dense yang mengubah urutan kontrol.
+
+Manager membaca: sisa waktu tersedia per anggota, siapa perlu perhatian, proyeksi, lalu daftar anggota. Angka proyeksi memakai satu desimal, grafik memperlihatkan nilai rencana/kapasitas (bukan warna saja). Sisa waktu tim adalah jumlah sisa positif individu, bukan izin memakai waktu anggota lain untuk menutup overload. Daftar empat kolom menggabungkan rencana/kapasitas/batang/sisa; enam baris per halaman, urutan utilisasi menurun dari paling overload hingga paling ringan, data kapasitas kosong di bawah, pencarian nama/tim/divisi dan filter status. Pada kontainer sempit tabel menjadi kelompok per anggota dengan konteks rencana/kapasitas tetap tertulis. Cadangan dipindah ke disclosure pengaturan dan baru disimpan melalui tombol; tidak mengirim request pada setiap gerakan slider. Loading/error/empty state jelas dan bukan angka nol palsu.
+
+Kelola cuti berada di submenu Beban kerja untuk Manager, menu HR untuk HR. Antrean default Perlu keputusan Anda; riwayat dan jadwal terpisah. Dialog tinjauan menampilkan profil, tanggal/hari kerja, alasan, tugas beririsan dan persetujuan Manager+HR, lalu satu keputusan untuk peran yang sedang masuk. Jadwal tim tidak memuat alasan pribadi. Cuti final memperbarui kapasitas dan profil tanpa menavigasi keluar dialog. Persetujuan satu pihak menampilkan Menunggu pihak lain. Escape, fokus kembali, kontrol 44px dan layout 320px mengikuti primitive native Modal Pantara.
+
+
+#### Jadwal cuti tim: satu rentang, satu baris (4 Desember 2026)
+
+Ganti daftar dua kolom per tanggal menjadi satu daftar kronologis per anggota/rentang. Kolom desktop: profil anggota, rentang tanggal dengan tahun, durasi hari kerja. Nama tidak diulang untuk setiap hari; contoh Dewi Lestari, 30 Sep–2 Okt 2026, 3 hari kerja. Hari kerja cuti yang berurutan disatukan, termasuk Jumat–Senin; gap hari kerja yang tidak cuti membuat rentang terpisah. Rentang sedang berjalan mempertahankan tanggal awal, rentang selesai disembunyikan. Ponsel menempatkan profil di baris atas lalu tanggal/durasi, tanpa alur baca bolak-balik. Pagination enam rentang utuh, bukan enam tanggal. Header Jadwal cuti tim dan pengantar Siapa yang cuti, kapan, dan berapa lama. Tidak ada alasan pribadi atau pengulangan disclaimer pada daftar ini.
+
+
+Urutan Beban per anggota (4 Desember 2026): rencana tugas / kapasitas efektif menurun, berlaku sebelum filter/pagination. Kapasitas nol dengan tugas aktif ditempatkan paling atas; nol tanpa tugas dianggap ringan. Jika rasio sama, kelebihan jam lalu rencana jam lebih besar mendahului, kemudian nama alfabetis untuk kestabilan. Data belum diisi selalu di bawah karena tidak bisa dibandingkan. Ini urutan tampilan beban, tidak mengubah peringkat rekomendasi kandidat.
+
+
+#### Kapasitas tim: pertahankan ringkasan jam (4 Desember 2026)
+
+User memilih kembali susunan ringkasan jam sebelumnya, dengan perbaikan ringan. Bukan mengganti kartu utama menjadi tiga metrik jumlah anggota. Tampilkan Sisa waktu tim dengan unit jam yang jelas dan skala lebih tenang; header menyebut total jam dari anggota dengan data terisi. Batang membagi Untuk tugas, Untuk mendadak dan Belum terpakai, dengan label/penanda warna yang sesuai. Sisa tim merupakan saldo bersih total kapasitas dikurangi rencana dan cadangan; angka komponen dibulatkan satu desimal terlebih dahulu agar penjumlahan yang terlihat konsisten. Jika kebutuhan melebihi kapasitas, sisa nol dan kekurangan disebut eksplisit. Peringatan overload per anggota tetap terpisah dan tidak hilang karena ringkasan tim positif. Tautan jumlah anggota masih tersedia/data belum diisi tetap di bagian bawah; memilihnya mereset pencarian lama lalu menampilkan kelompok tersebut. Layout ponsel mengikuti urutan kartu yang sama.
+
+
+### Area Aplikasi — dialog rencana penyesuaian
+
+Gunakan Modal native dan token Soft Op. Dialog rencana boleh selebar maksimum 760 px agar label dan pratinjau tidak sempit; tetap maksimal viewport dikurangi 32 px. Jarak antarkelompok 24 px, field 18 px, permukaan bagian 20 px. Form dua kolom pada desktop dan satu kolom pada ponsel. Gunakan fieldset/legend tanpa border bawaan browser untuk kebutuhan keahlian.
+
+Footer harus membungkus atau menjadi satu kolom pada lebar ≤650 px; tidak boleh memotong tombol. Jangan menampilkan tombol Tutup berulang ketika header sudah memiliki penutup, kecuali sebagai aksi akhir setelah tersimpan/menunggu. Satu aksi utama penetapan; tidak dua konfirmasi beruntun. Fokus pindah ke heading langkah atau ringkasan error; Esc mengembalikan fokus. Alokasi yang tidak berubah tidak perlu disajikan sebagai dua angka berulang.
+
+
+### Area Aplikasi — ringkasan penyesuaian lintas peran
+Revisi enam tangkapan layar (4 Desember 2026): fakta tugas tampil sebelum histori penyesuaian. Detail karyawan memakai judul tugas, badge status/prioritas dan tiga kelompok fakta (jadwal, estimasi, penanggung jawab); deskripsi hanya sekali pada area pengerjaan. Hindari banner sukses untuk status berjalan dan kolom ringkasan tinggi yang meninggalkan ruang kosong di sebelahnya.
+
+Daftar bagian tugas memakai ikon, judul, penerima, estimasi, tenggat dan hasil yang diminta; jangan menyajikan deskripsi hasil yang diharapkan sebagai bukti selesai. Setelah diterapkan, bagian hidup ada pada Bagian pekerjaan; alasan/snapshot lama ada pada disclosure riwayat, tidak diulang pada kartu penyesuaian. Pendamping memakai Person dengan foto, jam dan badge status; lingkup bantuan tepat di bawah identitas. Pada Kerja saya, pendamping aktif memiliki satu kartu dengan Lihat tugas dan Bantuan selesai; kartu penugasan/riwayat kosong tidak bersaing dengannya. Kalender tetap mencakup tugas pendampingan.
+
+Pratinjau memakai label fakta dan nilai lama → baru; nilai yang sama ditandai tetap. Penambahan pendamping dan dampak total estimasi tugas aktif disajikan terpisah dengan konteks unit yang jelas, bukan persentase kapasitas mingguan. Konfirmasi kebutuhan yang telah selesai tidak diminta ulang; kebutuhan belum dikonfirmasi tetap memblokir.
+
+Inbox HR menyajikan kebutuhan bantuan dan alasan secara terpisah, menjelaskan bahwa penerima tetap ditetapkan manajer. Catatan maksimal lebar 640px, dua baris awal yang bisa diperbesar, disimpan per rencana. Konfirmasi tindak lanjut dan Minta perubahan adalah dua tindakan berbeda; perubahan wajib diberi alasan. Teks kosong seperti Bantuan 0 jam tidak dirender tanpa data bantuan. Pada ponsel semua kelompok membungkus dalam alur dokumen tanpa memotong tombol.
+
+
+### Area Aplikasi — cakupan tindakan penyesuaian
+Judul jenis harus sesuai tindakan. Ganti penanggung jawab hanya menampilkan pemilih penerima, sementara jadwal/estimasi ditampilkan sebagai konteks. Ubah jadwal/lingkup tidak menampilkan pemilih penerima. Tambah pendamping hanya meminta orang, jam dan lingkup bantuan. Dialog menyebut tugas asal secara eksplisit. Tidak menampilkan pemilih tugas lain. Ketika berganti jenis, isian khusus jenis lama dibersihkan. Pratinjau menulis Tidak berubah, bukan Tetap; kendala menonaktifkan aksi penetapan sambil menunjukkan perbaikannya.
+
+
+### Area Aplikasi — dialog tinjauan cuti
+Tinjau pengajuan cuti memiliki urutan identitas/status, ringkasan tanggal (termasuk tahun), durasi dan jenis berlabel, alasan, tugas terdampak, lalu persetujuan. Manager/HR yang sedang melihat diberi penanda Anda. Keadaan tiap pihak tidak disamakan dengan status gabungan cuti.
+
+Tugas selama cuti menampilkan dua baris awal dengan tenggat. Disclosure per tugas membuka deskripsi dalam dialog; tautan Buka tugas lengkap hanya tindakan terpisah untuk Manager. Lebih dari dua tugas melalui Lihat N tugas lainnya. HR tetap tidak diberi tautan operasional. Ketika tidak ada irisan tugas, tampilkan satu pesan yang jelas.
+
+Footer keputusan berada di luar modal-body yang bergulir (slot footer opsional pada primitive Modal), agar tombol tidak hilang pada layar pendek. Pesan sebelum tombol menjelaskan apakah persetujuan masih menunggu pihak lain atau langsung mengaktifkan cuti dan memperbarui kapasitas. Desktop tombol rata kanan; ponsel dua kolom dengan label membungkus dan target minimal 44px. Tetap memakai dialog native, tanpa focus trap tambahan; Escape dan fokus kembali diuji. Slot footer tidak mengubah dialog lama yang tidak memakainya. Narasi hasil persetujuan mengikuti status tersimpan, bukan pesan menunggu generik.
