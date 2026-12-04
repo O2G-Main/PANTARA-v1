@@ -11,6 +11,8 @@ import { useDemo } from "@/lib/demo/store";
 import { gaps, missing, monthlyResults, monthName } from "@/lib/hr/overview";
 import { contractFilters, contractQueue } from "@/lib/hr/contract-queue";
 import { emptyFollowUps } from "@/lib/hr/follow-up";
+import { DATA_MODE } from "@/lib/api";
+import { developmentStatus, developmentStatuses, emptyDevelopmentCycles } from "@/lib/hr/development-cycle";
 import { developmentSchedule } from "@/lib/hr/development-queue";
 import { date } from "@/lib/format";
 import { hrQueue } from "@/lib/hr/queue";
@@ -18,14 +20,24 @@ import { DivisionComposition, ReviewCoverageHistory } from "./dashboard-insights
 import styles from "./dashboard.module.css";
 
 export default function HrPage() {
-  const { members, hrRequests = [], performanceReviews = [], period, loading, error, today, hrFollowUps = emptyFollowUps } = useDemo();
+  const { members, hrRequests = [], performanceReviews = [], period, loading, error, today, hrFollowUps = emptyFollowUps, hrDevelopment = emptyDevelopmentCycles } = useDemo();
   const [selectedMonth, setSelectedMonth] = useState("");
   const [historyEnd, setHistoryEnd] = useState("");
   const defaultMonth = (period?.start || PERIOD.start).slice(0, 7);
   const month = selectedMonth || defaultMonth;
   const queue = hrQueue(members, hrRequests);
   const contracts = contractQueue(members.map(member => ({ member })), hrFollowUps.contracts, today);
-  const dueReviews = developmentSchedule(members, hrFollowUps.development).filter(item => item.reviewDate <= today);
+  const scheduled = developmentSchedule(members, hrFollowUps.development);
+  const dueReviews = scheduled.flatMap(item => {
+    const status = developmentStatus(hrDevelopment.plans[item.key]);
+    const needsResponse = status === "review" || status === "returned";
+    if (!needsResponse && (item.reviewDate > today || status === "validated")) return [];
+    const href = item.scope === "team" || DATA_MODE !== "mock" ? item.href :
+      "/hr/pengembangan?" + new URLSearchParams(item.scope === "individual"
+        ? { view: "individual", member: item.id, month: item.month }
+        : { view: "division", division: item.label, month: item.month });
+    return [{ ...item, status, needsResponse, href }];
+  }).sort((a, b) => Number(b.needsResponse) - Number(a.needsResponse));
   const results = monthlyResults(members, performanceReviews, month);
   const reviewed = results.filter(result => result.status === "complete").length;
   const gapEntries = Object.entries(gaps);
@@ -38,7 +50,8 @@ export default function HrPage() {
   const history = "/hr/riwayat?month=" + month;
 
   return <div className="page-enter">
-    <PageHeading title="Dashboard HR" subtitle="Pantau pengajuan, kelengkapan profil, dan progres penilaian anggota." />
+    <PageHeading title="Dashboard HR" subtitle="Pantau pengajuan, kelengkapan profil, dan progres penilaian anggota."
+      actions={<Link className="button secondary" href={"/hr/pengembangan?month=" + month}>Buka pengembangan</Link>} />
     {error && <p role="alert" className="decision-banner warn">{error}</p>}
     {loading && !members.length ? <p className="card" role="status">Memuat data Dashboard HR…</p> : <>
       <div className="metrics-grid" aria-label="Ringkasan HR">
@@ -61,7 +74,7 @@ export default function HrPage() {
           })}
           {dueReviews.map(item => <li key={item.key}>
             <div><strong>Tinjauan pengembangan · {item.label}</strong>
-              <p className="small muted">{item.reviewDate === today ? "Jatuh tempo hari ini" : "Tanggal tinjauan lewat"} · {date(item.reviewDate)} · Draf tersimpan</p></div>
+              <p className="small muted">{item.needsResponse ? developmentStatuses[item.status] : item.reviewDate === today ? "Jatuh tempo hari ini" : "Tanggal tinjauan lewat"} · {date(item.reviewDate)}</p></div>
             <Link className="text-link" href={item.href} aria-label={`Tinjau rencana pengembangan ${item.label}`}>Tinjau</Link>
           </li>)}
           {queue.slice(0, 3).map(request => <li key={request.id}>

@@ -74,9 +74,9 @@ export default function HrDevelopmentPage() {
     {error && <p role="alert" className="decision-banner warn">{error}</p>}
     {loading && !members.length ? <p className="card" role="status">Memuat rencana pengembangan…</p> : <>
       <nav className="toggle" aria-label="Tampilan pengembangan">
-        <Link className={view === "division" ? "selected" : ""} aria-current={view === "division" ? "page" : undefined}
+        <Link className={`toggle-item ${view === "division" ? "selected" : ""}`} aria-current={view === "division" ? "page" : undefined}
           href={getHref({ view: "division", division: null, member: null, fromDivision: null })}>Divisi</Link>
-        <Link className={view === "individual" ? "selected" : ""} aria-current={view === "individual" ? "page" : undefined}
+        <Link className={`toggle-item ${view === "individual" ? "selected" : ""}`} aria-current={view === "individual" ? "page" : undefined}
           href={getHref({ view: "individual", division: null, member: null, fromDivision: null })}>Individu</Link>
       </nav>
       {view === "division" && (division ? <>
@@ -87,7 +87,7 @@ export default function HrDevelopmentPage() {
             <p><strong>{skillName(divisionDraft.competencyId)}</strong> · Minimum {LEVEL_LABEL[divisionDraft.level]}</p>
             {divisionDraft.reviewDate && <p className="muted">Tinjauan {date(divisionDraft.reviewDate)}</p>}
             {coverage ? <div className={styles.metrics}>
-              <p><strong>{coverage.baseline}</strong> Cakupan awal</p>
+              <p><strong>{coverage.baseline}</strong> Tercatat saat mulai</p>
               <p><strong>{coverage.contributions}</strong> Kontribusi tervalidasi</p>
               <p><strong>{coverage.total}/{divisionDraft.target}</strong> Cakupan target</p>
               <p><strong>{Math.max(0, divisionDraft.target - coverage.total)}</strong> Orang tambahan dibutuhkan</p>
@@ -95,6 +95,7 @@ export default function HrDevelopmentPage() {
             {cycle && !coverage && <p role="status" className="spaced">Kompetensi atau level target berubah. Tinjau dan tautkan ulang rencana terkait.</p>}
           </> : <p>Divisi ini belum memiliki target untuk periode terpilih.</p>}
         </section>
+        {coverage && <p className="small muted spaced">Cakupan awal berasal dari profil saat target pertama ditautkan. Kontribusi baru berasal dari validasi simulasi.</p>}
         <section className="card spaced">
           <SectionTitle title="Rencana individu terkait" />
           {linked.length ? <ul className={styles.list}>{linked.map(item => {
@@ -128,6 +129,7 @@ export default function HrDevelopmentPage() {
             <p className="muted">{memberDraft.action}</p>{memberDraft.reviewDate && <p>Tinjauan {date(memberDraft.reviewDate)}</p>}</>}
           <p className="spaced">{relation === "stale" ? "Perlu ditinjau · target atau penempatan berubah" :
             relation === "linked" && memberDivision ? <Link className="text-link" href={divisionHref(memberDivision)}>Lihat target {memberDivision}</Link> : "Rencana mandiri"}</p>
+          {relation === "linked" && ownTarget && <p className="muted">{skillName(ownTarget.competencyId)} · Minimum {LEVEL_LABEL[ownTarget.level]}</p>}
           {editable && memberDraft && <div className={styles.actions}>
             {memberDivision && ownTarget && relation !== "linked" && <button type="button" className="button primary" onClick={() => dispatch({
               type: "linkHrDevelopment", memberId: member.id, month, targetKey: ownTargetKey, cycleId: crypto.randomUUID(), at: now,
@@ -150,7 +152,7 @@ export default function HrDevelopmentPage() {
           <label className="field"><span className="field-label">Cari anggota</span>
             <input className="input" value={query} onChange={event => updateQuery({ q: event.target.value })} /></label>
           <label className="field"><span className="field-label">Divisi</span>
-            <select className="input" value={selectedDivision ?? ""} onChange={event => updateQuery({ division: event.target.value })}>
+            <select className="input" value={selectedDivision ?? ""} onChange={event => updateQuery({ division: event.target.value, fromDivision: "" })}>
               <option value="">Semua divisi</option>{divisions.map(name => <option key={name}>{name}</option>)}
             </select></label>
         </div>

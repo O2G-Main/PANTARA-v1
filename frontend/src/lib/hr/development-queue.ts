@@ -28,6 +28,6 @@ export function developmentSchedule(members: Member[], drafts: Record<string, De
       { group: "division", groupKey: id, section: "plan" };
     const href = historyHref(new URLSearchParams(), { ...params, month }) +
       (scope === "individual" ? "#rencana-pengembangan" : "");
-    return [{ key, scope, label, month, reviewDate, href }];
+    return [{ key, scope, id, label, month, reviewDate, href }];
   }).sort((a, b) => a.reviewDate.localeCompare(b.reviewDate) || a.label.localeCompare(b.label, "id"));
 }

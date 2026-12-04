@@ -70,6 +70,9 @@ export function DevelopmentWorkflow({ progress, evidence, minimum, stale, now, a
         </form>
       </div>}
     </>}
+    {status === "validated" && !stale && <p className="spaced">
+      {task?.title ?? "Bukti tersimpan"}{event?.level !== undefined && " · Level " + LEVEL_LABEL[event.level]}
+    </p>}
     {!!progress?.events.length && <details className="spaced">
       <summary>Riwayat simulasi</summary>
       <ol className="stack spaced">
