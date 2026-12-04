@@ -1,5 +1,6 @@
 "use client";
 
+import styles from "./development-timeline.module.css";
 import { useState } from "react";
 import { SectionTitle } from "@/components/app/parts";
 import type { Level, Task } from "@/lib/demo/types";
@@ -73,15 +74,17 @@ export function DevelopmentWorkflow({ progress, evidence, minimum, stale, now, a
     {status === "validated" && !stale && <p className="spaced">
       {task?.title ?? "Bukti tersimpan"}{event?.level !== undefined && " · Level " + LEVEL_LABEL[event.level]}
     </p>}
-    {!!progress?.events.length && <details className="spaced">
-      <summary>Riwayat simulasi</summary>
-      <ol className="stack spaced">
-        {progress.events.map((item, i) => <li key={i}>
-          <strong>{developmentStatuses[item.status]}</strong>
-          {" · "}{date(item.at)}
-          {item.taskId && " · " + (evidence.find(task => task.id === item.taskId)?.title ?? item.taskId)}
-          {item.level !== undefined && " · " + LEVEL_LABEL[item.level]}
-          {item.note && <p style={{ overflowWrap: "anywhere" }}>{item.note}</p>}
+    {!!progress?.events.length && <details className={styles.history} open={progress.events.length <= 4}>
+      <summary>Linimasa bukti · {progress.events.length} peristiwa</summary>
+      <ol className={styles.timeline}>
+        {progress.events.map((item, index) => <li key={index}>
+          <details>
+            <summary><strong>{developmentStatuses[item.status]}</strong> <time dateTime={item.at}>{date(item.at)}</time></summary>
+            {item.taskId && <p>{evidence.find(task => task.id === item.taskId)?.title ?? item.taskId}</p>}
+            {item.level !== undefined && <p>Level {LEVEL_LABEL[item.level]}</p>}
+            {item.note && <p>{item.note}</p>}
+            {!item.taskId && !item.note && item.level === undefined && <p>Perubahan status tercatat.</p>}
+          </details>
         </li>)}
       </ol>
     </details>}

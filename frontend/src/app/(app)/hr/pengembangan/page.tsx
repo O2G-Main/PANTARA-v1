@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ArrowUpRight, Building2, Users } from "lucide-react";
 import { EmptyState, PageHeading, SectionTitle } from "@/components/app/parts";
+import { StatusRing, planLabels, type PlanStatus } from "./status-ring";
 import { CoverageBar } from "./coverage-bar";
 import { MonthPicker } from "@/components/hr/month-picker";
 import { DevelopmentWorkflow } from "@/components/hr/development-workflow";
@@ -77,9 +78,25 @@ export default function HrDevelopmentPage() {
   const ownTarget = drafts[ownTargetKey];
   const fromDivision = params.get("fromDivision");
 
+  const rawStatus = params.get("status");
+  const selectedStatus = rawStatus && Object.hasOwn(planLabels, rawStatus) ? rawStatus as PlanStatus : undefined;
+  const matching = eligible.filter(item => (!selectedDivision || item.division?.trim() === selectedDivision)
+    && item.name.toLowerCase().includes(term)).map(item => {
+    const key = developmentKey("individual", item.id, month);
+    const plan = hrDevelopment.plans[key];
+    let status: PlanStatus = "none";
+    if (drafts[key]) {
+      if (!editable && !plan) status = "unknown";
+      else if (developmentRelation(item, month, plan, hrDevelopment, drafts) === "stale") status = "stale";
+      else status = developmentStatus(plan);
+    }
+    return { item, status };
+  });
+  const filtered = selectedStatus ? matching.filter(row => row.status === selectedStatus) : matching;
+
   return <div className="page-enter">
     <PageHeading title="Pengembangan" subtitle="Hubungkan rencana individu dengan kebutuhan kompetensi divisi."
-      actions={<MonthPicker value={month} onChange={next => updateQuery({ month: next }, true)} />} />
+      actions={<MonthPicker label="Bulan pengembangan" value={month} onChange={next => updateQuery({ month: next }, true)} />} />
     {error && <p role="alert" className="decision-banner warn">{error}</p>}
     {loading && !members.length ? <p className="card" role="status">Memuat rencana pengembangan…</p> : !editable && !hrFollowUps ? (
       <p className="card" role="status">Data rencana pengembangan belum tersedia dari ruang kerja.</p>
@@ -116,7 +133,7 @@ export default function HrDevelopmentPage() {
               <span>{developmentRelation(item, month, itemProgress, hrDevelopment, drafts) === "stale"
                 ? "Perlu ditinjau" : developmentStatuses[developmentStatus(itemProgress)]}{drafts[key]?.reviewDate && " · Tinjauan " + date(drafts[key].reviewDate)}</span></li>;
           })}</ul> : <p className="muted">Belum ada rencana tertaut.</p>}
-          <Link className="button secondary spaced" href={getHref({ view: "individual", division, fromDivision: division, member: null, q: null })}>Pilih anggota divisi</Link>
+          <Link className="button secondary spaced" href={getHref({ view: "individual", division, fromDivision: division, member: null, q: null, status: null })}>Pilih anggota divisi</Link>
         </section>
         {editable ? <details key={divisionKey} className={styles.editor}><summary>{divisionDraft ? "Edit target divisi" : "Buat target divisi"}</summary>
           <DevelopmentFollowUp draft={divisionDraft} people={selected?.people} competencies={competencies}
@@ -144,11 +161,11 @@ export default function HrDevelopmentPage() {
           <SectionTitle title={member.name} subtitle={`${memberDivision || "Divisi belum diisi"} · ${monthName(month)}`} />
           {memberDraft && <><p><strong>{memberDraft.goal}</strong></p>
             <p className="muted">{memberDraft.action}</p>{memberDraft.reviewDate && <p>Tinjauan {date(memberDraft.reviewDate)}</p>}</>}
-          <p className="spaced">{relation === "stale" ? "Perlu ditinjau · target atau penempatan berubah" :
+          <p className="spaced">{!memberDraft ? "Belum ada rencana" : !editable ? "Progres validasi belum tersedia" : relation === "stale" ? "Perlu ditinjau · target atau penempatan berubah" :
             relation === "linked" && memberDivision ? <Link className="text-link" href={divisionHref(memberDivision)}>Lihat target {memberDivision}</Link> : "Rencana mandiri"}</p>
           {relation === "linked" && ownTarget && <p className="muted">{skillName(ownTarget.competencyId)} · Minimum {LEVEL_LABEL[ownTarget.level]}</p>}
           {editable && memberDraft && <div className={styles.actions}>
-            {memberDivision && ownTarget && relation !== "linked" && <button type="button" className="button primary" onClick={() => dispatch({
+            {memberDivision && ownTarget && relation !== "linked" && <button type="button" className="button secondary" onClick={() => dispatch({
               type: "linkHrDevelopment", memberId: member.id, month, targetKey: ownTargetKey, cycleId: crypto.randomUUID(), at: now,
             })}>{relation === "stale" ? "Tautkan ulang target divisi" : "Tautkan ke target divisi"}</button>}
             {progress?.target && <button type="button" className="button secondary" onClick={() => dispatch({
@@ -160,7 +177,8 @@ export default function HrDevelopmentPage() {
           progress={progress} evidence={developmentEvidence(tasks, member.id)} stale={relation === "stale"} now={now}
           minimum={relation === "linked" ? ownTarget?.level : undefined}
           apply={step => dispatch({ type: "advanceHrDevelopment", memberId: member.id, month, step })} />}
-        {editable ? <DevelopmentFollowUp key={memberKey} draft={memberDraft} competencies={competencies} save={draft => save(memberKey, draft)} demo /> :
+        {editable ? <details className={styles.editor} key={memberKey}><summary>{memberDraft ? "Edit rencana individu" : "Buat rencana individu"}</summary>
+          <DevelopmentFollowUp draft={memberDraft} competencies={competencies} save={draft => save(memberKey, draft)} demo /></details> :
           <Link className="button secondary spaced" href={"/hr/riwayat?" + new URLSearchParams({ month, member: member.id })}>Buka rencana individu</Link>}
       </> : <section className="card spaced">
         <SectionTitle title="Rencana individu" />
@@ -173,16 +191,15 @@ export default function HrDevelopmentPage() {
               <option value="">Semua divisi</option>{divisions.map(name => <option key={name}>{name}</option>)}
             </select></label>
         </div>
-        {(() => {
-          const filtered = eligible.filter(item => (!selectedDivision || item.division?.trim() === selectedDivision) && item.name.toLowerCase().includes(term));
-          return filtered.length ? <ul className={styles.list}>{filtered.map(item => {
-            const key = developmentKey("individual", item.id, month);
-            const itemProgress = hrDevelopment.plans[key];
-            return <li key={item.id}><Link className="text-link" href={memberHref(item.id, fromDivision ?? undefined)}>{item.name}</Link>
-              <span>{developmentRelation(item, month, itemProgress, hrDevelopment, drafts) === "stale"
-                ? "Perlu ditinjau" : drafts[key] ? developmentStatuses[developmentStatus(itemProgress)] : "Belum ada rencana"}</span></li>;
-          })}</ul> : <EmptyState icon={Users} title="Tidak ada anggota yang cocok" text="Pilih divisi lain atau ubah pencarian." />;
-        })()}
+        <StatusRing statuses={matching.map(row => row.status)} selected={selectedStatus}
+          href={status => getHref({ status, member: null })} />
+        <h3 className={styles.resultTitle} aria-live="polite">
+          {selectedStatus ? planLabels[selectedStatus] : "Anggota"} · {filtered.length}
+        </h3>
+        {filtered.length ? <ul className={styles.list}>{filtered.map(({ item, status }) =>
+          <li key={item.id}><Link className="text-link" href={memberHref(item.id, fromDivision ?? undefined)}>{item.name}</Link>
+            <span>{planLabels[status]}</span></li>
+        )}</ul> : <EmptyState icon={Users} title="Tidak ada anggota yang cocok" text="Ubah pencarian, divisi, atau status." />}
       </section>)}
     </>}
   </div>;
