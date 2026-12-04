@@ -29,3 +29,20 @@
   .dialog > :global(.modal-footer) .buttons { gap: 6px; }
   .dialog > :global(.modal-footer) button { padding-inline: 12px; }
 }
+
+.onboardingStage {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.onboardingHeader {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+
+.onboardingHeader h3 { font-size: 1rem; }

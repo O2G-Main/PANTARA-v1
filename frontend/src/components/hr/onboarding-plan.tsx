@@ -85,19 +85,23 @@ function OnboardingEditor({ name, saved, onSave, close }: {
         <p className="small muted" aria-live="polite">{onboardingDays.filter(day => draft.steps[day].done).length} dari 3 tahap selesai</p>
         {onboardingDays.map(day => {
           const step = draft.steps[day];
-          return <fieldset key={day} className="card hr-follow-up-form">
-            <legend>Hari ke-{day}{dates && " · " + date(dates[day])}</legend>
-            <label className="field"><span className="field-label">Target hari ke-{day}</span>
+          const stageId = `${formId}-${day}`;
+          return <section key={day} aria-labelledby={stageId} className={`${styles.onboardingStage} hr-follow-up-form`}>
+            <header className={styles.onboardingHeader}>
+              <h3 id={stageId}>Hari ke-{day}</h3>
+              {dates && <time className="small muted" dateTime={dates[day]}>{date(dates[day])}</time>}
+            </header>
+            <label className="field"><span className="field-label">Target tahap</span>
               <input className="input" value={step.goal} required maxLength={120} onChange={event => updateStep(day, { goal: event.target.value })} />
             </label>
-            <label className="field"><span className="field-label">Tindakan hari ke-{day}</span>
+            <label className="field"><span className="field-label">Aktivitas</span>
               <textarea value={step.action} required maxLength={500} rows={2} onChange={event => updateStep(day, { action: event.target.value })} />
             </label>
-            <Choice label={`Penanggung jawab hari ke-${day}`} choices={onboardingOwners} value={step.owner} onChange={value => {
+            <Choice label="Penanggung jawab" choices={onboardingOwners} value={step.owner} onChange={value => {
               if (Object.hasOwn(onboardingOwners, value)) updateStep(day, { owner: value as OnboardingStep["owner"] });
             }} />
-            <label><input type="checkbox" checked={step.done} onChange={event => updateStep(day, { done: event.target.checked })} /> Hari ke-{day} selesai</label>
-          </fieldset>;
+            <label><input type="checkbox" checked={step.done} onChange={event => updateStep(day, { done: event.target.checked })} /> Tandai tahap selesai</label>
+          </section>;
         })}
       </form>}
   </Modal>;

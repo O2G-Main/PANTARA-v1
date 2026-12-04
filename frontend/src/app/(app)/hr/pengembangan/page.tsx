@@ -209,8 +209,8 @@ export default function HrDevelopmentPage() {
               {memberDraft && editor("individual", member?.id, undefined, "Tambah sasaran individu")}
               {editor("individual", member?.id, member ? memberKey : undefined)}
             </>}
-            <MemberOnboarding triggerClassName={`${styles.actionTile} ${styles.onboardingAction}`} members={eligible} defaultMember={view === "individual" ? member?.id : undefined} plans={hrOnboarding}
-              onSave={(memberId, plan) => dispatch({ type: "saveHrOnboarding", memberId, plan })} />
+            {view === "individual" && <MemberOnboarding triggerClassName={`${styles.actionTile} ${styles.onboardingAction}`} members={eligible} defaultMember={member?.id} plans={hrOnboarding}
+              onSave={(memberId, plan) => dispatch({ type: "saveHrOnboarding", memberId, plan })} />}
           </> : view === "division" && division ?
             <Link className={`button ${styles.actionTile} ${styles.contextAction}`} href={"/hr/riwayat?" + new URLSearchParams({ month, group: "division", groupKey: JSON.stringify(division), section: "plan" })}>Buka rencana divisi</Link> :
             view === "individual" && member &&
