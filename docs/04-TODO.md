@@ -603,3 +603,9 @@ Implementasi mengikuti tasks/plan.md. Kontrak, pemetaan backend, konfigurasi gat
 
 - [x] Ringkas sidebar dari sembilan menjadi enam menu. Gabungkan Inbox dan Permintaan pekerjaan, Anggota dan Tim & divisi, serta Riwayat & performa dan Pengembangan sebagai tab. Perbarui peta halaman dan catat perubahan tiap area. [Riwayat perubahan ruang kerja HR](HR-NAVIGATION-EVOLUTION.md)
 - [x] Verifikasi 275 tes, typecheck, lint, Knip, build produksi mode demo, dan diff check. Uji Chromium pada 375, 768, dan 1440 piksel mencakup tab, breadcrumb, filter, drawer, akses lintas peran, penanganan Inbox dan cuti, serta penugasan dari permintaan pekerjaan.
+
+### Sinkronisasi revisi HR dan Manajer
+
+- [x] Gabungkan `fff38aa` dari `hadooyy` dan `dewa` pada `3fcc1a7`. Kelola cuti tersedia di Inbox & permintaan untuk HR dan Beban kerja untuk Manajer. Inbox mempertahankan pengajuan umum dan menampilkan panel bantuan tugas.
+- [x] Verifikasi 322 tes, typecheck, lint, Knip, build Turbopack mode demo dan diff check. Chromium memeriksa keputusan cuti HR lalu Manajer, tautan lama, tab HR pada 375 piksel, serta tindak lanjut bantuan pada tugas asal.
+- [ ] Satukan hitungan tindakan Dashboard dan Inbox, cakup pendamping aktif dalam dampak cuti, dan verifikasi kontrak API serta akses lintas peran. [Riwayat navigasi HR](HR-NAVIGATION-EVOLUTION.md)
