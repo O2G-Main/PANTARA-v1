@@ -23,7 +23,7 @@ export default function HrPage() {
   const results = monthlyResults(members, performanceReviews, month);
   const reviewed = results.filter(result => result.status === "complete").length;
   const gapEntries = Object.entries(gaps);
-  const incomplete = members.filter(member => gapEntries.some(([key]) => missing(member, key))).length;
+  const incomplete = members.filter(member => missing(member, "any")).length;
   const profileGaps = gapEntries.map(([key, label]) => ({
     key, label, count: members.filter(member => missing(member, key)).length,
   })).sort((a, b) => b.count - a.count);
@@ -36,8 +36,8 @@ export default function HrPage() {
     {error && <p role="alert" className="decision-banner warn">{error}</p>}
     {loading && !members.length ? <p className="card" role="status">Memuat data Dashboard HR…</p> : <>
       <div className="metrics-grid" aria-label="Ringkasan HR">
-        <MetricCard icon={Inbox} label="Pengajuan menunggu" value={String(queue.length)} note={queue.length ? "Perlu ditinjau HR" : "Antrean kosong"} href="/hr/inbox" tone={queue.length ? "warn" : undefined} />
-        <MetricCard icon={UserRoundCheck} label="Profil belum lengkap" value={String(incomplete)} note="Cek divisi, ketersediaan, dan kompetensi" href="#kelengkapan-profil" tone={incomplete ? "warn" : undefined} />
+        <MetricCard icon={Inbox} label="Pengajuan menunggu" value={String(queue.length)} note={queue.length ? "Perlu ditinjau HR" : "Antrean kosong"} href="/hr/inbox?filter=pending" tone={queue.length ? "warn" : undefined} />
+        <MetricCard icon={UserRoundCheck} label="Profil belum lengkap" value={String(incomplete)} note="Cek divisi, ketersediaan, dan kompetensi" href="/hr/anggota?gap=any" tone={incomplete ? "warn" : undefined} />
         <MetricCard icon={ClipboardCheck} label="Penilaian lengkap" value={`${reviewed}/${members.length}`} note={monthName(month)} href={history + "&status=complete"} />
         <MetricCard icon={Users} label="Anggota" value={String(members.length)} note={`${members.length - freelancers} karyawan · ${freelancers} freelance`} href="/hr/anggota" />
       </div>
@@ -45,7 +45,7 @@ export default function HrPage() {
       {queue.length > 0 && <section className="card spaced" aria-labelledby="hr-queue-title">
         <div className={styles.queueHeading}>
           <h2 id="hr-queue-title">Pengajuan perlu ditinjau</h2>
-          <Link className="button secondary" href="/hr/inbox">Buka inbox <ArrowRight size={16} aria-hidden="true" /></Link>
+          <Link className="button secondary" href="/hr/inbox?filter=pending">Buka inbox <ArrowRight size={16} aria-hidden="true" /></Link>
         </div>
         <ul className={styles.queue}>
           {queue.slice(0, 3).map(request => <li key={request.id}>

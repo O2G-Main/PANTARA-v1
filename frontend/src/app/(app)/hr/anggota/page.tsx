@@ -16,6 +16,7 @@ export default function HrMembers() {
   const { members, hrSettings, dispatch } = useDemo();
   const params = useSearchParams();
   const gap = params.get("gap") ?? "";
+  const gapLabel = gap === "any" ? "Profil belum lengkap" : Object.hasOwn(gaps, gap) ? gaps[gap as keyof typeof gaps] : "";
   const query = params.get("q") ?? "";
   const setQuery = (q: string) => updateQuery({ q });
   const [editing, setEditing] = useState<Member | null>(null);
@@ -188,7 +189,7 @@ export default function HrMembers() {
 
   return <div className="page-enter">
     <PageHeading title="Anggota" subtitle="Kelola profil kerja dan data anggota organisasi." actions={<><button className="button secondary" onClick={() => { setError(""); setImportOpen(true); }}>Impor anggota</button><button className="button primary" onClick={add}><Icon icon={Plus} />Tambah anggota</button></>} />
-    {Object.hasOwn(gaps, gap) && <p>{gaps[gap as keyof typeof gaps]} · <button className="inline-link" onClick={() => updateQuery({ gap: "" })}>Hapus filter</button></p>}
+    {gapLabel && <p>{gapLabel} · <button className="inline-link" onClick={() => updateQuery({ gap: "" })}>Hapus filter</button></p>}
     {message && <p role="status">{message}</p>}
     <section className="card">
       <div className="toolbar">
