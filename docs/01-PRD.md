@@ -224,7 +224,6 @@ Prasyarat agar alur jalan: Work Twin anggota terisi (P18, P19) dan manajer bisa 
 | HR4 | Riwayat & performa | `/hr/riwayat` | hr | Meninjau riwayat kerja dan skor per periode | Filter anggota, divisi, status, bulan; rincian skor | Tren enam bulan | Buka rincian | — | kosong | Should |
 | HR5 | Pengaturan HR | `/hr/pengaturan` | hr | Menetapkan jam kerja standar, cadangan, kriteria performa | Jam, cadangan, bobot | — | Simpan | — | validasi | Should |
 | HRI | Inbox HR | `/hr/inbox` | hr | Menangani pengajuan dan persetujuan cuti | Daftar pengajuan, antrean cuti | Filter belum dibaca | Tandai ditangani, Setujui/Tolak cuti | — | kosong | Should |
-| HRQ | Pengajuan ke HR | `/pengajuan-hr` | semua | Mengirim pengajuan ke HR | Judul, uraian | — | Kirim | — | validasi | Should |
 | PEN | Penilaian anggota | `/penilaian` | manajer | Mencatat penilaian manajer per periode | Anggota, bulan, nilai per kriteria, catatan | Skor otomatis | Simpan | — | validasi, duplikat | Should |
 | P26 | Penugasan masuk | `/saya/tugas/[id]` | anggota | Menerima penugasan atau meminta tambahan waktu (freelancer: minta perubahan) | Tugas, tenggat, estimasi, alasan dipilih | Task DNA | Terima | Tolak dengan alasan, Minta penyesuaian | sudah dijawab | Should |
 | P27 | Profil kerja saya | `/saya/profil` | anggota | Menjaga Work Twin sendiri | Kompetensi (klaim) + level, preferensi jenis tugas, batas kerja | Data apa yang dilihat manajer | Simpan | — | — | Should |
@@ -251,10 +250,9 @@ Prasyarat agar alur jalan: Work Twin anggota terisi (P18, P19) dan manajer bisa 
 
 ### 5b. Struktur navigasi
 - **Menu utama manajer (sidebar):**
-  - Grup "Ruang kerja": Dasbor, Tugas, Tim, Kapasitas.
-  - Grup "Perencanaan": Proyek, Alokasi batch.
-  - Grup "Analisis": Riwayat keputusan, Laporan dampak.
-  - Grup "Sistem": Pengaturan.
+  - Grup "Ruang kerja": Dashboard, Pekerjaan, Tugas, Beban kerja, Tim, Laporan dampak, Pengaturan. Tidak memakai pembungkus Lainnya.
+  - Pekerjaan memuat Daftar pekerjaan dan Permintaan pekerjaan; Tugas memuat Daftar tugas, Penugasan massal dan Collaboration Hub.
+  - Laporan dampak memuat Dampak penugasan, Riwayat keputusan dan Penilaian anggota; Pengaturan memiliki submenu sistem.
   - Bawah sidebar: Panduan demo (dialog) + kartu akun (dialog profil: Akun saya, Notifikasi, Keluar). Halaman yang belum dibangun di mockup ditandai titik.
 - **Menu utama anggota (sidebar):** Beranda saya, Ketersediaan, Profil kerja saya.
 - **Menu akun (kartu akun di bawah sidebar → popover):** Akun saya, Notifikasi, Pengaturan (admin), Bantuan, Keluar.
@@ -432,3 +430,12 @@ Revisi kalender (3 Desember 2026, permintaan user): tanggal mulai opsional ditam
 ### Penyesuaian pekerjaan saat rekomendasi belum memadai
 
 Permintaan pengguna 4 Desember 2026: lima penanganan dalam alur Pilih cara → Cek dampak → Tetapkan. Memakai detail/kandidat/simulasi/batch yang ada, tanpa menu utama baru. Pendamping menerima keterlibatan; freelance menerima perubahan; HR menangani bantuan/data; Manager menetapkan. Pemecahan memiliki bagian, keluaran, kebutuhan dan pekerja sendiri; induk menjadi ringkasan. Ruang lingkup dan bukti integrasi mengikuti RESOLUTION-API-CONTRACT.md dan checklist RP di 04-TODO.md.
+
+### Koreksi 5 Desember 2026
+Halaman Pengajuan ke HR (/pengajuan-hr) dihapus atas permintaan pengguna, termasuk menu semua peran dan pembuatan pengajuan umum dari halaman tersebut. Inbox HR, cuti dan permintaan bantuan pada alur tugas tetap memiliki konteks masing-masing.
+
+### Penempatan Collaboration Hub - 5 Desember 2026
+Collaboration Hub pada navigasi Manager berada di submenu Tugas bersama Daftar tugas dan Penugasan massal. URL tetap /hub. Menu dan akses Hub pada HR, karyawan, dan freelance mengikuti kelompok peran yang sudah ada.
+
+### Penempatan Permintaan pekerjaan - 5 Desember 2026
+Pada navigasi Manager, Permintaan pekerjaan masuk submenu Pekerjaan bersama Daftar pekerjaan. URL tetap /permintaan; akses/menu peran lain dipertahankan.

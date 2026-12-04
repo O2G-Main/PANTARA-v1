@@ -589,6 +589,13 @@ Gunakan Modal native dan token Soft Op. Dialog rencana boleh selebar maksimum 76
 Footer harus membungkus atau menjadi satu kolom pada lebar ≤650 px; tidak boleh memotong tombol. Jangan menampilkan tombol Tutup berulang ketika header sudah memiliki penutup, kecuali sebagai aksi akhir setelah tersimpan/menunggu. Satu aksi utama penetapan; tidak dua konfirmasi beruntun. Fokus pindah ke heading langkah atau ringkasan error; Esc mengembalikan fokus. Alokasi yang tidak berubah tidak perlu disajikan sebagai dua angka berulang.
 
 
+### Area Aplikasi — sidebar hover
+Semua peran memakai shell yang sama. Pada desktop/tablet dengan pointer presisi dan hover, sidebar berawal sebagai rel ikon 76px; hover atau fokus keyboard memperluasnya menjadi 264px seperti Milkgraph. Konten mengikuti lebar sidebar dengan transisi 220ms. Keluar dari sidebar merapatkannya kecuali fokus keyboard masih berada di dalam. Tidak ada tombol ciutkan atau perluas area konten maupun state manualnya. Perangkat tanpa hover tetap menampilkan label; ponsel memakai drawer dengan tombol menu. Reduced motion menonaktifkan transisi.
+
+### Area Aplikasi — panah submenu sidebar
+Laporan dampak dan Pengaturan tampil langsung dalam grup Ruang kerja, tanpa pembungkus Lainnya. Saat sidebar ringkas, panah submenu disembunyikan; saat melebar melalui hover atau fokus keyboard, panah kembali terlihat. Aturan ini berada pada komponen dan CSS bersama seluruh peran.
+Menu dengan anak memakai tombol disclosure pada seluruh baris, panah kanan berputar saat terbuka, aria-expanded dan aria-controls. Klik hanya membuka/menutup; halaman induk tersedia pada anak pertama. Cabang halaman aktif terbuka ketika rute berubah. Menu tanpa anak tetap tautan biasa. Pola yang sama berlaku di seluruh peran, desktop, sidebar ringkas dan drawer ponsel; cabang tertutup inert dan animasi mengikuti prefers-reduced-motion.
+
 ### Area Aplikasi — ringkasan penyesuaian lintas peran
 Revisi enam tangkapan layar (4 Desember 2026): fakta tugas tampil sebelum histori penyesuaian. Detail karyawan memakai judul tugas, badge status/prioritas dan tiga kelompok fakta (jadwal, estimasi, penanggung jawab); deskripsi hanya sekali pada area pengerjaan. Hindari banner sukses untuk status berjalan dan kolom ringkasan tinggi yang meninggalkan ruang kosong di sebelahnya.
 

@@ -49,7 +49,6 @@ export interface PageInfo {
 const PAGE_MAP = {
   "/hub": { id: "HUB", label: "Collaboration Hub", group: "Ruang kerja", icon: Network, description: "Pengumuman dan aktivitas tugas." },
   "/mulai": { id: "P9", label: "Siapkan ruang kerja", group: "Ruang kerja", icon: Rocket, description: "Mengisi periode, jam kerja, dan data karyawan lewat impor CSV." },
-  "/pengajuan-hr": { id: "HRQ", label: "Pengajuan ke HR", group: "Akun", icon: Inbox, description: "Kirim pengajuan kepada HR." },
   "/hr/inbox": { id: "HRI", label: "Inbox", group: "HR", icon: Inbox, description: "Lihat pengajuan untuk HR." },
   "/penilaian": { id: "PEN", label: "Penilaian anggota", group: "Analisis", icon: UserCheck, description: "Menilai anggota per periode." },
   "/hr/pengaturan": { id: "HR5", label: "Pengaturan HR", group: "HR", icon: Settings, description: "Atur jam kerja dan kapasitas cadangan." },
@@ -97,13 +96,12 @@ export const PAGES: Record<PageRoute, PageInfo> = PAGE_MAP;
 
 /** Manager menangani operasi dan pengaturan ruang kerja. */
 const NAVIGATION: { group: string; routes: PageRoute[] }[] = [
-  { group: "Ruang kerja", routes: ["/dashboard", "/proyek", "/tugas", "/kapasitas", "/tim"] },
-  { group: "Lainnya", routes: ["/permintaan", "/hub", "/laporan", "/pengajuan-hr", "/pengaturan"] },
+  { group: "Ruang kerja", routes: ["/dashboard", "/proyek", "/tugas", "/kapasitas", "/tim", "/laporan", "/pengaturan"] },
 ];
 
 /** Menu sidebar karyawan: hanya halaman miliknya sendiri. */
 export const EMPLOYEE_NAVIGATION: { group: string; routes: PageRoute[] }[] = [
-  { group: "Anggota tim", routes: ["/hub", "/saya", "/permintaan", "/saya/ketersediaan", "/saya/cuti", "/saya/profil", "/pengajuan-hr"] },
+  { group: "Anggota tim", routes: ["/hub", "/saya", "/permintaan", "/saya/ketersediaan", "/saya/cuti", "/saya/profil"] },
 ];
 
 export function navigationForRole(role: AccessRole): { group: string; routes: PageRoute[] }[] {
@@ -113,7 +111,7 @@ export function navigationForRole(role: AccessRole): { group: string; routes: Pa
   return NAVIGATION;
 }
 
-const SHARED_ROUTES = ["/hub", "/permintaan", "/pengajuan-hr", "/akun", "/notifikasi", "/bantuan", "/403"];
+const SHARED_ROUTES = ["/hub", "/permintaan", "/akun", "/notifikasi", "/bantuan", "/403"];
 /** Karyawan/Freelance hanya /saya; HR administrasi; Manager operasi dan pengaturan. */
 export function canAccess(role: AccessRole, pathname: string): boolean {
   if (SHARED_ROUTES.some(href => isActive(pathname, href))) return true;
@@ -132,6 +130,10 @@ export function isActive(pathname: string, href: string): boolean {
 
 /** Sub-menu bercabang di sidebar (Tim dan Pengaturan). */
 export const SUBNAV: Partial<Record<PageRoute, { href: PageRoute; label: string; icon: LucideIcon }[]>> = {
+  "/proyek": [
+    { href: "/proyek", label: "Daftar pekerjaan", icon: FolderKanban },
+    { href: "/permintaan", label: "Permintaan pekerjaan", icon: Inbox },
+  ],
   "/kapasitas": [
     { href: "/kapasitas", label: "Beban kerja", icon: Gauge },
     { href: "/cuti", label: "Kelola cuti", icon: CalendarOff },
@@ -139,6 +141,7 @@ export const SUBNAV: Partial<Record<PageRoute, { href: PageRoute; label: string;
   "/tugas": [
     { href: "/tugas", label: "Daftar tugas", icon: ListTodo },
     { href: "/tugas/massal", label: "Penugasan massal", icon: Layers },
+    { href: "/hub", label: "Collaboration Hub", icon: Network },
   ],
   "/laporan": [
     { href: "/laporan", label: "Dampak penugasan", icon: BarChart3 },

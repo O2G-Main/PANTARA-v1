@@ -546,8 +546,6 @@ export const api = {
         method: "PUT",
         body: JSON.stringify(config),
       }),
-    createRequest: (body: { title: string; description: string }) =>
-      request<{ request: HrRequest }>("/hr/requests", { method: "POST", body: JSON.stringify(body) }),
     listRequests: (status?: "belum" | "selesai") =>
       request<{ requests: HrRequest[] }>(`/hr/requests${status ? `?status=${encodeURIComponent(status)}` : ""}`),
     markRequestRead: (id: string) =>

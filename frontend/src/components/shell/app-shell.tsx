@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useRef, useState, type ReactNode, type PointerEvent, type KeyboardEvent } from "react";
-import { ArrowUpRight, Bell, CalendarDays, ChevronDown, ChevronLeft, ChevronsLeft, ChevronsRight, CircleHelp, Maximize2, Minimize2, Menu, MoreHorizontal, X } from "lucide-react";
+import { Suspense, useEffect, useId, useRef, useState, type ReactNode, type PointerEvent, type KeyboardEvent } from "react";
+import { ArrowUpRight, Bell, CalendarDays, ChevronDown, ChevronLeft, CircleHelp, Menu, X } from "lucide-react";
 import { lockScroll } from "@/lib/scroll-lock";
 import { navigationForRole, PAGES, SUBNAV, activeNav, activeSub, canAccess, trailOf, type PageRoute } from "@/lib/nav";
 import { Badge, Icon, Modal } from "@/components/ui";
@@ -55,8 +55,6 @@ function Guard({ account, ready, children }: { account: Account | null | undefin
 
 function Shell({ account, children }: { account: Account; children: ReactNode }) {
   const router = useRouter();
-  const [collapsed, setCollapsed] = useState<boolean | null>(null);
-  const [contentFull, setContentFull] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const [panel, setPanel] = useState<Panel | null>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -117,16 +115,12 @@ function Shell({ account, children }: { account: Account; children: ReactNode })
     </>;
   }
 
-  return <div onPointerDownCapture={makePickerRoom} onKeyDownCapture={makePickerRoom} className={`app-frame ${collapsed === null ? "auto-sidebar" : collapsed ? "collapsed" : "expanded"} ${contentFull ? "content-full" : ""}`}>
+  return <div onPointerDownCapture={makePickerRoom} onKeyDownCapture={makePickerRoom} className="app-frame hover-sidebar">
     <a className="skip-link" href="#main-content">Lewati ke konten</a>
-    <aside className="sidebar" id="desktop-navigation" inert={contentFull}>{renderNavigation()}</aside>
+    <aside className="sidebar" id="desktop-navigation">{renderNavigation()}</aside>
     <div className="workspace">
       <header className="topbar">
         <div className="topbar-start">
-          <button className="icon-button desktop-toggle" aria-label="Buka atau ciutkan sidebar" aria-expanded={collapsed === null ? undefined : !collapsed} aria-controls="desktop-navigation" onClick={() => { setContentFull(false); setCollapsed(collapsed === null ? window.innerWidth >= 1200 : !collapsed); }}>
-            <Icon icon={collapsed === false ? ChevronsLeft : ChevronsRight} />
-          </button>
-          <button className="icon-button desktop-toggle" aria-label={contentFull ? "Tampilkan sidebar" : "Perluas area konten"} aria-pressed={contentFull} aria-controls="desktop-navigation" onClick={() => setContentFull(!contentFull)}><Icon icon={contentFull ? Minimize2 : Maximize2} /></button>
           <button ref={menuButton} className="icon-button mobile-menu" aria-label="Buka menu" aria-expanded={drawer} aria-controls="mobile-navigation" onClick={() => setDrawer(true)}><Icon icon={Menu} /></button>
           <Link href={account.home} className="mobile-brand" aria-label="Pantara, ke beranda ruang kerja">
             <BrandWordmark />
@@ -222,18 +216,35 @@ function NavLinks({ navigation, pathname, onNavigate }: { navigation: Navigation
         const item = PAGES[href];
         const active = current === href;
         const sub = SUBNAV[href];
-        const link = <Link key={href} href={href} className={`nav-item ${active ? "active" : ""}`} title={`${item.label} · ${group}`} aria-label={`${item.label}, grup ${group}`} aria-current={active && !sub ? "page" : undefined} onClick={onNavigate}>
+        if (sub) return <NavParent key={href} href={href} group={group} items={sub} active={active} pathname={pathname} onNavigate={onNavigate} />;
+        return <Link key={href} href={href} className={`nav-item ${active ? "active" : ""}`} title={`${item.label} · ${group}`} aria-label={`${item.label}, grup ${group}`} aria-current={active ? "page" : undefined} onClick={onNavigate}>
           <span className="nav-icon"><Icon icon={item.icon} size={19} /></span>
           <span className="nav-label">{item.label}</span>
         </Link>;
-        return sub ? <div key={href}>{link}<NavBranch items={sub} open={active} current={activeSub(pathname)} onNavigate={onNavigate} /></div> : link;
       });
-      return group === "Lainnya" ? <details key={group} className="nav-more" open={routes.includes(current as PageRoute)}>
-        <summary className="nav-item" title="Lainnya"><span className="nav-icon"><Icon icon={MoreHorizontal} size={19} /></span><span className="nav-label">Lainnya</span><Icon icon={ChevronDown} size={14} className="nav-label" /></summary>
-        {links}
-      </details> : <div className="nav-group" key={group}><p className="group-title nav-label">{group}</p>{links}</div>;
+      return <div className="nav-group" key={group}><p className="group-title nav-label">{group}</p>{links}</div>;
     })}
   </nav>;
+}
+
+function NavParent({ href, group, items, active, pathname, onNavigate }: {
+  href: PageRoute; group: string; items: NonNullable<(typeof SUBNAV)[PageRoute]>;
+  active: boolean; pathname: string; onNavigate: () => void;
+}) {
+  const id = useId();
+  const [override, setOverride] = useState<{ pathname: string; open: boolean }>();
+  const open = override?.pathname === pathname ? override.open : active;
+  const item = PAGES[href];
+  return <div>
+    <button type="button" className={`nav-item nav-parent ${active ? "active" : ""}`}
+      title={`${open ? "Tutup" : "Buka"} submenu ${item.label}`} aria-label={`${item.label}, grup ${group}`}
+      aria-expanded={open} aria-controls={id} onClick={() => setOverride({ pathname, open: !open })}>
+      <span className="nav-icon"><Icon icon={item.icon} size={19} /></span>
+      <span className="nav-label">{item.label}</span>
+      <Icon icon={ChevronDown} size={14} className="nav-disclosure" />
+    </button>
+    <NavBranch id={id} items={items} open={open} current={activeSub(pathname)} onNavigate={onNavigate} />
+  </div>;
 }
 
 // Geometri cabang (px): batang di tengah ikon menu induk, cabang melengkung ke tiap baris anak.
@@ -244,9 +255,9 @@ const reachPath = (k: number) => `M ${TRUNK} 0 V ${rowY(k) - R} A ${R} ${R} 0 0 
 const reachLength = (k: number) => rowY(k) - R + (Math.PI * R) / 2 + (END - TRUNK - R);
 
 /** Sub-menu bercabang (pola React Bits "BranchedMenu", disesuaikan ke token & lucide; 03-ARCHITECTURE Q21). */
-function NavBranch({ items, open, current, onNavigate }: { items: NonNullable<(typeof SUBNAV)[PageRoute]>; open: boolean; current?: string; onNavigate: () => void }) {
+function NavBranch({ id, items, open, current, onNavigate }: { id: string; items: NonNullable<(typeof SUBNAV)[PageRoute]>; open: boolean; current?: string; onNavigate: () => void }) {
   const height = PAD * 2 + items.length * ROW;
-  return <div className="nav-branch" data-open={open || undefined} inert={!open}>
+  return <div id={id} className="nav-branch" data-open={open || undefined} inert={!open}>
     <div className="nav-branch-fold"><div className="nav-branch-tree" style={{ height }}>
       <svg className="nav-branch-lines" width={END + 4} height={height} aria-hidden="true">
         <path className="nav-branch-base" d={`M ${TRUNK} 0 V ${rowY(items.length - 1) - R}`} />

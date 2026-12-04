@@ -583,3 +583,40 @@ Implementasi mengikuti tasks/plan.md. Kontrak, pemetaan backend, konfigurasi gat
 - [x] Tugas terdampak ringkas, detail dibuka di dialog; lebih dari dua tugas melalui disclosure.
 - [x] Manager/HR yang sedang bertindak ditandai Anda; akibat persetujuan dijelaskan sebelum tombol.
 - [x] Audit browser 1440/768/375/320px dan layar 320x560: 0/2/8 tugas, detail tugas tetap dalam dialog, footer selalu terlihat, target tombol >=44px, Escape/fokus kembali, Manager lalu HR menyetujui dan penolakan lulus tanpa runtime error. Regresi lima dialog penyesuaian juga lulus. Test (302), typecheck, lint, Knip, build dan diff-check lulus. Perubahan hanya UI/penjelasan status; model dan aturan persetujuan tidak berubah.
+
+
+## Hapus halaman Pengajuan ke HR - 5 Desember 2026
+- [x] Hapus route /pengajuan-hr dan menu/metadata rutenya untuk semua peran.
+- [x] Bersihkan client dan action pengiriman generik yang tidak digunakan lagi; kontrak tes disesuaikan.
+- [x] Peta halaman dan kontrak endpoint diperbarui. Data pengajuan yang sudah ada serta Inbox HR tidak dihapus.
+- [x] Test (303), typecheck, lint, Knip, build dan diff check lulus. Browser: URL lama menghasilkan 404, tautan tidak ada pada menu Manager/HR/Karyawan/Freelance, Inbox HR tetap terbuka, tanpa page error.
+
+
+## Collaboration Hub di menu Tugas - 5 Desember 2026
+- [x] Pindahkan Hub Manager dari Lainnya ke submenu Tugas.
+- [x] Hub menandai induk Tugas aktif; posisi Hub pada peran lain dan URL /hub dipertahankan.
+- [x] Test (305), typecheck, lint, Knip, build dan diff check lulus. Browser desktop 1440px serta menu ponsel 375/320px: tautan Hub berada pada cabang Tugas, penanda induk/anak benar, navigasi menutup drawer, tanpa duplikasi/overflow/page error. Menu Hub peran lain tetap tersedia.
+
+
+## Rapikan menu langsung dan panah ringkas - 5 Desember 2026
+- [x] Hapus pembungkus Lainnya dan CSS/ikon terkait; Laporan dampak serta Pengaturan langsung pada grup Ruang kerja.
+- [x] Sembunyikan panah submenu ketika sidebar ringkas; tetap tampil saat hover/fokus keyboard dan pada drawer ponsel.
+- [x] Test (305), typecheck, lint, Knip, build dan diff check lulus. Browser Chrome empat peran: tidak ada pembungkus Lainnya; Laporan dampak/Pengaturan dapat dibuka langsung; panah hilang pada rel ringkas dan terlihat saat hover/fokus serta di drawer. Desktop/tablet/ponsel, reduced motion, dan tablet sentuh lulus tanpa page error. Screenshot ditinjau; tes navigasi mendeteksi mutasi penghilangan menu laporan. Review mencakup kebenaran, kesederhanaan, akses peran dan CSS bersama. Pull origin/hadooyy tidak membawa perubahan; hasil push/merge dicatat pada laporan Git sesi ini.
+
+## Sidebar hover semua peran - 5 Desember 2026
+- [x] Ikuti pola Milkgraph: rel ikon 76px melebar menjadi 264px saat hover atau fokus keyboard, dengan CSS tanpa state/tombol manual.
+- [x] Hapus tombol ciutkan, handler/state, impor ikon, CSS desktop-toggle dan cabang auto-sidebar lama. Desktop sentuh menampilkan sidebar lengkap; ponsel tetap drawer.
+- [x] Test (305), typecheck, lint, Knip, build dan diff check lulus. Chrome empat peran: lebar 76→264px saat hover, kembali saat keluar, tetap terbuka selama fokus keyboard di dalam; tombol manual/perluas tidak ada. Desktop 1440px, tablet 768px, ponsel 375/320px, reduced motion serta tablet sentuh 1024px lulus tanpa page error. Screenshot terbuka/ringkas/ponsel ditinjau; navigasi submenu Manager dan Hub peran lain tetap berfungsi. Cache CSS dev lama dimuat ulang. Detector menandai transisi lebar yang sengaja mengikuti pola Milkgraph; peringatan lainnya berasal dari CSS lama.
+
+## Hapus perluas area konten semua peran - 5 Desember 2026
+- [x] Hapus tombol perluas konten, state, handler, impor ikon dan CSS khususnya dari shell bersama.
+- [x] Seluruh pemeriksaan kode dan browser empat peran lulus bersama verifikasi sidebar hover; simbol, state, handler dan aturan CSS perluas konten tidak lagi ada pada shell.
+
+## Panah submenu semua peran - 5 Desember 2026
+- [x] Tombol induk dengan panah, buka/tutup mandiri, status aksesibel dan animasi memakai komponen bersama.
+- [x] Test (305), typecheck, lint, Knip, build dan diff check lulus. Browser Chrome: klik/Enter/Space membuka dan menutup tanpa pindah URL; cabang aktif otomatis terbuka pada rute baru; aria-controls unik pada sidebar/drawer, cabang tertutup inert. Desktop 1440px, sidebar ringkas, tablet 768px, ponsel 375/320px dan reduced motion lulus; empat peran tetap dapat bernavigasi tanpa page error. Screenshot desktop/ponsel ditinjau. Detector Impeccable hanya menandai aturan CSS lama di luar perubahan submenu.
+
+## Permintaan pekerjaan di menu Pekerjaan - 5 Desember 2026
+- [x] Pindahkan permintaan Manager dari Lainnya ke submenu Pekerjaan, dengan Daftar pekerjaan sebagai pintasan daftar.
+- [x] Induk Pekerjaan aktif saat membuka /permintaan; rute dan akses peran lain dipertahankan.
+- [x] Pemeriksaan kode di atas lulus. Browser: cabang Pekerjaan berisi Daftar pekerjaan dan Permintaan pekerjaan; saat /permintaan terbuka, induk Pekerjaan serta anaknya aktif. Navigasi desktop/ponsel dan menu HR/Karyawan/Freelance lulus tanpa page error.

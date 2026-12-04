@@ -73,6 +73,9 @@ html:has(.app-frame) { background: radial-gradient(ellipse 55% 50% at 92% 4%, co
 .nav-item.active { background: color-mix(in oklab, var(--color-surface) 62%, transparent); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-surface) 85%, transparent), 0 8px 24px -12px color-mix(in oklab, var(--color-on-surface) 22%, transparent); -webkit-backdrop-filter: blur(16px) saturate(1.6); backdrop-filter: blur(16px) saturate(1.6); color: var(--color-on-surface); font-weight: 600; }
 @media (prefers-reduced-transparency: reduce) { .nav-item.active { background: var(--color-surface); -webkit-backdrop-filter: none; backdrop-filter: none; } }
 .nav-item.active .nav-icon { color: var(--color-primary); }
+.nav-parent { text-align: left; }
+.nav-disclosure { margin-left: auto; flex-shrink: 0; transition: transform 240ms var(--ease); }
+.nav-parent[aria-expanded="true"] .nav-disclosure { transform: rotate(180deg); }
 /* Sub-menu bercabang di sidebar (Tim): garis dasar `border`, cabang aktif tergambar `primary` (Q21) */
 .nav-branch { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 300ms var(--ease); }
 .nav-branch[data-open] { grid-template-rows: 1fr; }
@@ -88,14 +91,16 @@ html:has(.app-frame) { background: radial-gradient(ellipse 55% 50% at 92% 4%, co
 .nav-sub:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
 .nav-sub.active { color: var(--color-primary); font-weight: 600; }
 .nav-sub-icon { display: inline-flex; flex-shrink: 0; }
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
 /* Sidebar ciut: cabang jadi rel mini, sub-halaman = bulatan ikon di atas rel, yang aktif teal bercincin. Label disembunyikan secara visual saja (tetap dibaca pembaca layar) */
-.collapsed .sidebar .nav-branch-lines { display: none; }
-.collapsed .sidebar .nav-branch-tree::before { content: ""; position: absolute; left: 21.25px; top: 0; bottom: 22px; width: 1.5px; border-radius: 1px; background: var(--color-border); }
-.collapsed .sidebar .nav-sub { width: 44px; padding: 0; justify-content: center; gap: 0; }
-.collapsed .sidebar .nav-sub-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
-.collapsed .sidebar .nav-sub-icon { position: relative; width: 30px; height: 30px; align-items: center; justify-content: center; border-radius: var(--radius-full); background: var(--color-canvas); box-shadow: 0 0 0 1px var(--color-border); transition: transform 320ms var(--spring), background-color 180ms var(--ease), box-shadow 180ms var(--ease); }
-.collapsed .sidebar .nav-sub:hover .nav-sub-icon { background: var(--color-surface); transform: scale(1.08); }
-.collapsed .sidebar .nav-sub.active .nav-sub-icon { background: var(--color-accent-soft); color: var(--color-primary); box-shadow: 0 0 0 1.5px var(--color-primary); }
+.hover-sidebar .sidebar:not(:hover, :has(:focus-visible)) .nav-branch-lines { display: none; }
+.hover-sidebar .sidebar:not(:hover, :has(:focus-visible)) .nav-branch-tree::before { content: ""; position: absolute; left: 21.25px; top: 0; bottom: 22px; width: 1.5px; border-radius: 1px; background: var(--color-border); }
+.hover-sidebar .sidebar:not(:hover, :has(:focus-visible)) .nav-sub { width: 44px; padding: 0; justify-content: center; gap: 0; }
+.hover-sidebar .sidebar:not(:hover, :has(:focus-visible)) .nav-sub-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+.hover-sidebar .sidebar:not(:hover, :has(:focus-visible)) .nav-sub-icon { position: relative; width: 30px; height: 30px; align-items: center; justify-content: center; border-radius: var(--radius-full); background: var(--color-canvas); box-shadow: 0 0 0 1px var(--color-border); transition: transform 320ms var(--spring), background-color 180ms var(--ease), box-shadow 180ms var(--ease); }
+.hover-sidebar .sidebar:not(:hover, :has(:focus-visible)) .nav-sub:hover .nav-sub-icon { background: var(--color-surface); transform: scale(1.08); }
+.hover-sidebar .sidebar:not(:hover, :has(:focus-visible)) .nav-sub.active .nav-sub-icon { background: var(--color-accent-soft); color: var(--color-primary); box-shadow: 0 0 0 1.5px var(--color-primary); }
+}
 .nav-icon { width: 20px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; }
 .sidebar-bottom { margin-top: auto; padding-top: 24px; }
 .account { display: flex; gap: 10px; align-items: center; background: color-mix(in oklab, var(--color-surface) 55%, transparent); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-surface) 85%, transparent), 0 8px 24px -12px color-mix(in oklab, var(--color-on-surface) 22%, transparent); -webkit-backdrop-filter: blur(16px) saturate(1.6); backdrop-filter: blur(16px) saturate(1.6); transition: background-color 150ms var(--ease); padding: 12px; width: 100%; border-radius: var(--radius-md); text-align: left; margin-top: 12px; }
@@ -121,7 +126,6 @@ html:has(.app-frame) { background: radial-gradient(ellipse 55% 50% at 92% 4%, co
 .breadcrumb strong { color: var(--color-on-surface); font-weight: 500; }
 .icon-button { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; background: var(--color-surface); border-radius: 50%; flex-shrink: 0; }
 .icon-button:hover { background: var(--color-surface-muted); }
-.desktop-toggle { background: transparent; width: 32px; }
 .shift-button { border-radius: var(--radius-full); background: var(--color-surface); min-height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 14px; font-size: 12px; white-space: nowrap; }
 /* Kontrol melayang di topbar: kaca, mengikuti gradasi latar */
 .shift-button, .topbar-actions .icon-button { background: color-mix(in oklab, var(--color-surface) 55%, transparent); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-surface) 85%, transparent), 0 8px 24px -12px color-mix(in oklab, var(--color-on-surface) 22%, transparent); -webkit-backdrop-filter: blur(16px) saturate(1.6); backdrop-filter: blur(16px) saturate(1.6); transition: background-color 150ms var(--ease), box-shadow 150ms var(--ease); }
@@ -166,19 +170,24 @@ main { padding-top: 28px; min-height: calc(100dvh - 160px); }
 .footer-divider { color: var(--color-border); margin: 0 6px; }
 .workspace-footer .status-dot { color: var(--color-status-ok); }
 
-/* Sidebar ciut (tombol) & otomatis ciut di tablet */
-.collapsed { --sidebar-width: 76px; }
-.collapsed .sidebar { padding-left: 16px; padding-right: 16px; }
-.collapsed .sidebar .nav-label { display: none; }
-.collapsed .sidebar .brand-row { margin-left: 0; }
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+.hover-sidebar .sidebar { width: 264px; flex-basis: 264px; transition: width 220ms var(--ease), flex-basis 220ms var(--ease); }
+.hover-sidebar .sidebar:not(:hover, :has(:focus-visible)) { width: 76px; flex-basis: 76px; }
+/* Sidebar seperti Milkgraph: rel ikon melebar saat hover atau fokus keyboard. */
+
+.hover-sidebar .sidebar:not(:hover, :has(:focus-visible)) { padding-left: 16px; padding-right: 16px; }
+.hover-sidebar .sidebar:not(:hover, :has(:focus-visible)) .nav-label { display: none; }
+.hover-sidebar .sidebar:not(:hover, :has(:focus-visible)) .brand-row { margin-left: 0; }
 /* Logo selebar kotak menu (44px) supaya titik tengahnya sejajar ikon menu saat sidebar ciut */
-.collapsed .sidebar .brand { width: 44px; justify-content: center; }
-.collapsed .sidebar .nav-item { width: 44px; padding: 0; justify-content: center; }
-.collapsed .sidebar .nav-group { margin-bottom: 16px; }
+.hover-sidebar .sidebar:not(:hover, :has(:focus-visible)) .brand { width: 44px; justify-content: center; }
+.hover-sidebar .sidebar:not(:hover, :has(:focus-visible)) .nav-item { width: 44px; padding: 0; justify-content: center; }
+.hover-sidebar .sidebar:not(:hover, :has(:focus-visible)) .nav-disclosure { display: none; }
+.hover-sidebar .sidebar:not(:hover, :has(:focus-visible)) .nav-group { margin-bottom: 16px; }
 /* Sidebar ciut: label grup diganti garis pendek di tengah kolom ikon supaya pengelompokan tetap terbaca */
-.collapsed .sidebar .nav-group + .nav-group::before,
-.collapsed .sidebar .nav-group + .nav-more::before { content: ""; display: block; width: 20px; height: 1px; margin: 0 12px 16px; background: var(--color-border); }
-.collapsed .sidebar .account { padding: 4px; }
+.hover-sidebar .sidebar:not(:hover, :has(:focus-visible)) .nav-group + .nav-group::before { content: ""; display: block; width: 20px; height: 1px; margin: 0 12px 16px; background: var(--color-border); }
+.hover-sidebar .sidebar:not(:hover, :has(:focus-visible)) .account { padding: 4px; }
+
+}
 
 /* Dialog */
 .modal { border: 1px solid var(--color-border); padding: 0; width: min(520px,calc(100vw - 32px)); max-height: calc(100dvh - 48px); overflow: hidden; background: var(--color-surface); color: var(--color-on-surface); border-radius: var(--radius-xl); box-shadow: var(--shadow-overlay); margin: auto; overscroll-behavior: contain; }
@@ -385,17 +394,13 @@ kbd { display: inline-block; min-width: 20px; padding: 0 6px; border: 1px solid 
 .disclosure summary { cursor: pointer; font-size: 12px; font-weight: 500; min-height: 36px; display: flex; align-items: center; gap: 6px; }
 .disclosure summary::before { content: ""; flex: none; width: 16px; height: 16px; background: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat; transform: rotate(-90deg); transition: transform 180ms var(--ease); }
 .disclosure[open] > summary::before { transform: none; }
-.disclosure summary:focus-visible, .nav-more > summary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-radius: var(--radius-sm); }
+.disclosure summary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-radius: var(--radius-sm); }
 .disclosure summary:hover { color: var(--color-primary); }
 .highlight-card .disclosure summary:hover { color: var(--color-on-inverse-accent); }
 .manager-intro { display: flex; align-items: flex-start; gap: calc(var(--spacing) * 4); padding: calc(var(--spacing) * 5); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-accent-soft); }
 .manager-intro > div { flex: 1; min-width: 0; }
 .manager-intro h2 { font-size: var(--text-title); }
 .manager-intro p { max-width: 72ch; margin-top: calc(var(--spacing) * 2); }
-.nav-more > summary { list-style: none; }
-.nav-more > summary::-webkit-details-marker { display: none; }
-.nav-more > summary > svg { margin-left: auto; transition: transform 180ms var(--ease); }
-.nav-more[open] > summary > svg { transform: rotate(180deg); }
 .decision-comparison { grid-template-columns: repeat(2, minmax(0,1fr)); }
 .ux-options { position: relative; padding-top: 0; border-top: 0; }
 .ux-options > summary { min-height: 44px; padding: 0 16px; border-radius: var(--radius-full); background: var(--color-surface); border: 1px solid var(--color-border); color: var(--color-on-surface); white-space: nowrap; }
@@ -683,23 +688,6 @@ a.card:hover, a.card:focus-visible { transform: translateY(-3px); box-shadow: 0 
 .kg-list small { font-size: 10px; color: var(--color-on-surface-muted); }
 @media (min-width: 1500px) { .workspace { --ws-pad: 40px; } }
 @media (max-width: 1199px) and (min-width: 768px) {
-  .auto-sidebar { --sidebar-width: 76px; }
-  .auto-sidebar .sidebar { padding-left: 16px; padding-right: 16px; }
-  .auto-sidebar .sidebar .nav-label { display: none; }
-  .auto-sidebar .sidebar .brand-row { margin-left: 0; }
-  .auto-sidebar .sidebar .brand { width: 44px; justify-content: center; }
-  .auto-sidebar .sidebar .nav-item { width: 44px; padding: 0; justify-content: center; }
-  .auto-sidebar .sidebar .account { padding: 4px; }
-  .auto-sidebar .sidebar .nav-group { margin-bottom: 16px; }
-  .auto-sidebar .sidebar .nav-branch-lines { display: none; }
-  .auto-sidebar .sidebar .nav-branch-tree::before { content: ""; position: absolute; left: 21.25px; top: 0; bottom: 22px; width: 1.5px; border-radius: 1px; background: var(--color-border); }
-  .auto-sidebar .sidebar .nav-sub { width: 44px; padding: 0; justify-content: center; gap: 0; }
-  .auto-sidebar .sidebar .nav-sub-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
-  .auto-sidebar .sidebar .nav-sub-icon { position: relative; width: 30px; height: 30px; align-items: center; justify-content: center; border-radius: var(--radius-full); background: var(--color-canvas); box-shadow: 0 0 0 1px var(--color-border); transition: transform 320ms var(--spring), background-color 180ms var(--ease), box-shadow 180ms var(--ease); }
-  .auto-sidebar .sidebar .nav-sub:hover .nav-sub-icon { background: var(--color-surface); transform: scale(1.08); }
-  .auto-sidebar .sidebar .nav-sub.active .nav-sub-icon { background: var(--color-accent-soft); color: var(--color-primary); box-shadow: 0 0 0 1.5px var(--color-primary); }
-  .auto-sidebar .sidebar .nav-group + .nav-group::before,
-  .auto-sidebar .sidebar .nav-group + .nav-more::before { content: ""; display: block; width: 20px; height: 1px; margin: 0 12px 16px; background: var(--color-border); }
   .workspace { --ws-pad: 20px; }
   .topbar { height: 76px; }
   .breadcrumb { font-size: 11px; }
@@ -723,7 +711,7 @@ a.card:hover, a.card:focus-visible { transform: translateY(-3px); box-shadow: 0 
   .workspace { --ws-pad: 16px; width: 100%; }
   .topbar { height: 72px; gap: 8px; }
   .topbar-start, .topbar-actions { gap: 8px; }
-  .desktop-toggle, .breadcrumb, .shift-button, .top-avatar { display: none; }
+  .breadcrumb, .shift-button, .top-avatar { display: none; }
   .mobile-menu, .mobile-brand { display: inline-flex; }
   .topbar-actions .badge { font-size: 10px; }
   main { padding-top: 24px; }
@@ -1378,8 +1366,6 @@ html:active-view-transition-type(leave-login)::view-transition-old(login-visual)
 
 /* Scrollbar tipis untuk area geser horizontal/tabel tanpa mengganggu tepi navigasi. */
 .table-scroll, .kg-scroll, .hr-options, .hub-participant-list { scrollbar-width: thin; }
-.app-frame.content-full > .sidebar { display: none; }
-.app-frame.content-full { --sidebar-width: 0px; }
 .hub-participant-list { display: flex; flex-direction: column; max-height: 48dvh; overflow-y: auto; margin-top: 16px; }
 .hub-participant-list .hub-participant { display: flex; width: 100%; align-items: center; gap: 12px; padding: 12px 4px; border-bottom: 1px solid var(--color-border); cursor: pointer; }
 .hub-participant-list .hub-participant input { flex: 0 0 18px; width: 18px; height: 18px; margin: 0; }

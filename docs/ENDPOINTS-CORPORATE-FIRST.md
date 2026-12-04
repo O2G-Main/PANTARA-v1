@@ -133,7 +133,7 @@ Peran `hr` sudah ada di frontend tetapi masih akun hardcode di `frontend/src/lib
 
 ### Peran dan RBAC
 - Tambah `hr` ke `ServerRole`, `AuthUser.role`, dan `Member.access`. `AuthUser.home` untuk HR: `/hr`.
-- HR hanya boleh membuka rute `/hr/*` dan rute bersama (`/pengajuan-hr`, `/notifikasi`, `/akun`, `/bantuan`). Manajer dan anggota tidak boleh membuka `/hr/*` (lihat `canAccess()` di `frontend/src/lib/nav.ts`).
+- HR hanya boleh membuka rute `/hr/*` dan rute bersama (`/notifikasi`, `/akun`, `/bantuan`). Manajer dan anggota tidak boleh membuka `/hr/*` (lihat `canAccess()` di `frontend/src/lib/nav.ts`).
 
 ### Anggota, tim, divisi (`/hr/anggota`, `/hr/tim`)
 - Field baru `Member`: `team`, `division` (string bebas), `workHoursOverride` dan `reserveHoursOverride` (jam per minggu, opsional), `isActive`.
@@ -147,9 +147,9 @@ Peran `hr` sudah ada di frontend tetapi masih akun hardcode di `frontend/src/lib
 - **`GET/PUT /hr/settings`:** `{ weeklyHours: number, reserveHours: number }` dengan `0 ≤ reserveHours ≤ weeklyHours ≤ 168`. Standar organisasi; anggota boleh punya `workHoursOverride` dan `reserveHoursOverride`. Kapasitas yang bisa direncanakan = jam kerja − cadangan.
 - **`GET/PUT /hr/performance-config`:** `{ automaticWeight: 0..100, criteria: { id, name, weight, active }[] }`. Minimal satu kriteria aktif, ada bobot > 0, nama tidak kosong.
 
-### Antrean pengajuan (`/hr/inbox`, `/pengajuan-hr`)
+### Antrean pengajuan (`/hr/inbox`)
 `HrRequest = { id, sender, senderRole, title, description, createdAt, handled?, read }`.
-- **`POST /hr/requests`:** `{ title, description }` dari manajer atau anggota mana pun. Pengirim diambil dari sesi.
+- Pembuatan pengajuan umum melalui halaman /pengajuan-hr dihapus pada 5 Desember 2026; client POST generik halaman itu juga dihapus. Pengajuan dari alur tugas tetap mengikuti kontraknya sendiri.
 - **`GET /hr/requests`:** antrean HR, terbaru dahulu; `?status=belum|selesai`.
 - **`POST /hr/requests/:id/read`** dan **`POST /hr/requests/:id/handle`** (menandai ditangani sekaligus dibaca).
 - Notifikasi HR: satu per pengajuan belum dibaca, tautan `/hr/inbox`.
@@ -190,7 +190,7 @@ Penanda `AWAITING_BACKEND` (nonaktif di mode api) ada di berkas berikut; hapus s
 | Jenis hubungan kerja saat tambah anggota | §3 `POST /members` | `components/tim/team.tsx` |
 | Anggota, tim, divisi, impor CSV anggota (HR) | §4 | `app/(app)/hr/anggota`, `hr/tim`, `components/hr/` |
 | Pengaturan HR dan kriteria performa | §4 `hr/settings`, `hr/performance-config` | `app/(app)/hr/pengaturan` |
-| Inbox dan pengajuan ke HR | §4 `hr/requests` | `app/(app)/hr/inbox`, `app/(app)/pengajuan-hr` |
+| Inbox HR | §4 `hr/requests` | `app/(app)/hr/inbox` |
 | Riwayat, performa, penilaian manajer | §4 `performance-reviews` | `app/(app)/hr/riwayat`, `app/(app)/penilaian` |
 
 Urutan pengerjaan yang disarankan: §1 model data, §2 anggota, §3 manajer, lalu §4 HR (butuh peran `hr` dan RBAC lebih dulu).

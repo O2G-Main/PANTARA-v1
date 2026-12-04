@@ -108,7 +108,6 @@ describe("api client", () => {
     await api.hr.renameDivision("Produk & Riset", "Engineering");
     await api.hr.placeMembers({ ids: ["bima"], division: "Engineering", team: "Backend" });
     await api.hr.updateSettings({ weeklyHours: 40, reserveHours: 4 });
-    await api.hr.createRequest({ title: "Monitor", description: "Butuh monitor tambahan untuk kerja." });
     await api.hr.decideLeave("CUTI-fikri-1", true);
     await api.hr.createPerformanceReview({
       memberId: "bima",
@@ -129,7 +128,6 @@ describe("api client", () => {
       "PATCH /api/v1/hr/divisions/Produk%20%26%20Riset",
       "POST /api/v1/hr/members/place",
       "PUT /api/v1/hr/settings",
-      "POST /api/v1/hr/requests",
       "POST /api/v1/hr/leave-requests/CUTI-fikri-1/decision",
       "POST /api/v1/manager/performance-reviews",
     ]);
