@@ -144,6 +144,10 @@ export function isActive(pathname: string, href: string): boolean {
 
 /** Sub-menu bercabang di sidebar (Tim dan Pengaturan). */
 export const SUBNAV: Partial<Record<PageRoute, { href: PageRoute; label: string; icon: LucideIcon }[]>> = {
+  "/hr/riwayat": [
+    { href: "/hr/riwayat", label: PAGES["/hr/riwayat"].label, icon: History },
+    { href: "/hr/pengembangan", label: PAGES["/hr/pengembangan"].label, icon: Users },
+  ],
   "/kapasitas": [
     { href: "/kapasitas", label: "Beban kerja", icon: Gauge },
     { href: "/cuti", label: "Kelola cuti", icon: CalendarOff },

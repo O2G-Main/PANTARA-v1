@@ -129,6 +129,12 @@ describe("canAccess", () => {
 });
 
 describe("activeSub", () => {
+  it("membuka submenu HR yang sesuai dengan rute langsung", () => {
+    for (const route of ["/hr/riwayat", "/hr/pengembangan"]) {
+      expect(activeSub(route)).toBe(route);
+    }
+  });
+
   it("memilih sub-menu Tim paling spesifik", () => {
     expect(activeSub("/tim/keahlian")).toBe("/tim/keahlian");
     expect(activeSub("/tim/kompetensi")).toBe("/tim/kompetensi");

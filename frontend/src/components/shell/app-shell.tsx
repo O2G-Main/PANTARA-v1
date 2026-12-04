@@ -7,6 +7,8 @@ import { ArrowUpRight, Bell, CalendarDays, ChevronDown, ChevronLeft, ChevronsLef
 import { lockScroll } from "@/lib/scroll-lock";
 import { navigationForRole, PAGES, SUBNAV, activeNav, activeSub, canAccess, hrSectionOf, trailOf, type PageRoute } from "@/lib/nav";
 import { Badge, Icon, Modal } from "@/components/ui";
+import { validCalendarMonth } from "@/lib/task-calendar";
+import { PERIOD } from "@/lib/demo/seed";
 import { DATA_MODE } from "@/lib/api";
 import { noticesFor } from "@/lib/demo/notifications";
 import { useDemo } from "@/lib/demo/store";
@@ -210,11 +212,21 @@ function Shell({ account, children }: { account: Account; children: ReactNode })
 // usePathname butuh Suspense di rute ber-param dinamis (Next 16 cacheComponents).
 type Navigation = { group: string; routes: PageRoute[] }[];
 
-function CurrentNavLinks({ navigation, onNavigate }: { navigation: Navigation; onNavigate: () => void }) {
-  return <NavLinks navigation={navigation} pathname={usePathname()} onNavigate={onNavigate} />;
+function useHrNavigationMonth(pathname: string) {
+  const raw = useSearchParams().get("month") ?? "";
+  const { today, period } = useDemo();
+  if (pathname !== "/hr/riwayat" && pathname !== "/hr/pengembangan") return;
+  if (validCalendarMonth(raw)) return raw;
+  return (pathname === "/hr/riwayat" ? period?.start || PERIOD.start : today).slice(0, 7);
 }
 
-function NavLinks({ navigation, pathname, onNavigate }: { navigation: Navigation; pathname: string; onNavigate: () => void }) {
+function CurrentNavLinks({ navigation, onNavigate }: { navigation: Navigation; onNavigate: () => void }) {
+  const pathname = usePathname();
+  const month = useHrNavigationMonth(pathname);
+  return <NavLinks navigation={navigation} month={month} pathname={pathname} onNavigate={onNavigate} />;
+}
+
+function NavLinks({ navigation, pathname, month, onNavigate }: { navigation: Navigation; pathname: string; month?: string; onNavigate: () => void }) {
   const current = activeNav(pathname, navigation);
   return <nav aria-label="Navigasi utama">
     {navigation.map(({ group, routes }) => {
@@ -225,11 +237,12 @@ function NavLinks({ navigation, pathname, onNavigate }: { navigation: Navigation
         const { label, icon } = section ?? item;
         const active = current === href;
         const sub = SUBNAV[href];
-        const link = <Link key={href} href={href} className={`nav-item ${active ? "active" : ""}`} title={`${label} · ${group}`} aria-label={`${label}, grup ${group}`} aria-current={active && !sub ? (section ? "location" : "page") : undefined} onClick={onNavigate}>
+        const branchMonth = href === "/hr/riwayat" ? month : undefined;
+        const link = <Link key={href} href={branchMonth ? { pathname: href, query: { month: branchMonth } } : href} className={`nav-item ${active ? "active" : ""}`} title={`${label} · ${group}`} aria-label={`${label}, grup ${group}`} aria-current={active && !sub ? (section ? "location" : "page") : undefined} onClick={onNavigate}>
           <span className="nav-icon"><Icon icon={icon} size={19} /></span>
           <span className="nav-label">{label}</span>
         </Link>;
-        return sub ? <div key={href}>{link}<NavBranch items={sub} open={active} current={activeSub(pathname)} onNavigate={onNavigate} /></div> : link;
+        return sub ? <div key={href}>{link}<NavBranch items={sub} month={branchMonth} open={active} current={activeSub(pathname)} onNavigate={onNavigate} /></div> : link;
       });
       return group === "Lainnya" ? <details key={group} className="nav-more" open={routes.includes(current as PageRoute)}>
         <summary className="nav-item" title="Lainnya"><span className="nav-icon"><Icon icon={MoreHorizontal} size={19} /></span><span className="nav-label">Lainnya</span><Icon icon={ChevronDown} size={14} className="nav-label" /></summary>
@@ -247,7 +260,7 @@ const reachPath = (k: number) => `M ${TRUNK} 0 V ${rowY(k) - R} A ${R} ${R} 0 0 
 const reachLength = (k: number) => rowY(k) - R + (Math.PI * R) / 2 + (END - TRUNK - R);
 
 /** Sub-menu bercabang (pola React Bits "BranchedMenu", disesuaikan ke token & lucide; 03-ARCHITECTURE Q21). */
-function NavBranch({ items, open, current, onNavigate }: { items: NonNullable<(typeof SUBNAV)[PageRoute]>; open: boolean; current?: string; onNavigate: () => void }) {
+function NavBranch({ items, open, current, month, onNavigate }: { month?: string; items: NonNullable<(typeof SUBNAV)[PageRoute]>; open: boolean; current?: string; onNavigate: () => void }) {
   const height = PAD * 2 + items.length * ROW;
   return <div className="nav-branch" data-open={open || undefined} inert={!open}>
     <div className="nav-branch-fold"><div className="nav-branch-tree" style={{ height }}>
@@ -256,7 +269,7 @@ function NavBranch({ items, open, current, onNavigate }: { items: NonNullable<(t
         {items.map((it, k) => <path key={it.href} className="nav-branch-base" d={branchPath(k)} />)}
         {items.map((it, k) => <path key={`${it.href}-on`} className="nav-branch-reach" d={reachPath(k)} style={{ strokeDasharray: reachLength(k), strokeDashoffset: current === it.href ? 0 : reachLength(k) }} />)}
       </svg>
-      {items.map(it => <Link key={it.href} href={it.href} className={`nav-sub ${current === it.href ? "active" : ""}`} title={it.label} aria-current={current === it.href ? "page" : undefined} onClick={onNavigate}>
+      {items.map(it => <Link key={it.href} href={month ? { pathname: it.href, query: { month } } : it.href} className={`nav-sub ${current === it.href ? "active" : ""}`} title={it.label} aria-current={current === it.href ? "page" : undefined} onClick={onNavigate}>
         <span className="nav-sub-icon"><Icon icon={it.icon} size={15} /></span><span className="nav-sub-label">{it.label}</span>
       </Link>)}
     </div></div>
@@ -264,7 +277,9 @@ function NavBranch({ items, open, current, onNavigate }: { items: NonNullable<(t
 }
 
 function Breadcrumb({ role }: { role: Account["role"] }) {
-  const { trail } = trailOf(usePathname(), role);
+  const pathname = usePathname();
+  const month = useHrNavigationMonth(pathname);
+  const { trail } = trailOf(pathname, role);
   const { memberById, projectById } = useDemo();
   const label = (c: (typeof trail)[number]) => {
     if (c.entity?.kind === "tim") return memberById(c.entity.id)?.name ?? c.label;
@@ -273,7 +288,7 @@ function Breadcrumb({ role }: { role: Account["role"] }) {
   };
   return <nav className="breadcrumb" aria-label="Posisi halaman"><ol>{trail.map((c, i) => <li key={i}>
     {i > 0 && <span aria-hidden="true">/</span>}
-    {i === trail.length - 1 ? <strong aria-current="page">{label(c)}</strong> : c.href ? <Link href={c.href}>{c.entity ? c.label : label(c)}</Link> : <span>{c.label}</span>}
+    {i === trail.length - 1 ? <strong aria-current="page">{label(c)}</strong> : c.href ? <Link href={month && c.href === "/hr/riwayat" ? { pathname: c.href, query: { month } } : c.href}>{c.entity ? c.label : label(c)}</Link> : <span>{c.label}</span>}
   </li>)}</ol></nav>;
 }
 

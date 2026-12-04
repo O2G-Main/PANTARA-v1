@@ -7,7 +7,6 @@ import { EmptyState, PageHeading, SectionTitle } from "@/components/app/parts";
 import { MonthPicker } from "@/components/hr/month-picker";
 import { DevelopmentWorkflow } from "@/components/hr/development-workflow";
 import { DevelopmentFollowUp } from "@/components/hr/review-follow-up";
-import { HrSectionNav } from "@/components/hr/section-nav";
 import { DATA_MODE } from "@/lib/api";
 import { useDemo } from "@/lib/demo/store";
 import { date } from "@/lib/format";
@@ -72,7 +71,6 @@ export default function HrDevelopmentPage() {
   return <div className="page-enter">
     <PageHeading title="Pengembangan" subtitle="Hubungkan rencana individu dengan kebutuhan kompetensi divisi."
       actions={<MonthPicker value={month} onChange={next => updateQuery({ month: next }, true)} />} />
-    <HrSectionNav route="/hr/pengembangan" month={month} />
     {error && <p role="alert" className="decision-banner warn">{error}</p>}
     {loading && !members.length ? <p className="card" role="status">Memuat rencana pengembangan…</p> : <>
       <nav className="toggle" aria-label="Tampilan pengembangan">

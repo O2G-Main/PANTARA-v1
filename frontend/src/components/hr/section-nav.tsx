@@ -2,7 +2,7 @@ import Link from "next/link";
 import { hrSectionOf, PAGES, type PageRoute } from "@/lib/nav";
 import styles from "./section-nav.module.css";
 
-export function HrSectionNav({ route, month }: { route: PageRoute; month?: string }) {
+export function HrSectionNav({ route }: { route: PageRoute }) {
   const section = hrSectionOf(route);
   if (!section) return null;
 
@@ -10,7 +10,7 @@ export function HrSectionNav({ route, month }: { route: PageRoute; month?: strin
     {section.routes.map(href => href === route ? (
       <span key={href} className={styles.item} aria-current="page">{PAGES[href].label}</span>
     ) : (
-      <Link key={href} className={styles.item} href={month ? { pathname: href, query: { month } } : href}>{PAGES[href].label}</Link>
+      <Link key={href} className={styles.item} href={href}>{PAGES[href].label}</Link>
     ))}
   </nav>;
 }
