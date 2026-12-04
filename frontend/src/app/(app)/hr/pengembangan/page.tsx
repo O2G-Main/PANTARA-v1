@@ -90,7 +90,7 @@ export default function HrDevelopmentPage() {
               <p><strong>{coverage.baseline}</strong> Tercatat saat mulai</p>
               <p><strong>{coverage.contributions}</strong> Kontribusi tervalidasi</p>
               <p><strong>{coverage.total}/{divisionDraft.target}</strong> Cakupan target</p>
-              <p><strong>{Math.max(0, divisionDraft.target - coverage.total)}</strong> Orang tambahan dibutuhkan</p>
+              <p><strong>{Math.max(0, divisionDraft.target - coverage.total)}</strong> Tambahan dibutuhkan</p>
             </div> : <p className="spaced muted">Target {divisionDraft.target} anggota. Cakupan awal dicatat saat rencana pertama ditautkan.</p>}
             {cycle && !coverage && <p role="status" className="spaced">Kompetensi atau level target berubah. Tinjau dan tautkan ulang rencana terkait.</p>}
           </> : <p>Divisi ini belum memiliki target untuk periode terpilih.</p>}
@@ -108,7 +108,7 @@ export default function HrDevelopmentPage() {
           <Link className="button secondary spaced" href={getHref({ view: "individual", division, fromDivision: division, member: null, q: null })}>Pilih anggota divisi</Link>
         </section>
         {editable ? <DevelopmentFollowUp key={divisionKey} draft={divisionDraft} people={people} competencies={competencies}
-          save={draft => save(divisionKey, draft)} demo /> :
+          save={draft => save(divisionKey, draft)} demo showProfileCoverage={!cycle} /> :
           <Link className="button secondary spaced" href={"/hr/riwayat?" + new URLSearchParams({ month, group: "division", groupKey: JSON.stringify(division), section: "plan" })}>Buka rencana divisi</Link>}
       </> : <section className="card spaced">
         <SectionTitle title="Target divisi" />

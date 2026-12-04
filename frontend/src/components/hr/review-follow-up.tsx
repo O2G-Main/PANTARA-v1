@@ -76,14 +76,14 @@ export function ContractFollowUp({ member, profile, draft, tasks, saveProfile, s
     : <section className="card spaced">{form}</section>;
 }
 
-export function DevelopmentFollowUp({ draft, save, competencies, people, demo = false }: {
-  draft?: DevelopmentDraft; save: (draft: DevelopmentDraft) => void | Promise<void>; competencies: Competency[]; people?: Member[]; demo?: boolean;
+export function DevelopmentFollowUp({ draft, save, competencies, people, demo = false, showProfileCoverage = true }: {
+  draft?: DevelopmentDraft; save: (draft: DevelopmentDraft) => void | Promise<void>; competencies: Competency[]; people?: Member[]; demo?: boolean; showProfileCoverage?: boolean;
 }) {
   const [planEdit, setPlan] = useState<DevelopmentDraft>();
   const plan = planEdit ?? draft ?? emptyDevelopment;
   const [saved, setSaved] = useState("");
   const [busy, setBusy] = useState(false);
-  const coverage = people && plan.competencyId ? competencyCoverage(people, plan.competencyId, plan.level) : null;
+  const coverage = showProfileCoverage && people && plan.competencyId ? competencyCoverage(people, plan.competencyId, plan.level) : null;
   const skill = competencies.find(item => item.id === plan.competencyId);
   const validTarget = !people || (Number.isInteger(plan.target) && plan.target > 0);
   const valid = validTarget && Boolean((people ? plan.competencyId : plan.goal.trim()) && plan.action.trim() && plan.reviewDate);

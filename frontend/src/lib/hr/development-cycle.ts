@@ -100,7 +100,7 @@ export function advanceDevelopment(progress: DevelopmentProgress, action: Develo
       break;
     case "validate":
       if (status !== "review" || !evidence.some(task => task.id === current?.taskId) ||
-          (minimum !== undefined && (action.level === undefined || action.level < minimum))) return progress;
+          (minimum !== undefined && (action.level === undefined || ![1, 2, 3].includes(action.level) || action.level < minimum))) return progress;
       next = { status: "validated", at: action.at, taskId: current?.taskId, level: action.level };
       break;
   }

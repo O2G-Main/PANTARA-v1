@@ -12,7 +12,7 @@ import { gaps, missing, monthlyResults, monthName } from "@/lib/hr/overview";
 import { contractFilters, contractQueue } from "@/lib/hr/contract-queue";
 import { emptyFollowUps } from "@/lib/hr/follow-up";
 import { DATA_MODE } from "@/lib/api";
-import { developmentStatus, developmentStatuses, emptyDevelopmentCycles } from "@/lib/hr/development-cycle";
+import { developmentRelation, developmentStatus, developmentStatuses, emptyDevelopmentCycles } from "@/lib/hr/development-cycle";
 import { developmentSchedule } from "@/lib/hr/development-queue";
 import { date } from "@/lib/format";
 import { hrQueue } from "@/lib/hr/queue";
@@ -29,14 +29,19 @@ export default function HrPage() {
   const contracts = contractQueue(members.map(member => ({ member })), hrFollowUps.contracts, today);
   const scheduled = developmentSchedule(members, hrFollowUps.development);
   const dueReviews = scheduled.flatMap(item => {
-    const status = developmentStatus(hrDevelopment.plans[item.key]);
-    const needsResponse = status === "review" || status === "returned";
+    const progress = hrDevelopment.plans[item.key];
+    const status = developmentStatus(progress);
+    const member = item.scope === "individual" ? members.find(person => person.id === item.id) : undefined;
+    const stale = member && developmentRelation(member, item.month, progress, hrDevelopment, hrFollowUps.development) === "stale";
+    const needsResponse = stale || status === "review" || status === "returned";
     if (!needsResponse && (item.reviewDate > today || status === "validated")) return [];
+    const label = stale ? "Tautan target perlu ditinjau" : needsResponse ? developmentStatuses[status] :
+      item.reviewDate === today ? "Jatuh tempo hari ini" : "Tanggal tinjauan lewat";
     const href = item.scope === "team" || DATA_MODE !== "mock" ? item.href :
       "/hr/pengembangan?" + new URLSearchParams(item.scope === "individual"
         ? { view: "individual", member: item.id, month: item.month }
         : { view: "division", division: item.label, month: item.month });
-    return [{ ...item, status, needsResponse, href }];
+    return [{ ...item, statusLabel: label, needsResponse, href }];
   }).sort((a, b) => Number(b.needsResponse) - Number(a.needsResponse));
   const results = monthlyResults(members, performanceReviews, month);
   const reviewed = results.filter(result => result.status === "complete").length;
@@ -74,7 +79,7 @@ export default function HrPage() {
           })}
           {dueReviews.map(item => <li key={item.key}>
             <div><strong>Tinjauan pengembangan · {item.label}</strong>
-              <p className="small muted">{item.needsResponse ? developmentStatuses[item.status] : item.reviewDate === today ? "Jatuh tempo hari ini" : "Tanggal tinjauan lewat"} · {date(item.reviewDate)}</p></div>
+              <p className="small muted">{item.statusLabel} · {date(item.reviewDate)}</p></div>
             <Link className="text-link" href={item.href} aria-label={`Tinjau rencana pengembangan ${item.label}`}>Tinjau</Link>
           </li>)}
           {queue.slice(0, 3).map(request => <li key={request.id}>
