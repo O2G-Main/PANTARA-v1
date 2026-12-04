@@ -61,6 +61,9 @@ describe("canAccess", () => {
     expect(navigation[0].routes[0]).toBe("/hr");
     expect(matchPage("/hr")?.label).toBe("Dashboard HR");
     expect(activeNav("/hr/anggota", navigation)).toBe("/hr/anggota");
+    expect(navigation[0].routes).toContain("/hr/pengembangan");
+    expect(activeNav("/hr/pengembangan", navigation)).toBe("/hr/pengembangan");
+    expect(canAccess("manager", "/hr/pengembangan")).toBe(false);
     expect(canAccess("hr", "/hr")).toBe(true);
     expect(canAccess("manager", "/hr")).toBe(false);
   });

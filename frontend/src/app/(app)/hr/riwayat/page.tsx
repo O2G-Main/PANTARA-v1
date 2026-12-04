@@ -118,7 +118,7 @@ export default function HrHistory() {
 
   return <div className="page-enter">
     <PageHeading title="Riwayat & performa" subtitle="Tinjau penilaian, bukti kerja, dan kebutuhan pengembangan anggota."
-      actions={<><Link className="button secondary" href={"/hr/pengembangan?month=" + month}>Buka pengembangan</Link><MonthPicker value={month} onChange={month => change({ month })} /></>} />
+      actions={<MonthPicker value={month} onChange={month => change({ month })} />} />
     {error && <p className="decision-banner warn" role="alert">{error}</p>}
     {loading && !members.length && <p className="card" role="status">Memuat riwayat &amp; performa…</p>}
     {(!loading || members.length > 0) && <>{!selected && <>

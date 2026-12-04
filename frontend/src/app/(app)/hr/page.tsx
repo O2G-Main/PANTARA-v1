@@ -55,8 +55,7 @@ export default function HrPage() {
   const history = "/hr/riwayat?month=" + month;
 
   return <div className="page-enter">
-    <PageHeading title="Dashboard HR" subtitle="Pantau pengajuan, kelengkapan profil, dan progres penilaian anggota."
-      actions={<Link className="button secondary" href={"/hr/pengembangan?month=" + month}>Buka pengembangan</Link>} />
+    <PageHeading title="Dashboard HR" subtitle="Pantau pengajuan, kelengkapan profil, dan progres penilaian anggota." />
     {error && <p role="alert" className="decision-banner warn">{error}</p>}
     {loading && !members.length ? <p className="card" role="status">Memuat data Dashboard HR…</p> : <>
       <div className="metrics-grid" aria-label="Ringkasan HR">

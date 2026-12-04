@@ -107,7 +107,7 @@ export const EMPLOYEE_NAVIGATION: { group: string; routes: PageRoute[] }[] = [
 ];
 
 export function navigationForRole(role: AccessRole): { group: string; routes: PageRoute[] }[] {
-  if (role === "hr") return [{ group: "HR", routes: ["/hr", "/hub", "/permintaan", "/hr/anggota", "/hr/tim", "/hr/riwayat", "/hr/inbox", "/hr/pengaturan"] }];
+  if (role === "hr") return [{ group: "HR", routes: ["/hr", "/hub", "/permintaan", "/hr/anggota", "/hr/tim", "/hr/riwayat", "/hr/pengembangan", "/hr/inbox", "/hr/pengaturan"] }];
   if (role === "karyawan") return EMPLOYEE_NAVIGATION;
   if (role === "freelance") return EMPLOYEE_NAVIGATION.map(group => ({ ...group, group: "Freelance" }));
   return NAVIGATION;
