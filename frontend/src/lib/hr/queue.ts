@@ -1,8 +1,9 @@
 import type { HrRequest, Member } from "@/lib/demo/types";
+import { requestStatus } from "./request-flow";
 import { leaveStatus } from "@/lib/engine/leave";
 
 export function hrQueue(members: Member[], requests: HrRequest[]) {
-  const general = requests.filter(item => !item.handled).map(item => ({
+  const general = requests.filter(item => requestStatus(item) === "hr").map(item => ({
     id: "request-" + item.id, title: item.title, sender: item.sender, createdAt: item.createdAt,
     href: "/hr/inbox?request=" + encodeURIComponent(item.id),
   }));

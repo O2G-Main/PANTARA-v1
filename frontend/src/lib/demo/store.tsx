@@ -1,5 +1,7 @@
 "use client";
 
+import { appendHrMessage, ownHrRequest } from "@/lib/hr/request-flow";
+
 import {
   createContext,
   useCallback,
@@ -31,7 +33,7 @@ import { acceptWorkRequest, commitHandover, nextTaskId, recurringTask, reviewWor
 import { DEFAULT_SETTINGS, type EngineSettings } from "@/lib/engine/score";
 import { syncSessionEmployment, useSession } from "@/lib/session";
 import { COMPETENCIES, DECISIONS, MEMBERS, NOW, PROJECTS, TASKS } from "./seed";
-import type { Assignment, Competency, Decision, Member, HrRequest, PerformanceConfig, PerformanceReview, Project, Task, TaskDna, TaskStatus, WorkRequest } from "./types";
+import type { Assignment, Competency, Decision, Member, HrRequest, HrRequestMessage, PerformanceConfig, PerformanceReview, Project, Task, TaskDna, TaskStatus, WorkRequest } from "./types";
 
 import type { Announcement } from "./hub";
 
@@ -86,6 +88,7 @@ type Action =
   | { type: "setStatus"; id: string; status: TaskStatus; reason?: string }
   | { type: "sendHrRequest"; request: HrRequest }
   | { type: "requestTaskChange"; id: string; memberId: string; reason: string; request: HrRequest }
+  | { type: "postHrMessage"; id: string; message: HrRequestMessage }
   | { type: "handleHrRequest"; id: string }
   | { type: "readHrRequest"; id: string }
   | { type: "performanceConfig"; config: PerformanceConfig }
@@ -237,6 +240,8 @@ function reducer(s: DemoState, a: Action): DemoState {
       return { ...mapTask(s, a.id, (task) => ({ ...task, changeRequest: { memberId: a.memberId, reason: a.reason, status: "pending" } })), hrRequests: [a.request, ...(s.hrRequests ?? [])] };
     case "sendHrRequest":
       return { ...s, hrRequests: [a.request, ...(s.hrRequests ?? [])] };
+    case "postHrMessage":
+      return { ...s, hrRequests: s.hrRequests?.map(request => request.id === a.id ? appendHrMessage(request, a.message) : request) };
     case "handleHrRequest":
       return { ...s, hrRequests: (s.hrRequests ?? []).map(request => request.id === a.id ? { ...request, read: true, handled: true } : request) };
     case "readHrRequest":
@@ -299,6 +304,18 @@ export function reduceWorkspace(state: DemoState, action: Action): DemoState {
   if (action.type === "authorized") {
     const { account, action: next } = action;
     if (next.type === "authorized") return state;
+    if (next.type === "sendHrRequest") {
+      if (!account) return state;
+      return reduceWorkspace(state, { ...next, request: {
+        ...next.request, sender: account.name, senderRole: account.title, senderEmail: account.email,
+      } });
+    }
+    if (next.type === "postHrMessage") {
+      const request = state.hrRequests?.find(item => item.id === next.id);
+      if (!request || !account) return state;
+      if (next.message.kind === "question" ? account.role !== "hr" : !ownHrRequest(request, account.email)) return state;
+    }
+    if ((next.type === "handleHrRequest" || next.type === "readHrRequest") && account?.role !== "hr") return state;
     const task = "id" in next ? state.tasks.find(task => task.id === next.id) : undefined;
     if (next.type === "setStatus") {
       if (!task || !account || account.role === "hr" || next.status === "selesai") return state;
