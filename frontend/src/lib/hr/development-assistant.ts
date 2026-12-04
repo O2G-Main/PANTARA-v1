@@ -12,10 +12,20 @@ export interface NeedsReading { competencyId?: string; question?: string }
 /** Offline demo. The provider only receives a need and an approved catalogue. */
 export function readDevelopmentNeed(need: string, catalogue: Competency[]): NeedsReading {
   const text = need.toLocaleLowerCase("id").trim();
-  if (/akses|izin sistem|otorisasi/.test(text)) return { question: "Apakah hambatannya keterampilan atau akses sistem? Jelaskan kemampuan yang ingin dilatih." };
+  if (/\b(akses|izin sistem|otorisasi)\b/.test(text)) return { question: "Apakah hambatannya keterampilan atau akses sistem? Jelaskan kemampuan yang ingin dilatih." };
   const matches = catalogue.filter(skill => text.includes(skill.name.toLocaleLowerCase("id")));
   if (matches.length === 1) return { competencyId: matches[0].id };
   return { question: "Kompetensi mana yang diperlukan? Pilih dari katalog atau perjelas hasil kerja yang diharapkan." };
+}
+
+/** A newer input or a closed editor invalidates both success and failure responses. */
+export async function currentNeedReading(read: () => NeedsReading | Promise<NeedsReading>, isCurrent: () => boolean) {
+  try {
+    const result = await read();
+    return isCurrent() ? result : undefined;
+  } catch {
+    return isCurrent() ? { question: "Pembacaan gagal. Isi kebutuhan dan pilih pendekatan sendiri." } : undefined;
+  }
 }
 
 export function developmentOptions(goal: string, available: Approach[]): DevelopmentOption[] {

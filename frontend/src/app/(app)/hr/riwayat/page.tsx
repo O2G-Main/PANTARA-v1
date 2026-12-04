@@ -166,7 +166,7 @@ export default function HrHistory() {
       <PerformanceDetail member={selected.member} month={month} reviews={performanceReviews} tasks={tasks}
         followUp={editable && <>{DATA_MODE === "mock" && <p className="small muted spaced">Draf tindak lanjut disimpan di sesi tab ini.</p>}
           {isContract && contract}
-          {development}
+          <div id="rencana-pengembangan">{development}</div>
           {DATA_MODE === "mock" && account?.role === "hr" && selected.member.employmentType !== "freelancer" && (
             <MemberOnboarding key={selected.member.id} saved={hrOnboarding?.[selected.member.id]}
               onSave={plan => dispatch({ type: "saveHrOnboarding", memberId: selected.member.id, plan })} />

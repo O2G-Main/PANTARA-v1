@@ -6,7 +6,7 @@ import { DatePicker } from "@/components/ui/date-picker";
 import { Modal } from "@/components/ui";
 import { date } from "@/lib/format";
 import { competencyCoverage, type DevelopmentDraft } from "@/lib/hr/follow-up";
-import { approaches, developmentOptions, readDevelopmentNeed, type Approach } from "@/lib/hr/development-assistant";
+import { approaches, currentNeedReading, developmentOptions, readDevelopmentNeed, type Approach } from "@/lib/hr/development-assistant";
 import type { Competency, Level, Member } from "@/lib/demo/types";
 import styles from "./development-editor.module.css";
 
@@ -24,6 +24,7 @@ interface Props {
   demo?: boolean;
   label?: string;
   month?: string;
+  startMonth?: string;
   owners?: { id: string; name: string }[];
   owner?: string;
   targets?: (owner: string) => { key: string; label: string }[];
@@ -48,7 +49,7 @@ export function DevelopmentFollowUp(props: Props) {
   </div>;
 }
 
-function DevelopmentDialog({ draft, save, competencies, people, demo, month, owners, owner: initialOwner,
+function DevelopmentDialog({ draft, save, competencies, people, demo, month, startMonth = month, owners, owner: initialOwner,
   targets, targetKey, preview, canSubmit, title, close, done }: Props & { title: string; close: () => void; done: () => void }) {
   const [owner, setOwner] = useState(initialOwner ?? "");
   const [target, setTarget] = useState(targetKey ?? "");
@@ -71,7 +72,7 @@ function DevelopmentDialog({ draft, save, competencies, people, demo, month, own
   const choices = targets?.(owner) ?? [];
   const skillName = competencies.find(item => item.id === plan.competencyId)?.name;
   const validNeed = (!owners || !!owner) && (division ? !!skillName && Number.isInteger(plan.target) && plan.target > 0 : !!plan.goal.trim());
-  const validAction = !!plan.action.trim() && !!plan.reviewDate && (!month || plan.reviewDate.slice(0, 7) >= month);
+  const validAction = !!plan.action.trim() && !!plan.reviewDate && (!startMonth || plan.reviewDate.slice(0, 7) >= startMonth);
   const coverage = preview?.(owner, plan, target);
   const legacy = !demo;
 
@@ -86,16 +87,13 @@ function DevelopmentDialog({ draft, save, competencies, people, demo, month, own
   async function read() {
     const current = ++version.current;
     setAssisted(true); setReading("Membaca kebutuhan…");
-    try {
-      const result = await Promise.resolve().then(() => readDevelopmentNeed(plan.goal, competencies));
-      if (current !== version.current) return;
-      if (result.competencyId) {
-        setPlan(value => ({ ...value, competencyId: result.competencyId! })); setDirty(true);
-      }
-      setReading(result.question ?? "Periksa kompetensi yang disarankan sebelum lanjut.");
-    } catch {
-      if (current === version.current) setReading("Pembacaan gagal. Isi kebutuhan dan pilih pendekatan sendiri.");
+    const result = await currentNeedReading(() => readDevelopmentNeed(plan.goal, competencies), () => current === version.current);
+    if (!result || current !== version.current) return;
+    const suggestedSkill = result.competencyId;
+    if (suggestedSkill) {
+      setPlan(value => ({ ...value, competencyId: suggestedSkill })); setDirty(true);
     }
+    setReading(result.question ?? "Periksa kompetensi yang disarankan sebelum lanjut.");
   }
   async function finish(submit: boolean) {
     if (busy) return;
@@ -135,7 +133,7 @@ function DevelopmentDialog({ draft, save, competencies, people, demo, month, own
         <h3 ref={heading} tabIndex={-1}>{["Tentukan kebutuhan", "Pilih pendekatan", "Tinjau rencana"][step - 1]}</h3>
         {(ownerName || month) && <p className="small muted">{[ownerName, month].filter(Boolean).join(" · ")}</p>}
         {step === 1 && <>
-          {owners && !initialOwner && <label>{division ? "Divisi" : "Anggota"}<select required className="input" value={owner} onChange={event => {
+          {owners && !initialOwner && <label>{division ? "Divisi" : "Anggota"}<select aria-label={division ? "Divisi" : "Anggota"} required className="input" value={owner} onChange={event => {
             setOwner(event.target.value); setTarget(""); setDirty(true); version.current++; setReading("");
           }}><option value="">Pilih {division ? "divisi" : "anggota"}</option>{owners.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>}
           <label>Hasil kerja yang ingin dicapai<textarea rows={2} value={plan.goal} required={!division || !draft} onChange={event => change({ goal: event.target.value })} /></label>
@@ -154,6 +152,7 @@ function DevelopmentDialog({ draft, save, competencies, people, demo, month, own
         {step === 2 && <>
           {demo && <><fieldset className={styles.resources}><legend>Dukungan yang tersedia</legend>{(Object.keys(resources) as Approach[]).map(key =>
             <label key={key}><input type="checkbox" checked={available.includes(key)} onChange={e => {
+              if (!e.target.checked && plan.approach === key) change({ approach: undefined });
               setAssisted(true); setAvailable(e.target.checked ? [...available, key] : available.filter(value => value !== key));
             }} />{resources[key]}</label>)}</fieldset>
             {assisted && !options.length && <p className="small muted">Dukungan apa yang tersedia? Pilih di atas untuk membandingkan opsi, atau isi aktivitas sendiri.</p>}
@@ -170,7 +169,7 @@ function DevelopmentDialog({ draft, save, competencies, people, demo, month, own
           {plan.support && <p>Dukungan · {plan.support}</p>}
           <label>Bukti keberhasilan<input className="input" value={plan.evidence} onChange={e => change({ evidence: e.target.value })} /></label>
           <div className="field"><span id={formId + "-date"}>Tanggal tinjauan</span>
-            <DatePicker aria-labelledby={formId + "-date"} min={month ? month + "-01" : undefined} value={plan.reviewDate} onChange={reviewDate => change({ reviewDate })} /></div>
+            <DatePicker aria-labelledby={formId + "-date"} min={startMonth ? startMonth + "-01" : undefined} value={plan.reviewDate} onChange={reviewDate => change({ reviewDate })} /></div>
           {coverage ? <div className={styles.preview}><span>Saat ini<strong>{coverage.actual} / {coverage.target}</strong></span>
             <span>Jika sasaran tervalidasi<strong>{coverage.projected} / {coverage.target}</strong></span></div> :
             people && skillName && <p className={styles.note}>Profil yang memenuhi level · {competencyCoverage(people, plan.competencyId, plan.level)} orang</p>}

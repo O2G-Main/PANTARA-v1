@@ -109,7 +109,7 @@ export default function HrDevelopmentPage() {
       .map(row => ({ key: row.key, label: row.draft.goal || skillName(row.draft.competencyId) }));
     return <DevelopmentFollowUp key={JSON.stringify([scope, owner, editKey, label, month])}
       draft={existing} competencies={competencies} label={label} people={forDivision ? selected?.people ?? [] : undefined}
-      month={month} owner={owner} owners={owners} demo targets={forDivision ? undefined : targets}
+      month={month} startMonth={editKey ? recordIdentity(editKey)?.start : month} owner={owner} owners={owners} demo targets={forDivision ? undefined : targets}
       targetKey={linkedTarget} canSubmit={forDivision ? !existing || existing.published === false :
         !existing || developmentStatus(hrDevelopment.plans[editKey!]) === "draft"}
       autoOpen={!!editKey && params.get("edit") === "1"} onClose={() => { if (params.get("edit")) updateQuery({ edit: "" }); }}
@@ -152,7 +152,7 @@ export default function HrDevelopmentPage() {
     if (!history?.length) return null;
     return <details className={styles.disclosure}><summary>Keputusan HR · {history.length}</summary>
       <ol className={styles.list}>{history.map((event, i) => <li key={i}>
-        <strong>{date(event.at)} · {event.submitted ? "Diajukan atau diterbitkan" : "Disimpan"}</strong>
+        <strong>{date(event.at)} · {event.submitted ? (division && view === "division" ? "Target diterbitkan" : "Sasaran diajukan") : "Disimpan"}</strong>
         <span>{event.draft.goal} · {approaches[event.draft.approach as Approach] ?? "Pendekatan mandiri"}</span>
         <span>{event.draft.action}</span>{event.draft.support && <span>Dukungan · {event.draft.support}</span>}
         <span>Bukti · {event.draft.evidence || "Belum diisi"} · Tinjauan {date(event.draft.reviewDate)}</span>
