@@ -29,6 +29,11 @@ class TaskComplexity(models.TextChoices):
 
 
 class Task(models.Model):
+    parent = models.ForeignKey("self", null=True, blank=True, on_delete=models.PROTECT, related_name="parts")
+    is_container = models.BooleanField(default=False)
+    start_date = models.DateField(null=True, blank=True)
+    remaining_hours = models.FloatField(null=True, blank=True)
+    resolution_data = models.JSONField(default=dict)
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name='tasks')
     title = models.CharField(max_length=255)
@@ -98,3 +103,15 @@ class CompletionEvidence(models.Model):
 
     def __str__(self):
         return f"Evidence for {self.task.title}"
+
+
+class ResolutionPlan(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    workspace = models.ForeignKey(Workspace, on_delete=models.CASCADE, related_name="resolution_plans")
+    task = models.ForeignKey(Task, on_delete=models.PROTECT, related_name="resolution_plans")
+    creator = models.ForeignKey(Member, on_delete=models.PROTECT, related_name="resolution_plans")
+    data = models.JSONField(default=dict)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-updated_at"]

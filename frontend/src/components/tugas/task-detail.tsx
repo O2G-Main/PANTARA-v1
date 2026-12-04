@@ -1,4 +1,5 @@
 "use client";
+import { ResolutionLauncher, ResolutionInbox, TaskFamily } from "./resolution";
 import { calendarScheduleError } from "@/lib/task-calendar";
 
 import { DeadlineRequest } from "./deadline-request";
@@ -32,7 +33,7 @@ export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
   const account = useSession();
   const search = useSearchParams();
   const router = useRouter();
-  const { taskById, projects, members, memberById, projectById, decisions, today, now, loading, dispatch } = useDemo();
+  const { taskById, tasks, projects, members, memberById, projectById, decisions, today, now, loading, dispatch } = useDemo();
   const [editing, setEditing] = useState(false);
   const [removing, setRemoving] = useState(false);
   const [editForm, setEditForm] = useState({ title: "", description: "", projectId: "", startDate: "", dueDate: "", dueTime: "17:00", priority: "normal" as Priority });
@@ -221,8 +222,9 @@ export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
       <PageHeading
         title={task.title}
         subtitle={<>{task.id}{project && <> · <Link className="text-link" href={`/proyek/${project.id}`}>{project.name}</Link></>}</>}
-        actions={
+        actions={task.isContainer ? undefined :
           <>
+            <ResolutionLauncher taskId={task.id} />
             {(task.status === "belum" || task.status === "draf" || NEXT_STATUS[task.status]?.some(status => status !== "berjalan" || canManagerStartTask(task, members))) ? (
               <details className="disclosure ux-options">
                 <summary>Opsi lainnya</summary>
@@ -344,11 +346,11 @@ export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
       )}
       <DeadlineRequest task={task} />
       <section className="card task-quick-facts" aria-label="Ringkasan tugas">
-        <div className="task-quick-fact task-owner-fact"><span className="field-label">Penanggung jawab</span>{assignees.length ? assignees.map(({ member, hours: allocated }) => <Link className="task-owner-link" key={member!.id} href={`/tim/${member!.id}`}><Person member={member!} /><span className="small muted">{hours(allocated)}</span></Link>) : <strong className="small">Belum ditetapkan</strong>}</div>
+        <div className="task-quick-fact task-owner-fact"><span className="field-label">Penanggung jawab</span>{task.isContainer ? <strong className="small">Di setiap bagian tugas</strong> : assignees.length ? assignees.map(({ member, hours: allocated }) => <Link className="task-owner-link" key={member!.id} href={`/tim/${member!.id}`}><Person member={member!} /><span className="small muted">{hours(allocated)}</span></Link>) : <strong className="small">Belum ditetapkan</strong>}</div>
         <div className="task-quick-fact"><span className="field-label">Status pekerjaan</span><Badge tone={progress.tone}>{progress.label}</Badge></div>
         <div className="task-quick-fact"><span className="field-label">Tenggat</span><strong>{shortDate(task.dueDate)}</strong><span className="small muted">{task.dueTime ?? "17:00"} WIB{task.startDate ? ` · Mulai ${shortDate(task.startDate)}` : ""}</span></div>
         <div className="task-quick-fact"><span className="field-label">Prioritas</span><PriorityBadge priority={task.priority} /></div>
-        <div className="task-quick-fact"><span className="field-label">{task.status === "berjalan" ? "Sisa estimasi" : task.status === "selesai" && task.actualHours !== undefined ? "Jam aktual" : "Estimasi"}</span><strong>{hours(task.status === "berjalan" ? task.remainingHours : task.status === "selesai" && task.actualHours !== undefined ? task.actualHours : task.dna?.effortHours ?? task.assignments.reduce((sum, assignment) => sum + assignment.hours, 0))}</strong></div>
+        <div className="task-quick-fact"><span className="field-label">{task.status === "berjalan" ? "Sisa estimasi" : task.status === "selesai" && task.actualHours !== undefined ? "Jam aktual" : "Estimasi"}</span><strong>{hours(task.isContainer ? tasks.filter(t=>t.parentTaskId === task.id).reduce((sum,t)=>sum+t.remainingHours,0) : task.status === "berjalan" ? task.remainingHours : task.status === "selesai" && task.actualHours !== undefined ? task.actualHours : task.dna?.effortHours ?? task.assignments.reduce((sum, assignment) => sum + assignment.hours, 0))}</strong></div>
       </section>
       <Tabs.Root value={section} onValueChange={({ value }) => updateQuery({ bagian: value }, true)} lazyMount={false} unmountOnExit={false} activationMode="manual" className="task-detail-sections">
         <Tabs.List className="toggle task-detail-tabs" aria-label="Bagian detail tugas">
@@ -357,7 +359,9 @@ export function TaskDetail({ params }: { params: Promise<{ id: string }> }) {
           <Tabs.Trigger value="history" className={section === "history" ? "selected" : ""}>Riwayat</Tabs.Trigger>
         </Tabs.List>
         <Tabs.Content value="work">
-          <TaskWorkspace task={task} showContext={false} />
+          <TaskFamily task={task}/>
+          <ResolutionInbox taskId={task.id}/>
+          {(!task.isContainer || task.workStage === "review") && <TaskWorkspace task={task} showContext={false} />}
         </Tabs.Content>
         <Tabs.Content value="needs"><TaskRequirements task={task} canEdit={account?.role === "manager" && (task.status === "belum" || task.status === "draf")} /></Tabs.Content>
         <Tabs.Content value="history"><div className="stack task-reference-stack">

@@ -1,7 +1,7 @@
 import type { Competency, Level, Member, Project, Task } from "@/lib/demo/types";
 
 export type NodeKind = "karyawan" | "kompetensi" | "tugas" | "proyek";
-export type EdgeKind = "menguasai" | "membutuhkan" | "dikerjakan" | "milik" | "tercatat" | "menggunakan";
+export type EdgeKind = "menguasai" | "membutuhkan" | "dikerjakan" | "milik" | "tercatat" | "menggunakan" | "didampingi" | "bagian";
 
 export interface GraphNode { id: string; kind: NodeKind; ref: string; label: string; photo?: string; r: number; x: number; y: number; vx: number; vy: number; pinned?: boolean; health?: { tone: "neutral" | "warn" | "crit" | "ok"; label: string; detail: string } }
 export interface GraphEdge { source: string; target: string; kind: EdgeKind; level?: Level }
@@ -40,6 +40,8 @@ export function buildGraph(members: Member[], competencies: Competency[], tasks:
   for (const t of open) {
     link(`tugas:${t.id}`, `proyek:${t.projectId}`, "milik");
     for (const a of t.assignments) if (a.hours > 0) link(`tugas:${t.id}`, `karyawan:${a.memberId}`, "dikerjakan");
+    for (const support of t.supportAssignments ?? []) link(`tugas:${t.id}`, `karyawan:${support.memberId}`, "didampingi");
+    if (t.parentTaskId) link(`tugas:${t.id}`, `tugas:${t.parentTaskId}`, "bagian");
     for (const r of t.dna?.requirements ?? []) link(`tugas:${t.id}`, `kompetensi:${r.competencyId}`, "membutuhkan");
   }
   return { nodes, edges };

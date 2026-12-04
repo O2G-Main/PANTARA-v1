@@ -4,12 +4,12 @@ import { calendarScheduleError } from "./task-calendar";
 
 export function canExecuteTask(task: Task, account: Account | null): boolean {
   return (account?.role === "karyawan" || account?.role === "freelance") &&
-    !!account.memberId && task.assignments.some(a => a.memberId === account.memberId) &&
+    !task.isContainer && !!account.memberId && task.assignments.some(a => a.memberId === account.memberId) &&
     task.status === "berjalan" && !task.proposal && task.workStage !== "review";
 }
 
 export function canConfigureTask(task: Task, account: Account | null): boolean {
-  return account?.role === "manager" && task.status !== "selesai" && task.workStage !== "review";
+  return account?.role === "manager" && !task.isContainer && task.status !== "selesai" && task.workStage !== "review";
 }
 
 export function canReviewTask(task: Task, account: Account | null): boolean {
@@ -20,7 +20,7 @@ export function canReviewTask(task: Task, account: Account | null): boolean {
 export function canPatchTask(task: Task, patch: Partial<Task>, account: Account | null): boolean {
   if (!account || account.role === "hr") return false;
   const keys = Object.keys(patch) as (keyof Task)[];
-  if (!keys.length) return false;
+  if (!keys.length || keys.some(key => ["parentTaskId", "parentTaskTitle", "isContainer", "supportAssignments", "originalChecklist"].includes(key))) return false;
   if ((keys.includes("startDate") || keys.includes("dueDate")) && calendarScheduleError(
     keys.includes("startDate") ? patch.startDate : task.startDate, patch.dueDate ?? task.dueDate)) return false;
   const execution: (keyof Task)[] = ["resultNote", "deliverableUrl", "remainingHours", "blockerMemberId"];

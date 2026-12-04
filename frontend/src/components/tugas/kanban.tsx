@@ -1,6 +1,9 @@
 "use client";
 import { canExecuteTask } from "@/lib/task-permissions";
 import Link from "next/link";
+import Image from "next/image";
+import { CalendarDays, CheckSquare2, CircleAlert, CircleDashed, Flag, GripVertical, MessageSquare, Plus } from "lucide-react";
+import styles from "./kanban.module.css";
 import { useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Modal } from "@/components/ui";
@@ -13,7 +16,7 @@ import { useSession } from "@/lib/session";
 import { shortDate } from "@/lib/format";
 import { deadlineAt } from "@/lib/engine/capacity";
 
-export function Kanban({ tasks }: { tasks: Task[] }) {
+export function Kanban({ tasks, departmentId }: { tasks: Task[]; departmentId?: string }) {
   const account = useSession();
   const { memberById, now, dispatch, departments = [] } = useDemo();
   const path = usePathname();
@@ -26,6 +29,8 @@ export function Kanban({ tasks }: { tasks: Task[] }) {
   const board = useRef<HTMLDivElement>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [hideEmpty, setHideEmpty] = useState(false);
+  const [dropStage, setDropStage] = useState<WorkStage | null>(null);
   const task = tasks.find(item => item.id === opened);
   const manager = account?.role === "manager";
   const back = path + "?" + params.toString();
@@ -37,33 +42,52 @@ export function Kanban({ tasks }: { tasks: Task[] }) {
     open(item.id); setInput(""); setTarget(next); setError("");
   }
   function close() { open(""); setTarget(""); setInput(""); setError(""); }
-  return <><nav className="work-board-jumps spaced" aria-label="Lompat ke status tugas">{Object.entries(WORK_STAGES).map(([key, label]) => <button type="button" className="button secondary" key={key} onClick={() => board.current?.querySelector(`[data-stage="${key}"]`)?.scrollIntoView({ block: "nearest", inline: "start", behavior: "instant" })}>{label} <strong>{tasks.filter(task => workStage(task) === key).length}</strong></button>)}</nav><p className="small muted spaced">{manager ? "Pantau progres tim. Buka kartu untuk melihat rincian dan meninjau hasil." : "Buka kartu tugasmu untuk memperbarui progres atau geser ke status berikutnya."}</p><div ref={board} className="workspace-board spaced" tabIndex={0} role="region" aria-label="Papan tugas lima tahap">{Object.entries(WORK_STAGES).map(([key, label]) => {
-    const stage = key as WorkStage;
-    const cards = tasks.filter(item => workStage(item) === stage);
-    return <section key={stage} className="workspace-column" data-stage={stage}
-      onDragOver={event => { if (dragged) event.preventDefault(); }}
-      onDrop={event => { event.preventDefault(); const item = tasks.find(t => t.id === dragged); drag(""); if (item) choose(item, stage); }}>
-      <h3><span>{label}</span><small>{cards.length}</small></h3>
-      {cards.map(item => <button key={item.id} className="workspace-task" draggable={movable(item)} onDragStart={event => {
-        event.dataTransfer.setData("text/plain", item.id); drag(item.id);
-      }} onDragEnd={() => drag("")} onClick={() => { setTarget(""); open(item.id); }}>
-        <strong>{item.title}</strong><span>{people(item)}</span>
-        <span className="work-avatars" aria-hidden="true">{item.assignments.map(assignment => <span className="avatar-chip" key={assignment.memberId}>{memberById(assignment.memberId)?.initials ?? "?"}</span>)}</span>
-        <small>{shortDate(item.dueDate)} · {item.dueTime ?? "17:00"} WIB</small>
-        <span><PriorityBadge priority={item.priority} /></span>
-        {item.proposal && <small>Menunggu jawaban freelancer</small>}
-        {item.blockedReason && <small className="warn-text">{item.blockedReason}</small>}
-        {item.blockerMemberId && <small>Menunggu {memberById(item.blockerMemberId)?.name}</small>}
-        {!!item.checklist?.length && <small>{item.checklist.filter(step => step.done).length}/{item.checklist.length} checklist</small>}
-        {item.requiresReview && item.workStage === "review" && <small>Menunggu persetujuan manager</small>}
-        {item.status !== "selesai" && Date.parse(now) > deadlineAt(item) && <small>Terlambat</small>}
-      </button>)}
-      {!cards.length && <p className="muted">Belum ada tugas.</p>}
-    </section>;
-  })}</div><span role="status">{feedback}</span>
+  const stages = Object.entries(WORK_STAGES).map(([key, label]) => ({ stage: key as WorkStage, label, cards: tasks.filter(item => workStage(item) === key) }));
+  const visibleStages = stages.filter(column => !hideEmpty || column.cards.length > 0);
+  const projectId = params.get("proyek") ?? (path.startsWith("/proyek/") ? path.split("/")[2] : "");
+  const createHref = "/tugas/baru" + (projectId ? "?proyek=" + encodeURIComponent(projectId) : departmentId ? "?dept=" + encodeURIComponent(departmentId) : "");
+  return <div className={styles.root}>
+    <div className={styles.toolbar}>
+      <p><strong>{tasks.length} tugas</strong><span>{manager || account?.role === "hr" ? "Buka kartu untuk melihat rincian dan hasil." : "Buka kartu untuk memperbarui progres tugasmu."}</span></p>
+      <label className={styles.hideEmpty}><input type="checkbox" checked={hideEmpty} onChange={event => setHideEmpty(event.target.checked)} />Sembunyikan kolom kosong</label>
+    </div>
+    <nav className={styles.jumps} aria-label="Lompat ke status tugas">{visibleStages.map(({ stage, label, cards }) => <button type="button" key={stage} onClick={() => {
+      const column = board.current?.querySelector<HTMLElement>(`[data-stage="${stage}"]`);
+      if (column && board.current) { board.current.scrollTo({ left: column.offsetLeft - board.current.offsetLeft, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" }); column.querySelector<HTMLElement>("h3")?.focus({ preventScroll: true }); }
+    }}>{label}<span>{cards.length}</span></button>)}</nav>
+    {visibleStages.length ? <div ref={board} className={styles.board} style={{ gridTemplateColumns: `repeat(${visibleStages.length}, minmax(16rem, 19rem))` }} tabIndex={0} role="region" aria-label="Papan tugas lima tahap">{visibleStages.map(({ stage, label, cards }) => <section key={stage} className={styles.column} data-board-column data-stage={stage} data-drop-target={dropStage === stage || undefined} aria-label={`${label}, ${cards.length} tugas`}
+      onDragOver={event => { const item = tasks.find(task => task.id === dragged); if (item && movable(item) && workStage(item) !== stage) { event.preventDefault(); setDropStage(stage); } }}
+      onDragLeave={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDropStage(null); }}
+      onDrop={event => { event.preventDefault(); const item = tasks.find(t => t.id === dragged); drag(""); setDropStage(null); if (item) choose(item, stage); }}>
+      <header className={styles.columnHeader}><h3 tabIndex={-1}><span className={styles.statusDot} aria-hidden="true" />{label}<span className={styles.columnCount}>{cards.length}</span></h3>{manager && stage === "todo" && <Link href={createHref} className={styles.addIcon} aria-label="Tambah tugas baru"><Plus size={16} aria-hidden="true" /></Link>}</header>
+      <div className={styles.cards}>
+      {cards.map(item => {
+        const assigned = item.assignments.map(assignment => memberById(assignment.memberId)).filter(member => member !== undefined);
+        const late = item.status !== "selesai" && Date.parse(now) > deadlineAt(item);
+        const completed = item.checklist?.filter(step => step.done).length ?? 0;
+        return <button type="button" key={item.id} className={styles.task} data-board-task={item.id} draggable={movable(item)} title={`Buka rincian ${item.title}`} onDragStart={event => {
+          if (!movable(item)) { event.preventDefault(); return; }
+          event.dataTransfer.setData("text/plain", item.id); event.dataTransfer.effectAllowed = "move"; drag(item.id);
+        }} onDragEnd={() => { drag(""); setDropStage(null); }} onClick={() => { setTarget(""); open(item.id); }}>
+          <span className={styles.cardHeading}><strong>{item.title}</strong>{movable(item) && <GripVertical className={styles.grip} size={15} aria-hidden="true" />}</span>
+          {item.blockedReason && <span className={styles.blocker}><CircleAlert size={14} aria-hidden="true" /><span>{item.blockedReason}</span></span>}
+          {(item.proposal || item.requiresReview && item.workStage === "review") && <span className={styles.notice}>{item.proposal ? "Menunggu jawaban freelancer" : "Menunggu persetujuan manager"}</span>}
+          <span className={styles.metadata}><span className={styles.due} data-late={late || undefined}><CalendarDays size={14} aria-hidden="true" /><span>{shortDate(item.dueDate)}<span className={styles.dueTime}> · {item.dueTime ?? "17:00"} WIB</span>{late && <span> · Terlambat</span>}</span></span><span className={styles.priority} data-priority={item.priority}><Flag size={13} aria-hidden="true" />{({ rendah: "Rendah", normal: "Normal", tinggi: "Tinggi" })[item.priority]}</span></span>
+          <span className={styles.cardFooter}>
+            <span className={styles.assignee} title={people(item)}><span className={styles.avatars} aria-hidden="true">{assigned.slice(0, 2).map(member => <span className={styles.avatar} key={member.id}>{member.photo ? <Image src={member.photo} alt="" width={24} height={24} /> : member.initials}</span>)}</span><span>{assigned.length ? assigned.length === 1 ? assigned[0].name : `${assigned[0].name.split(" ")[0]} +${assigned.length - 1}` : "Belum dibagikan"}</span></span>
+            <span className={styles.indicators}>{!!item.checklist?.length && <span title={`${completed} dari ${item.checklist.length} langkah selesai`}><CheckSquare2 size={13} aria-hidden="true" />{completed}/{item.checklist.length}<span className="sr-only"> langkah selesai</span></span>}{!!item.comments?.length && <span title={`${item.comments.length} komentar`}><MessageSquare size={13} aria-hidden="true" />{item.comments.length}<span className="sr-only"> komentar</span></span>}</span>
+          </span>
+        </button>;
+      })}
+      {!cards.length && <p className={styles.empty}><CircleDashed size={18} aria-hidden="true" />Tidak ada tugas</p>}
+      </div>
+      {manager && stage === "todo" && <Link href={createHref} className={styles.addTask}><Plus size={15} aria-hidden="true" />Tambah tugas</Link>}
+    </section>)}</div> : <div className={styles.emptyBoard}><CircleDashed size={24} aria-hidden="true" /><p>Belum ada tugas di papan ini.</p>{manager && <Link className="button secondary" href={createHref}><Plus size={16} aria-hidden="true" />Buat tugas</Link>}</div>}
+    {feedback && <p className={styles.feedback} role="status">{feedback}</p>}
   {task && <Modal title={task.title} onClose={close}>
     <p>{WORK_STAGES[workStage(task)]} · {people(task)}</p><p>Tenggat {shortDate(task.dueDate)} · {task.dueTime ?? "17:00"} WIB</p>
     <PriorityBadge priority={task.priority} />
+    {task.blockedReason && <p className="work-note spaced"><strong>Hambatan</strong>{task.blockedReason}{task.blockerMemberId && <span>Menunggu {memberById(task.blockerMemberId)?.name ?? "anggota terkait"}</span>}</p>}
     {manager && path === "/tugas" && <label className="field spaced"><span className="field-label">Departemen pemilik</span><select className="select" disabled={busy} value={task.departmentId ?? ""} onChange={async event => {
       const nextDept = event.target.value;
       if (DATA_MODE === "api") {
@@ -107,5 +131,5 @@ export function Kanban({ tasks }: { tasks: Task[] }) {
       {target && <button className="button primary" disabled={busy || (target === "blocked" && input.trim().length < 10) || (target === "done" && (!validActualHours(Number(input)) || task.checklist?.some(item => !item.done)))}>{busy ? "Menyimpan..." : "Simpan progres"}</button>}
     </form>}
     {(manager || (account?.role !== "hr" && canReadMemberTask(task, account?.memberId ?? ""))) && <Link className="button secondary spaced" href={(manager ? "/tugas/" : "/saya/tugas/") + task.id + "?returnTo=" + encodeURIComponent(back)}>Buka tugas lengkap</Link>}
-  </Modal>}</>;
+  </Modal>}</div>;
 }

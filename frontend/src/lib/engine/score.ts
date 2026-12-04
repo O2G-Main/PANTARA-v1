@@ -63,8 +63,8 @@ type Filtered = FilteredOut;
 /** Jam teralokasi karyawan di periode aktif (tugas yang sudah ditugaskan). */
 export function allocatedHours(memberId: string, tasks: Task[]): number {
   return tasks
-    .filter(t => !t.proposal && t.status !== "draf" && t.status !== "belum")
-    .flatMap(t => t.assignments)
+    .filter(t => !t.isContainer && !t.proposal && t.status !== "draf" && t.status !== "belum")
+    .flatMap(t => [...t.assignments, ...(t.status !== "selesai" ? (t.supportAssignments ?? []).filter(a => !a.completedAt) : [])])
     .filter(a => a.memberId === memberId)
     .reduce((sum, a) => sum + a.hours, 0);
 }

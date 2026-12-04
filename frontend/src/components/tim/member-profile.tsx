@@ -1,4 +1,5 @@
 "use client";
+import { ResolutionLauncher } from "../tugas/resolution";
 
 import { Paged } from "@/components/ui/pager";
 import Link from "next/link";
@@ -12,14 +13,15 @@ import { api, ApiError, DATA_MODE } from "@/lib/api";
 import { PERIOD } from "@/lib/demo/seed";
 import { useDemo } from "@/lib/demo/store";
 import type { Member } from "@/lib/demo/types";
-import { allocatedHours, LEVEL_LABEL } from "@/lib/engine/score";
-import { hours, shortDate } from "@/lib/format";
+import { LEVEL_LABEL } from "@/lib/engine/score";
+import { workloadRows } from "@/lib/workload";
+import { hours, number, shortDate } from "@/lib/format";
 
 const SOURCE = { klaim: "Klaim karyawan", verifikasi: "Diverifikasi manajer", riwayat: "Dari riwayat tugas" } as const;
 
 export function MemberProfile({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  const { memberById, tasks, names, period, loading, dispatch } = useDemo();
+  const { memberById, tasks, names, period, today, settings, loading, dispatch } = useDemo();
   const member = memberById(id);
   const [editingProfile, setEditingProfile] = useState(false);
   const [reminded, setReminded] = useState(false);
@@ -52,8 +54,8 @@ export function MemberProfile({ params }: { params: Promise<{ id: string }> }) {
     );
   }
 
-  const allocated = allocatedHours(member.id, tasks);
-  const mine = tasks.filter((t) => t.assignments.some((a) => a.memberId === member.id));
+  const workload = workloadRows([member], tasks, period ?? PERIOD, today, settings.reserveRatio ?? 0)[0];
+  const mine = tasks.filter((t) => t.assignments.some((a) => a.memberId === member.id) || t.supportAssignments?.some(a=>a.memberId===member.id));
   const active = mine.filter((t) => t.status === "berjalan" || t.status === "menunggu");
   const done = mine.filter((t) => t.status === "selesai");
   const periodLabel = period?.label ?? PERIOD.label;
@@ -203,10 +205,10 @@ export function MemberProfile({ params }: { params: Promise<{ id: string }> }) {
                       <Link href={`/tugas/${t.id}`}>{t.title}</Link>
                     </h4>
                     <p>
-                      Tenggat {shortDate(t.dueDate)} · {hours(t.assignments.find((a) => a.memberId === member.id)?.hours ?? 0)} di periode ini
+                      Tenggat {shortDate(t.dueDate)} · {hours(t.assignments.find((a) => a.memberId === member.id)?.hours ?? t.supportAssignments?.find(a=>a.memberId===member.id && !a.completedAt)?.hours ?? 0)} di periode ini
                     </p>
                   </div>
-                  <StatusBadge status={t.status} />
+                  <div className="page-actions"><StatusBadge status={t.status} /><ResolutionLauncher taskId={t.id} /></div>
                 </div>
               ))
             ) : (
@@ -233,10 +235,11 @@ export function MemberProfile({ params }: { params: Promise<{ id: string }> }) {
         </div>
         <div className="stack">
           <section className="card">
-            <SectionTitle title="Kapasitas periode" subtitle={periodLabel} action={<DataBadge complete={member.availableHours !== null} />} />
-            <CapacityBar allocated={allocated} available={member.availableHours} />
+            <SectionTitle title="Kapasitas sisa periode" subtitle={periodLabel} action={<DataBadge complete={member.availableHours !== null} />} />
+            {workload.capacity !== null && workload.capacity > 0 ? <CapacityBar allocated={workload.planned} available={workload.capacity} /> : <p className="small muted">{workload.capacity === null ? "Jam dasar belum diisi HR." : "Tidak ada kapasitas efektif pada sisa periode ini."}</p>}
+            <p className="small muted spaced">Rencana tugas aktif {number(workload.planned, 1)} jam · kapasitas efektif {workload.capacity === null ? "belum diketahui" : `${number(workload.capacity, 1)} jam`}, setelah hari kerja tersisa dan cuti.</p>
             <div className="dna-row spaced">
-              <span className="muted small">Jam tersedia</span>
+              <span className="muted small">Jam dasar HR per minggu</span>
               <strong>{member.availableHours === null ? "Belum diisi" : hours(member.availableHours)}</strong>
             </div>
             <div className="dna-row">
@@ -247,6 +250,7 @@ export function MemberProfile({ params }: { params: Promise<{ id: string }> }) {
               <span className="muted small">Cuti</span>
               <strong>{member.leaveDates.length ? member.leaveDates.map(shortDate).join(", ") : "Tidak ada"}</strong>
             </div>
+            <Link className="text-link spaced" href="/kapasitas">Lihat beban kerja tim</Link>
           </section>
           <section className="card">
             <SectionTitle title="Preferensi" />

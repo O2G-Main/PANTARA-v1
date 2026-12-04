@@ -33,11 +33,17 @@ import { syncSessionEmployment, useSession } from "@/lib/session";
 import { COMPETENCIES, DECISIONS, MEMBERS, NOW, PROJECTS, TASKS } from "./seed";
 import type { Assignment, Competency, Decision, Member, HrRequest, PerformanceConfig, PerformanceReview, Project, Task, TaskDna, TaskStatus, WorkRequest } from "./types";
 
+import { resolutionApi } from "../resolution/client";
+import { changeResolution, type ResolutionOperation } from "../resolution/state";
+import { aggregateContainers } from "../resolution/engine";
+import type { ResolutionPlan } from "../resolution/types";
+
 import type { Announcement } from "./hub";
 
 import { hubEmail, inferDepartment, syncDepartments, type Department } from "./departments";
 
 export interface DemoState {
+  resolutionPlans?: ResolutionPlan[];
   sessionReady?: boolean;
   generalWorkReady?: boolean;
   workRequests?: WorkRequest[];
@@ -63,6 +69,8 @@ export interface DemoState {
 }
 
 type Action =
+  | { type: "resolution"; operation: ResolutionOperation }
+  | { type: "resolutionRemote"; plan: ResolutionPlan }
   | { type: "authorized"; account: Account | null; action: Action }
   | { type: "workRequest"; request: WorkRequest }
   | { type: "decideWorkRequest"; id: string; accept: boolean; response?: string; at: string }
@@ -148,6 +156,8 @@ const mapTask = (s: DemoState, id: string, fn: (t: Task) => Task) => ({
 function reducer(s: DemoState, a: Action): DemoState {
   switch (a.type) {
     case "authorized": return s;
+    case "resolution": return s;
+    case "resolutionRemote": return DATA_MODE === "api" ? { ...s, resolutionPlans: [a.plan,...(s.resolutionPlans ?? []).filter(plan=>plan.id!==a.plan.id)] } : s;
     case "workRequest":
       return { ...s, workRequests: [a.request, ...(s.workRequests ?? []).filter(request => request.id !== a.request.id)] };
     case "decideWorkRequest": {
@@ -299,6 +309,7 @@ export function reduceWorkspace(state: DemoState, action: Action): DemoState {
   if (action.type === "authorized") {
     const { account, action: next } = action;
     if (next.type === "authorized") return state;
+    if (next.type === "resolution") return changeResolution(state,next.operation,account);
     const task = "id" in next ? state.tasks.find(task => task.id === next.id) : undefined;
     if (next.type === "setStatus") {
       if (!task || !account || account.role === "hr" || next.status === "selesai") return state;
@@ -310,7 +321,8 @@ export function reduceWorkspace(state: DemoState, action: Action): DemoState {
     if (next.type === "updateTask" && (!task || !canPatchTask(task, next.patch, account))) return state;
     return reduceWorkspace(state, next);
   }
-  const next = reducer(state, action);
+  const reduced = reducer(state, action);
+  const next = reduced.tasks !== state.tasks ? { ...reduced, tasks: aggregateContainers(reduced.tasks, NOW) } : reduced;
   if (next.members !== state.members || next.divisions !== state.divisions) {
     return { ...next, departments: syncDepartments(next.departments ?? [], next.divisions ?? [], next.members) };
   }
@@ -392,6 +404,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
           type: "load",
           state: {
             tasks: boot.tasks ?? [],
+            resolutionPlans: boot.resolutionPlans ?? await resolutionApi.list(),
             members: boot.members ?? [],
             divisions: boot.divisions ?? [],
             departments: boot.departments,
@@ -580,5 +593,5 @@ export function useDemo() {
   const memberById = useCallback((id: string) => members.find((m) => m.id === id), [members]);
   const taskById = useCallback((id: string) => state.tasks.find((t) => t.id === id), [state.tasks]);
   const projectById = useCallback((id: string) => state.projects.find((p) => p.id === id), [state.projects]);
-  return { ...state, members, ...meta, dispatch, names, memberById, taskById, projectById };
+  return { ...state, tasks: state.tasks.filter(task => !task.isContainer), taskContainers: state.tasks.filter(task => task.isContainer), members, ...meta, dispatch, names, memberById, taskById, projectById };
 }

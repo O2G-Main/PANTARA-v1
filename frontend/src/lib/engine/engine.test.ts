@@ -106,6 +106,20 @@ describe("allocateBatch", () => {
     expect(pairs.some(p => p.memberId === "bayu")).toBe(false);
   });
 
+  it("explains near matches without making failed candidates eligible or mutating inputs", () => {
+    const task = TASKS.find(t => t.id === "TGS-0168")!;
+    const before = structuredClone({ task, members: MEMBERS });
+    const pair = allocateBatch([task], MEMBERS, TASKS, DEFAULT_SETTINGS)[0];
+    expect(pair.memberId).toBeNull();
+    expect(pair.review?.candidates).toHaveLength(3);
+    for (const candidate of pair.review!.candidates) {
+      expect(MEMBERS.some(member => member.id === candidate.memberId)).toBe(true);
+      expect(candidate.blockers.length).toBeGreaterThan(0);
+    }
+    expect({ task, members: MEMBERS }).toEqual(before);
+    expect(allocateBatch([task], [], TASKS, DEFAULT_SETTINGS)[0].review?.candidates).toEqual([]);
+  });
+
   it("memakai tanggal hari ini dari store, bukan tanggal seed", () => {
     const open = TASKS.filter(t => t.status === "belum");
     const seedDay = allocateBatch(open, MEMBERS, TASKS, DEFAULT_SETTINGS, {}, "2026-09-29");

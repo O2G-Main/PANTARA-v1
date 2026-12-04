@@ -6,7 +6,7 @@ import { CheckSquare2, FileCheck2, Pencil, Plus, Settings2, Trash2 } from "lucid
 import { Badge, Modal } from "@/components/ui";
 import { useDemo } from "@/lib/demo/store";
 import { useSession } from "@/lib/session";
-import { DATA_MODE } from "@/lib/api";
+import { DATA_MODE, request } from "@/lib/api";
 import { canExecuteTask, canConfigureTask, canReviewTask } from "@/lib/task-permissions";
 import type { Task } from "@/lib/demo/types";
 
@@ -14,9 +14,10 @@ export function WorkExecution({ task }: { task: Task }) {
   const { dispatch, now, memberById } = useDemo();
   const account = useSession();
   const manager = account?.role === "manager";
-  const writable = DATA_MODE === "mock" && canExecuteTask(task, account);
+  const writable = canExecuteTask(task, account);
   const configurable = DATA_MODE === "mock" && canConfigureTask(task, account);
-  const reviewable = DATA_MODE === "mock" && canReviewTask(task, account);
+  const reviewable = canReviewTask(task, account);
+  const [busy,setBusy] = useState(false);
   const [step, setStep] = useState("");
   const [editor, setEditor] = useState<"checklist" | "result" | "settings" | null>(null);
   const [note, setNote] = useState("");
@@ -29,7 +30,22 @@ export function WorkExecution({ task }: { task: Task }) {
   const hasResults = task.assignments.length > 0 || task.status === "selesai" || Boolean(task.resultNote || task.deliverableUrl);
   const safeUrl = task.deliverableUrl && /^https?:\/\//i.test(task.deliverableUrl) ? task.deliverableUrl : undefined;
 
-  function saveResult(event: React.FormEvent) {
+  async function persist(patch: Partial<Task>) {
+    if (busy) return false;
+    if (DATA_MODE === "mock") { dispatch({type:"updateTask",id:task.id,patch}); return true; }
+    setBusy(true);setError("");
+    try { const result=await request<{task:Task}>(`/tasks/${encodeURIComponent(task.id)}/execution-data`,{method:"PATCH",body:JSON.stringify(patch)});dispatch({type:"upsertTask",task:result.task});return true; }
+    catch(e) { setError(e instanceof Error?e.message:"Hasil belum tersimpan.");return false; }
+    finally {setBusy(false);}
+  }
+  async function review(approve:boolean) {
+    if (!reviewable || busy) return;
+    if (!approve && reviewNote.trim().length < 10) {setFeedback("Tulis catatan perbaikan minimal 10 karakter.");return;}
+    if (DATA_MODE === "mock") dispatch({type:"reviewWork",id:task.id,approve,actor:account!.name,at:now,note:reviewNote});
+    else {setBusy(true);setError("");try{const result=await request<{task:Task}>(`/tasks/${encodeURIComponent(task.id)}/review-work`,{method:"POST",body:JSON.stringify({approve,note:reviewNote})});dispatch({type:"upsertTask",task:result.task});}catch(e){setError(e instanceof Error?e.message:"Tinjauan belum tersimpan.");return;}finally{setBusy(false);}}
+    setFeedback(approve?"Hasil disetujui.":"Hasil dikembalikan untuk perbaikan.");
+  }
+  async function saveResult(event: React.FormEvent) {
     event.preventDefault();
     if (!writable) return;
     const target = url.trim();
@@ -37,11 +53,11 @@ export function WorkExecution({ task }: { task: Task }) {
       try { if (!["http:", "https:"].includes(new URL(target).protocol)) throw new Error(); }
       catch { setError("Gunakan tautan http atau https yang lengkap."); return; }
     }
-    dispatch({ type: "updateTask", id: task.id, patch: { resultNote: note.trim() || undefined, deliverableUrl: target || undefined } });
-    setEditor(null); setFeedback("Hasil pekerjaan disimpan.");
+    if (await persist({resultNote:note.trim(),deliverableUrl:target})) {setEditor(null); setFeedback("Hasil pekerjaan disimpan.");}
   }
 
   return <div className="work-execution">
+    {error && !editor && <p role="alert" className="field-error">{error}</p>}
     {task.workStage === "review" && task.status !== "selesai" && <section className="work-review">
       <Badge tone="warn">Menunggu persetujuan manager</Badge>
       <p>{manager ? "Periksa hasil sebelum menyetujui atau meminta perbaikan." : "Hasilmu sudah diajukan. Tunggu keputusan manager sebelum memperbarui pengerjaan."}</p>
@@ -49,15 +65,8 @@ export function WorkExecution({ task }: { task: Task }) {
       {reviewable && <>
         <label className="field"><span className="field-label">Catatan tinjauan (wajib jika dikembalikan)</span><textarea aria-label="Catatan tinjauan (wajib jika dikembalikan)" value={reviewNote} onChange={event => setReviewNote(event.target.value)} /></label>
         <div className="page-actions">
-          <button type="button" className="button secondary" onClick={() => {
-            if (!reviewable) return;
-            if (reviewNote.trim().length < 10) return setFeedback("Tulis catatan perbaikan minimal 10 karakter.");
-            dispatch({ type: "reviewWork", id: task.id, approve: false, actor: account!.name, at: now, note: reviewNote }); setFeedback("Hasil dikembalikan untuk perbaikan.");
-          }}>Kembalikan untuk perbaikan</button>
-          <button type="button" className="button primary" disabled={checklist.some(item => !item.done)} onClick={() => {
-            if (!reviewable || checklist.some(item => !item.done)) return;
-            dispatch({ type: "reviewWork", id: task.id, approve: true, actor: account!.name, at: now, note: reviewNote }); setFeedback("Hasil disetujui.");
-          }}>Setujui hasil</button>
+          <button type="button" className="button secondary" disabled={busy} onClick={() => void review(false)}>Kembalikan untuk perbaikan</button>
+          <button type="button" className="button primary" disabled={busy || checklist.some(item => !item.done)} onClick={() => void review(true)}>Setujui hasil</button>
         </div>
       </>}
     </section>}
@@ -71,7 +80,7 @@ export function WorkExecution({ task }: { task: Task }) {
       </div>
       {checklist.length > 0 && <progress className="work-progress" aria-label="Langkah yang sudah selesai" max={checklist.length} value={completed} />}
       {checklist.length > 0 && <ul className="work-checklist">{checklist.map(item => <li key={item.id}>
-        <label><input type="checkbox" checked={item.done} disabled={!writable} onChange={() => { if (writable) dispatch({ type: "updateTask", id: task.id, patch: { checklist: checklist.map(row => row.id === item.id ? { ...row, done: !row.done } : row) } }); }} /><span>{item.text}</span></label>
+        <label><input type="checkbox" checked={item.done} disabled={!writable || busy} onChange={() => { if (writable) void persist({checklist:checklist.map(row=>row.id===item.id?{...row,done:!row.done}:row)}); }} /><span>{item.text}</span></label>
         {configurable && <button type="button" className="icon-button" aria-label={`Hapus langkah ${item.text}`} onClick={() => dispatch({ type: "updateTask", id: task.id, patch: { checklist: checklist.filter(row => row.id !== item.id) } })}><Trash2 size={16} /></button>}
       </li>)}</ul>}
     </section>
@@ -105,7 +114,7 @@ export function WorkExecution({ task }: { task: Task }) {
     {editor === "result" && writable && <Modal title="Catat hasil pekerjaan" onClose={() => setEditor(null)}><form className="work-form" onSubmit={saveResult}>
       <label className="field"><span className="field-label">Ringkasan hasil atau perkembangan</span><textarea aria-label="Ringkasan hasil atau perkembangan" data-autofocus value={note} onChange={event => setNote(event.target.value)} placeholder="Tuliskan hasil yang sudah tersedia dan yang perlu dilanjutkan." /></label>
       <label className="field"><span className="field-label">Tautan hasil atau berkas (opsional)</span><input className="input" type="url" value={url} onChange={event => setUrl(event.target.value)} placeholder="https://…" /></label>
-      {error && <p role="alert" className="field-error">{error}</p>}<div className="dialog-actions"><button type="button" className="button secondary" onClick={() => setEditor(null)}>Batal</button><button className="button primary">Simpan hasil</button></div>
+      {error && <p role="alert" className="field-error">{error}</p>}<div className="dialog-actions"><button type="button" className="button secondary" onClick={() => setEditor(null)}>Batal</button><button className="button primary" disabled={busy}>Simpan hasil</button></div>
     </form></Modal>}
   </div>;
 }
