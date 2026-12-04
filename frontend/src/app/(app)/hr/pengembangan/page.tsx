@@ -8,7 +8,7 @@ import { StatusRing, planLabels, type PlanStatus } from "./status-ring";
 import { CoverageBar } from "./coverage-bar";
 import { MonthPicker } from "@/components/hr/month-picker";
 import { DevelopmentWorkflow } from "@/components/hr/development-workflow";
-import { DevelopmentFollowUp } from "@/components/hr/review-follow-up";
+import { DevelopmentFollowUp } from "@/components/hr/development-editor";
 import { DATA_MODE } from "@/lib/api";
 import { useDemo } from "@/lib/demo/store";
 import { date } from "@/lib/format";
@@ -135,9 +135,8 @@ export default function HrDevelopmentPage() {
           })}</ul> : <p className="muted">Belum ada rencana tertaut.</p>}
           <Link className="button secondary spaced" href={getHref({ view: "individual", division, fromDivision: division, member: null, q: null, status: null })}>Pilih anggota divisi</Link>
         </section>
-        {editable ? <details key={divisionKey} className={styles.editor}><summary>{divisionDraft ? "Edit target divisi" : "Buat target divisi"}</summary>
-          <DevelopmentFollowUp draft={divisionDraft} people={selected?.people} competencies={competencies}
-          save={draft => save(divisionKey, draft)} demo showProfileCoverage={!cycle} /></details> :
+        {editable ? <DevelopmentFollowUp key={divisionKey} draft={divisionDraft} people={selected?.people} competencies={competencies}
+          save={draft => save(divisionKey, draft)} demo showProfileCoverage={!cycle} /> :
           <Link className="button secondary spaced" href={"/hr/riwayat?" + new URLSearchParams({ month, group: "division", groupKey: JSON.stringify(division), section: "plan" })}>Buka rencana divisi</Link>}
       </> : <section className="card spaced">
         <SectionTitle title="Target divisi" />
@@ -177,8 +176,7 @@ export default function HrDevelopmentPage() {
           progress={progress} evidence={developmentEvidence(tasks, member.id)} stale={relation === "stale"} now={now}
           minimum={relation === "linked" ? ownTarget?.level : undefined}
           apply={step => dispatch({ type: "advanceHrDevelopment", memberId: member.id, month, step })} />}
-        {editable ? <details className={styles.editor} key={memberKey}><summary>{memberDraft ? "Edit rencana individu" : "Buat rencana individu"}</summary>
-          <DevelopmentFollowUp draft={memberDraft} competencies={competencies} save={draft => save(memberKey, draft)} demo /></details> :
+        {editable ? <DevelopmentFollowUp key={memberKey} draft={memberDraft} competencies={competencies} save={draft => save(memberKey, draft)} demo /> :
           <Link className="button secondary spaced" href={"/hr/riwayat?" + new URLSearchParams({ month, member: member.id })}>Buka rencana individu</Link>}
       </> : <section className="card spaced">
         <SectionTitle title="Rencana individu" />
