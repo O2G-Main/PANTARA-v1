@@ -450,3 +450,8 @@ Scope disetujui: poin 1-4 `MAPPING-FRONTEND.md`, branch `hadooyy`. Backend tidak
 ### Audit ulang frontend HR — 4 Desember 2026
 
 - [x] Tindak lanjut Dashboard, Inbox, profil anggota, Riwayat & Performa, dan detail pengembangan. Hasil browser, batas pengujian, dan saran perbaikan dicatat di [audit HR](HR-UX-AUDIT-2026-12-04.md).
+
+### Tindak lanjut HR dari riset produk
+
+- [x] [Mapping riset](HR-FOLLOW-UP-MAPPING.md), prioritas kontrak, jadwal pengembangan, Inbox kategori dan balasan dalam sesi demo, serta onboarding 30/60/90 hari.
+- [x] [Evaluasi frontend](HR-FOLLOW-UP-EVALUATION.md) mencatat pemeriksaan alur HR, regresi penugasan, dan saran lanjutan.
