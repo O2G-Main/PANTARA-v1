@@ -1,6 +1,6 @@
 "use client";
 
-import { advanceDevelopment, createDevelopmentCycle, cycleMatches, developmentEvidence, developmentKey, developmentRelation, emptyDevelopmentCycles, type DevelopmentAction, type DevelopmentCycles } from "@/lib/hr/development-cycle";
+import { advanceDevelopment, createDevelopmentCycle, cycleMatches, developmentEvidence, developmentKey, developmentRelation, divisionEmployees, emptyDevelopmentCycles, targetBelongsToMember, validDevelopmentLevel, type DevelopmentAction, type DevelopmentCycles } from "@/lib/hr/development-cycle";
 import { recordIdentity } from "@/lib/hr/development-records";
 import { onboardingDates, type OnboardingPlan } from "@/lib/hr/onboarding";
 import { appendHrMessage, ownHrRequest } from "@/lib/hr/request-flow";
@@ -266,27 +266,46 @@ function reducer(s: DemoState, a: Action): DemoState {
       const member = s.members.find(item => item.id === identity.owner);
       if (identity.scope === "individual" && (!member || member.employmentType === "freelancer")) return s;
       const old = s.hrFollowUps?.development[a.key];
-      let next = reducer(s, { type: "hrFollowUp", section: "development", key: a.key, draft: a.draft });
+      const people = identity.scope === "division"
+        ? s.members.filter(person => groupIdentity(person, "division").key === identity.owner)
+        : [];
+      const related = a.targetKey ? s.hrFollowUps?.development[a.targetKey] : undefined;
+      if (identity.scope === "division") {
+        const limit = divisionEmployees(people).length;
+        if (!Number.isInteger(a.draft.target) || a.draft.target < 1 || !validDevelopmentLevel(a.draft.level) ||
+            (a.draft.target !== old?.target && a.draft.target > limit)) return s;
+        const requiresCriteria = a.submit || (a.draft.divisionPopulation === "employees" && a.draft.published === true);
+        if (requiresCriteria && !a.draft.evidence.trim()) return s;
+      } else if (a.targetKey && (!member || a.draft.kind === "career" ||
+          !targetBelongsToMember(member, a.targetKey, related, a.month))) {
+        return s;
+      }
+      const draft = related ? { ...a.draft, competencyId: related.competencyId, level: related.level } : a.draft;
+      if (draft.kind === "competency" && (!validDevelopmentLevel(draft.level) ||
+          !s.competencies.some(skill => skill.id === draft.competencyId))) return s;
+      let next = reducer(s, { type: "hrFollowUp", section: "development", key: a.key, draft });
       const previous = next.hrDevelopment ?? emptyDevelopmentCycles;
       const decisions = previous.decisions?.[a.key] ?? [];
       const cycles: DevelopmentCycles = { ...previous, decisions: { ...previous.decisions, [a.key]: [
-        ...decisions, { at: a.at, draft: a.draft, targetKey: a.targetKey, submitted: a.submit },
+        ...decisions, { at: a.at, draft, targetKey: a.targetKey, submitted: a.submit },
       ] } };
       next = { ...next, hrDevelopment: cycles };
       if (identity.scope === "division") {
         const snapshot = cycles.targets[a.key];
-        if (a.draft.published === false || (snapshot && cycleMatches(snapshot, a.draft))) return next;
-        const people = s.members.filter(person => groupIdentity(person, "division").key === identity.owner);
-        return { ...next, hrDevelopment: { ...cycles, targets: { ...cycles.targets,
-          [a.key]: createDevelopmentCycle(a.cycleId, a.draft, people) } } };
+        if (draft.published === false || (snapshot && cycleMatches(snapshot, draft))) return next;
+        const priorTargets = snapshot ? {
+          ...cycles.priorTargets, [a.key]: [...(cycles.priorTargets?.[a.key] ?? []), snapshot],
+        } : cycles.priorTargets;
+        return { ...next, hrDevelopment: { ...cycles, priorTargets, targets: { ...cycles.targets,
+          [a.key]: createDevelopmentCycle(a.cycleId, draft, people) } } };
       }
       if (!member) return next;
       const prior = cycles.plans[a.key] ?? { events: [] };
-      const changed = !old || (["goal", "action", "support", "approach", "evidence", "competencyId", "level"] as const)
-        .some(field => old[field] !== a.draft[field]);
+      const changed = !old || (["kind", "goal", "action", "support", "approach", "evidence", "competencyId", "level"] as const)
+        .some(field => old[field] !== draft[field]);
       if (changed) {
         const event = { status: "draft" as const, at: a.at, actor: "HR",
-          note: [a.draft.goal, a.draft.action, a.draft.approach, a.draft.support, a.draft.evidence, a.draft.reviewDate].filter(Boolean).join(" · ") };
+          note: [draft.goal, draft.action, draft.approach, draft.support, draft.evidence, draft.reviewDate].filter(Boolean).join(" · ") };
         next = { ...next, hrDevelopment: { ...cycles, plans: { ...cycles.plans,
           [a.key]: { ...prior, events: [...prior.events, event] } } } };
       }
@@ -310,8 +329,10 @@ function reducer(s: DemoState, a: Action): DemoState {
       const progress = cycles.plans[key] ?? { events: [] };
       if (a.step.kind === "requestAgreement" && !drafts[key].evidence.trim()) return s;
       if (developmentRelation(member, a.month, progress, cycles, drafts) === "stale") return s;
-      const minimum = progress.target ? cycles.targets[progress.target.key]?.level : undefined;
-      const updated = advanceDevelopment(progress, a.step, developmentEvidence(s.tasks, a.memberId), minimum);
+      const minimum = progress.target ? cycles.targets[progress.target.key]?.level :
+        drafts[key].kind === "competency" ? drafts[key].level : undefined;
+      const allowObservation = drafts[key].kind === "career" && !progress.target;
+      const updated = advanceDevelopment(progress, a.step, developmentEvidence(s.tasks, a.memberId), minimum, allowObservation);
       return updated === progress ? s :
         { ...s, hrDevelopment: { ...cycles, plans: { ...cycles.plans, [key]: updated } } };
     }
@@ -332,16 +353,20 @@ function reducer(s: DemoState, a: Action): DemoState {
         } } };
       }
       const division = groupIdentity(member, "division").key;
-      const target = recordIdentity(a.targetKey);
-      if (division === "null" || target?.scope !== "division" || target.owner !== division || target.start > a.month) return s;
       const draft = drafts[a.targetKey];
-      if (!draft?.competencyId || draft.published === false) return s;
+      if (drafts[key].kind === "career" || !draft || !targetBelongsToMember(member, a.targetKey, draft, a.month)) return s;
+      if (drafts[key].kind === "competency" && !s.competencies.some(skill => skill.id === draft.competencyId)) return s;
       const prior = cycles.targets[a.targetKey];
       const cycle = prior && cycleMatches(prior, draft) ? prior : createDevelopmentCycle(a.cycleId, draft,
         s.members.filter(item => groupIdentity(item, "division").key === division));
       if (progress?.target?.cycleId === cycle.id && progress.target.key === a.targetKey) return s;
-      return { ...s, hrDevelopment: {
-        ...cycles, targets: { ...cycles.targets, [a.targetKey]: cycle },
+      const next = reducer(s, { type: "hrFollowUp", section: "development", key,
+        draft: { ...drafts[key], competencyId: draft.competencyId, level: draft.level } });
+      const priorTargets = prior && prior !== cycle ? {
+        ...cycles.priorTargets, [a.targetKey]: [...(cycles.priorTargets?.[a.targetKey] ?? []), prior],
+      } : cycles.priorTargets;
+      return { ...next, hrDevelopment: {
+        ...cycles, priorTargets, targets: { ...cycles.targets, [a.targetKey]: cycle },
         plans: { ...cycles.plans, [key]: {
           target: { key: a.targetKey, cycleId: cycle.id },
           events: [...progress?.events ?? [], { status: "draft", at: a.at, note: "Rencana ditautkan ke target divisi." }],

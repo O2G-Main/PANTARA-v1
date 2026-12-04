@@ -16,10 +16,10 @@ import { useDemo } from "@/lib/demo/store";
 import { date } from "@/lib/format";
 import { LEVEL_LABEL } from "@/lib/engine/score";
 import { developmentCoverage, developmentEvidence, developmentKey, developmentRelation, developmentStatus, developmentStatuses,
-  cycleMatches, emptyDevelopmentCycles } from "@/lib/hr/development-cycle";
+  cycleMatches, divisionBaseline, divisionEmployees, emptyDevelopmentCycles, targetBelongsToMember } from "@/lib/hr/development-cycle";
 import { approaches, type Approach } from "@/lib/hr/development-assistant";
 import { developmentRecords, recordIdentity } from "@/lib/hr/development-records";
-import { emptyFollowUps, competencyCoverage } from "@/lib/hr/follow-up";
+import { emptyFollowUps } from "@/lib/hr/follow-up";
 import { monthName } from "@/lib/hr/overview";
 import { updateQuery } from "@/lib/hr/query";
 import { validCalendarMonth } from "@/lib/task-calendar";
@@ -101,7 +101,8 @@ export default function HrDevelopmentPage() {
   const progress = hrDevelopment.plans[memberKey];
   const relation = member ? developmentRelation(member, month, progress, hrDevelopment, drafts) : "independent";
   const memberDivision = member?.division?.trim();
-  const ownTargets = memberDivision ? targetsOf(memberDivision).filter(row => row.draft.published !== false) : [];
+  const ownTargets = member && memberDivision && memberDraft?.kind !== "career" ?
+    targetsOf(memberDivision).filter(row => targetBelongsToMember(member, row.key, row.draft, month)) : [];
   const ownTargetKey = (ownTargets.find(row => row.key === selectedTarget) ??
     ownTargets.find(row => row.key === progress?.target?.key) ?? ownTargets[0])?.key ?? "";
   const ownTarget = drafts[ownTargetKey];
@@ -115,11 +116,13 @@ export default function HrDevelopmentPage() {
     const linkedTarget = editKey ? hrDevelopment.plans[editKey]?.target?.key : undefined;
     const targets = (id: string) => targetsOf(eligible.find(person => person.id === id)?.division?.trim() ?? "")
       .filter(row => row.draft.published !== false)
-      .map(row => ({ key: row.key, label: row.draft.goal || skillName(row.draft.competencyId) }));
+      .map(({ key, draft }) => ({ key, label: draft.goal || skillName(draft.competencyId), competencyId: draft.competencyId, level: draft.level }));
     return <DevelopmentFollowUp key={JSON.stringify([scope, owner, editKey, label, month])}
       draft={existing} competencies={competencies} label={label}
       triggerClassName={`${styles.actionTile} ${existing ? styles.editAction : styles.createAction}`} people={forDivision ? selected?.people ?? [] : undefined}
       month={month} startMonth={editKey ? recordIdentity(editKey)?.start : month} owner={owner} owners={owners} demo targets={forDivision ? undefined : targets}
+      divisionSize={forDivision ? id => divisionEmployees(members.filter(item => item.division?.trim() === id)).length : undefined}
+      memberFor={forDivision ? undefined : id => eligible.find(item => item.id === id)}
       targetKey={linkedTarget} canSubmit={forDivision ? !existing || existing.published === false :
         !existing || developmentStatus(hrDevelopment.plans[editKey!]) === "draft"}
       autoOpen={!!editKey && params.get("edit") === "1"} onClose={() => { if (params.get("edit")) updateQuery({ edit: "" }); }}
@@ -130,19 +133,19 @@ export default function HrDevelopmentPage() {
         const targetDraft = forDivision ? plan : drafts[targetKey];
         if (!targetDraft?.competencyId) return;
         const sameCycle = (!forDivision || !!existing) && report.cycle && cycleMatches(report.cycle, targetDraft);
-        const actual = sameCycle && report.coverage ? report.coverage.total :
-          competencyCoverage(report.people, targetDraft.competencyId, targetDraft.level);
-        let projected = sameCycle && report.coverage ? report.coverage.projected : actual;
+        const existingCoverage = sameCycle ? report.coverage : undefined;
+        const baseline = sameCycle && report.cycle ? report.cycle.baseline : divisionBaseline(targetDraft, report.people);
+        const actual = existingCoverage?.total ?? baseline.length;
+        let projected = existingCoverage?.projected ?? actual;
         if (!forDivision) {
           const person = eligible.find(item => item.id === id);
-          const inBaseline = sameCycle ? report.cycle!.baseline.includes(id) :
-            !!person && competencyCoverage([person], targetDraft.competencyId, targetDraft.level) > 0;
+          const inBaseline = baseline.includes(id);
           const alreadyLinked = person && Object.entries(hrDevelopment.plans).some(([key, state]) =>
             recordIdentity(key)?.owner === id && state.target?.key === targetKey &&
             developmentRelation(person, month, state, hrDevelopment, drafts) === "linked");
           if (!inBaseline && !alreadyLinked) projected++;
         }
-        return { actual, projected, target: targetDraft.target };
+        return { actual, baseline: baseline.length, contributions: existingCoverage?.contributions ?? 0, projected, target: targetDraft.target };
       }}
       save={(draft, selection) => {
         const id = selection.owner;
@@ -229,6 +232,11 @@ export default function HrDevelopmentPage() {
             {divisionDraft.goal && <p>{divisionDraft.goal}</p>}
             {divisionDraft.published === false && <p className="muted">Draf target divisi</p>}
             <p><strong>{skillName(divisionDraft.competencyId)}</strong> · Minimum {LEVEL_LABEL[divisionDraft.level]}</p>
+            {divisionDraft.divisionPopulation === "employees" && <p className="small muted">Cakupan karyawan · Level terverifikasi pada awal target</p>}
+            {divisionDraft.lead && <p>PIC pelaksana · {divisionDraft.lead}</p>}
+            {divisionDraft.action && <p>{divisionDraft.action}</p>}
+            {divisionDraft.support && <p>Dukungan · {divisionDraft.support}</p>}
+            {divisionDraft.evidence && <p>Kriteria keberhasilan · {divisionDraft.evidence}</p>}
             {divisionDraft.reviewDate && <p className="muted">Tinjauan {date(divisionDraft.reviewDate)}</p>}
             <CoverageBar target={divisionDraft.target} coverage={coverage} />
             {coverage && <p>Jika semua sasaran tertaut tervalidasi · {coverage.projected} dari {divisionDraft.target} anggota</p>}
@@ -240,7 +248,8 @@ export default function HrDevelopmentPage() {
             </details>}
             {decisions(divisionKey)}
             {cycle && !coverage && <p role="status" className="spaced">Kompetensi atau level target berubah. Tinjau dan tautkan ulang rencana terkait.</p>}
-          </> : <p>Divisi ini belum memiliki target untuk periode terpilih.</p>}
+          </> : <p>{selected && !divisionEmployees(selected.people).length ?
+            "Tambahkan karyawan di Tim & divisi sebelum membuat target." : "Divisi ini belum memiliki target untuk periode terpilih."}</p>}
         </section>
         <section className="card spaced">
           <SectionTitle title="Rencana individu terkait" />
@@ -276,8 +285,15 @@ export default function HrDevelopmentPage() {
         </nav>}
         <section className="card spaced">
           <SectionTitle title={member.name} subtitle={`${memberDivision || "Divisi belum diisi"} · ${monthName(month)}`} />
-          {memberDraft && <><p><strong>{memberDraft.goal}</strong></p>
-            <p className="muted">{memberDraft.action}</p>{memberDraft.reviewDate && <p>Tinjauan {date(memberDraft.reviewDate)}</p>}</>}
+          {memberDraft && <>
+            {memberDraft.kind && <Badge>{memberDraft.kind === "career" ? "Karier" : "Kompetensi kerja"}</Badge>}
+            <p><strong>{memberDraft.goal}</strong></p>
+            <p className="muted">{memberDraft.action}</p>
+            {memberDraft.support && <p>Dukungan · {memberDraft.support}</p>}
+            {memberDraft.evidence && <p>Kriteria keberhasilan · {memberDraft.evidence}</p>}
+            {relation === "independent" && memberDraft.kind === "competency" &&
+              <p>{skillName(memberDraft.competencyId)} · Sasaran {LEVEL_LABEL[memberDraft.level]}</p>}
+            {memberDraft.reviewDate && <p>Tinjauan {date(memberDraft.reviewDate)}</p>}</>}
           <p className="spaced">{!memberDraft ? "Belum ada rencana" : !editable ? "Progres validasi belum tersedia" : relation === "stale" ? "Perlu ditinjau · target atau penempatan berubah" :
             relation === "linked" && memberDivision ? <Link className="text-link" href={divisionHref(memberDivision, progress?.target?.key)}>Lihat target {memberDivision}</Link> : "Rencana mandiri"}</p>
           {relation === "linked" && progress?.target && <p className="muted">{skillName(drafts[progress.target.key].competencyId)} · Minimum {LEVEL_LABEL[drafts[progress.target.key].level]}</p>}
@@ -297,7 +313,9 @@ export default function HrDevelopmentPage() {
         </section>
         {editable && memberDraft && <DevelopmentWorkflow key={memberKey + developmentStatus(progress)}
           progress={progress} ready={!!memberDraft.evidence.trim()} evidence={developmentEvidence(tasks, member.id)} stale={relation === "stale"} now={now}
-          minimum={relation === "linked" && progress?.target ? drafts[progress.target.key].level : undefined}
+          minimum={relation === "linked" && progress?.target ? drafts[progress.target.key].level :
+            memberDraft.kind === "competency" ? memberDraft.level : undefined}
+          allowObservation={memberDraft.kind === "career" && !progress?.target}
           apply={step => dispatch({ type: "advanceHrDevelopment", memberId: member.id, month, goalKey: memberKey, step })} />}
       </> : <section className="card spaced">
         <SectionTitle title="Rencana individu" />

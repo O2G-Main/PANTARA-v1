@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { MEMBERS, TASKS } from "@/lib/demo/seed";
 import { advanceDevelopment, createDevelopmentCycle, developmentCoverage, developmentKey, developmentRelation,
-  developmentStatus, type DevelopmentCycles } from "./development-cycle";
+  developmentStatus, targetBelongsToMember, type DevelopmentCycles } from "./development-cycle";
 import type { DevelopmentDraft } from "./follow-up";
 
 const month = "2026-09";
@@ -52,4 +52,33 @@ it("menelusuri dua sasaran dalam satu siklus dan menghitung orang sekali", () =>
   expect(report.contributorIds).toEqual([learner.id]);
   expect(report.projected).toBe(2);
   expect(report.total).toBe(2);
+});
+
+it("membekukan cakupan awal target baru dari karyawan terverifikasi", () => {
+  const claimed = { ...learner, competencies: [{ id: "e2e", level: 3 as const, source: "klaim" as const }] };
+  const contractor = { ...mentor, id: "freelancer", employmentType: "freelancer" as const };
+  const people = [mentor, mentor, claimed, contractor];
+  const newDraft = { ...draft, divisionPopulation: "employees" as const };
+  expect(createDevelopmentCycle("new", newDraft, people).baseline).toEqual([mentor.id]);
+  expect(createDevelopmentCycle("legacy", draft, people).baseline).toEqual([mentor.id, claimed.id, contractor.id]);
+});
+
+it("membatasi tautan baru pada target terbit yang aktif di divisi anggota", () => {
+  expect(targetBelongsToMember(learner, targetKey, draft, "2026-10")).toBe(true);
+  expect(targetBelongsToMember(learner, targetKey, draft, "2026-11")).toBe(false);
+  expect(targetBelongsToMember(learner, targetKey, { ...draft, published: false }, month)).toBe(false);
+  expect(targetBelongsToMember({ ...learner, division: "Finance" }, targetKey, draft, month)).toBe(false);
+});
+
+it("meninjau catatan praktik karier dan menyimpan riwayat pengembalian", () => {
+  const active = { events: [{ at, status: "active" as const }] };
+  const submit = { kind: "submitObservation" as const, at, observation: "Memimpin sesi penutupan bulanan." };
+  expect(advanceDevelopment(active, submit, [])).toBe(active);
+  const review = advanceDevelopment(active, submit, [], undefined, true);
+  const returned = advanceDevelopment(review, { kind: "return", at, note: "Tambahkan umpan balik pendamping." }, [], undefined, true);
+  const resubmitted = advanceDevelopment(returned, { ...submit, observation: "Memimpin sesi dengan umpan balik pendamping." }, [], undefined, true);
+  const validated = advanceDevelopment(resubmitted, { kind: "validate", at }, [], undefined, true);
+  expect(validated.events.map(event => event.status)).toEqual(["active", "review", "returned", "review", "validated"]);
+  expect(validated.events.at(-1)?.observation).toBe("Memimpin sesi dengan umpan balik pendamping.");
+  expect(validated.events[2].note).toBe("Tambahkan umpan balik pendamping.");
 });

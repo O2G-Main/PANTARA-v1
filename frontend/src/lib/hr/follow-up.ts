@@ -12,6 +12,9 @@ export interface ContractDraft {
 }
 
 export interface DevelopmentDraft {
+  kind?: "competency" | "career";
+  divisionPopulation?: "employees";
+  lead?: string;
   approach?: string;
   support?: string;
   published?: boolean;
