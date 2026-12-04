@@ -11,3 +11,16 @@
 | Payroll, benefit, absensi dan kasus sensitif | Transaksi resmi dan akses terbatas | Di luar cakupan pengembangan area ini | Koordinasi melalui template atau integrasi | Koordinasi melalui tugas atau integrasi | Evaluasi sistem khusus bila dibutuhkan |
 
 Acuan [CIPD](https://www.cipd.org/en/knowledge/factsheets/learning-needs-factsheet), [monday HR Services](https://monday.com/templates/template/67499/hr-services), [monday Connect Boards](https://support.monday.com/hc/en-us/articles/360000635139-The-Connect-Boards-Column), [ClickUp Goals](https://help.clickup.com/hc/en-us/articles/6325733579671-Create-a-Goal), [ClickUp Employee Development Plan](https://clickup.com/templates/employee-development-plan-t-205427166), dan [audit PANTARA](HR-FOLLOW-UP-EVALUATION.md).
+
+## Dari pertanyaan HR ke bukti
+
+Di sidebar HR, buka **Performa & pengembangan → Pengembangan**. Rute `/hr/pengembangan` menerima bulan yang dipilih dari Riwayat & performa. Divisi adalah tampilan awal. Tinjauan kontrak freelancer tersedia di submenu Riwayat & performa.
+
+| Pertanyaan HR | Visual atau kontrol | Sumber hitungan | Rincian yang dibuka |
+| --- | --- | --- | --- |
+| Divisi mana yang memerlukan pengembangan? | Kartu divisi, kompetensi, level minimum dan batang cakupan | Draf target per divisi dan bulan. Cakupan awal dibekukan saat rencana pertama kali ditautkan. | Kartu membuka target, jadwal tinjauan, dan rencana tertaut. Divisi tanpa target dapat memulai draf dalam demo. |
+| Siapa yang menambah cakupan target? | Segmen cakupan awal, tambahan tervalidasi, dan sisa kebutuhan | ID anggota unik dalam siklus target aktif. Pengajuan bukti menunggu validasi. Sisa kebutuhan minimal nol. | Buka Kontribusi tervalidasi, lalu pilih nama untuk melihat bukti praktik. |
+| Rencana mana yang perlu ditinjau? | Diagram cincin, legenda dengan jumlah, daftar anggota | Satu status per karyawan untuk bulan, pencarian, dan divisi terpilih. Anggota tanpa rencana memiliki kelompok sendiri. Tautan yang berubah ditandai Perlu ditinjau. | Segmen atau legenda memfilter daftar. Pilih nama untuk melihat tujuan dan tindakan berikutnya. |
+| Apa yang terjadi dengan suatu bukti? | Linimasa peristiwa aktual | Urutan kejadian dalam rencana individu mencakup pengajuan, pengembalian, pengajuan ulang, dan validasi. | Buka peristiwa untuk melihat tugas, catatan, tanggal, serta level yang tersedia. |
+
+Dalam mode API, respons tanpa data pengembangan menampilkan pesan ketersediaan data. Riwayat simulasi dan validasi level berlangsung dalam sesi tab demo. [Evaluasi](HR-DEVELOPMENT-EVALUATION.md)

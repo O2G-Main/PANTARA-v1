@@ -1,18 +1,18 @@
 # Riwayat perubahan ruang kerja HR
 
-Ruang kerja HR berawal dari ringkasan anggota dan pekerjaan. Fitur yang menyusul memberi HR tempat untuk menindaklanjuti pengajuan, menjaga struktur organisasi, serta menghubungkan hasil penilaian dengan rencana pengembangan. Sebelum peringkasan, sidebar memuat sembilan menu. Struktur terkini menampilkan enam menu dan menempatkan halaman yang berkaitan sebagai tab.
+Ruang kerja HR berawal dari ringkasan anggota dan pekerjaan. Fitur yang menyusul memberi HR tempat untuk menindaklanjuti pengajuan, menjaga struktur organisasi, serta menghubungkan hasil penilaian dengan rencana pengembangan. Sebelum peringkasan, sidebar memuat sembilan menu. Struktur terkini menampilkan enam menu utama. Organisasi serta Inbox & permintaan memakai tab. Performa & pengembangan menampilkan dua submenu di sidebar dan drawer.
 
 | Area | Sebelumnya | Berkembang menjadi | Posisi sekarang |
 | --- | --- | --- | --- |
 | Dashboard | Ringkasan anggota, ketersediaan, tugas selesai, dan daftar anggota | Prioritas pengajuan, kekurangan profil, penilaian bulanan, kontrak mendekati akhir, dan jadwal pengembangan | **Dashboard HR** · `/hr` |
 | Organisasi | Anggota dan Tim & divisi dibuka terpisah dari sidebar | Pengelolaan profil, jenis hubungan kerja, impor CSV, tambah dan edit divisi, serta penempatan anggota | **Organisasi** · Anggota (`/hr/anggota`) dan Tim & divisi (`/hr/tim`) |
-| Performa | Daftar tugas dan status kerja per anggota | Penilaian bulanan, grafik tren dan cakupan, rincian bukti kerja, rekap divisi, serta tinjauan kontrak freelancer | **Performa & pengembangan** · Riwayat & performa (`/hr/riwayat`) |
-| Pengembangan | Rencana dan tindak lanjut dari rincian Riwayat & performa | Modul individu dan divisi dengan target kompetensi, rencana tertaut, serta simulasi pengajuan dan validasi bukti. Modul sempat menjadi menu mandiri sebelum dikelompokkan dengan performa. | **Performa & pengembangan** · Pengembangan (`/hr/pengembangan`) |
+| Performa | Daftar tugas dan status kerja per anggota | Penilaian bulanan, grafik tren dan cakupan, rincian bukti kerja, rekap divisi, serta tinjauan kontrak freelancer | **Submenu** Performa & pengembangan → Riwayat & performa (`/hr/riwayat`) |
+| Pengembangan | Rencana dan tindak lanjut dari rincian Riwayat & performa | Modul individu dan divisi dengan target kompetensi, rencana tertaut, serta simulasi pengajuan dan validasi bukti. Modul sempat menjadi menu mandiri sebelum dikelompokkan dengan performa. | **Submenu** Performa & pengembangan → Pengembangan (`/hr/pengembangan`) |
 | Pengajuan | Inbox HR dan Permintaan pekerjaan memiliki menu tersendiri | Inbox untuk menindaklanjuti pengajuan umum dan bantuan tugas. Permintaan pekerjaan untuk mengajukan kebutuhan kepada manajer. Kelola cuti menjadi tempat HR dan Manajer meninjau keputusan masing-masing. | **Inbox & permintaan** · Inbox HR (`/hr/inbox`), Permintaan pekerjaan (`/permintaan`), Kelola cuti (`/cuti`) |
 | Kolaborasi | Aktivitas pekerjaan tersebar di ruang kerja tiap peran | Ruang bersama untuk board, aktivitas, dan diskusi yang terlihat sesuai akses pengguna | **Collaboration Hub** · `/hub` |
 | Kebijakan kerja | Pengaturan jam kerja dan kapasitas cadangan | Pengaturan HR untuk standar jam dan cadangan tugas mendadak | **Pengaturan HR** · `/hr/pengaturan` |
 
-Tab pertama menjadi halaman saat menu induk dibuka. Tautan dari Dashboard dan bookmark membuka rute, filter, dan rincian yang dituju. Bulan yang dipilih ikut saat berpindah antara tab Riwayat & performa dan Pengembangan. Untuk HR, Permintaan pekerjaan menampilkan pengajuan sendiri. Tinjauan permintaan pekerjaan tetap dilakukan oleh manajer.
+Membuka induk Performa & pengembangan menuju Riwayat & performa. Membuka salah satu anak melalui tautan langsung menampilkan cabang aktif. Tautan dari Dashboard dan bookmark membuka rute, filter, dan rincian yang dituju. Bulan yang dipilih ikut saat berpindah antara submenu Riwayat & performa dan Pengembangan. Untuk HR, Permintaan pekerjaan menampilkan pengajuan sendiri. Tinjauan permintaan pekerjaan tetap dilakukan oleh manajer.
 
 ## Jejak keputusan
 
@@ -21,6 +21,8 @@ Tab pertama menjadi halaman saat menu induk dibuka. Tautan dari Dashboard dan bo
 - **4 Des 2026.** Fokus Dashboard bergeser ke tindak lanjut kontrak dan pengembangan. Inbox demo mendapat status dan balasan, onboarding mendapat template 30/60/90 hari, dan pengembangan menghubungkan rencana individu ke target divisi. Menu Pengembangan sempat berdiri sendiri sebelum menjadi tab. Commit `6b8b1e2`, `0c4008b`, `4982760`, `b596c4d`, `70c7c29`, dan `b91f31d`.
 - **4 Des 2026.** Tiga grup tab merangkum enam halaman HR dalam sidebar. Rute dan tautan langsung berfungsi pada susunan baru. Commit `6edd080`.
 - **4 Des 2026.** Commit `fff38aa` dari `hadooyy` dan `dewa` masuk melalui merge `3fcc1a7`. Sidebar HR tetap enam menu. Kelola cuti mendapat tab ketiga di Inbox & permintaan dan muncul di bawah Beban kerja untuk Manajer. Tautan Dashboard serta tautan lama Inbox membuka pengajuan pada `/cuti`. Bantuan tugas muncul di panel tersendiri di Inbox HR. [Kontrak penyesuaian pekerjaan](RESOLUTION-API-CONTRACT.md)
+
+- **4 Des 2026.** Riwayat & performa dan Pengembangan berpindah dari tab ke submenu agar HR bisa berpindah langsung dari navigasi utama. Pilihan Divisi / Individu di dalam Pengembangan menentukan lingkup grafik. Commit `fe1e9d9`. [Mapping visual dan data](HR-DEVELOPMENT-MAPPING.md)
 
 ## Verifikasi navigasi
 

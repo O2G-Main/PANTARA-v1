@@ -609,3 +609,10 @@ Implementasi mengikuti tasks/plan.md. Kontrak, pemetaan backend, konfigurasi gat
 - [x] Gabungkan `fff38aa` dari `hadooyy` dan `dewa` pada `3fcc1a7`. Kelola cuti tersedia di Inbox & permintaan untuk HR dan Beban kerja untuk Manajer. Inbox mempertahankan pengajuan umum dan menampilkan panel bantuan tugas.
 - [x] Verifikasi 322 tes, typecheck, lint, Knip, build Turbopack mode demo dan diff check. Chromium memeriksa keputusan cuti HR lalu Manajer, tautan lama, tab HR pada 375 piksel, serta tindak lanjut bantuan pada tugas asal.
 - [ ] Satukan hitungan tindakan Dashboard dan Inbox, cakup pendamping aktif dalam dampak cuti, dan verifikasi kontrak API serta akses lintas peran. [Riwayat navigasi HR](HR-NAVIGATION-EVOLUTION.md)
+
+### Submenu Performa & pengembangan dan visual tindak lanjut HR
+
+- [x] Pindahkan dua halaman dari tab ke submenu dan teruskan bulan pada perpindahan. Commit `fe1e9d9`.
+- [x] Tampilkan kartu cakupan divisi dengan rincian kontribusi. Commit `9ff40de`.
+- [x] Hubungkan diagram status, pencarian, filter divisi, linimasa individu, dan tautan langsung ke bukti. Commit `be661b4` dan `e5c71d0`.
+- [x] Uji alur Mutu dan Gita pada tiga ukuran layar, data API yang belum tersedia dengan respons uji, dan pemeriksaan frontend. [Evaluasi](HR-DEVELOPMENT-EVALUATION.md) · [Mapping](HR-DEVELOPMENT-MAPPING.md)

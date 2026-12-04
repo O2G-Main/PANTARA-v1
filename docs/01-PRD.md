@@ -223,7 +223,7 @@ Prasyarat agar alur jalan: Work Twin anggota terisi (P18, P19) dan manajer bisa 
 | HR3 | Organisasi · Tim & divisi | `/hr/tim` | hr | Menempatkan anggota ke tim dan divisi | Divisi, tim, anggota | — | Tambah divisi/anggota | Edit divisi | kosong | Should |
 | HR4 | Performa & pengembangan · Riwayat & performa | `/hr/riwayat` | hr | Meninjau bukti kerja, skor per periode, dan kontrak | Filter anggota, divisi, status, bulan, rincian skor | Tren enam bulan | Buka rincian | Tinjau kontrak dan rencana | kosong | Should |
 | HR5 | Pengaturan HR | `/hr/pengaturan` | hr | Menetapkan jam kerja standar, cadangan, kriteria performa | Jam, cadangan, bobot | — | Simpan | — | validasi | Should |
-| HR6 | Performa & pengembangan · Pengembangan | `/hr/pengembangan` | hr | Menautkan rencana individu dan target divisi | Target kompetensi, rencana individu, cakupan | Periode dan bukti kerja | Buka rencana atau target | Simulasi tinjauan bukti | kosong | Should |
+| HR6 | Performa & pengembangan · Pengembangan | `/hr/pengembangan` | hr | Menautkan rencana individu dan target divisi | Kartu divisi dengan cakupan kompetensi, cincin status rencana individu | Periode, divisi, pencarian, dan status | Telusuri anggota, kontribusi, serta linimasa bukti | Simulasi tinjauan bukti | kosong | Should |
 | HRI | Inbox & permintaan · Inbox HR | `/hr/inbox` | hr | Menangani pengajuan umum dan bantuan terkait tugas | Pengajuan umum, permintaan bantuan, ringkasan cuti | Filter pengajuan umum | Tandai ditangani atau jawab bantuan | Buka Kelola cuti | kosong | Should |
 | GW1 | Permintaan pekerjaan | `/permintaan` | semua peran aplikasi | Mengajukan pekerjaan dan mengikuti tanggapan manajer | Judul, kebutuhan, tenggat, prioritas, status | Pekerjaan terkait | Ajukan pekerjaan | Tinjau permintaan (manajer) | kosong | Should |
 | HRQ | Pengajuan ke HR | `/pengajuan-hr` | semua | Mengirim pengajuan ke HR | Judul, uraian | — | Kirim | — | validasi | Should |
@@ -259,10 +259,10 @@ Prasyarat agar alur jalan: Work Twin anggota terisi (P18, P19) dan manajer bisa 
   - Grup "Sistem": Pengaturan.
   - Bawah sidebar: Panduan demo (dialog) + kartu akun (dialog profil: Akun saya, Notifikasi, Keluar). Halaman yang belum dibangun di mockup ditandai titik.
 - **Menu utama anggota (sidebar):** Beranda saya, Ketersediaan, Profil kerja saya.
-- **Menu utama HR (sidebar):** Dashboard HR, Inbox & permintaan, Organisasi, Performa & pengembangan, Collaboration Hub, dan Pengaturan HR. Tiga grup menampilkan tab di bawah judul halaman. Klik menu membuka tab pertama.
+- **Menu utama HR (sidebar):** Dashboard HR, Inbox & permintaan, Organisasi, Performa & pengembangan, Collaboration Hub, dan Pengaturan HR. Dua grup menampilkan tab di bawah judul halaman. Performa & pengembangan memakai cabang pada sidebar dan drawer.
   - Inbox & permintaan membuka Inbox HR, Permintaan pekerjaan, dan Kelola cuti. Bagi Manajer, Kelola cuti berada di Beban kerja.
   - Organisasi membuka Anggota dan Tim & divisi.
-  - Performa & pengembangan membuka Riwayat & performa dan Pengembangan.
+  - Performa & pengembangan membuka Riwayat & performa sebagai tujuan awal. Kedua submenu memakai rute sendiri dan membawa bulan saat berpindah.
   - Setiap tab memakai rute masing-masing. Lihat [riwayat perubahan ruang kerja HR](HR-NAVIGATION-EVOLUTION.md).
 - **Menu akun (kartu akun di bawah sidebar → popover):** Akun saya, Notifikasi, Pengaturan (admin), Bantuan, Keluar.
 - **Tim (sub-menu bercabang di sidebar, terbuka saat berada di halaman Tim):** Anggota (P18, termasuk profil P19), Peta keahlian (P40), Graf relasi (P41), Kompetensi (P30).

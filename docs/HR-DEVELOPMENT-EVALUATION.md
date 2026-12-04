@@ -18,3 +18,15 @@ Skenario utama lulus di Chromium pada 375, 768, dan 1440 piksel tanpa luapan hor
 - Cakupan awal dibekukan dari kompetensi yang tercatat di profil ketika rencana pertama ditautkan. Kontribusi baru berasal dari validasi simulasi. Keduanya ditampilkan terpisah dari progres rencana.
 - Simulasi berlangsung di area HR dan tersimpan di sesi tab. Hasilnya tidak mengubah level profil anggota atau rekomendasi penugasan.
 - Tautan lama yang mengandalkan nama divisi perlu ditinjau bila divisi berganti nama. Identitas divisi yang tetap dan validasi lintas akun direkam di backlog.
+
+## Verifikasi submenu dan visual pengembangan · 4 Desember 2026
+
+| Skenario | Hasil |
+| --- | --- |
+| Sidebar, drawer, bulan | Dari Dashboard, induk membuka Riwayat & performa dan submenu membuka Pengembangan. Pindah dari Pengembangan Agustus ke Performa mempertahankan Agustus. Kembali dan muat ulang memulihkan pencarian individu. |
+| Target Mutu dan bukti Gita | Sebelum validasi cakupan 1 dari 2. Pengembalian, pengajuan ulang dan validasi level Mandiri menghasilkan 2 dari 2. Kontribusi tervalidasi membuka Gita di bagian Progres dan bukti. Dua pengajuan dan alasan perbaikan dapat ditelusuri di linimasa. |
+| Filter individu | Pencarian Gita dan pilihan Mutu menyisakan satu anggota. Memilih segmen cincin atau legenda Tervalidasi memperlihatkan satu hasil. Menghapus filter status mempertahankan nama dan divisi. Pencarian tanpa hasil menampilkan keadaan kosong. |
+| Cakupan dan data lama | Tes komponen membedakan data awal yang belum dicatat dari cakupan terukur nol serta memeriksa cakupan 3 dari target 2. Tes siklus memeriksa perubahan level target dan perpindahan divisi. |
+| Data API | Browser dengan respons API uji menampilkan keterangan ketika bootstrap tidak memuat pengembangan. Respons dengan daftar draf kosong menampilkan divisi tanpa target dan akses ke rencana melalui Riwayat. Integrasi server produksi masih terbuka. |
+
+Uji browser mode demo pada lebar 375, 768, dan 1440 piksel lulus, termasuk navigasi menggunakan Enter, pemulihan sesi setelah muat ulang, dan pemeriksaan luapan horizontal. Akses langsung oleh karyawan menuju halaman 403. Sebanyak 325 tes frontend dari 56 berkas, typecheck, ESLint, Knip, dan build Turbopack mode demo lulus.
