@@ -10,11 +10,12 @@ import {
   developmentStatus, developmentStatuses, type DevelopmentAction, type DevelopmentProgress,
 } from "@/lib/hr/development-cycle";
 
-export function DevelopmentWorkflow({ progress, evidence, minimum, stale, now, apply }: {
+export function DevelopmentWorkflow({ progress, evidence, minimum, stale, ready, now, apply }: {
   progress?: DevelopmentProgress;
   evidence: Task[];
   minimum?: Level;
   stale: boolean;
+  ready: boolean;
   now: string;
   apply: (action: DevelopmentAction) => void;
 }) {
@@ -29,7 +30,8 @@ export function DevelopmentWorkflow({ progress, evidence, minimum, stale, now, a
     <SectionTitle title="Progres dan bukti" subtitle="Simulasi anggota dan manajer · tersimpan di sesi tab ini." />
     <p role="status"><strong>{stale ? "Perlu ditinjau" : developmentStatuses[status]}</strong></p>
     {stale ? <p className="muted">Tinjau tautan target sebelum melanjutkan rencana.</p> : <>
-      {status === "draft" && <button className="button primary spaced" type="button"
+      {status === "draft" && !ready && <p>Isi bukti keberhasilan di rencana sebelum meminta kesepakatan.</p>}
+      {status === "draft" && <button disabled={!ready} className="button primary spaced" type="button"
         onClick={() => apply({ kind: "requestAgreement", at: now })}>Ajukan untuk disepakati</button>}
       {(status === "agreement" || status === "manager") && <form className="hr-follow-up-form spaced" onSubmit={event => {
         event.preventDefault();
@@ -89,6 +91,7 @@ export function DevelopmentWorkflow({ progress, evidence, minimum, stale, now, a
         {progress.events.map((item, index) => <li key={index}>
           <details>
             <summary><strong>{developmentStatuses[item.status]}</strong> <time dateTime={item.at}>{date(item.at)}</time></summary>
+            {item.actor && <p>{item.actor}</p>}
             {item.taskId && <p>{evidence.find(task => task.id === item.taskId)?.title ?? item.taskId}</p>}
             {item.level !== undefined && <p>Level {LEVEL_LABEL[item.level]}</p>}
             {item.note && <p>{item.note}</p>}

@@ -10,6 +10,7 @@ import { MonthPicker } from "@/components/hr/month-picker";
 import { Choice, FilterCombobox } from "@/components/hr/filter-combobox";
 import { MemberOnboarding } from "@/components/hr/onboarding-plan";
 import { PerformanceDetail } from "@/components/hr/performance-detail";
+import { developmentRecords } from "@/lib/hr/development-records";
 import { DevelopmentFollowUp } from "@/components/hr/development-editor";
 import { ContractFollowUp } from "@/components/hr/review-follow-up";
 import { EmptyState, PageHeading, Person, SectionTitle } from "@/components/app/parts";
@@ -103,8 +104,12 @@ export default function HrHistory() {
         }}
       />
   );
+  const plans = developmentRecords(hrFollowUps.development, month);
+  const planLink = (view: "individual" | "division", owner: string) => <Link className="button secondary spaced" href={
+    "/hr/pengembangan?" + new URLSearchParams({ view, month, [view === "division" ? "division" : "member"]: owner, edit: "1" })
+  }>Buka rencana pengembangan</Link>;
   const development = selected && selected.member.employmentType !== "freelancer" && (
-    <DevelopmentFollowUp
+    DATA_MODE === "mock" ? planLink("individual", selected.member.id) : <DevelopmentFollowUp
         key={JSON.stringify(["individual", selected.member.id, month])} competencies={competencies}
         draft={hrFollowUps.development[JSON.stringify(["individual", selected.member.id, month])]}
         save={async draft => {
@@ -176,6 +181,7 @@ export default function HrHistory() {
         filtered={filters.length > 0} href={groupHref} memberHref={memberHref} competencies={competencies} drafts={hrFollowUps.development}
         development={(by, key, people) => {
           const draftKey = JSON.stringify([by, key, month]);
+          if (DATA_MODE === "mock" && by === "division" && people[0]?.division?.trim()) return planLink("division", people[0].division.trim());
           return editable && <DevelopmentFollowUp demo={DATA_MODE === "mock"} key={draftKey} people={people} competencies={competencies}
             draft={hrFollowUps.development[draftKey]}
             save={async draft => {
@@ -191,13 +197,13 @@ export default function HrHistory() {
           const profile = hrFollowUps.contracts[member.id];
           const employment = employmentKind(member, profile);
           const contractInfo = contractByMember.get(member.id);
-          const plan = hrFollowUps.development[JSON.stringify(["individual", member.id, month])];
+          const plan = plans.find(row => row.scope === "individual" && row.owner === member.id)?.draft;
           const renewal = hrFollowUps.renewals[JSON.stringify([member.id, month])];
           return <Link key={member.id} className="hr-person-card" href={memberHref(member.id)}>
             <Person member={member} />
             <p className="muted">{employmentLabels[employment]} · {member.division || "Divisi belum diisi"}{member.team && " · " + member.team}</p>
             {contractView && <p>Akhir kontrak {contractInfo?.endDate ? date(contractInfo.endDate) : "belum diisi"}{contractInfo?.deadline && " · " + contractFilters[contractInfo.deadline]}{renewal && " · Draf tersimpan"}</p>}
-            {plan && <p>Draf pengembangan tersimpan{plan.reviewDate && " · Tinjauan " + date(plan.reviewDate)}</p>}
+            {plan && <p>Rencana pengembangan tersimpan{plan.reviewDate && " · Tinjauan " + date(plan.reviewDate)}</p>}
             <p>{completed.filter(task => task.assignments.some(a => a.memberId === member.id)).length} tugas selesai</p>
             <div className="hr-card-result"><span data-status={status}>{statuses[status]}</span>{score !== null && <strong>{percent(score / 100)}</strong>}</div>
           </Link>;

@@ -17,6 +17,7 @@ export interface DevelopmentCycle {
 }
 
 interface DevelopmentEvent {
+  actor?: string;
   status: DevelopmentStatus;
   at: string;
   taskId?: string;
@@ -30,6 +31,7 @@ export interface DevelopmentProgress {
 }
 
 export interface DevelopmentCycles {
+  decisions?: Record<string, { at: string; draft: DevelopmentDraft; targetKey?: string; submitted: boolean }[]>;
   targets: Record<string, DevelopmentCycle>;
   plans: Record<string, DevelopmentProgress>;
 }
@@ -121,5 +123,6 @@ export function advanceDevelopment(progress: DevelopmentProgress, action: Develo
       next = { status: "validated", at: action.at, taskId: current?.taskId, level: action.level };
       break;
   }
-  return { ...progress, events: [...progress.events, next] };
+  const actor = action.kind === "requestAgreement" ? "HR" : action.kind === "memberInput" || action.kind === "submit" ? "Anggota (simulasi)" : "Manajer (simulasi)";
+  return { ...progress, events: [...progress.events, { ...next, actor }] };
 }

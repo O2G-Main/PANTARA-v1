@@ -15,8 +15,9 @@ import { date } from "@/lib/format";
 import { LEVEL_LABEL } from "@/lib/engine/score";
 import { developmentCoverage, developmentEvidence, developmentKey, developmentRelation, developmentStatus, developmentStatuses,
   cycleMatches, emptyDevelopmentCycles } from "@/lib/hr/development-cycle";
-import { developmentRecords } from "@/lib/hr/development-records";
-import { emptyFollowUps, type DevelopmentDraft } from "@/lib/hr/follow-up";
+import { approaches, type Approach } from "@/lib/hr/development-assistant";
+import { developmentRecords, recordIdentity } from "@/lib/hr/development-records";
+import { emptyFollowUps, competencyCoverage } from "@/lib/hr/follow-up";
 import { monthName } from "@/lib/hr/overview";
 import { updateQuery } from "@/lib/hr/query";
 import { validCalendarMonth } from "@/lib/task-calendar";
@@ -52,10 +53,11 @@ export default function HrDevelopmentPage() {
     return "/hr/pengembangan?" + next.toString();
   };
   const memberHref = (id: string, division?: string, goal?: string) => getHref({
+    month: goal && !records.some(row => row.key === goal) ? recordIdentity(goal)?.start ?? month : month,
+    fromMonth: division ? params.get("fromMonth") ?? month : null,
     view: "individual", member: id, goal: goal ?? null, fromDivision: division ?? null,
   });
-  const divisionHref = (division: string, target?: string) => getHref({ view: "division", division, target: target ?? null, member: null, fromDivision: null });
-  const save = (key: string, draft: DevelopmentDraft) => dispatch({ type: "hrFollowUp", section: "development", key, draft });
+  const divisionHref = (division: string, target?: string) => getHref({ view: "division", division, target: target ?? null, month: params.get("fromMonth") ?? month, member: null, fromMonth: null, fromDivision: null });
   const division = divisions.find(name => name === selectedDivision);
   const member = eligible.find(item => item.id === selectedMember);
   const targetsOf = (name: string) => records.filter(row => row.scope === "division" && row.owner === JSON.stringify(name));
@@ -75,7 +77,10 @@ export default function HrDevelopmentPage() {
   const divisionDraft = selected?.draft;
   const cycle = selected?.cycle;
   const coverage = selected?.coverage;
-  const linkedGoals = records.flatMap(row => {
+  const linkedGoals = Object.entries(hrDevelopment.plans).flatMap(([key, progress]) => {
+    const identity = recordIdentity(key);
+    if (!identity || identity.start > month || !drafts[key] || progress.target?.key !== divisionKey) return [];
+    const row = { ...identity, key, draft: drafts[key] };
     const item = eligible.find(person => person.id === row.owner);
     const target = hrDevelopment.plans[row.key]?.target;
     return item && row.scope === "individual" && target?.key === divisionKey ? [{ item, row }] : [];
@@ -92,6 +97,67 @@ export default function HrDevelopmentPage() {
     ownTargets.find(row => row.key === progress?.target?.key) ?? ownTargets[0])?.key ?? "";
   const ownTarget = drafts[ownTargetKey];
   const fromDivision = params.get("fromDivision");
+
+  function editor(scope: "division" | "individual", owner?: string, editKey?: string, label?: string) {
+    const forDivision = scope === "division";
+    const owners = forDivision ? divisions.map(name => ({ id: name, name })) : eligible;
+    if (!editable || !owners.length) return null;
+    const existing = editKey ? drafts[editKey] : undefined;
+    const linkedTarget = editKey ? hrDevelopment.plans[editKey]?.target?.key : undefined;
+    const targets = (id: string) => targetsOf(eligible.find(person => person.id === id)?.division?.trim() ?? "")
+      .filter(row => row.draft.published !== false)
+      .map(row => ({ key: row.key, label: row.draft.goal || skillName(row.draft.competencyId) }));
+    return <DevelopmentFollowUp key={JSON.stringify([scope, owner, editKey, label, month])}
+      draft={existing} competencies={competencies} label={label} people={forDivision ? selected?.people ?? [] : undefined}
+      month={month} owner={owner} owners={owners} demo targets={forDivision ? undefined : targets}
+      targetKey={linkedTarget} canSubmit={forDivision ? !existing || existing.published === false :
+        !existing || developmentStatus(hrDevelopment.plans[editKey!]) === "draft"}
+      autoOpen={!!editKey && params.get("edit") === "1"} onClose={() => { if (params.get("edit")) updateQuery({ edit: "" }); }}
+      preview={(id, plan, targetKey) => {
+        const name = forDivision ? id : eligible.find(item => item.id === id)?.division?.trim();
+        if (!name || (!forDivision && !targetKey)) return;
+        const report = divisionReport(name, forDivision ? editKey : targetKey);
+        const targetDraft = forDivision ? plan : drafts[targetKey];
+        if (!targetDraft?.competencyId) return;
+        const sameCycle = (!forDivision || !!existing) && report.cycle && cycleMatches(report.cycle, targetDraft);
+        const actual = sameCycle && report.coverage ? report.coverage.total :
+          competencyCoverage(report.people, targetDraft.competencyId, targetDraft.level);
+        let projected = sameCycle && report.coverage ? report.coverage.projected : actual;
+        if (!forDivision) {
+          const person = eligible.find(item => item.id === id);
+          const inBaseline = sameCycle ? report.cycle!.baseline.includes(id) :
+            !!person && competencyCoverage([person], targetDraft.competencyId, targetDraft.level) > 0;
+          const alreadyLinked = person && Object.entries(hrDevelopment.plans).some(([key, state]) =>
+            recordIdentity(key)?.owner === id && state.target?.key === targetKey &&
+            developmentRelation(person, month, state, hrDevelopment, drafts) === "linked");
+          if (!inBaseline && !alreadyLinked) projected++;
+        }
+        return { actual, projected, target: targetDraft.target };
+      }}
+      save={(draft, selection) => {
+        const id = selection.owner;
+        const current = forDivision ? targetsOf(id) : goalsOf(id);
+        const start = forDivision ? month : current.find(row => row.key === memberKey)?.start ?? current[0]?.start ?? month;
+        const ownerKey = forDivision ? JSON.stringify(id) : id;
+        const primary = developmentKey(scope, ownerKey, start);
+        const key = editKey ?? (drafts[primary] ? JSON.stringify([scope, ownerKey, start, crypto.randomUUID()]) : primary);
+        dispatch({ type: "saveDevelopmentGoal", key, draft, targetKey: selection.targetKey || undefined,
+          submit: selection.submit, month, cycleId: crypto.randomUUID(), at: now });
+        updateQuery(forDivision ? { division: id, target: key, edit: "" } : { member: id, goal: key, edit: "" }, !editKey);
+      }} />;
+  }
+
+  function decisions(key: string) {
+    const history = hrDevelopment.decisions?.[key];
+    if (!history?.length) return null;
+    return <details className={styles.disclosure}><summary>Keputusan HR · {history.length}</summary>
+      <ol className={styles.list}>{history.map((event, i) => <li key={i}>
+        <strong>{date(event.at)} · {event.submitted ? "Diajukan atau diterbitkan" : "Disimpan"}</strong>
+        <span>{event.draft.goal} · {approaches[event.draft.approach as Approach] ?? "Pendekatan mandiri"}</span>
+        <span>{event.draft.action}</span>{event.draft.support && <span>Dukungan · {event.draft.support}</span>}
+        <span>Bukti · {event.draft.evidence || "Belum diisi"} · Tinjauan {date(event.draft.reviewDate)}</span>
+      </li>)}</ol></details>;
+  }
 
   const rawStatus = params.get("status");
   const selectedStatus = rawStatus && Object.hasOwn(planLabels, rawStatus) ? rawStatus as PlanStatus : undefined;
@@ -140,9 +206,10 @@ export default function HrDevelopmentPage() {
             {!!coverage?.contributions && <details className={styles.disclosure}>
               <summary>Kontribusi tervalidasi · {coverage.contributions}</summary>
               <ul className={styles.list}>{eligible.filter(item => coverage.contributorIds.includes(item.id)).map(item =>
-                <li key={item.id}><Link className="text-link" href={memberHref(item.id, division, linkedGoals.find(({ row }) => row.owner === item.id && developmentStatus(hrDevelopment.plans[row.key]) === "validated")?.row.key) + "#progres-pengembangan"}>{item.name} · Lihat bukti</Link></li>
+                <li key={item.id}><Link className="text-link" href={memberHref(item.id, division, linkedGoals.find(({ row }) => row.owner === item.id && hrDevelopment.plans[row.key]?.target?.cycleId === cycle?.id && developmentStatus(hrDevelopment.plans[row.key]) === "validated")?.row.key) + "#progres-pengembangan"}>{item.name} · Lihat bukti</Link></li>
               )}</ul>
             </details>}
+            {decisions(divisionKey)}
             {cycle && !coverage && <p role="status" className="spaced">Kompetensi atau level target berubah. Tinjau dan tautkan ulang rencana terkait.</p>}
           </> : <p>Divisi ini belum memiliki target untuk periode terpilih.</p>}
         </section>
@@ -157,16 +224,11 @@ export default function HrDevelopmentPage() {
           })}</ul> : <p className="muted">Belum ada rencana tertaut.</p>}
           <Link className="button secondary spaced" href={getHref({ view: "individual", division, fromDivision: division, member: null, q: null, status: null })}>Pilih anggota divisi</Link>
         </section>
-        {editable && divisionDraft && <DevelopmentFollowUp label="Tambah target divisi" people={selected?.people} competencies={competencies} demo
-          save={draft => {
-            const key = JSON.stringify(["division", JSON.stringify(division), month, crypto.randomUUID()]);
-            save(key, draft); updateQuery({ target: key }, true);
-          }} />}
-        {editable ? <DevelopmentFollowUp key={divisionKey} draft={divisionDraft} people={selected?.people} competencies={competencies}
-          save={draft => save(divisionKey, draft)} demo showProfileCoverage={!cycle} /> :
+        {divisionDraft && editor("division", division, undefined, "Tambah target divisi")}
+        {editable ? editor("division", division, divisionKey) :
           <Link className="button secondary spaced" href={"/hr/riwayat?" + new URLSearchParams({ month, group: "division", groupKey: JSON.stringify(division), section: "plan" })}>Buka rencana divisi</Link>}
       </> : <section className="card spaced">
-        <SectionTitle title="Target divisi" />
+        <SectionTitle title="Target divisi" action={editor("division")} />
         {selectedDivision && <p role="status">Divisi tersebut sudah tidak tersedia. Pilih divisi dari daftar.</p>}
         {divisions.length ? <div className={styles.cards}>{divisions.map(name => {
           const { draft, coverage } = divisionReport(name);
@@ -180,7 +242,7 @@ export default function HrDevelopmentPage() {
         })}</div> : <EmptyState icon={Building2} title="Belum ada divisi" text="Tambahkan divisi dan anggota untuk membuat target." />}
       </section>)}
       {view === "individual" && (member ? <>
-        <Link className="back-link spaced" href={fromDivision ? divisionHref(fromDivision) : getHref({ member: null })}>
+        <Link className="back-link spaced" href={fromDivision ? divisionHref(fromDivision, progress?.target?.key ?? selectedTarget ?? undefined) : getHref({ member: null })}>
           {fromDivision ? "Kembali ke target divisi" : "Kembali ke daftar individu"}
         </Link>
         {goals.length > 1 && <nav aria-label="Sasaran individu" className={styles.actions}>
@@ -194,6 +256,7 @@ export default function HrDevelopmentPage() {
           <p className="spaced">{!memberDraft ? "Belum ada rencana" : !editable ? "Progres validasi belum tersedia" : relation === "stale" ? "Perlu ditinjau · target atau penempatan berubah" :
             relation === "linked" && memberDivision ? <Link className="text-link" href={divisionHref(memberDivision, progress?.target?.key)}>Lihat target {memberDivision}</Link> : "Rencana mandiri"}</p>
           {relation === "linked" && progress?.target && <p className="muted">{skillName(drafts[progress.target.key].competencyId)} · Minimum {LEVEL_LABEL[drafts[progress.target.key].level]}</p>}
+          {decisions(memberKey)}
           {editable && memberDraft && <div className={styles.actions}>
             {ownTargets.length > 1 && <label className="field"><span>Target untuk sasaran ini</span>
               <select className="input" value={ownTargetKey} onChange={event => updateQuery({ target: event.target.value })}>
@@ -208,19 +271,14 @@ export default function HrDevelopmentPage() {
           </div>}
         </section>
         {editable && memberDraft && <DevelopmentWorkflow key={memberKey + developmentStatus(progress)}
-          progress={progress} evidence={developmentEvidence(tasks, member.id)} stale={relation === "stale"} now={now}
+          progress={progress} ready={!!memberDraft.evidence.trim()} evidence={developmentEvidence(tasks, member.id)} stale={relation === "stale"} now={now}
           minimum={relation === "linked" && progress?.target ? drafts[progress.target.key].level : undefined}
           apply={step => dispatch({ type: "advanceHrDevelopment", memberId: member.id, month, goalKey: memberKey, step })} />}
-        {editable && memberDraft && <DevelopmentFollowUp label="Tambah sasaran individu" competencies={competencies} demo
-          save={draft => {
-            const start = goals.find(row => row.key === memberKey)!.start;
-            const key = JSON.stringify(["individual", member.id, start, crypto.randomUUID()]);
-            save(key, draft); updateQuery({ goal: key }, true);
-          }} />}
-        {editable ? <DevelopmentFollowUp key={memberKey} draft={memberDraft} competencies={competencies} save={draft => save(memberKey, draft)} demo /> :
+        {memberDraft && editor("individual", member.id, undefined, "Tambah sasaran individu")}
+        {editable ? editor("individual", member.id, memberKey) :
           <Link className="button secondary spaced" href={"/hr/riwayat?" + new URLSearchParams({ month, member: member.id })}>Buka rencana individu</Link>}
       </> : <section className="card spaced">
-        <SectionTitle title="Rencana individu" />
+        <SectionTitle title="Rencana individu" action={editor("individual")} />
         {selectedMember && <p role="status">Anggota tersebut sudah tidak tersedia untuk pengembangan.</p>}
         <div className={styles.filters}>
           <label className="field"><span className="field-label">Cari anggota</span>
