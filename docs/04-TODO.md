@@ -461,3 +461,8 @@ Scope disetujui: poin 1-4 `MAPPING-FRONTEND.md`, branch `hadooyy`. Backend tidak
 - [x] [Mapping HR](HR-DEVELOPMENT-MAPPING.md), target divisi, tautan rencana individu, simulasi bukti, validasi, dan antrean.
 - [x] [Evaluasi Pengembangan HR](HR-DEVELOPMENT-EVALUATION.md) mencatat uji browser, cakupan Mutu 1/2 menjadi 2/2, dan batas simulasi.
 - [ ] [Backlog HR](HR-DEVELOPMENT-BACKLOG.md) mencatat perubahan halaman Manajer dan Anggota, backend produksi, serta pipeline rekrutmen.
+
+### Peringkasan navigasi HR
+
+- [x] Ringkas sidebar dari sembilan menjadi enam menu. Gabungkan Inbox dan Permintaan pekerjaan, Anggota dan Tim & divisi, serta Riwayat & performa dan Pengembangan sebagai tab. Perbarui peta halaman dan catat perubahan tiap area. [Riwayat perubahan ruang kerja HR](HR-NAVIGATION-EVOLUTION.md)
+- [x] Verifikasi 275 tes, typecheck, lint, Knip, build produksi mode demo, dan diff check. Uji Chromium pada 375, 768, dan 1440 piksel mencakup tab, breadcrumb, filter, drawer, akses lintas peran, penanganan Inbox dan cuti, serta penugasan dari permintaan pekerjaan.

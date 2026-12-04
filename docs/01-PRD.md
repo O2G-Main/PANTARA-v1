@@ -217,12 +217,14 @@ Prasyarat agar alur jalan: Work Twin anggota terisi (P18, P19) dan manajer bisa 
 | P24 | Beranda saya | `/saya` | anggota | Melihat tugas dan kapasitas sendiri | Penugasan baru (menunggu jawaban), tugas berjalan, kapasitas saya | Pengingat isi ketersediaan | Buka penugasan | — | kosong, ketersediaan belum diisi | Should |
 | P25 | Ketersediaan saya | `/saya/ketersediaan` | anggota | Melihat jam tersedia & cuti per periode (hanya baca; diatur HR, CORPORATE-FIRST) | Jam tersedia, batas mingguan, cuti terjadwal | Pengajuan cuti menunggu | Ajukan cuti | — | — | Should |
 | P42 | Pengajuan cuti | `/saya/cuti` | anggota | Mengajukan cuti, disetujui manajer & HR (paralel) | Rentang tanggal, jenis, alasan wajib; riwayat pengajuan | Status manajer & HR | Ajukan cuti | — | validasi rentang & alasan | Should |
-| HR | Dasbor HR | `/hr` | hr | Memantau kelengkapan data dan penilaian anggota | Antrean, kelengkapan, ringkasan performa | Filter bulan | Buka anggota | — | kosong | Should |
-| HR2 | Anggota (HR) | `/hr/anggota` | hr | Menambah, mengimpor CSV, mengubah anggota dan jenis hubungan kerja | Tabel anggota, jam kerja, ketersediaan | Pembacaan CV | Tambah, Impor | Ubah | kosong | Should |
-| HR3 | Tim & divisi | `/hr/tim` | hr | Menempatkan anggota ke tim dan divisi | Divisi, tim, anggota | — | Tambah divisi/anggota | Edit divisi | kosong | Should |
-| HR4 | Riwayat & performa | `/hr/riwayat` | hr | Meninjau riwayat kerja dan skor per periode | Filter anggota, divisi, status, bulan; rincian skor | Tren enam bulan | Buka rincian | — | kosong | Should |
+| HR | Dashboard HR | `/hr` | hr | Menentukan tindak lanjut HR | Antrean, kelengkapan profil, penilaian, kontrak, jadwal pengembangan | Filter bulan | Buka tindak lanjut | Buka anggota | kosong | Should |
+| HR2 | Organisasi · Anggota | `/hr/anggota` | hr | Menambah, mengimpor CSV, mengubah anggota dan jenis hubungan kerja | Tabel anggota, jam kerja, ketersediaan | Pembacaan CV | Tambah, Impor | Ubah | kosong | Should |
+| HR3 | Organisasi · Tim & divisi | `/hr/tim` | hr | Menempatkan anggota ke tim dan divisi | Divisi, tim, anggota | — | Tambah divisi/anggota | Edit divisi | kosong | Should |
+| HR4 | Performa & pengembangan · Riwayat & performa | `/hr/riwayat` | hr | Meninjau bukti kerja, skor per periode, dan kontrak | Filter anggota, divisi, status, bulan, rincian skor | Tren enam bulan | Buka rincian | Tinjau kontrak dan rencana | kosong | Should |
 | HR5 | Pengaturan HR | `/hr/pengaturan` | hr | Menetapkan jam kerja standar, cadangan, kriteria performa | Jam, cadangan, bobot | — | Simpan | — | validasi | Should |
-| HRI | Inbox HR | `/hr/inbox` | hr | Menangani pengajuan dan persetujuan cuti | Daftar pengajuan, antrean cuti | Filter belum dibaca | Tandai ditangani, Setujui/Tolak cuti | — | kosong | Should |
+| HR6 | Performa & pengembangan · Pengembangan | `/hr/pengembangan` | hr | Menautkan rencana individu dan target divisi | Target kompetensi, rencana individu, cakupan | Periode dan bukti kerja | Buka rencana atau target | Simulasi tinjauan bukti | kosong | Should |
+| HRI | Inbox & permintaan · Inbox HR | `/hr/inbox` | hr | Menangani pengajuan dan persetujuan cuti | Daftar pengajuan, antrean cuti | Filter status | Tandai ditangani, Setujui/Tolak cuti | Buka detail pengajuan | kosong | Should |
+| GW1 | Permintaan pekerjaan | `/permintaan` | semua peran aplikasi | Mengajukan pekerjaan dan mengikuti tanggapan manajer | Judul, kebutuhan, tenggat, prioritas, status | Pekerjaan terkait | Ajukan pekerjaan | Tinjau permintaan (manajer) | kosong | Should |
 | HRQ | Pengajuan ke HR | `/pengajuan-hr` | semua | Mengirim pengajuan ke HR | Judul, uraian | — | Kirim | — | validasi | Should |
 | PEN | Penilaian anggota | `/penilaian` | manajer | Mencatat penilaian manajer per periode | Anggota, bulan, nilai per kriteria, catatan | Skor otomatis | Simpan | — | validasi, duplikat | Should |
 | P26 | Penugasan masuk | `/saya/tugas/[id]` | anggota | Menerima penugasan atau meminta tambahan waktu (freelancer: minta perubahan) | Tugas, tenggat, estimasi, alasan dipilih | Task DNA | Terima | Tolak dengan alasan, Minta penyesuaian | sudah dijawab | Should |
@@ -256,6 +258,11 @@ Prasyarat agar alur jalan: Work Twin anggota terisi (P18, P19) dan manajer bisa 
   - Grup "Sistem": Pengaturan.
   - Bawah sidebar: Panduan demo (dialog) + kartu akun (dialog profil: Akun saya, Notifikasi, Keluar). Halaman yang belum dibangun di mockup ditandai titik.
 - **Menu utama anggota (sidebar):** Beranda saya, Ketersediaan, Profil kerja saya.
+- **Menu utama HR (sidebar):** Dashboard HR, Inbox & permintaan, Organisasi, Performa & pengembangan, Collaboration Hub, dan Pengaturan HR. Tiga grup menampilkan tab di bawah judul halaman. Klik menu membuka tab pertama.
+  - Inbox & permintaan membuka Inbox HR dan Permintaan pekerjaan. Tab Permintaan pekerjaan tampil dalam grup ini khusus sesi HR.
+  - Organisasi membuka Anggota dan Tim & divisi.
+  - Performa & pengembangan membuka Riwayat & performa dan Pengembangan.
+  - Setiap tab memakai rute masing-masing. Lihat [riwayat perubahan ruang kerja HR](HR-NAVIGATION-EVOLUTION.md).
 - **Menu akun (kartu akun di bawah sidebar → popover):** Akun saya, Notifikasi, Pengaturan (admin), Bantuan, Keluar.
 - **Tim (sub-menu bercabang di sidebar, terbuka saat berada di halaman Tim):** Anggota (P18, termasuk profil P19), Peta keahlian (P40), Graf relasi (P41), Kompetensi (P30).
 - **Pengaturan (sub-menu bercabang di sidebar, terbuka saat berada di Pengaturan), hanya urusan sistem & admin:** Umum (P28), Aturan rekomendasi (P29), Anggota & peran (P31), Tagihan (P32).
