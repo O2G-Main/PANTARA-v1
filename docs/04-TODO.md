@@ -629,10 +629,3 @@ Implementasi mengikuti tasks/plan.md. Kontrak, pemetaan backend, konfigurasi gat
 - [x] Rapikan kartu onboarding dan batasi ke Individu. Tambahkan jenis rencana kompetensi atau karier, aturan cakupan karyawan terverifikasi untuk target baru, dan bukti catatan praktik karier.
 
 - [x] Ringkas kartu pendekatan, tambahkan Bantu isi untuk kolom kosong, serta tampilkan cakupan divisi dan tahapan individu secara visual.
-
-### Collaboration Hub responsif · 5 Desember 2026
-
-- [x] Header per peran, filter cepat, popover desktop dan panel bawah ponsel. Pola interaksi diadaptasi dari Origin UI Filters dan Wensity Drawer di 21st.dev dengan komponen serta token PANTARA.
-- [x] Uji browser demo pada 375 × 812 dan 1440 × 812 untuk empat peran. Seluruh kartu pertama muat pada layar ponsel. Tepi bawah kartu pertama HR sekitar 613 px, Manager 712 px, Karyawan dan Freelance 587 px.
-- [x] Uji filter, pembatalan dengan Escape dan pemulihan fokus, hasil pencarian kosong, undangan tamu HR, audiens pengumuman, tinjauan Manager, diskusi dan kembali ke Hub, serta pembaruan progres Karyawan dan Freelance. Papan proyek dan tugas lintas pekerjaan tetap dapat dibuka.
-- [x] Lulus 335 tes, TypeScript, ESLint, Knip dan build produksi frontend pada mode data demo.

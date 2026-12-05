@@ -4,7 +4,7 @@ import { FileText, MessageSquare } from "lucide-react";
 import { canExecuteTask } from "@/lib/task-permissions";
 import { Choice } from "@/components/hr/filter-combobox";
 import { Modal } from "@/components/ui";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useDemo } from "@/lib/demo/store";
 import { useSession } from "@/lib/session";
 import { WORK_STAGES, workStage, validActualHours, type WorkStage } from "@/lib/demo/workflow";
@@ -21,10 +21,6 @@ import { taskProgress } from "@/lib/task-presentation";
 export function TaskWorkspace({ task, showContext = true }: { task: Task; showContext?: boolean }) {
   const { members, dispatch, now } = useDemo();
   const account = useSession();
-  useEffect(() => {
-    const id = "discussion-" + task.id;
-    if (window.location.hash === "#" + id) document.getElementById(id)?.focus();
-  }, [task.id]);
   const [actualHours, setActualHours] = useState(String(task.actualHours ?? task.assignments.reduce((sum, assignment) => sum + assignment.hours, 0)));
   const [text, setText] = useState("");
   const [reason, setReason] = useState("");
@@ -125,7 +121,7 @@ export function TaskWorkspace({ task, showContext = true }: { task: Task; showCo
       setExtra(false); setFeedback("Permintaan tambahan jam dikirim.");
     }} />}
     <WorkExecution task={task} />
-    <section className={styles.discussion} aria-labelledby={`discussion-${task.id}`}><h2 className={styles.sectionTitle} tabIndex={-1} id={`discussion-${task.id}`}><MessageSquare size={18} aria-hidden="true" />Diskusi tugas</h2>
+    <section className={styles.discussion} aria-labelledby={`discussion-${task.id}`}><h2 className={styles.sectionTitle} id={`discussion-${task.id}`}><MessageSquare size={18} aria-hidden="true" />Diskusi tugas</h2>
     <div className={styles.comments}>
     {(task.comments ?? []).map(item => <article className="workspace-comment" key={item.id}><strong>{item.author}</strong><small> · {new Date(item.at).toLocaleString("id-ID")}</small><p style={{ whiteSpace: "pre-wrap" }}>{item.text}</p>{item.mentions.length > 0 && <small>Ditandai · {item.mentions.map(id => members.find(member => member.id === id)?.name ?? id).join(", ")}</small>}</article>)}
     {!task.comments?.length && <p className="small muted">Belum ada komentar. Tanyakan atau sampaikan perkembangan tugas di sini.</p>}
