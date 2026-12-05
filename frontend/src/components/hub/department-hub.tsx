@@ -16,6 +16,7 @@ import { HubActivity } from "./hub-activity";
 import { Announcements } from "./announcements";
 import { HubBoard } from "./hub-board";
 import { updateQuery } from "@/lib/hr/query";
+import { PageHeading } from "@/components/app/parts";
 
 export function DepartmentHub({ account }: { account: Account }) {
   const { departments = [], hubDirectory = [], members, decisions, tasks, now, dispatch } = useDemo();
@@ -46,8 +47,8 @@ export function DepartmentHub({ account }: { account: Account }) {
   directory.set(hubEmail(account.email), account.name);
   const participants = [...directory].filter(([email]) => selected && (selected.guests.includes(email) || isDivisionMember(email, selected.name, members)));
   return <div className="page-enter workspace-tasks">
+    <PageHeading title="Collaboration Hub" subtitle={selected ? `Pantau tugas dan kabar dari departemen ${selected.name}.` : "Pengumuman organisasi dan pekerjaan bersama."} />
     <section className={`card ${styles.header}`} aria-label="Departemen dan tampilan Hub">
-      <h1>Collaboration Hub</h1>
       <div className={styles.context}>
         {hubs.length > 1 ? <div className={styles.department}><Choice label="Departemen" value={selected!.id} choices={Object.fromEntries(hubs.map(h => [h.id,h.name]))} onChange={dept => { updateQuery({ dept, q:"", pic:"", priority:"", quick:"", stage:"", card:"" }); }} /></div>
           : selected ? <div className={styles.currentDepartment}><Building2 size={20} aria-hidden="true" /><div><span>Departemen</span><strong>{selected.name}</strong></div></div>
@@ -67,7 +68,7 @@ export function DepartmentHub({ account }: { account: Account }) {
     </section>
     <div className={styles.content} key={`${selected?.id ?? "none"}-${activeTab}`}>
     {activeTab === "news" && <Announcements account={account} />}
-    {activeTab === "board" && selected && <HubBoard tasks={scoped} members={members} now={now} account={account} departmentId={selected.id}/>}
+    {activeTab === "board" && selected && <section className={styles.boardPanel} aria-label="Tugas departemen"><HubBoard tasks={scoped} members={members} now={now} account={account} departmentId={selected.id} fill/></section>}
     {showActivity && <Modal title="Aktivitas terakhir" onClose={() => updateQuery({activity:"", tab:activeTab})}><HubActivity key={`${selected?.id ?? "none"}-${kind}`} events={events} tasks={scoped} kind={kind} onKindChange={kind => updateQuery({kind})} /></Modal>}
     </div>
     {editing && canManage && <Modal title="Kelola peserta Hub" onClose={() => { setManage(""); setGuestError(""); }}><Choice label="Departemen" choices={Object.fromEntries(departments.map(h => [h.id,h.name]))} value={manage} onChange={setManage}/>

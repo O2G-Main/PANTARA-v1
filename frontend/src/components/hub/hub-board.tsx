@@ -15,8 +15,8 @@ import styles from "./department-hub.module.css";
 
 const defaults = {pic: "", priority: "", sort: "", hide: ""};
 
-export function HubBoard({ tasks, members, departmentId, account, now }: {
-  tasks: Task[]; members: Member[]; departmentId: string; account: Account; now: string;
+export function HubBoard({ tasks, members, departmentId, account, now, fill = false }: {
+  tasks: Task[]; members: Member[]; departmentId: string; account: Account; now: string; fill?: boolean;
 }) {
   const params = useSearchParams();
   const query = params.get("q") ?? "";
@@ -57,7 +57,7 @@ export function HubBoard({ tasks, members, departmentId, account, now }: {
     <div className={styles.chips} aria-label="Filter cepat">{shortcuts.map(item =>
       <button key={item.key} aria-pressed={quick === item} onClick={() => updateQuery({quick: quick === item ? "" : item.key})}>{item.label} <strong>{base.filter(item.matches).length}</strong></button>
     )}</div>
-    {cards.length ? <Kanban tasks={cards} departmentId={departmentId} compactHub hideEmptyStages={active.hide === "1"}/> :
+    {cards.length ? <Kanban tasks={cards} departmentId={departmentId} compactHub hideEmptyStages={active.hide === "1"} fill={fill}/> :
       <div className="card"><h2>{tasks.length ? "Tidak ada tugas yang cocok" : "Belum ada tugas di departemen ini"}</h2>
       {tasks.length ? <button className="button secondary" onClick={reset}>Hapus filter</button> : account.role === "manager" && <Link className="button primary" href={"/tugas/baru?dept=" + encodeURIComponent(departmentId)}>Buat tugas</Link>}</div>}
 

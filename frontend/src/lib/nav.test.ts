@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EMPLOYEE_NAVIGATION, SUBNAV, activeNav, activeSub, canAccess, isActive, matchPage, navigationForRole, trailOf } from "./nav";
+import { EMPLOYEE_NAVIGATION, SUBNAV, activeNav, activeSub, canAccess, isActive, matchPage, navigationForRole, subnavFor, trailOf } from "./nav";
 
 describe("isActive", () => {
   it("menandai link aktif pada halamannya sendiri", () => {
@@ -50,8 +50,22 @@ describe("activeNav", () => {
 
   it("memakai menu karyawan bila diberikan", () => {
     expect(activeNav("/saya/tugas/TGS-0142", EMPLOYEE_NAVIGATION)).toBe("/saya");
-    expect(activeNav("/saya/profil", EMPLOYEE_NAVIGATION)).toBe("/saya/profil");
-    expect(activeNav("/saya/cuti", EMPLOYEE_NAVIGATION)).toBe("/saya/cuti");
+    expect(activeNav("/akun", EMPLOYEE_NAVIGATION)).toBe("/akun");
+    expect(matchPage("/akun")?.label).toBe("Akun");
+    expect(activeNav("/saya/cuti", EMPLOYEE_NAVIGATION)).toBe("/saya");
+  });
+
+  it("menggabungkan halaman kerja karyawan ke satu menu induk", () => {
+    expect(SUBNAV["/saya"]?.map(item => item.href)).toEqual(["/saya", "/saya/ketersediaan", "/saya/cuti"]);
+    expect(matchPage("/saya")?.navLabel).toBe("Kerja");
+    expect(EMPLOYEE_NAVIGATION.flatMap(group => group.routes)).toEqual(["/saya", "/hub", "/permintaan", "/akun"]);
+  });
+
+  it("menyembunyikan pengajuan cuti dari freelance", () => {
+    expect(subnavFor("karyawan", "/saya")?.map(item => item.href)).toEqual(["/saya", "/saya/ketersediaan", "/saya/cuti"]);
+    expect(subnavFor("freelance", "/saya")?.map(item => item.href)).toEqual(["/saya", "/saya/ketersediaan"]);
+    expect(canAccess("karyawan", "/saya/cuti")).toBe(true);
+    expect(canAccess("freelance", "/saya/cuti")).toBe(false);
   });
 
   it("menandai menu induk HR pada setiap tab", () => {
@@ -124,7 +138,8 @@ describe("canAccess", () => {
     for (const path of ["/dashboard", "/pengaturan", "/tugas/baru", "/hr/inbox"]) {
       expect(canAccess("freelance", path)).toBe(false);
     }
-    expect(navigationForRole("freelance").flatMap(group => group.routes)).toContain("/saya/profil");
+    expect(navigationForRole("freelance").flatMap(group => group.routes)).toContain("/akun");
+    expect(navigationForRole("freelance").flatMap(group => group.routes)).not.toContain("/saya/profil");
     expect(navigationForRole("manager").flatMap(group => group.routes)).toContain("/pengaturan");
   });
 });

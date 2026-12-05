@@ -23,7 +23,7 @@ export default function PrivasiPage() {
         <p>Untuk mengurai kebutuhan tugas, teks judul dan deskripsi tugas dikirim ke penyedia model bahasa. Data pribadi karyawan tidak ikut dikirim. AI tidak memilih siapa yang ditugaskan.</p>
         <h2>Hakmu</h2>
         <ul>
-          <li>Melihat data dirimu yang dilihat manajer (menu Profil kerja saya).</li>
+          <li>Melihat data dirimu yang dilihat manajer (menu Akun).</li>
           <li>Memperbaiki data yang keliru dan menarik persetujuan.</li>
           <li>Meminta penghapusan data saat keluar dari ruang kerja.</li>
         </ul>

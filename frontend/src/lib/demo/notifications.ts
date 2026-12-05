@@ -35,7 +35,7 @@ export function noticesFor(s: DemoState, account: Account): Notice[] {
     for (const request of person.leaveRequests ?? []) {
       const status = leaveStatus(request);
       if (account.role === "manager" && status === "menunggu" && request.manager === "menunggu") extra.push({ id: "leave-manager-" + request.id, title: "Pengajuan cuti " + person.name, subtitle: shortDate(request.start) + " – " + shortDate(request.end), href: "/cuti?request=" + encodeURIComponent(request.id) });
-      if (account.memberId === person.id && status !== "menunggu") extra.push({ id: "leave-result-" + request.id + "-" + status, title: "Pengajuan cuti " + status, subtitle: shortDate(request.start) + " – " + shortDate(request.end), href: "/saya/cuti" });
+      if (account.role === "karyawan" && account.memberId === person.id && status !== "menunggu") extra.push({ id: "leave-result-" + request.id + "-" + status, title: "Pengajuan cuti " + status, subtitle: shortDate(request.start) + " – " + shortDate(request.end), href: "/saya/cuti" });
     }
   }
   for (const task of s.tasks) {

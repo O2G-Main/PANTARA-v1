@@ -1,5 +1,6 @@
 "use client";
 import detailStyles from "./task-detail.module.css";
+import styles from "./member-area.module.css";
 import { ResolutionInbox, TaskFamily } from "../tugas/resolution";
 
 import { workloadRows } from "@/lib/workload";
@@ -14,6 +15,7 @@ import { WORK_STAGES, workStage } from "@/lib/demo/workflow";
 import { DailyWork } from "@/components/tugas/daily-work";
 import { Paged } from "@/components/ui/pager";
 import { DatePicker } from "@/components/ui/date-picker";
+import { Choice } from "@/components/hr/filter-combobox";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { use, useState } from "react";
@@ -139,13 +141,13 @@ export function MyHome() {
     <div className="page-enter">
       <PageHeading title="Kerja saya" subtitle={`Penugasan baru, tugas berjalan, dan kapasitasmu periode ${periodLabel}.`} />
       <ResolutionInbox />
-      {(mine.length > 0 || !supporting.length) && <DailyWork />}
+      {(mine.length > 0 || !supporting.length) && <div className={styles.priority}><DailyWork /></div>}
       <ReplacementOffers />
       <div className="toggle spaced" role="group" aria-label="Tampilan tugas saya">
         <button type="button" className={calendarView ? "" : "selected"} aria-pressed={!calendarView} onClick={() => updateQuery({ view: "" })}>Daftar</button>
         <button type="button" className={calendarView ? "selected" : ""} aria-pressed={calendarView} onClick={() => updateQuery({ view: "calendar" })}>Kalender</button>
       </div>
-      {calendarView ? <TaskViews tasks={[...new Map([...mine,...supporting].map(t=>[t.id,t])).values()]} view="calendar" /> : <div className={supporting.length && !mine.length ? detailStyles.supportOnly : "split-main"}>
+      {calendarView ? <TaskViews tasks={[...new Map([...mine,...supporting].map(t=>[t.id,t])).values()]} view="calendar" /> : <div className={`${styles.workList} ${supporting.length && !mine.length ? detailStyles.supportOnly : "split-main"}`}>
         <div className="stack">
           {(waiting.length > 0 || !supporting.length) && <section className="card">
             <SectionTitle
@@ -171,7 +173,7 @@ export function MyHome() {
               <p className="muted">Belum ada penugasan baru. Tugas dari manager akan muncul di sini.</p>
             )}
           </section>}
-          {(running.length > 0 || !supporting.length) && <section className="card">
+          {(running.length > 0 || !supporting.length) && <section className={`card ${styles.running}`}>
             <SectionTitle title="Tugas berjalan" />
             {running.length ? (
               running.map((t) => (
@@ -205,7 +207,7 @@ export function MyHome() {
             ) : (
               <p className="small muted">Belum ada tugas berjalan.</p>
             )}
-            {running.length > 0 && me.employmentType !== "freelancer" && <p className="small muted spaced">Pengajuan tambahan jam tersedia pada hari kerja pukul 15.00 sampai 17.00 WIB, di luar tanggal cuti.</p>}
+            {running.length > 0 && <p className="small muted spaced">Pengajuan tambahan jam tersedia pada hari kerja pukul 15.00 sampai 17.00 WIB, di luar tanggal cuti.</p>}
           </section>}
           {(done.length > 0 || !supporting.length) && <section className="card">
             <SectionTitle title="Riwayat kerja saya" subtitle="Tugas yang sudah kamu selesaikan." />
@@ -331,18 +333,19 @@ export function MyAvailability() {
   if (!me) return fallback;
   const effective = workloadRows([me], tasks, period ?? PERIOD, today, settings.reserveRatio ?? 0)[0];
   const pending = (me.leaveRequests ?? []).filter((r) => leaveStatus(r) === "menunggu").length;
+  const canTakeLeave = me.employmentType !== "freelancer";
 
   return (
     <div className="page-enter">
       <PageHeading
         title="Ketersediaan saya"
         subtitle={`Jam kerja dan cuti periode ${period?.label ?? PERIOD.label}. Jam tersedia dan batas mingguan diatur HR.`}
-        actions={
+        actions={canTakeLeave ? (
           <Link className="button secondary" href="/saya/cuti">
             <Icon icon={CalendarOff} size={16} />
             Ajukan cuti
           </Link>
-        }
+        ) : undefined}
       />
       <section className="card">
         <SectionTitle title="Ketersediaan periode ini" subtitle="Hanya baca. Hubungi HR bila ada yang perlu diubah." />
@@ -362,7 +365,7 @@ export function MyAvailability() {
             {me.leaveDates.length ? me.leaveDates.map((d) => <span key={d} className="chip">{shortDate(d)}</span>) : <span className="chip">Tidak ada cuti</span>}
           </span>
         </div>
-        {pending > 0 && (
+        {canTakeLeave && pending > 0 && (
           <div className="dna-row">
             <span className="muted small">Pengajuan cuti</span>
             <Link className="row-link" href="/saya/cuti">
@@ -451,16 +454,9 @@ export function MyLeave() {
               <span className="field-label">Selesai</span>
               <DatePicker min={start || today} value={end} onChange={(v) => { setEnd(v); setError(""); setSent(false); }} aria-label="Tanggal selesai cuti" />
             </div>
-            <label className="field full">
-              <span className="field-label">Jenis cuti</span>
-              <select className="select" value={type} onChange={(e) => setType(e.target.value as LeaveType)}>
-                {(Object.keys(LEAVE_TYPE) as LeaveType[]).map((t) => (
-                  <option key={t} value={t}>
-                    {LEAVE_TYPE[t]}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <div className="full">
+              <Choice label="Jenis cuti" choices={LEAVE_TYPE} value={type} onChange={(value) => setType(value as LeaveType)} />
+            </div>
             <label className="field full">
               <span className="field-label">Alasan (wajib)</span>
               <textarea value={reason} onChange={(e) => { setReason(e.target.value); setError(""); setSent(false); }} placeholder="Menghadiri pernikahan saudara di luar kota." />
@@ -644,7 +640,7 @@ export function IncomingAssignment({ params }: { params: Promise<{ id: string }>
       <TaskWorkspace task={task} showContext={false}/>
       <TaskFamily task={task}/>
       <ResolutionInbox taskId={task.id}/>
-      {task.status === "menunggu" && mine && !canReject && (
+      {task.status === "menunggu" && mine && (
         <p className="small muted spaced">Bila jam kerja ternyata kurang, minta tambahan waktu dari Kerja saya pada hari kerja pukul 15.00 sampai 17.00 WIB, di luar tanggal cuti.</p>
       )}
       {rejecting && canReject && (
@@ -770,17 +766,12 @@ export function MyProfile() {
     setSaved(true);
   };
 
-  return (
-    <div className="page-enter">
-      <PageHeading
-        title="Profil kerja saya"
-        subtitle="Kompetensi, preferensi, dan batas kerja yang dipakai rekomendasi. Kamu yang mengisi, manajer bisa memverifikasi."
-        actions={
-          <button className="button primary" disabled={busy} onClick={() => void saveProfile()}>
-            {busy ? "Menyimpan..." : "Simpan profil"}
-          </button>
-        }
-      />
+  const saveButton = (
+    <button className="button primary" disabled={busy} onClick={() => void saveProfile()}>
+      {busy ? "Menyimpan..." : "Simpan keahlian"}
+    </button>
+  );
+  const feedback = <>
       {error && (
         <div className="decision-banner warn" role="alert">
           <Icon icon={CircleAlert} />
@@ -799,17 +790,18 @@ export function MyProfile() {
           </span>
         </div>
       )}
-      <section className="card">
-        <Paged items={competencies} unit="kompetensi">
+  </>;
+  const table = (
+        <Paged items={competencies} unit="kompetensi" size={6}>
           {(paged) => (
             <div className="table-scroll stack-table">
               <table>
                 <thead>
                   <tr>
                     <th>Kompetensi</th>
-                    <th>Level saya</th>
-                    <th>Sumber</th>
-                    <th className="numeric">Saya suka mengerjakan</th>
+                    <th>Tingkat keahlian</th>
+                    <th>Status</th>
+                    <th className="numeric">Minat</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -821,7 +813,7 @@ export function MyProfile() {
                           <strong>{names[c.id] ?? c.name}</strong>
                           <span className="table-sub">{c.category}</span>
                         </td>
-                        <td data-label="Level">
+                        <td data-label="Tingkat keahlian">
                           <div className="level-select" role="group" aria-label={`Level ${c.name}`}>
                             {([0, 1, 2, 3] as Level[]).map((l) => (
                               <button
@@ -836,7 +828,7 @@ export function MyProfile() {
                             ))}
                           </div>
                         </td>
-                        <td data-label="Sumber">
+                        <td data-label="Status">
                           {mine ? (
                             <Badge tone={mine.source === "verifikasi" ? "ok" : "neutral"}>
                               {mine.source === "verifikasi" ? "Diverifikasi" : mine.source === "riwayat" ? "Riwayat" : "Klaim"}
@@ -845,7 +837,7 @@ export function MyProfile() {
                             <span className="muted">-</span>
                           )}
                         </td>
-                        <td data-label="Suka mengerjakan" className="numeric">
+                        <td data-label="Minat" className="numeric">
                           <input
                             type="checkbox"
                             checked={draft.prefers.includes(c.id)}
@@ -861,7 +853,12 @@ export function MyProfile() {
             </div>
           )}
         </Paged>
-      </section>
-    </div>
+  );
+  return (
+    <section className={`card ${styles.profile}`}>
+      <SectionTitle title="Keahlian dan minat" subtitle="Pilih tingkat keahlian dan tandai pekerjaan yang kamu sukai, lalu simpan." action={saveButton} />
+      {feedback}
+      {table}
+    </section>
   );
 }
