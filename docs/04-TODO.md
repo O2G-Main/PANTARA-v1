@@ -636,3 +636,9 @@ Implementasi mengikuti tasks/plan.md. Kontrak, pemetaan backend, konfigurasi gat
 - [x] Uji browser demo pada 375 × 812 dan 1440 × 812 untuk empat peran. Seluruh kartu pertama muat pada layar ponsel. Tepi bawah kartu pertama HR sekitar 613 px, Manager 712 px, Karyawan dan Freelance 587 px.
 - [x] Uji filter, pembatalan dengan Escape dan pemulihan fokus, hasil pencarian kosong, undangan tamu HR, audiens pengumuman, tinjauan Manager, diskusi dan kembali ke Hub, serta pembaruan progres Karyawan dan Freelance. Papan proyek dan tugas lintas pekerjaan tetap dapat dibuka.
 - [x] Lulus 335 tes, TypeScript, ESLint, Knip dan build produksi frontend pada mode data demo.
+
+### Popup aktivitas dan diskusi Hub
+
+- [x] Kelola peserta berada di ujung kanan baris departemen. Aktivitas terakhir membuka dialog dan mendukung tautan lama.
+- [x] Browser demo memverifikasi ringkasan HR serta pengiriman komentar dari kartu Manager, Karyawan dan Freelance. Kejadian komentar membuka diskusi di dialog yang sama. Escape dan Kembali ke aktivitas mengembalikan fokus.
+- [x] Komentar panjang dengan mention teruji pada lebar 375 px. Tes izin mencakup anggota yang ditandai, peserta lain dan HR.

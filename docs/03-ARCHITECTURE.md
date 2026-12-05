@@ -293,4 +293,6 @@ Di `/hub`, peserta membuka papan departemen atau pengumuman seluruh organisasi. 
 
 Filter cepat menghitung tugas departemen setelah pencarian judul, PIC dan prioritas diterapkan. Pilihan cepat saling menggantikan. Manager dapat menyaring tugas yang perlu ditinjau, sedangkan Karyawan dan Freelance memiliki pintasan Tugas saya. Filter lanjutan diterapkan melalui tombol Tampilkan. Pencarian, filter, tahap dan urutan tersimpan dalam URL.
 
-Pada lebar hingga 600 px, Hub menampilkan satu tahap. Tautan diskusi menuju bagian Diskusi tugas bagi pengguna yang memiliki akses detail dan membawa alamat kembali ke kartu asal. Papan lintas pekerjaan dan papan proyek tetap menggunakan tampilan Kanban bersama dengan navigasi kolom.
+Pada lebar hingga 600 px, Hub menampilkan satu tahap. Klik kartu membuka ringkasan PIC, tenggat, hambatan dan progres checklist. Tombol Diskusi membuka percakapan langsung di popup. Halaman tugas lengkap dan popup memakai komponen komentar yang sama untuk membaca, mengirim dan menandai anggota sesuai izin. HR melihat ringkasan operasional. Papan lintas pekerjaan dan papan proyek tetap menggunakan tampilan Kanban bersama dengan navigasi kolom.
+
+Tombol Aktivitas terakhir membuka kejadian departemen menurut hari WIB. Kejadian komentar membuka diskusi di dialog yang sama. Kembali ke aktivitas memulihkan fokus dan posisi daftar. Tautan lama `?tab=activity` membuka popup bagi peran yang memiliki akses.
