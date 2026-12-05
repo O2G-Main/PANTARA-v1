@@ -30,11 +30,12 @@ export function DepartmentHub({ account }: { account: Account }) {
   const manager = account.role === "manager";
   const canManage = account.role === "manager" || account.role === "hr";
   const requestedTab = params.get("tab");
-  const activeTab = selected ? (requestedTab === "activity" && account.role !== "hr") || requestedTab === "news" ? requestedTab : "board" : "news";
+  const activeTab = !selected || requestedTab === "news" ? "news" : "board";
+  const showActivity = selected && account.role !== "hr" && (params.has("activity") || requestedTab === "activity");
   const scoped = selected ? tasks.filter(task => task.departmentId === selected.id) : [];
   const requestedKind = params.get("kind") ?? "";
   const kind = ["baru", "penugasan", "progres", "komentar"].includes(requestedKind) ? requestedKind : "";
-  const events = activeTab === "activity" ? hubActivity(account, scoped, decisions).filter(e => !kind || kind === e.kind) : [];
+  const events = showActivity ? hubActivity(account, scoped, decisions).filter(e => !kind || kind === e.kind) : [];
   const directory = new Map(members.map(m => [hubEmail(m.email), m.name]));
   for (const entry of hubDirectory) {
     directory.set(hubEmail(entry.email), entry.name);
@@ -51,7 +52,7 @@ export function DepartmentHub({ account }: { account: Account }) {
         {hubs.length > 1 ? <div className={styles.department}><Choice label="Departemen" value={selected!.id} choices={Object.fromEntries(hubs.map(h => [h.id,h.name]))} onChange={dept => { updateQuery({ dept, q:"", pic:"", priority:"", quick:"", stage:"", card:"" }); }} /></div>
           : selected ? <div className={styles.currentDepartment}><Building2 size={20} aria-hidden="true" /><div><span>Departemen</span><strong>{selected.name}</strong></div></div>
           : <p className={styles.empty}>Kamu belum bergabung di Hub departemen.</p>}
-        {selected && (canManage ? <button type="button" className={styles.participants} data-primary={account.role === "hr" || undefined} onClick={() => { setParticipantSearch(""); setGuestError(""); setManage(selected.id); }} aria-label={`Kelola peserta ${selected.name}, ${participants.length} peserta`}>
+        {selected && (canManage ? <button type="button" className={styles.participants} data-primary onClick={() => { setParticipantSearch(""); setGuestError(""); setManage(selected.id); }} aria-label={`Kelola peserta ${selected.name}, ${participants.length} peserta`}>
           <UsersRound size={20} aria-hidden="true" /><span><strong>{participants.length} peserta</strong><span>Kelola peserta</span></span><ChevronRight size={16} aria-hidden="true" />
         </button> : <div className={styles.participantCount}><UsersRound size={18} aria-hidden="true" /><span>{participants.length} peserta</span></div>)}
         {manager && <Link className="button primary" href={"/tugas/baru" + (selected ? "?dept=" + encodeURIComponent(selected.id) : "")}>Buat tugas</Link>}
@@ -59,13 +60,15 @@ export function DepartmentHub({ account }: { account: Account }) {
         {account.role === "hr" && !departments.length && <Link className="button secondary" href="/hr/tim">Tambah divisi</Link>}
       </div>
       {selected && <div className={styles.tabRow}><div className="toggle" role="group" aria-label="Tampilan Hub">{[
-        { key: "board", label: "Papan", icon: Columns3 }, { key: "activity", label: "Aktivitas", icon: Activity }, { key: "news", label: "Pengumuman organisasi", icon: Megaphone },
-      ].filter(tab => tab.key !== "activity" || account.role !== "hr").map(({ key, label, icon: TabIcon }) => <button type="button" key={key} aria-pressed={key === activeTab} className={key === activeTab ? "selected" : ""} onClick={() => updateQuery({tab:key})}><TabIcon size={16} aria-hidden="true" />{label}</button>)}</div></div>}
+        { key: "board", label: "Papan", icon: Columns3 }, { key: "news", label: "Pengumuman organisasi", icon: Megaphone },
+      ].map(({ key, label, icon: TabIcon }) => <button type="button" key={key} aria-pressed={key === activeTab} className={key === activeTab ? "selected" : ""} onClick={() => updateQuery({tab:key})}><TabIcon size={16} aria-hidden="true" />{label}</button>)}</div>
+        {account.role !== "hr" && <button className="button secondary" aria-haspopup="dialog" onClick={() => updateQuery({activity:"1"})}><Activity size={16}/>Aktivitas terakhir</button>}
+      </div>}
     </section>
     <div className={styles.content} key={`${selected?.id ?? "none"}-${activeTab}`}>
     {activeTab === "news" && <Announcements account={account} />}
     {activeTab === "board" && selected && <HubBoard tasks={scoped} members={members} now={now} account={account} departmentId={selected.id}/>}
-    {activeTab === "activity" && <HubActivity key={`${selected?.id ?? "none"}-${kind}`} events={events} kind={kind} onKindChange={kind => updateQuery({kind})} />}
+    {showActivity && <Modal title="Aktivitas terakhir" onClose={() => updateQuery({activity:"", tab:activeTab})}><HubActivity key={`${selected?.id ?? "none"}-${kind}`} events={events} kind={kind} onKindChange={kind => updateQuery({kind})} /></Modal>}
     </div>
     {editing && canManage && <Modal title="Kelola peserta Hub" onClose={() => { setManage(""); setGuestError(""); }}><Choice label="Departemen" choices={Object.fromEntries(departments.map(h => [h.id,h.name]))} value={manage} onChange={setManage}/>
       <label className="field spaced"><span className="field-label">Cari peserta</span><input className="input" value={participantSearch} onChange={e => setParticipantSearch(e.target.value)} placeholder="Nama atau email" /></label>

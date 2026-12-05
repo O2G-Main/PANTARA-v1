@@ -63,3 +63,6 @@
 
 .participants[data-primary] { background: var(--color-primary); color: var(--color-on-primary); border-color: transparent; }
 .participants[data-primary] > span > span, .participants[data-primary] > svg { color: inherit; }
+.context .participants { order: 1; margin-inline-start: auto; }
+.tabRow { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+@media (max-width: 600px) { .tabRow > :global(.toggle) { inline-size: auto; } }
