@@ -52,6 +52,6 @@ Fitur progres workspace dan komentar yang baru memakai state demo. Integrasi bac
 
 Penyelesaian tugas pada Kerja saya dan detail memakai transisi yang sama, dengan jam aktual, tanggal selesai, dan aktivitas. Alokasi mingguan tugas selesai tetap mengikuti perhitungan engine yang sudah berlaku. Detail tugas anggota bisa dibaca PIC dan anggota yang menerima mention.
 
-Pengajuan tambahan jam pada antarmuka karyawan mengikuti akhir hari kerja. Karena jadwal harian belum dimodelkan, implementasi sementara memakai Senin–Jumat pukul 17.00 WIB dan membuka pengajuan pukul 15.00–17.00, di luar tanggal cuti. Freelancer memakai pengajuan perubahan. Pemanggil lama fungsi tanpa profil anggota masih menggunakan aturan tenggat tugas untuk kompatibilitas.
+Pengajuan tambahan jam pada antarmuka anggota mengikuti akhir hari kerja. Karena jadwal harian belum dimodelkan, implementasi sementara memakai Senin–Jumat pukul 17.00 WIB dan membuka pengajuan pukul 15.00–17.00, di luar tanggal cuti. Freelancer memakai aturan yang sama; sejak 5 Desember 2026 freelancer juga dapat mengajukan perpanjangan tenggat, di samping menolak tawaran penugasan. Pemanggil lama fungsi tanpa profil anggota masih menggunakan aturan tenggat tugas untuk kompatibilitas.
 
 Kartu kategori beranda diperluas di tempat untuk mempertahankan konteks kategori. Rekap tim/divisi mengikuti filter status penilaian yang dipilih. Progres, mention, serta filter daftar tugas menggunakan primitive Choice yang sudah tersedia.

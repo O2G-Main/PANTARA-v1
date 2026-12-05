@@ -1,16 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Suspense, useEffect, useId, useRef, useState, type ReactNode, type PointerEvent, type KeyboardEvent } from "react";
-import { ArrowUpRight, Bell, CalendarDays, ChevronDown, ChevronLeft, CircleHelp, Menu, X } from "lucide-react";
+import { ArrowUpRight, Bell, CalendarDays, ChevronDown, CircleHelp, Menu, X } from "lucide-react";
 import { lockScroll } from "@/lib/scroll-lock";
-import { navigationForRole, PAGES, SUBNAV, activeNav, activeSub, canAccess, trailOf, type PageRoute } from "@/lib/nav";
+import { navigationForRole, PAGES, activeNav, activeSub, canAccess, subnavFor, trailOf, type PageRoute, type SubnavItem } from "@/lib/nav";
 import { Badge, Icon, Modal } from "@/components/ui";
 import { DATA_MODE } from "@/lib/api";
 import { noticesFor } from "@/lib/demo/notifications";
 import { useDemo } from "@/lib/demo/store";
 import { logoutSession, useSession, useSessionReady, type Account } from "@/lib/session";
+import type { AccessRole } from "@/lib/roles";
 import { BrandLockup, BrandWordmark } from "./brand";
 
 // Port shell template Soft Op Dashboard (acuan: K-DASP/MilkGraph components/shell/app-shell.tsx).
@@ -67,6 +68,16 @@ function Shell({ account, children }: { account: Account; children: ReactNode })
   ];
   const unread = notices.filter(n => !demo.readNotifications.includes(n.id));
   const isEmployee = account.role === "karyawan" || account.role === "freelance";
+  const profileMember = account.memberId ? demo.memberById(account.memberId) : undefined;
+  const activeTasks = account.memberId ? demo.tasks.filter(task => task.assignments.some(item => item.memberId === account.memberId) && task.status !== "selesai").length : 0;
+  const profileFacts: [string, string][] = profileMember
+    ? [
+        ["Peran", profileMember.role],
+        ...(profileMember.division ? [["Divisi", profileMember.division] as [string, string]] : []),
+        ["Status kerja", profileMember.employmentType === "freelancer" ? "Freelance" : "Karyawan"],
+        ["Tugas aktif", `${activeTasks} tugas`],
+      ]
+    : [["Peran", account.title]];
   const navigation = navigationForRole(account.role);
   const activePeriod = demo.period
     ? { label: demo.period.isActive ? "Periode aktif" : "Periode arsip", range: demo.period.label }
@@ -99,16 +110,16 @@ function Shell({ account, children }: { account: Account; children: ReactNode })
         </Link>
         {mobile && <button className="icon-button" aria-label="Tutup menu" onClick={closeDrawer}><Icon icon={X} /></button>}
       </div>
-      <Suspense fallback={<NavLinks navigation={navigation} pathname="" onNavigate={closeDrawer} />}>
-        <CurrentNavLinks navigation={navigation} onNavigate={closeDrawer} />
+      <Suspense fallback={<NavLinks navigation={navigation} role={account.role} pathname="" onNavigate={closeDrawer} />}>
+        <CurrentNavLinks navigation={navigation} role={account.role} onNavigate={closeDrawer} />
       </Suspense>
       <div className="sidebar-bottom">
         <button className="nav-item" onClick={() => openPanel("help")} aria-label="Panduan">
           <span className="nav-icon"><Icon icon={CircleHelp} size={19} /></span><span className="nav-label">Panduan</span>
         </button>
-        <button className="account" onClick={() => openPanel("profile")} aria-label={`Lihat akun ${account.name}`}>
+        <button className="account" onClick={() => openPanel("profile")} aria-label={`Lihat akun ${profileMember?.name ?? account.name}`}>
           <span className="avatar">{account.initials}</span>
-          <span className="account-copy nav-label"><strong>{account.name}</strong><span>{account.title}</span></span>
+          <span className="account-copy nav-label"><strong>{profileMember?.name ?? account.name}</strong><span>{profileMember?.role ?? account.title}</span></span>
           <Icon icon={ChevronDown} size={15} className="nav-label" />
         </button>
       </div>
@@ -138,7 +149,6 @@ function Shell({ account, children }: { account: Account; children: ReactNode })
         </div>
       </header>
       <main id="main-content" tabIndex={-1}>
-        <Suspense fallback={null}><BackLink /></Suspense>
         {children}
       </main>
       <footer className="workspace-footer">
@@ -147,7 +157,7 @@ function Shell({ account, children }: { account: Account; children: ReactNode })
       </footer>
     </div>
     {drawer && <dialog ref={drawerRef} id="mobile-navigation" aria-label="Menu navigasi" className="mobile-drawer" onCancel={closeDrawer} onClick={e => { if (e.target === e.currentTarget) closeDrawer(); }}><div className="drawer-content">{renderNavigation(true)}</div></dialog>}
-    {panel && <Modal title={{ period: "Pilih periode", notifications: "Notifikasi", profile: "Profil pengguna", help: "Panduan" }[panel]} onClose={() => setPanel(null)}>
+    {panel && <Modal title={{ period: "Pilih periode", notifications: "Notifikasi", profile: "Profil", help: "Panduan" }[panel]} className={panel === "profile" || panel === "notifications" ? "shell-dialog" : ""} onClose={() => setPanel(null)}>
       {panel === "period" && <>
         <p className="muted">{periodChoices.length > 1 ? "Pilih periode kerja untuk meninjau beban dan tugas:" : "Baru satu periode kerja yang tersedia."}</p>
         {periodChoices.map((p) => {
@@ -162,19 +172,24 @@ function Shell({ account, children }: { account: Account; children: ReactNode })
         })}
         {account.role === "manager" && <p className="small spaced"><Link className="inline-link" href="/pengaturan" onClick={() => setPanel(null)}>Kelola periode di Pengaturan umum</Link></p>}
       </>}
-      {panel === "notifications" && <div className="notification-list">
-        {notices.length ? notices.map(n => <Link key={n.id} href={n.href} onClick={() => { void demo.markNoticeRead(n.id); setPanel(null); }}><span><strong>{n.title}</strong><span>{n.subtitle}</span></span><Icon icon={ArrowUpRight} /></Link>) : <p className="muted">Tidak ada notifikasi.</p>}
+      {panel === "notifications" && <div className="notification-panel">
+        <div className="notification-list">
+          {notices.length ? notices.map(n => <Link key={n.id} href={n.href} onClick={() => { void demo.markNoticeRead(n.id); setPanel(null); }}><span><strong>{n.title}</strong><span>{n.subtitle}</span></span><Icon icon={ArrowUpRight} /></Link>) : <p className="muted">Belum ada notifikasi. Pembaruan pekerjaan akan muncul di sini.</p>}
+        </div>
+        <Link className="notification-all" href="/notifikasi" onClick={() => setPanel(null)}>Lihat semua notifikasi</Link>
       </div>}
-      {panel === "profile" && <div className="profile-info">
-        <span className="avatar large">{account.initials}</span>
-        <h3>{account.name}</h3>
-        <p>{account.title}</p>
-        <p className="small muted">{account.email}</p>
-        <p className="muted">Rekomendasi membantu, kamu yang memutuskan. Data jam kerja bukan ukuran produktivitas.</p>
+      {panel === "profile" && <div>
+        <div className="profile-identity">
+          <span className="avatar large">{account.initials}</span>
+          <div><strong>{profileMember?.name ?? account.name}</strong><span>{profileMember?.role ?? account.title}</span><span>{account.email}</span></div>
+        </div>
+        <dl className="profile-facts">
+          {profileFacts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+        </dl>
         <div className="profile-links">
-          <Link className="button secondary" href="/akun" onClick={() => setPanel(null)}>Akun saya</Link>
-          <Link className="button secondary" href="/notifikasi" onClick={() => setPanel(null)}>Semua notifikasi</Link>
-          <button type="button" className="button secondary" onClick={() => { void logoutSession().then(() => { setPanel(null); router.push("/masuk", { transitionTypes: ["to-login"] }); }); }}>Keluar</button>
+          <Link href="/akun?edit=1" onClick={() => setPanel(null)}>Edit profil</Link>
+          <Link href="/notifikasi" onClick={() => setPanel(null)}>Notifikasi</Link>
+          <button type="button" onClick={() => { void logoutSession().then(() => { setPanel(null); router.push("/masuk", { transitionTypes: ["to-login"] }); }); }}>Keluar</button>
         </div>
       </div>}
       {panel === "help" && <>
@@ -204,22 +219,22 @@ function Shell({ account, children }: { account: Account; children: ReactNode })
 // usePathname butuh Suspense di rute ber-param dinamis (Next 16 cacheComponents).
 type Navigation = { group: string; routes: PageRoute[] }[];
 
-function CurrentNavLinks({ navigation, onNavigate }: { navigation: Navigation; onNavigate: () => void }) {
-  return <NavLinks navigation={navigation} pathname={usePathname()} onNavigate={onNavigate} />;
+function CurrentNavLinks({ navigation, role, onNavigate }: { navigation: Navigation; role: AccessRole; onNavigate: () => void }) {
+  return <NavLinks navigation={navigation} role={role} pathname={usePathname()} onNavigate={onNavigate} />;
 }
 
-function NavLinks({ navigation, pathname, onNavigate }: { navigation: Navigation; pathname: string; onNavigate: () => void }) {
+function NavLinks({ navigation, role, pathname, onNavigate }: { navigation: Navigation; role: AccessRole; pathname: string; onNavigate: () => void }) {
   const current = activeNav(pathname, navigation);
   return <nav aria-label="Navigasi utama">
     {navigation.map(({ group, routes }) => {
       const links = routes.map(href => {
         const item = PAGES[href];
         const active = current === href;
-        const sub = SUBNAV[href];
-        if (sub) return <NavParent key={href} href={href} group={group} items={sub} active={active} pathname={pathname} onNavigate={onNavigate} />;
+        const sub = subnavFor(role, href);
+        if (sub?.length) return <NavParent key={href} href={href} group={group} items={sub} active={active} pathname={pathname} onNavigate={onNavigate} />;
         return <Link key={href} href={href} className={`nav-item ${active ? "active" : ""}`} title={`${item.label} · ${group}`} aria-label={`${item.label}, grup ${group}`} aria-current={active ? "page" : undefined} onClick={onNavigate}>
           <span className="nav-icon"><Icon icon={item.icon} size={19} /></span>
-          <span className="nav-label">{item.label}</span>
+          <span className="nav-label">{item.navLabel ?? item.label}</span>
         </Link>;
       });
       return <div className="nav-group" key={group}><p className="group-title nav-label">{group}</p>{links}</div>;
@@ -228,19 +243,20 @@ function NavLinks({ navigation, pathname, onNavigate }: { navigation: Navigation
 }
 
 function NavParent({ href, group, items, active, pathname, onNavigate }: {
-  href: PageRoute; group: string; items: NonNullable<(typeof SUBNAV)[PageRoute]>;
+  href: PageRoute; group: string; items: SubnavItem[];
   active: boolean; pathname: string; onNavigate: () => void;
 }) {
   const id = useId();
   const [override, setOverride] = useState<{ pathname: string; open: boolean }>();
   const open = override?.pathname === pathname ? override.open : active;
   const item = PAGES[href];
+  const label = item.navLabel ?? item.label;
   return <div>
     <button type="button" className={`nav-item nav-parent ${active ? "active" : ""}`}
-      title={`${open ? "Tutup" : "Buka"} submenu ${item.label}`} aria-label={`${item.label}, grup ${group}`}
+      title={`${open ? "Tutup" : "Buka"} submenu ${label}`} aria-label={`${label}, grup ${group}`}
       aria-expanded={open} aria-controls={id} onClick={() => setOverride({ pathname, open: !open })}>
       <span className="nav-icon"><Icon icon={item.icon} size={19} /></span>
-      <span className="nav-label">{item.label}</span>
+      <span className="nav-label">{label}</span>
       <Icon icon={ChevronDown} size={14} className="nav-disclosure" />
     </button>
     <NavBranch id={id} items={items} open={open} current={activeSub(pathname)} onNavigate={onNavigate} />
@@ -255,7 +271,7 @@ const reachPath = (k: number) => `M ${TRUNK} 0 V ${rowY(k) - R} A ${R} ${R} 0 0 
 const reachLength = (k: number) => rowY(k) - R + (Math.PI * R) / 2 + (END - TRUNK - R);
 
 /** Sub-menu bercabang (pola React Bits "BranchedMenu", disesuaikan ke token & lucide; 03-ARCHITECTURE Q21). */
-function NavBranch({ id, items, open, current, onNavigate }: { id: string; items: NonNullable<(typeof SUBNAV)[PageRoute]>; open: boolean; current?: string; onNavigate: () => void }) {
+function NavBranch({ id, items, open, current, onNavigate }: { id: string; items: SubnavItem[]; open: boolean; current?: string; onNavigate: () => void }) {
   const height = PAD * 2 + items.length * ROW;
   return <div id={id} className="nav-branch" data-open={open || undefined} inert={!open}>
     <div className="nav-branch-fold"><div className="nav-branch-tree" style={{ height }}>
@@ -285,14 +301,4 @@ function Breadcrumb() {
   </li>)}</ol></nav>;
 }
 
-/** Tombol kembali ke halaman induk (tidak tampil di halaman tingkat atas dan tab sub-menu). */
-function BackLink() {
-  const returnTo = useSearchParams().get("returnTo");
-  const { back } = trailOf(usePathname());
-  if (returnTo?.startsWith("/hub?")) return <Link href={returnTo} className="back-link"><Icon icon={ChevronLeft} size={16} />Kembali ke Hub</Link>;
-  if (returnTo?.startsWith("/tugas?")) return <Link href={returnTo} className="back-link"><Icon icon={ChevronLeft} size={16} />Kembali ke Tugas</Link>;
-  if (returnTo?.startsWith("/saya?")) return <Link href={returnTo} className="back-link"><Icon icon={ChevronLeft} size={16} />Kembali ke Kerja saya</Link>;
-  if (returnTo && /^\/proyek\/[a-zA-Z0-9_-]+\?/.test(returnTo)) return <Link href={returnTo} className="back-link"><Icon icon={ChevronLeft} size={16} />Kembali ke Pekerjaan</Link>;
-  if (!back?.href) return null;
-  return <Link href={back.href} className="back-link"><Icon icon={ChevronLeft} size={16} />Kembali ke {back.label}</Link>;
-}
+

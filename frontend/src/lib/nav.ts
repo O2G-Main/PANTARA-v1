@@ -40,6 +40,8 @@ export interface PageInfo {
   /** ID halaman di 01-PRD §5a. */
   id: string;
   label: string;
+  /** Label menu induk bila berbeda dari judul halaman. */
+  navLabel?: string;
   group: string;
   icon: LucideIcon;
   /** Satu kalimat tugas halaman. */
@@ -47,7 +49,7 @@ export interface PageInfo {
 }
 
 const PAGE_MAP = {
-  "/hub": { id: "HUB", label: "Collaboration Hub", group: "Ruang kerja", icon: Network, description: "Pengumuman dan aktivitas tugas." },
+  "/hub": { id: "HUB", label: "Collaboration Hub", group: "Ruang kerja", icon: Network, description: "Tugas, aktivitas, dan pengumuman departemen." },
   "/mulai": { id: "P9", label: "Siapkan ruang kerja", group: "Ruang kerja", icon: Rocket, description: "Mengisi periode, jam kerja, dan data karyawan lewat impor CSV." },
   "/hr/inbox": { id: "HRI", label: "Inbox", group: "HR", icon: Inbox, description: "Lihat pengajuan untuk HR." },
   "/penilaian": { id: "PEN", label: "Penilaian anggota", group: "Analisis", icon: UserCheck, description: "Menilai anggota per periode." },
@@ -76,16 +78,16 @@ const PAGE_MAP = {
   "/kapasitas": { id: "P21", label: "Beban kerja", group: "Ruang kerja", icon: Gauge, description: "Alokasi waktu dan ketersediaan semua karyawan dalam periode aktif. Jam kerja, bukan ukuran produktivitas." },
   "/keputusan": { id: "P22", label: "Riwayat keputusan", group: "Analisis", icon: History, description: "Meninjau keputusan dan override untuk mengkalibrasi rekomendasi." },
   "/laporan": { id: "P23", label: "Laporan dampak", group: "Analisis", icon: BarChart3, description: "Mengukur dampak pilot: waktu keputusan, konflik terdeteksi, penerimaan, dan override." },
-  "/saya": { id: "P24", label: "Kerja saya", group: "Karyawan", icon: Inbox, description: "Melihat penugasan baru, tugas berjalan, dan kapasitas sendiri." },
+  "/saya": { id: "P24", label: "Kerja saya", navLabel: "Kerja", group: "Karyawan", icon: Inbox, description: "Melihat penugasan baru, tugas berjalan, dan kapasitas sendiri." },
   "/saya/ketersediaan": { id: "P25", label: "Ketersediaan saya", group: "Karyawan", icon: CalendarRange, description: "Melihat jam tersedia, batas mingguan, dan cuti terjadwal (diatur HR)." },
   "/saya/cuti": { id: "P42", label: "Pengajuan cuti", group: "Karyawan", icon: CalendarOff, description: "Mengajukan cuti dan memantau persetujuan manajer dan HR." },
   "/saya/tugas/[id]": { id: "P26", label: "Penugasan masuk", group: "Karyawan", icon: ClipboardCheck, description: "Menerima penugasan atau meminta tambahan waktu dengan alasan." },
-  "/saya/profil": { id: "P27", label: "Profil kerja saya", group: "Karyawan", icon: UserRound, description: "Menjaga kompetensi, preferensi, dan batas kerja sendiri." },
+
   "/pengaturan": { id: "P28", label: "Pengaturan", group: "Sistem", icon: Settings, description: "Mengatur periode default, jam kerja, dan hari libur ruang kerja." },
   "/pengaturan/rekomendasi": { id: "P29", label: "Aturan rekomendasi", group: "Sistem", icon: SlidersHorizontal, description: "Memilih preset bobot dan syarat wajib kandidat." },
   "/pengaturan/tagihan": { id: "P32", label: "Tagihan", group: "Sistem", icon: ReceiptText, description: "Paket, jumlah kursi, dan riwayat invoice ruang kerja." },
   "/pengaturan/anggota": { id: "P31", label: "Karyawan & peran", group: "Sistem", icon: UserCog, description: "Mengundang karyawan, mengubah peran, dan menonaktifkan akun." },
-  "/akun": { id: "P33", label: "Akun saya", group: "Akun", icon: CircleUser, description: "Mengubah profil, sandi, dan preferensi notifikasi." },
+  "/akun": { id: "P33", label: "Akun", group: "Akun", icon: CircleUser, description: "Identitas, keahlian, keamanan, dan notifikasi akun." },
   "/notifikasi": { id: "P34", label: "Notifikasi", group: "Akun", icon: Bell, description: "Melihat penugasan baru, penolakan, dan pengingat." },
   "/bantuan": { id: "P35", label: "Bantuan", group: "Akun", icon: LifeBuoy, description: "Panduan singkat alur penugasan dan cara skor kandidat dihitung." },
   "/403": { id: "P38", label: "Akses ditolak", group: "Sistem", icon: ShieldAlert, description: "Halaman ini butuh peran lain. Hubungi manager ruang kerja." },
@@ -101,7 +103,7 @@ const NAVIGATION: { group: string; routes: PageRoute[] }[] = [
 
 /** Menu sidebar karyawan: hanya halaman miliknya sendiri. */
 export const EMPLOYEE_NAVIGATION: { group: string; routes: PageRoute[] }[] = [
-  { group: "Anggota tim", routes: ["/hub", "/saya", "/permintaan", "/saya/ketersediaan", "/saya/cuti", "/saya/profil"] },
+  { group: "Anggota tim", routes: ["/saya", "/hub", "/permintaan", "/akun"] },
 ];
 
 export function navigationForRole(role: AccessRole): { group: string; routes: PageRoute[] }[] {
@@ -115,6 +117,7 @@ const SHARED_ROUTES = ["/hub", "/permintaan", "/akun", "/notifikasi", "/bantuan"
 /** Karyawan/Freelance hanya /saya; HR administrasi; Manager operasi dan pengaturan. */
 export function canAccess(role: AccessRole, pathname: string): boolean {
   if (SHARED_ROUTES.some(href => isActive(pathname, href))) return true;
+  if (isActive(pathname, "/saya/cuti")) return role === "karyawan";
   if (isActive(pathname, "/cuti")) return role === "manager" || role === "hr";
   if (role === "hr") return isActive(pathname, "/hr");
   if (isActive(pathname, "/hr")) return false;
@@ -128,8 +131,22 @@ export function isActive(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
+export interface SubnavItem {
+  href: PageRoute;
+  label: string;
+  icon: LucideIcon;
+  /** Bila diisi, item hanya tampil untuk peran tersebut. */
+  roles?: AccessRole[];
+}
+
 /** Sub-menu bercabang di sidebar (Tim dan Pengaturan). */
-export const SUBNAV: Partial<Record<PageRoute, { href: PageRoute; label: string; icon: LucideIcon }[]>> = {
+export const SUBNAV: Partial<Record<PageRoute, SubnavItem[]>> = {
+  "/saya": [
+    { href: "/saya", label: "Kerja saya", icon: Inbox },
+    { href: "/saya/ketersediaan", label: "Ketersediaan saya", icon: CalendarRange },
+    // Cuti hanya untuk karyawan; freelance tidak punya hak cuti di ruang kerja ini.
+    { href: "/saya/cuti", label: "Pengajuan cuti", icon: CalendarOff, roles: ["karyawan"] },
+  ],
   "/proyek": [
     { href: "/proyek", label: "Daftar pekerjaan", icon: FolderKanban },
     { href: "/permintaan", label: "Permintaan pekerjaan", icon: Inbox },
@@ -224,3 +241,8 @@ export function trailOf(pathname: string): { trail: Crumb[]; back?: Crumb } {
   const isTab = Object.values(SUBNAV).some(items => items.some(i => i.href === pathname));
   return { trail: [root, ...parents, current], back: isTab ? undefined : parents[parents.length - 1] };
 }
+/** Sub-menu yang boleh tampil untuk peran tertentu. */
+export function subnavFor(role: AccessRole, href: PageRoute) {
+  return SUBNAV[href]?.filter(item => !item.roles || item.roles.includes(role));
+}
+

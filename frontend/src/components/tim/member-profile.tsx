@@ -193,7 +193,7 @@ export function MemberProfile({ params }: { params: Promise<{ id: string }> }) {
                 </div>
               )}
             </Paged>
-            {!member.competencies.length && <p className="small muted">Belum ada kompetensi. Karyawan mengisinya di Profil kerja saya.</p>}
+            {!member.competencies.length && <p className="small muted">Belum ada kompetensi. Karyawan mengisinya di Akun.</p>}
           </section>
           <section className="card">
             <SectionTitle title="Tugas aktif" subtitle={`${active.length} tugas berjalan atau menunggu jawaban`} />
@@ -288,7 +288,7 @@ export function MemberProfile({ params }: { params: Promise<{ id: string }> }) {
           <section className="card">
             <p className="small muted with-icon">
               <Icon icon={ShieldCheck} size={14} />
-              Data jam kerja dipakai untuk membagi tugas, bukan menilai produktivitas. Karyawan bisa melihat data yang sama di Profil kerja saya.
+              Data jam kerja dipakai untuk membagi tugas, bukan menilai produktivitas. Karyawan bisa melihat data yang sama di Akun.
             </p>
           </section>
         </div>

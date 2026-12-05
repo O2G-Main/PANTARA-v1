@@ -5,7 +5,7 @@ import type { Task } from "./types";
 type Request = NonNullable<Task["deadlineRequests"]>[number];
 
 export function canRequestDeadline(task: Task, account: Account | null): boolean {
-  return account?.role === "karyawan" && !!account.memberId && task.assignments.some(a => a.memberId === account.memberId)
+  return (account?.role === "karyawan" || account?.role === "freelance") && !!account.memberId && task.assignments.some(a => a.memberId === account.memberId)
     && task.status === "berjalan" && task.workStage !== "review" && !task.deadlineRequests?.some(r => r.status === "menunggu");
 }
 
