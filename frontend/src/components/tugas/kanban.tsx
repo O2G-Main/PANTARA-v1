@@ -8,6 +8,7 @@ import styles from "./kanban.module.css";
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Modal } from "@/components/ui";
+import { HubTaskSummary } from "@/components/hub/hub-task-summary";
 import { PriorityBadge } from "@/components/app/parts";
 import { useDemo } from "@/lib/demo/store";
 import type { Task } from "@/lib/demo/types";
@@ -101,8 +102,8 @@ export function Kanban({ tasks, departmentId, compactHub = false, hideEmptyStage
     </section>)}</div> : <div className={styles.emptyBoard}><CircleDashed size={24} aria-hidden="true" /><p>Belum ada tugas di papan ini.</p>{manager && <Link className="button secondary" href={createHref}><Plus size={16} aria-hidden="true" />Buat tugas</Link>}</div>}
     {feedback && <p className={styles.feedback} role="status">{feedback}</p>}
   {task && <Modal title={task.title} onClose={close}>
-    <p>{WORK_STAGES[workStage(task)]} · {people(task)}</p><p>Tenggat {shortDate(task.dueDate)} · {task.dueTime ?? "17:00"} WIB</p>
-    <PriorityBadge priority={task.priority} />
+    {compactHub ? <HubTaskSummary task={task} detailed={manager || (account?.role !== "hr" && canReadMemberTask(task, account?.memberId ?? ""))}/> : <><p>{WORK_STAGES[workStage(task)]} · {people(task)}</p><p>Tenggat {shortDate(task.dueDate)} · {task.dueTime ?? "17:00"} WIB</p>
+    <PriorityBadge priority={task.priority} /></>}
     {task.blockedReason && <p className="work-note spaced"><strong>Hambatan</strong>{task.blockedReason}{task.blockerMemberId && <span>Menunggu {memberById(task.blockerMemberId)?.name ?? "anggota terkait"}</span>}</p>}
     {manager && path === "/tugas" && <label className="field spaced"><span className="field-label">Departemen pemilik</span><select className="select" disabled={busy} value={task.departmentId ?? ""} onChange={async event => {
       const nextDept = event.target.value;

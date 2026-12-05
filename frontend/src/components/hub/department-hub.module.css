@@ -66,3 +66,15 @@
 .context .participants { order: 1; margin-inline-start: auto; }
 .tabRow { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
 @media (max-width: 600px) { .tabRow > :global(.toggle) { inline-size: auto; } }
+.summary { display: grid; gap: 16px; margin: 12px 0; }
+.summary p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.status, .taskFacts dt, .taskFacts dd span { display: flex; align-items: center; gap: 8px; }
+.status strong { font-size: .875rem; color: var(--color-primary); }
+.taskFacts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin: 0; }
+.taskFacts > div { padding: 14px; background: var(--color-surface-muted); border-radius: var(--radius-sm); }
+.taskFacts dt { font-size: .8125rem; color: var(--color-on-surface-muted); }
+.taskFacts dd { margin: 8px 0 0; font-weight: 550; }
+.taskFacts b { background: var(--color-accent-soft); color: var(--color-primary); border-radius: 50%; padding: 6px; font-size: .75rem; }
+.summary progress { display: block; width: 100%; height: 8px; margin: 8px 0; accent-color: var(--color-primary); }
+.summary details summary { cursor: pointer; }
+@media (max-width: 600px) { .taskFacts { grid-template-columns: 1fr; } }
