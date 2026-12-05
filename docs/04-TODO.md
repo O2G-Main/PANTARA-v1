@@ -776,3 +776,8 @@ Menggantikan rancangan Tambahkan ke tim pada Manager dan revisi dropdown sebelum
 - [x] `canAccess` menolak `/saya/cuti` untuk freelance sehingga URL langsung diarahkan ke 403.
 - [x] Halaman Ketersediaan hanya menampilkan tombol "Ajukan cuti" dan baris pengajuan menunggu untuk karyawan; notifikasi hasil cuti hanya dibuat untuk akun karyawan.
 - [x] Test (313), typecheck, lint, Knip dan build lulus. Browser 1440 akun freelance: menu Kerja hanya berisi Kerja saya dan Ketersediaan saya, tombol Ajukan cuti tidak ada, /saya/cuti mengalihkan ke /403; akun karyawan tetap melihat Pengajuan cuti.
+### Gabungan Hub, Akun, dan alur anggota — 5 Desember 2026
+
+- [x] Gabungkan pekerjaan lokal dengan `hadooyy`: Hub memakai HubBoard di dalam panel, Kanban menerima `fill` bersama `compactHub`, dan sidebar menyaring submenu per peran.
+- [x] Selesaikan lima konflik (nav, app-shell, kanban, department-hub, 04-TODO); aturan CSS yang tidak terpakai dihapus.
+- [x] Verifikasi 354 tes, typecheck, lint, Knip, dan build; Chromium memeriksa Hub, Kerja, Akun, cuti karyawan, dan 403 freelance.
