@@ -60,3 +60,6 @@
   .handle::before { content: ""; display: block; margin: auto; width: 40px; height: 4px; background: var(--color-border); border-radius: 4px; }
   .tools > button { padding-inline: 12px; }
 }
+
+.participants[data-primary] { background: var(--color-primary); color: var(--color-on-primary); border-color: transparent; }
+.participants[data-primary] > span > span, .participants[data-primary] > svg { color: inherit; }
