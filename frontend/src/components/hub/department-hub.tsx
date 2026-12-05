@@ -55,7 +55,7 @@ export function DepartmentHub({ account }: { account: Account }) {
         {selected && (canManage ? <button type="button" className={styles.participants} data-primary onClick={() => { setParticipantSearch(""); setGuestError(""); setManage(selected.id); }} aria-label={`Kelola peserta ${selected.name}, ${participants.length} peserta`}>
           <UsersRound size={20} aria-hidden="true" /><span><strong>{participants.length} peserta</strong><span>Kelola peserta</span></span><ChevronRight size={16} aria-hidden="true" />
         </button> : <div className={styles.participantCount}><UsersRound size={18} aria-hidden="true" /><span>{participants.length} peserta</span></div>)}
-        {manager && <Link className="button primary" href={"/tugas/baru" + (selected ? "?dept=" + encodeURIComponent(selected.id) : "")}>Buat tugas</Link>}
+        {manager && <Link className={`button primary ${selected ? styles.createTask : ""}`} href={"/tugas/baru" + (selected ? "?dept=" + encodeURIComponent(selected.id) : "")}>Buat tugas</Link>}
         {!selected && canManage && departments.length > 0 && <button type="button" className="button secondary" onClick={() => setManage(departments[0].id)}>Kelola peserta</button>}
         {account.role === "hr" && !departments.length && <Link className="button secondary" href="/hr/tim">Tambah divisi</Link>}
       </div>

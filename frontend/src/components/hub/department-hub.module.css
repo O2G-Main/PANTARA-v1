@@ -78,3 +78,5 @@
 .summary progress { display: block; width: 100%; height: 8px; margin: 8px 0; accent-color: var(--color-primary); }
 .summary details summary { cursor: pointer; }
 @media (max-width: 600px) { .taskFacts { grid-template-columns: 1fr; } }
+
+.context .createTask { align-self: flex-end; }
