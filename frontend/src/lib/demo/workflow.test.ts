@@ -30,7 +30,9 @@ describe("HR queue", () => {
   it("includes pending HR leave but excludes leave awaiting only the manager", async () => {
     const { hrQueue } = await import("@/lib/hr/queue");
     const request = { id: "cuti-1", start: "2026-09-30", end: "2026-09-30", type: "izin" as const, reason: "Keperluan keluarga", requestedAt: "2026-09-29", manager: "menunggu" as const, hr: "menunggu" as const };
-    expect(hrQueue([{ ...MEMBERS[0], leaveRequests: [request] }], [])).toHaveLength(1);
+    expect(hrQueue([{ ...MEMBERS[0], leaveRequests: [request] }], [])).toEqual([
+      expect.objectContaining({ href: "/cuti?request=cuti-1" }),
+    ]);
     expect(hrQueue([{ ...MEMBERS[0], leaveRequests: [{ ...request, hr: "disetujui" }] }], [])).toHaveLength(0);
   });
 });

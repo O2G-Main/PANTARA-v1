@@ -1,0 +1,15 @@
+.history { margin-top: 18px; border-top: 1px solid var(--color-border); }
+.history summary { padding: 12px 0; cursor: pointer; }
+.history > summary { color: var(--color-primary); font-weight: 600; }
+.timeline { margin: 0 0 0 6px; padding: 0; list-style: none; }
+.timeline li { position: relative; padding-left: 24px; overflow-wrap: anywhere; }
+.timeline li:not(:last-child)::before { content: ""; position: absolute; left: 0; top: 21px; bottom: -21px; width: 2px; background: var(--color-border); }
+.timeline li::after { content: ""; position: absolute; top: 18px; left: -4px; width: 10px; height: 10px; border-radius: 50%; background: var(--color-primary); }
+.timeline time { display: inline-block; margin-left: 6px; font-size: .8rem; color: var(--color-on-surface-muted); }
+.timeline p { margin: 0 0 8px; }
+
+.stages { list-style: none; padding: 0; margin: 0 0 14px; display: flex; flex-wrap: wrap; gap: 6px; }
+.stages li { display: flex; align-items: center; gap: 5px; padding: 5px 9px; border-radius: var(--radius-full); background: var(--color-canvas); font-size: .78rem; }
+.stages li span { font-weight: 600; }
+.stages [data-complete=true] { background: var(--color-status-ok-soft); color: var(--color-status-ok); }
+.stages [aria-current=step] { background: var(--color-primary); color: var(--color-on-primary); }

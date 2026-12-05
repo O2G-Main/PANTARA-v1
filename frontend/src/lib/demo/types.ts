@@ -243,10 +243,21 @@ export interface PerformanceReview {
   author: string;
 }
 
+export type HrRequestCategory = "profile" | "contract" | "development" | "other";
+
+export interface HrRequestMessage {
+  kind: "question" | "answer";
+  text: string;
+  at: string;
+}
+
 export interface HrRequest {
   id: string;
   sender: string;
   senderRole: string;
+  senderEmail?: string;
+  category?: HrRequestCategory;
+  messages?: HrRequestMessage[];
   title: string;
   description: string;
   createdAt: string;

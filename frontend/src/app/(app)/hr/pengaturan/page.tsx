@@ -73,8 +73,15 @@ export default function HrSettings() {
     setPerformanceMessage("Kriteria tersimpan untuk penilaian berikutnya.");
   }
 
+  function addCriterion() {
+    const id = crypto.randomUUID();
+    setConfigDraft({ ...config, criteria: [...config.criteria, { id, name: "", weight: 1, active: true }] });
+    requestAnimationFrame(() => document.getElementById(`hr-criterion-${id}`)?.focus());
+  }
+
   return <div className="page-enter">
-    <PageHeading title="Pengaturan HR" subtitle="Atur standar jam kerja dan cadangan untuk tugas mendadak." />
+    <PageHeading title="Pengaturan HR" subtitle="Atur standar jam kerja dan cadangan untuk tugas mendadak."
+      actions={<button className="button secondary" type="button" onClick={addCriterion} disabled={busyPerf}>Tambah kriteria</button>} />
     <section className="card"><SectionTitle title="Jam kerja karyawan" subtitle="Standar ini dapat disesuaikan pada profil masing-masing anggota." />
       <form onSubmit={(e) => void save(e)} className="form-grid">
         <label className="field"><span className="field-label">Jam kerja standar per minggu</span><input className="input" type="number" min="0" max="168" required value={hours ?? hrSettings?.weeklyHours ?? 40} onChange={(event) => { setHours(event.target.value); setMessage(""); }} /></label>
@@ -88,12 +95,11 @@ export default function HrSettings() {
       <form onSubmit={(e) => void savePerformance(e)} className="form-grid">
         <label className="field full"><span className="field-label">Porsi otomatis (%)</span><input className="input" type="number" min="0" max="100" required value={config.automaticWeight} onChange={(event) => setConfigDraft({ ...config, automaticWeight: Number(event.target.value) })} /><span className="field-hint">Porsi manajer {100 - config.automaticWeight}%. Bobot kriteria dinormalisasi secara otomatis.</span></label>
         {config.criteria.map((criterion, index) => <div className="field full" key={criterion.id}><div className="toolbar">
-          <label className="field"><span className="field-label">Nama kriteria</span><input className="input" value={criterion.name} onChange={(event) => setConfigDraft({ ...config, criteria: config.criteria.map((item, i) => i === index ? { ...item, name: event.target.value } : item) })} /></label>
+          <label className="field"><span className="field-label">Nama kriteria</span><input className="input" id={`hr-criterion-${criterion.id}`} value={criterion.name} onChange={(event) => setConfigDraft({ ...config, criteria: config.criteria.map((item, i) => i === index ? { ...item, name: event.target.value } : item) })} /></label>
           <label className="field"><span className="field-label">Bobot</span><input className="input" type="number" min="0" max="100" value={criterion.weight} onChange={(event) => setConfigDraft({ ...config, criteria: config.criteria.map((item, i) => i === index ? { ...item, weight: Number(event.target.value) } : item) })} /></label>
           <label><input type="checkbox" checked={criterion.active} onChange={(event) => setConfigDraft({ ...config, criteria: config.criteria.map((item, i) => i === index ? { ...item, active: event.target.checked } : item) })} /> Aktif</label>
         </div></div>)}
         <div className="form-actions full">
-          <button className="button secondary" type="button" onClick={() => setConfigDraft({ ...config, criteria: [...config.criteria, { id: crypto.randomUUID(), name: "", weight: 1, active: true }] })}>Tambah kriteria</button>
           <button className="button primary" type="submit" disabled={busyPerf}>{busyPerf ? "Menyimpan..." : "Simpan kriteria"}</button>
         </div>
         {performanceMessage && <p className="full" role="status">{performanceMessage}</p>}

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Plus, Inbox } from "lucide-react";
 import { PageHeading, EmptyState, PriorityBadge } from "@/components/app/parts";
+import { HrSectionNav } from "@/components/hr/section-nav";
 import { Badge, Modal } from "@/components/ui";
 import { DatePicker } from "@/components/ui/date-picker";
 import { useDemo } from "@/lib/demo/store";
@@ -21,6 +22,7 @@ export function WorkRequests() {
   const account = useSession();
   const router = useRouter();
   const manager = account?.role === "manager";
+  const hr = account?.role === "hr";
   const [adding, setAdding] = useState(false);
   const [opened, setOpened] = useState<WorkRequest | null>(null);
   const [filter, setFilter] = useState("pending");
@@ -43,6 +45,7 @@ export function WorkRequests() {
   }
   return <div className="page-enter">
     <PageHeading title="Permintaan pekerjaan" subtitle={manager ? "Tinjau kebutuhan yang masuk sebelum memilih orang dan membagikan beban." : "Ajukan kebutuhan pekerjaan dan pantau tanggapan manager."} actions={<button type="button" className="button primary" disabled={DATA_MODE !== "mock"} onClick={() => { setTitle(""); setDescription(""); setDueDate(today); setProjectId(""); setPriority("normal"); setAdding(true); }}><Plus size={18} />Ajukan pekerjaan</button>} />
+    {hr && <HrSectionNav route="/permintaan" />}
     {DATA_MODE !== "mock" && <p className="decision-banner warn">Antrean permintaan tersedia dalam preview frontend. Integrasi server belum tersedia.</p>}
     <div className="toggle spaced" aria-label="Status permintaan">{[["pending", "Masuk"], ["accepted", "Diterima"], ["rejected", "Tidak dilanjutkan"], ["all", "Semua"]].map(([key, label]) => <button type="button" key={key} className={filter === key ? "active" : ""} aria-pressed={filter === key} onClick={() => setFilter(key)}>{label} <span className="mono">{key === "all" ? visible.length : visible.filter(request => request.status === key).length}</span></button>)}</div>
     <section className="card spaced"><div className="work-request-list">{shown.map(request => <article className="work-request" key={request.id}><div><Badge tone={request.status === "pending" ? "warn" : request.status === "accepted" ? "ok" : "neutral"}>{labels[request.status]}</Badge><h2>{request.title}</h2><p className="muted small">{request.requestedBy} · dibutuhkan {shortDate(request.dueDate)}{request.projectId ? ` · ${projects.find(project => project.id === request.projectId)?.name ?? "Pekerjaan"}` : " · Tugas mandiri"}</p><p>{request.description}</p>{request.response && <p className="work-note">Tanggapan: {request.response}</p>}</div><div className="page-actions"><PriorityBadge priority={request.priority} />{manager && request.status === "pending" && <button type="button" className="button secondary" onClick={() => { setOpened(request); setResponse(""); }}>Tinjau permintaan</button>}{manager && request.taskId && <Link className="button secondary" href={`/tugas/${request.taskId}`}>Buka tugas</Link>}</div></article>)}</div>{!shown.length && <EmptyState icon={Inbox} title="Tidak ada permintaan pada status ini" text={manager ? "Permintaan baru dari tim akan muncul di sini untuk ditinjau." : "Ajukan pekerjaan saat membutuhkan bantuan tim."} />}</section>

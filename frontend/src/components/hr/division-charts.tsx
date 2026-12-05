@@ -19,11 +19,11 @@ export function ReviewDonut({ rows, href, active, action }: { rows: ReviewRows; 
   const ratio = (n: number) => rows.length ? n / rows.length * 100 : 0;
   const complete = ratio(counts.complete);
   const partial = complete + ratio(counts.incomplete);
-  return <section className={`card ${styles.surface}`}><SectionTitle title="Cakupan penilaian" subtitle={rows.length ? rows.length + " anggota dalam cakupan penilaian" : "Belum ada anggota untuk dinilai."} action={action} />
+  return <section className={`card ${styles.surface}`}><SectionTitle title="Cakupan penilaian" subtitle={rows.length ? counts.complete + " dari " + rows.length + " anggota dinilai lengkap" : "Belum ada anggota untuk dinilai."} action={action} />
     <div className={styles.donutRow}>
       <div className={styles.donut} aria-hidden="true" style={{ background: rows.length ?
         `conic-gradient(var(--report-complete) ${complete}%, var(--report-incomplete) 0 ${partial}%, var(--report-pending) 0)` : "var(--color-surface-muted)" }}>
-        <div><b>{rows.length ? Math.round(complete) + "%" : "-"}</b><small>lengkap</small></div>
+        <div><b>{rows.length ? Math.round(complete) + "%" : "—"}</b><small>lengkap</small></div>
       </div>
       <ul className={styles.donutLegend}>{(Object.keys(statuses) as (keyof typeof statuses)[]).map(key => {
         const content = <><i style={color(key)} />{statuses[key]}<b>{counts[key]}</b></>;
@@ -53,7 +53,7 @@ export function DivisionTrend({ people, reviews, month, memberHref }: {
       </>,
     };
   });
-  return <section className="card"><SectionTitle title="Tren skor rata-rata" subtitle="Enam bulan · mengikuti penempatan dan filter anggota saat ini" />
+  return <section className="card"><SectionTitle title="Tren skor rata-rata" subtitle="Enam bulan · mengikuti daftar anggota, penempatan, dan filter saat ini" />
     <ScoreTrend key={month} label="Tren skor rata-rata per bulan" points={points} />
   </section>;
 }

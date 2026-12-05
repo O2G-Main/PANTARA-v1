@@ -1,5 +1,10 @@
 "use client";
 
+import { advanceDevelopment, createDevelopmentCycle, cycleMatches, developmentEvidence, developmentKey, developmentRelation, divisionEmployees, emptyDevelopmentCycles, targetBelongsToMember, validDevelopmentLevel, type DevelopmentAction, type DevelopmentCycles } from "@/lib/hr/development-cycle";
+import { recordIdentity } from "@/lib/hr/development-records";
+import { onboardingDates, type OnboardingPlan } from "@/lib/hr/onboarding";
+import { appendHrMessage, ownHrRequest } from "@/lib/hr/request-flow";
+
 import {
   createContext,
   useCallback,
@@ -22,7 +27,7 @@ import {
 } from "@/lib/api";
 import { canExecuteTask, canPatchTask, canReviewTask } from "@/lib/task-permissions";
 import type { Account } from "@/lib/session";
-import { emptyFollowUps, type HrFollowUps } from "@/lib/hr/follow-up";
+import { emptyFollowUps, groupIdentity, type DevelopmentDraft, type HrFollowUps } from "@/lib/hr/follow-up";
 import { withWorkPolicy } from "@/lib/engine/work-capacity";
 import { completeHrDemoHistory } from "./hr-history";
 import { completeGeneralWork } from "./general-work";
@@ -31,7 +36,7 @@ import { acceptWorkRequest, commitHandover, nextTaskId, recurringTask, reviewWor
 import { DEFAULT_SETTINGS, type EngineSettings } from "@/lib/engine/score";
 import { syncSessionEmployment, useSession } from "@/lib/session";
 import { COMPETENCIES, DECISIONS, MEMBERS, NOW, PROJECTS, TASKS } from "./seed";
-import type { Assignment, Competency, Decision, Member, HrRequest, PerformanceConfig, PerformanceReview, Project, Task, TaskDna, TaskStatus, WorkRequest } from "./types";
+import type { Assignment, Competency, Decision, Member, HrRequest, HrRequestMessage, PerformanceConfig, PerformanceReview, Project, Task, TaskDna, TaskStatus, WorkRequest } from "./types";
 
 import { resolutionApi } from "../resolution/client";
 import { changeResolution, type ResolutionOperation } from "../resolution/state";
@@ -49,6 +54,8 @@ export interface DemoState {
   workRequests?: WorkRequest[];
   hrDemoHistoryReady?: boolean;
   hrFollowUps?: HrFollowUps;
+  hrDevelopment?: DevelopmentCycles;
+  hrOnboarding?: Record<string, OnboardingPlan>;
   departments?: Department[];
   announcements?: Announcement[];
   hubDirectory?: HubDirectoryEntry[];
@@ -77,6 +84,8 @@ type Action =
   | { type: "reviewWork"; id: string; approve: boolean; actor: string; at: string; note?: string }
   | { type: "replacementReply"; id: string; memberId: string; accept: boolean; actor: string; at: string; reason?: string }
   | { type: "completeHrDemoHistory" }
+  | { type: "saveDevelopmentGoal"; key: string; draft: DevelopmentDraft; targetKey?: string; submit: boolean;
+      month: string; cycleId: string; at: string }
   | { [K in keyof HrFollowUps]: { type: "hrFollowUp"; section: K; key: string; draft: HrFollowUps[K][string] } }[keyof HrFollowUps]
   | { type: "hubGuest"; id: string; email: string; add: boolean }
   | { type: "saveAnnouncement"; post: Announcement }
@@ -93,6 +102,10 @@ type Action =
   | { type: "reject"; decision: Decision }
   | { type: "setStatus"; id: string; status: TaskStatus; reason?: string }
   | { type: "requestTaskChange"; id: string; memberId: string; reason: string; request: HrRequest }
+  | { type: "advanceHrDevelopment"; memberId: string; month: string; goalKey?: string; step: DevelopmentAction }
+  | { type: "linkHrDevelopment"; memberId: string; month: string; goalKey?: string; targetKey?: string; cycleId: string; at: string }
+  | { type: "saveHrOnboarding"; memberId: string; plan: OnboardingPlan }
+  | { type: "postHrMessage"; id: string; message: HrRequestMessage }
   | { type: "handleHrRequest"; id: string }
   | { type: "readHrRequest"; id: string }
   | { type: "performanceConfig"; config: PerformanceConfig }
@@ -244,6 +257,125 @@ function reducer(s: DemoState, a: Action): DemoState {
     }
     case "requestTaskChange":
       return { ...mapTask(s, a.id, (task) => ({ ...task, changeRequest: { memberId: a.memberId, reason: a.reason, status: "pending" } })), hrRequests: [a.request, ...(s.hrRequests ?? [])] };
+    case "saveDevelopmentGoal": {
+      const identity = recordIdentity(a.key);
+      if (DATA_MODE !== "mock" || !identity || identity.start > a.month) return s;
+      const member = s.members.find(item => item.id === identity.owner);
+      if (identity.scope === "individual" && (!member || member.employmentType === "freelancer")) return s;
+      const old = s.hrFollowUps?.development[a.key];
+      const people = identity.scope === "division"
+        ? s.members.filter(person => groupIdentity(person, "division").key === identity.owner)
+        : [];
+      const related = a.targetKey ? s.hrFollowUps?.development[a.targetKey] : undefined;
+      if (identity.scope === "division") {
+        const limit = divisionEmployees(people).length;
+        if (!Number.isInteger(a.draft.target) || a.draft.target < 1 || !validDevelopmentLevel(a.draft.level) ||
+            (a.draft.target !== old?.target && a.draft.target > limit)) return s;
+        const requiresCriteria = a.submit || (a.draft.divisionPopulation === "employees" && a.draft.published === true);
+        if (requiresCriteria && !a.draft.evidence.trim()) return s;
+      } else if (a.targetKey && (!member || a.draft.kind === "career" ||
+          !targetBelongsToMember(member, a.targetKey, related, a.month))) {
+        return s;
+      }
+      const draft = related ? { ...a.draft, competencyId: related.competencyId, level: related.level } : a.draft;
+      if (draft.kind === "competency" && (!validDevelopmentLevel(draft.level) ||
+          !s.competencies.some(skill => skill.id === draft.competencyId))) return s;
+      let next = reducer(s, { type: "hrFollowUp", section: "development", key: a.key, draft });
+      const previous = next.hrDevelopment ?? emptyDevelopmentCycles;
+      const decisions = previous.decisions?.[a.key] ?? [];
+      const cycles: DevelopmentCycles = { ...previous, decisions: { ...previous.decisions, [a.key]: [
+        ...decisions, { at: a.at, draft, targetKey: a.targetKey, submitted: a.submit },
+      ] } };
+      next = { ...next, hrDevelopment: cycles };
+      if (identity.scope === "division") {
+        const snapshot = cycles.targets[a.key];
+        if (draft.published === false || (snapshot && cycleMatches(snapshot, draft))) return next;
+        const priorTargets = snapshot ? {
+          ...cycles.priorTargets, [a.key]: [...(cycles.priorTargets?.[a.key] ?? []), snapshot],
+        } : cycles.priorTargets;
+        return { ...next, hrDevelopment: { ...cycles, priorTargets, targets: { ...cycles.targets,
+          [a.key]: createDevelopmentCycle(a.cycleId, draft, people) } } };
+      }
+      if (!member) return next;
+      const prior = cycles.plans[a.key] ?? { events: [] };
+      const changed = !old || (["kind", "goal", "action", "support", "approach", "evidence", "competencyId", "level"] as const)
+        .some(field => old[field] !== draft[field]);
+      if (changed) {
+        const event = { status: "draft" as const, at: a.at, actor: "HR",
+          note: [draft.goal, draft.action, draft.approach, draft.support, draft.evidence, draft.reviewDate].filter(Boolean).join(" · ") };
+        next = { ...next, hrDevelopment: { ...cycles, plans: { ...cycles.plans,
+          [a.key]: { ...prior, events: [...prior.events, event] } } } };
+      }
+      const link = prior.target;
+      if (a.targetKey !== link?.key || (a.targetKey && developmentRelation(member, a.month, prior, cycles, next.hrFollowUps!.development) === "stale")) {
+        next = reducer(next, { type: "linkHrDevelopment", memberId: member.id, month: a.month, goalKey: a.key,
+          targetKey: a.targetKey, cycleId: a.cycleId, at: a.at });
+      }
+      return a.submit ? reducer(next, { type: "advanceHrDevelopment", memberId: member.id, month: a.month, goalKey: a.key,
+        step: { kind: "requestAgreement", at: a.at } }) : next;
+    }
+    case "advanceHrDevelopment": {
+      if (DATA_MODE !== "mock") return s;
+      const member = s.members.find(item => item.id === a.memberId);
+      const key = a.goalKey ?? developmentKey("individual", a.memberId, a.month);
+      const identity = recordIdentity(key);
+      if (identity?.scope !== "individual" || identity.owner !== a.memberId || identity.start > a.month) return s;
+      const drafts = s.hrFollowUps?.development ?? {};
+      if (!member || member.employmentType === "freelancer" || !drafts[key]) return s;
+      const cycles = s.hrDevelopment ?? emptyDevelopmentCycles;
+      const progress = cycles.plans[key] ?? { events: [] };
+      if (a.step.kind === "requestAgreement" && !drafts[key].evidence.trim()) return s;
+      if (developmentRelation(member, a.month, progress, cycles, drafts) === "stale") return s;
+      const minimum = progress.target ? cycles.targets[progress.target.key]?.level :
+        drafts[key].kind === "competency" ? drafts[key].level : undefined;
+      const allowObservation = drafts[key].kind === "career" && !progress.target;
+      const updated = advanceDevelopment(progress, a.step, developmentEvidence(s.tasks, a.memberId), minimum, allowObservation);
+      return updated === progress ? s :
+        { ...s, hrDevelopment: { ...cycles, plans: { ...cycles.plans, [key]: updated } } };
+    }
+    case "linkHrDevelopment": {
+      if (DATA_MODE !== "mock") return s;
+      const member = s.members.find(item => item.id === a.memberId);
+      const drafts = s.hrFollowUps?.development ?? {};
+      const key = a.goalKey ?? developmentKey("individual", a.memberId, a.month);
+      const identity = recordIdentity(key);
+      if (identity?.scope !== "individual" || identity.owner !== a.memberId || identity.start > a.month) return s;
+      if (!member || member.employmentType === "freelancer" || !drafts[key]) return s;
+      const cycles = s.hrDevelopment ?? emptyDevelopmentCycles;
+      const progress = cycles.plans[key];
+      if (!a.targetKey) {
+        if (!progress?.target) return s;
+        return { ...s, hrDevelopment: { ...cycles, plans: { ...cycles.plans,
+          [key]: { events: [...progress.events, { status: "draft", at: a.at, note: "Tautan target dilepas." }] },
+        } } };
+      }
+      const division = groupIdentity(member, "division").key;
+      const draft = drafts[a.targetKey];
+      if (drafts[key].kind === "career" || !draft || !targetBelongsToMember(member, a.targetKey, draft, a.month)) return s;
+      if (drafts[key].kind === "competency" && !s.competencies.some(skill => skill.id === draft.competencyId)) return s;
+      const prior = cycles.targets[a.targetKey];
+      const cycle = prior && cycleMatches(prior, draft) ? prior : createDevelopmentCycle(a.cycleId, draft,
+        s.members.filter(item => groupIdentity(item, "division").key === division));
+      if (progress?.target?.cycleId === cycle.id && progress.target.key === a.targetKey) return s;
+      const next = reducer(s, { type: "hrFollowUp", section: "development", key,
+        draft: { ...drafts[key], competencyId: draft.competencyId, level: draft.level } });
+      const priorTargets = prior && prior !== cycle ? {
+        ...cycles.priorTargets, [a.targetKey]: [...(cycles.priorTargets?.[a.targetKey] ?? []), prior],
+      } : cycles.priorTargets;
+      return { ...next, hrDevelopment: {
+        ...cycles, priorTargets, targets: { ...cycles.targets, [a.targetKey]: cycle },
+        plans: { ...cycles.plans, [key]: {
+          target: { key: a.targetKey, cycleId: cycle.id },
+          events: [...progress?.events ?? [], { status: "draft", at: a.at, note: "Rencana ditautkan ke target divisi." }],
+        } },
+      } };
+    }
+    case "saveHrOnboarding":
+      if (DATA_MODE !== "mock" || !onboardingDates(a.plan.startDate) ||
+          !s.members.some(member => member.id === a.memberId && member.employmentType !== "freelancer")) return s;
+      return { ...s, hrOnboarding: { ...s.hrOnboarding, [a.memberId]: a.plan } };
+    case "postHrMessage":
+      return { ...s, hrRequests: s.hrRequests?.map(request => request.id === a.id ? appendHrMessage(request, a.message) : request) };
     case "handleHrRequest":
       return { ...s, hrRequests: (s.hrRequests ?? []).map(request => request.id === a.id ? { ...request, read: true, handled: true } : request) };
     case "readHrRequest":
@@ -307,6 +439,13 @@ export function reduceWorkspace(state: DemoState, action: Action): DemoState {
     const { account, action: next } = action;
     if (next.type === "authorized") return state;
     if (next.type === "resolution") return changeResolution(state,next.operation,account);
+    if (next.type === "postHrMessage") {
+      const request = state.hrRequests?.find(item => item.id === next.id);
+      if (!request || !account) return state;
+      if (next.message.kind === "question" ? account.role !== "hr" : !ownHrRequest(request, account.email)) return state;
+    }
+    if ((next.type === "saveDevelopmentGoal" || next.type === "saveHrOnboarding" || next.type === "linkHrDevelopment" || next.type === "advanceHrDevelopment") && account?.role !== "hr") return state;
+    if ((next.type === "handleHrRequest" || next.type === "readHrRequest") && account?.role !== "hr") return state;
     const task = "id" in next ? state.tasks.find(task => task.id === next.id) : undefined;
     if (next.type === "setStatus") {
       if (!task || !account || account.role === "hr" || next.status === "selesai") return state;
@@ -390,6 +529,11 @@ export function DemoProvider({ children }: { children: ReactNode }) {
           api.workspace.bootstrap(targetPeriod),
           api.analytics.notifications(targetPeriod).catch(() => ({ notifications: [] as ServerNotice[] })),
         ]);
+        const resolutionPlans = boot.resolutionPlans ?? await resolutionApi.list().catch((error: unknown) => {
+          // Backend Corporate-First yang belum mendukung penyesuaian tetap menyediakan data ruang kerja.
+          if (error instanceof ApiError && error.status === 404) return [];
+          throw error;
+        });
         syncSessionEmployment(boot.members?.find(member => member.id === session.memberId));
         setOrganization(boot.organization);
         setPeriodState(boot.period);
@@ -401,13 +545,13 @@ export function DemoProvider({ children }: { children: ReactNode }) {
           type: "load",
           state: {
             tasks: boot.tasks ?? [],
-            resolutionPlans: boot.resolutionPlans ?? await resolutionApi.list(),
+            resolutionPlans,
             members: boot.members ?? [],
             divisions: boot.divisions ?? [],
             departments: boot.departments,
             announcements: boot.announcements ?? [],
             hubDirectory: boot.hubDirectory ?? [],
-            hrFollowUps: boot.hrFollowUps ?? emptyFollowUps,
+            hrFollowUps: boot.hrFollowUps,
             hrSettings: boot.hrSettings,
             hrRequests: boot.hrRequests ?? [],
             performanceConfig: boot.performanceConfig,

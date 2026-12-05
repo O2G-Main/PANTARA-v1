@@ -620,3 +620,62 @@ Implementasi mengikuti tasks/plan.md. Kontrak, pemetaan backend, konfigurasi gat
 - [x] Pindahkan permintaan Manager dari Lainnya ke submenu Pekerjaan, dengan Daftar pekerjaan sebagai pintasan daftar.
 - [x] Induk Pekerjaan aktif saat membuka /permintaan; rute dan akses peran lain dipertahankan.
 - [x] Pemeriksaan kode di atas lulus. Browser: cabang Pekerjaan berisi Daftar pekerjaan dan Permintaan pekerjaan; saat /permintaan terbuka, induk Pekerjaan serta anaknya aktif. Navigasi desktop/ponsel dan menu HR/Karyawan/Freelance lulus tanpa page error.
+
+### Audit ulang frontend HR — 4 Desember 2026
+
+- [x] Tindak lanjut Dashboard, Inbox, profil anggota, Riwayat & Performa, dan detail pengembangan. Hasil browser, batas pengujian, dan saran perbaikan dicatat di [audit HR](HR-UX-AUDIT-2026-12-04.md).
+
+### Tindak lanjut HR dari riset produk
+
+- [x] [Mapping riset](HR-FOLLOW-UP-MAPPING.md), prioritas kontrak, jadwal pengembangan, Inbox kategori dan balasan dalam sesi demo, serta onboarding 30/60/90 hari.
+- [x] [Evaluasi frontend](HR-FOLLOW-UP-EVALUATION.md) mencatat pemeriksaan alur HR, regresi penugasan, dan saran lanjutan.
+
+### Pengembangan individu dan divisi HR
+
+- [x] [Mapping HR](HR-DEVELOPMENT-MAPPING.md), target divisi, tautan rencana individu, simulasi bukti, validasi, dan antrean.
+- [x] [Evaluasi Pengembangan HR](HR-DEVELOPMENT-EVALUATION.md) mencatat uji browser, cakupan Mutu 1/2 menjadi 2/2, dan batas simulasi.
+- [ ] [Backlog HR](HR-DEVELOPMENT-BACKLOG.md) mencatat perubahan halaman Manajer dan Anggota, backend produksi, serta pipeline rekrutmen.
+
+### Peringkasan navigasi HR
+
+- [x] Ringkas sidebar dari sembilan menjadi enam menu. Gabungkan Inbox dan Permintaan pekerjaan, Anggota dan Tim & divisi, serta Riwayat & performa dan Pengembangan sebagai tab. Perbarui peta halaman dan catat perubahan tiap area. [Riwayat perubahan ruang kerja HR](HR-NAVIGATION-EVOLUTION.md)
+- [x] Verifikasi 275 tes, typecheck, lint, Knip, build produksi mode demo, dan diff check. Uji Chromium pada 375, 768, dan 1440 piksel mencakup tab, breadcrumb, filter, drawer, akses lintas peran, penanganan Inbox dan cuti, serta penugasan dari permintaan pekerjaan.
+
+### Sinkronisasi revisi HR dan Manajer
+
+- [x] Gabungkan `fff38aa` dari `hadooyy` dan `dewa` pada `3fcc1a7`. Kelola cuti tersedia di Inbox & permintaan untuk HR dan Beban kerja untuk Manajer. Inbox mempertahankan pengajuan umum dan menampilkan panel bantuan tugas.
+- [x] Verifikasi 322 tes, typecheck, lint, Knip, build Turbopack mode demo dan diff check. Chromium memeriksa keputusan cuti HR lalu Manajer, tautan lama, tab HR pada 375 piksel, serta tindak lanjut bantuan pada tugas asal.
+- [ ] Satukan hitungan tindakan Dashboard dan Inbox, cakup pendamping aktif dalam dampak cuti, dan verifikasi kontrak API serta akses lintas peran. [Riwayat navigasi HR](HR-NAVIGATION-EVOLUTION.md)
+
+### Submenu Performa & pengembangan dan visual tindak lanjut HR
+
+- [x] Pindahkan dua halaman dari tab ke submenu dan teruskan bulan pada perpindahan. Commit `fe1e9d9`.
+- [x] Tampilkan kartu cakupan divisi dengan rincian kontribusi. Commit `9ff40de`.
+- [x] Hubungkan diagram status, pencarian, filter divisi, linimasa individu, dan tautan langsung ke bukti. Commit `be661b4` dan `e5c71d0`.
+- [x] Uji alur Mutu dan Gita pada tiga ukuran layar, data API yang belum tersedia dengan respons uji, dan pemeriksaan frontend. [Evaluasi](HR-DEVELOPMENT-EVALUATION.md) · [Mapping](HR-DEVELOPMENT-MAPPING.md)
+
+### Penyusunan rencana pengembangan SDM
+
+- [x] Popup individu dan divisi, pendekatan manual atau simulasi Jev, simulasi kesepakatan dan proyeksi cakupan.
+- [ ] Backend mempersistenkan siklus, versi, keputusan dan bukti per aktor. Tim AI menyediakan adaptor pembacaan kebutuhan. [Urutan integrasi dan uji terima](HR-DEVELOPMENT-HANDOFF.md)
+
+- [x] Pindahkan onboarding 30/60/90 ke popup di Pengembangan, letakkan tombol entri HR di atas, dan hubungkan **Sarankan pendekatan** ke pemilihan dukungan dan opsi praktik.
+
+- [x] Samakan tampilan daftar Pengembangan Individu dengan tabel Anggota dan ringkas tombol aksi menjadi kapsul berwarna.
+
+- [x] Rapikan kartu onboarding dan batasi ke Individu. Tambahkan jenis rencana kompetensi atau karier, aturan cakupan karyawan terverifikasi untuk target baru, dan bukti catatan praktik karier.
+
+- [x] Ringkas kartu pendekatan, tambahkan Bantu isi untuk kolom kosong, serta tampilkan cakupan divisi dan tahapan individu secara visual.
+
+### Collaboration Hub responsif · 5 Desember 2026
+
+- [x] Header per peran, filter cepat, popover desktop dan panel bawah ponsel. Pola interaksi diadaptasi dari Origin UI Filters dan Wensity Drawer di 21st.dev dengan komponen serta token PANTARA.
+- [x] Uji browser demo pada 375 × 812 dan 1440 × 812 untuk empat peran. Seluruh kartu pertama muat pada layar ponsel. Tepi bawah kartu pertama HR sekitar 613 px, Manager 712 px, Karyawan dan Freelance 587 px.
+- [x] Uji filter, pembatalan dengan Escape dan pemulihan fokus, hasil pencarian kosong, undangan tamu HR, audiens pengumuman, tinjauan Manager, diskusi dan kembali ke Hub, serta pembaruan progres Karyawan dan Freelance. Papan proyek dan tugas lintas pekerjaan tetap dapat dibuka.
+- [x] Lulus 335 tes, TypeScript, ESLint, Knip dan build produksi frontend pada mode data demo.
+
+### Popup aktivitas dan diskusi Hub
+
+- [x] Kelola peserta berada di ujung kanan baris departemen. Aktivitas terakhir membuka dialog dan mendukung tautan lama.
+- [x] Browser demo memverifikasi ringkasan HR serta pengiriman komentar dari kartu Manager, Karyawan dan Freelance. Kejadian komentar membuka diskusi di dialog yang sama. Escape dan Kembali ke aktivitas mengembalikan fokus.
+- [x] Komentar panjang dengan mention teruji pada lebar 375 px. Tes izin mencakup anggota yang ditandai, peserta lain dan HR.

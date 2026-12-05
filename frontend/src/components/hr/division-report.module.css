@@ -75,3 +75,7 @@
 .contributors ul { margin-top: 4px; }
 .contributors a { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-block: 7px; border-top: 1px solid var(--color-border); }
 .contributors a:hover { color: var(--color-primary-hover); text-decoration: underline; }
+
+.planList { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.planList li { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; justify-content: space-between; }
+.planList li > span { color: var(--color-on-surface-muted); font-size: 13px; }

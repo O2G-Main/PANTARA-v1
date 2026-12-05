@@ -286,3 +286,13 @@ Adapter Django `work/resolution.py`, `resolution_api.py`, `resolution_tasks.py` 
 
 ### Koreksi batas strategi penyesuaian
 Engine resolution dan adapter Django menjaga satu tugas asal per rencana. Nama internal reallocate tetap untuk kompatibilitas, tetapi perilaku UI adalah Ganti penanggung jawab. Penyesuaian tugas lain tidak dapat diselundupkan melalui changes, metadata lintas strategi, maupun narasi AI. Penggantian jenis membersihkan draft isian khusus; request/apply menghitung ulang dan menolak rencana lama yang melanggar batas ini. Regresi transaksi atomik diuji melalui pecah satu tugas menjadi beberapa anak, dengan kegagalan simpan anak setelah induk ditulis: seluruh transaksi harus rollback.
+
+### Collaboration Hub departemen · 5 Desember 2026
+
+Di `/hub`, peserta membuka papan departemen atau pengumuman seluruh organisasi. Aktivitas mengikuti akses riwayat tugas milik Manager, Karyawan dan Freelance. HR mengelola peserta dan pengumuman. Anggota otomatis, tamu dan calon undangan dikelompokkan terpisah.
+
+Filter cepat menghitung tugas departemen setelah pencarian judul, PIC dan prioritas diterapkan. Pilihan cepat saling menggantikan. Manager dapat menyaring tugas yang perlu ditinjau, sedangkan Karyawan dan Freelance memiliki pintasan Tugas saya. Filter lanjutan diterapkan melalui tombol Tampilkan. Pencarian, filter, tahap dan urutan tersimpan dalam URL.
+
+Pada lebar hingga 600 px, Hub menampilkan satu tahap. Klik kartu membuka ringkasan PIC, tenggat, hambatan dan progres checklist. Tombol Diskusi membuka percakapan langsung di popup. Halaman tugas lengkap dan popup memakai komponen komentar yang sama untuk membaca, mengirim dan menandai anggota sesuai izin. HR melihat ringkasan operasional. Papan lintas pekerjaan dan papan proyek tetap menggunakan tampilan Kanban bersama dengan navigasi kolom.
+
+Tombol Aktivitas terakhir membuka kejadian departemen menurut hari WIB. Kejadian komentar membuka diskusi di dialog yang sama. Kembali ke aktivitas memulihkan fokus dan posisi daftar. Tautan lama `?tab=activity` membuka popup bagi peran yang memiliki akses.

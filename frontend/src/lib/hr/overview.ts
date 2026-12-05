@@ -7,8 +7,9 @@ export const gaps = {
   competencies: "Kompetensi belum diisi",
 };
 
-export function missing(member: Member, gap: string) {
+export function missing(member: Member, gap: string): boolean {
   switch (gap) {
+    case "any": return Object.keys(gaps).some(key => missing(member, key));
     case "division": return !member.division?.trim();
     case "availability": return member.availableHours === null;
     case "competencies": return !member.competencies.length;

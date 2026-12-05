@@ -57,11 +57,10 @@ export function Announcements({ account }: { account: Account }) {
       dispatch({ type: "saveAnnouncement", post: { id: draft.id, author: draft.author, email: draft.email, at: draft.at, ...payload } });
       setDraft(null);
     }}>
-      <p className="small muted">Pengumuman ini dapat dibaca seluruh organisasi.</p>
       {error && <p className="field-error" role="alert">{error}</p>}
       <label className="field"><span className="field-label">Judul</span><input className="input" aria-label="Judul" required maxLength={160} value={draft.title} onChange={e => setDraft({ ...draft, title: e.target.value })} /></label>
       <label className="field"><span className="field-label">Isi pengumuman</span><textarea aria-label="Isi pengumuman" required maxLength={4000} value={draft.body} onChange={e => setDraft({ ...draft, body: e.target.value })} /></label>
-      <div className="dialog-actions"><button type="button" className="button secondary" onClick={() => setDraft(null)}>Batal</button><button className="button primary" disabled={busy || !draft.title.trim() || !draft.body.trim()}>{busy ? "Menyimpan..." : draft.isNew ? "Terbitkan pengumuman" : "Simpan perubahan"}</button></div>
+      <div className="dialog-actions"><small>Untuk seluruh organisasi</small><button type="button" className="button secondary" onClick={() => setDraft(null)}>Batal</button><button className="button primary" disabled={busy || !draft.title.trim() || !draft.body.trim()}>{busy ? "Menyimpan..." : draft.isNew ? "Terbitkan pengumuman" : "Simpan perubahan"}</button></div>
     </form></Modal>}
     {withdrawing && <ConfirmRemoval title="Tarik pengumuman?" label="Tarik pengumuman" busy={busy} onClose={() => setWithdrawing(null)} onConfirm={async () => {
       if (DATA_MODE === "api") {

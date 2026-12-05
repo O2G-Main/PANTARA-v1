@@ -6,6 +6,7 @@ import { updateQuery } from "@/lib/hr/query";
 import { useState } from "react";
 import { ArrowRight, CalendarDays, CalendarOff, Check, ChevronDown, CircleAlert, ClipboardList, Clock3, ShieldCheck } from "lucide-react";
 import { EmptyState, PageHeading, Person } from "@/components/app/parts";
+import { HrSectionNav } from "@/components/hr/section-nav";
 import { Badge, Modal } from "@/components/ui";
 import { Paged } from "@/components/ui/pager";
 import { api, ApiError, DATA_MODE } from "@/lib/api";
@@ -52,6 +53,7 @@ export function LeaveManagement() {
   if (loading) return <div className="answer-skeleton" role="status" aria-label="Memuat pengajuan cuti"><div /><div /><div /></div>;
   if (loadError) return <EmptyState icon={CircleAlert} title="Pengajuan cuti belum dapat dimuat" text="Data dari server belum tersedia. Muat ulang sebelum memberi keputusan." action={<button type="button" className="button secondary" onClick={() => void reload()}>Coba lagi</button>} />;
   return <div className="page-enter"><PageHeading title="Kelola cuti" subtitle="Tinjau pengajuan, periksa pekerjaan yang terdampak, lalu beri keputusan." actions={<Link className="button secondary" href={by === "hr" ? "/hr" : "/kapasitas"}>{by === "hr" ? "Dashboard HR" : "Lihat beban kerja"}<ArrowRight size={16} aria-hidden="true" /></Link>} />
+    {by === "hr" && <HrSectionNav route="/cuti" />}
     <div className={styles.summary}><section className={`card ${styles.incoming}`}><Clock3 size={21} aria-hidden="true" /><div><strong>{mine.length}</strong><h2>Menunggu keputusan Anda</h2><p>Setiap pengajuan perlu persetujuan Manager dan HR.</p></div></section><section className="card"><CalendarOff size={21} aria-hidden="true" /><div><strong>{new Set(upcoming.map(item => item.member.id)).size}</strong><h2>Anggota dengan cuti terjadwal</h2><p>Termasuk cuti yang sudah tercatat pada profil anggota.</p></div></section></div>
     {error && !current && <p className="field-error spaced" role="alert">{error}</p>}
     {notice && <p className={styles.notice} role="status"><Check size={17} aria-hidden="true" />{notice}</p>}

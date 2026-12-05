@@ -3,7 +3,7 @@ import { MEMBERS, TASKS } from "./demo/seed";
 import { workloadRows, workloadForecast, tasksDuringLeave, scheduledLeave, teamWorkloadTotals } from "./workload";
 import { decideLeave } from "./engine/leave";
 import type { LeaveRequest, Member, Task } from "./demo/types";
-import { canAccess, activeNav, matchPage, navigationForRole } from "./nav";
+import { canAccess, activeNav, hrSectionOf, matchPage, navigationForRole } from "./nav";
 import { hrQueue } from "./hr/queue";
 const today = "2026-09-28";
 const period = { start: today, end: "2026-10-02" };
@@ -55,7 +55,8 @@ describe("manager workload", () => {
     expect(canAccess("manager", "/cuti")).toBe(true); expect(canAccess("hr", "/cuti")).toBe(true);
     expect(canAccess("karyawan", "/cuti")).toBe(false); expect(canAccess("freelance", "/cuti")).toBe(false);
     expect(activeNav("/cuti")).toBe("/kapasitas"); expect(matchPage("/cuti")?.label).toBe("Kelola cuti");
-    expect(navigationForRole("hr")[0].routes).toContain("/cuti");
+    expect(activeNav("/cuti", navigationForRole("hr"))).toBe("/hr/inbox");
+    expect(hrSectionOf("/cuti")?.routes).toContain("/cuti");
   });
 });
 

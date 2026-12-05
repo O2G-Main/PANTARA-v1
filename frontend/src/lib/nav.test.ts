@@ -53,16 +53,41 @@ describe("activeNav", () => {
     expect(activeNav("/saya/profil", EMPLOYEE_NAVIGATION)).toBe("/saya/profil");
     expect(activeNav("/saya/cuti", EMPLOYEE_NAVIGATION)).toBe("/saya/cuti");
   });
+
+  it("menandai menu induk HR pada setiap tab", () => {
+    const navigation = navigationForRole("hr");
+    expect(navigation[0].routes).toEqual(["/hr", "/hr/inbox", "/hr/anggota", "/hr/riwayat", "/hub", "/hr/pengaturan"]);
+    expect(activeNav("/hr", navigation)).toBe("/hr");
+    expect(activeNav("/hr/inbox", navigation)).toBe("/hr/inbox");
+    expect(activeNav("/permintaan", navigation)).toBe("/hr/inbox");
+    expect(activeNav("/cuti", navigation)).toBe("/hr/inbox");
+    expect(activeNav("/cuti", navigationForRole("manager"))).toBe("/kapasitas");
+    expect(activeNav("/hr/anggota", navigation)).toBe("/hr/anggota");
+    expect(activeNav("/hr/tim", navigation)).toBe("/hr/anggota");
+    expect(activeNav("/hr/riwayat", navigation)).toBe("/hr/riwayat");
+    expect(activeNav("/hr/pengembangan", navigation)).toBe("/hr/riwayat");
+    for (const role of ["karyawan", "freelance"] as const) {
+      expect(activeNav("/permintaan", navigationForRole(role))).toBe("/permintaan");
+    }
+    expect(activeNav("/permintaan", navigationForRole("manager"))).toBe("/proyek");
+  });
 });
 
 describe("canAccess", () => {
-  it("menempatkan Dashboard HR sebagai menu pertama dan menjaga akses peran", () => {
-    const navigation = navigationForRole("hr");
-    expect(navigation[0].routes[0]).toBe("/hr");
+  it("menjaga akses Dashboard HR, Pengembangan, dan Permintaan pekerjaan", () => {
     expect(matchPage("/hr")?.label).toBe("Dashboard HR");
-    expect(activeNav("/hr/anggota", navigation)).toBe("/hr/anggota");
+    expect(canAccess("hr", "/hr/pengembangan")).toBe(true);
     expect(canAccess("hr", "/hr")).toBe(true);
-    expect(canAccess("manager", "/hr")).toBe(false);
+    expect(canAccess("hr", "/permintaan")).toBe(true);
+    expect(canAccess("hr", "/cuti")).toBe(true);
+    expect(canAccess("manager", "/cuti")).toBe(true);
+    expect(canAccess("karyawan", "/cuti")).toBe(false);
+    expect(canAccess("freelance", "/cuti")).toBe(false);
+    for (const role of ["manager", "karyawan", "freelance"] as const) {
+      expect(canAccess(role, "/hr")).toBe(false);
+      expect(canAccess(role, "/hr/pengembangan")).toBe(false);
+      expect(canAccess(role, "/permintaan")).toBe(true);
+    }
   });
 
   it("menampilkan laporan dan pengaturan langsung tanpa pembungkus Lainnya", () => {
@@ -105,6 +130,12 @@ describe("canAccess", () => {
 });
 
 describe("activeSub", () => {
+  it("membuka submenu HR yang sesuai dengan rute langsung", () => {
+    for (const route of ["/hr/riwayat", "/hr/pengembangan"]) {
+      expect(activeSub(route)).toBe(route);
+    }
+  });
+
   it("memilih sub-menu Tim paling spesifik", () => {
     expect(activeSub("/tim/keahlian")).toBe("/tim/keahlian");
     expect(activeSub("/tim/kompetensi")).toBe("/tim/kompetensi");
@@ -129,6 +160,19 @@ describe("trailOf", () => {
   it("halaman tingkat atas tanpa induk", () => {
     expect(trailOf("/tugas")).toEqual({ trail: [{ label: "Ruang kerja" }, { label: "Tugas" }], back: undefined });
     expect(trailOf("/tugas/massal").back).toBeUndefined();
+  });
+
+  it("menampilkan nama grup dan tab pada breadcrumb HR tanpa tombol kembali", () => {
+    expect(trailOf("/hr/anggota", "hr").trail).toEqual([
+      { label: "Ruang kerja" }, { label: "Organisasi" }, { label: "Anggota" },
+    ]);
+    expect(trailOf("/hr/pengembangan", "hr").trail[1]).toEqual({ label: "Performa & pengembangan", href: "/hr/riwayat" });
+    expect(trailOf("/permintaan", "hr")).toEqual({ trail: [
+      { label: "Ruang kerja" }, { label: "Inbox & permintaan", href: "/hr/inbox" }, { label: "Permintaan pekerjaan" },
+    ] });
+    expect(trailOf("/permintaan", "manager").trail).toEqual([
+      { label: "Ruang kerja" }, { label: "Permintaan pekerjaan" },
+    ]);
   });
 
   it("Buat tugas berinduk Tugas", () => {
@@ -183,7 +227,7 @@ it("menandai Tugas sebagai induk Hub pada Manager dan mempertahankan menu Hub pe
   expect(manager.flatMap(group=>group.routes)).not.toContain("/hub");
   expect(activeNav("/hub",manager)).toBe("/tugas");
   expect(activeSub("/hub")).toBe("/hub");
-  for (const role of ["hr","karyawan","freelance"] as const) {
+  for (const role of ["karyawan","freelance"] as const) {
     expect(navigationForRole(role).flatMap(group=>group.routes)).toContain("/hub");
     expect(activeNav("/hub",navigationForRole(role))).toBe("/hub");
     expect(canAccess(role,"/hub")).toBe(true);
@@ -197,7 +241,9 @@ it("menempatkan permintaan pekerjaan pada induk Pekerjaan untuk Manager",()=>{
   expect(activeSub("/permintaan")).toBe("/permintaan");
   expect(activeNav("/proyek",manager)).toBe("/proyek");
   expect(activeSub("/proyek")).toBe("/proyek");
-  for (const role of ["hr","karyawan","freelance"] as const) {
+  expect(activeNav("/permintaan", navigationForRole("hr"))).toBe("/hr/inbox");
+  expect(canAccess("hr", "/permintaan")).toBe(true);
+  for (const role of ["karyawan","freelance"] as const) {
     expect(navigationForRole(role).flatMap(group=>group.routes)).toContain("/permintaan");
     expect(activeNav("/permintaan",navigationForRole(role))).toBe("/permintaan");
     expect(canAccess(role,"/permintaan")).toBe(true);

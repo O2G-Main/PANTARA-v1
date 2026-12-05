@@ -1,18 +1,23 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Building2, ChevronDown, Pencil, Plus, Users } from "lucide-react";
-import { PageHeading, Person } from "@/components/app/parts";
+import { EmptyState, PageHeading, Person } from "@/components/app/parts";
 import { AddDivisionMembers } from "@/components/hr/add-members";
+import { HrSectionNav } from "@/components/hr/section-nav";
 import { AvatarGroup } from "@/components/ui/avatar";
 import { Icon, Modal } from "@/components/ui";
 import { api, ApiError, DATA_MODE } from "@/lib/api";
 import { useDemo } from "@/lib/demo/store";
 
 export default function HrTeams() {
-  const { members, divisions: savedDivisions, dispatch } = useDemo();
+  const { members, divisions: savedDivisions, dispatch, loading, error: loadError } = useDemo();
+  const divisionFilter = useSearchParams().get("division");
   const [memberDivision, setMemberDivision] = useState<string | null>(null);
+  const [divisionAction, setDivisionAction] = useState<"members" | "edit" | null>(null);
+  const [pickedDivision, setPickedDivision] = useState("");
   const [dialog, setDialog] = useState<"add" | "edit" | null>(null);
   const [previous, setPrevious] = useState("");
   const [name, setName] = useState("");
@@ -24,6 +29,26 @@ export default function HrTeams() {
   for (const member of members) {
     const division = member.division?.trim() || "";
     groups.set(division, [...(groups.get(division) ?? []), member]);
+  }
+
+  const shown = [...groups].filter(([division]) => divisionFilter === null || divisionFilter === division);
+
+  const namedDivisions = [...groups.keys()].filter(Boolean);
+
+  function actOnDivision(action: "members" | "edit", division: string) {
+    if (action === "members") setMemberDivision(division);
+    else openDialog(division);
+  }
+
+  function chooseDivision(action: "members" | "edit") {
+    if (divisionFilter && namedDivisions.includes(divisionFilter)) {
+      actOnDivision(action, divisionFilter);
+    } else if (namedDivisions.length === 1) {
+      actOnDivision(action, namedDivisions[0]);
+    } else {
+      setPickedDivision("");
+      setDivisionAction(action);
+    }
   }
 
   function openDialog(division?: string) {
@@ -70,21 +95,25 @@ export default function HrTeams() {
   return (
     <div className="page-enter">
       <PageHeading title="Tim & divisi" subtitle="Lihat anggota dan susunan tim di setiap divisi." actions={<>
-        <Link className="button secondary" href="/hr/anggota">Kelola anggota</Link>
         <button className="button primary" type="button" onClick={() => openDialog()}><Icon icon={Plus} />Tambah divisi</button>
+        <button className="button secondary" type="button" disabled={!namedDivisions.length} onClick={() => chooseDivision("members")}><Icon icon={Plus} size={16} />Tambah anggota ke divisi</button>
+        <button className="button secondary" type="button" disabled={!namedDivisions.length} onClick={() => chooseDivision("edit")}><Icon icon={Pencil} size={16} />Edit divisi</button>
       </>} />
-      {groups.size === 0 ? (
-        <section className="card"><p>Belum ada divisi. Tambahkan divisi untuk menyusun anggota.</p></section>
+      <HrSectionNav route="/hr/tim" />
+      {divisionFilter !== null && <p className="spaced">Divisi · {divisionFilter || "Belum diisi"} · <Link className="text-link" href="/hr/tim">Hapus filter</Link></p>}
+      {loadError && <p role="alert" className="decision-banner warn">{loadError}</p>}
+      {loading && !shown.length ? <p className="card" role="status">Memuat tim &amp; divisi…</p> : !shown.length ? (
+        <section className="card"><EmptyState icon={Building2} title={divisionFilter === null ? "Belum ada divisi" : "Divisi tidak ditemukan"} text={divisionFilter === null ? "Tambahkan divisi untuk menyusun anggota." : "Hapus filter untuk melihat semua divisi."} /></section>
       ) : (
         <div className="hr-divisions">
-          {[...groups].map(([division, people]) => {
+          {shown.map(([division, people]) => {
             const teams = new Map<string, typeof members>();
             for (const person of people) {
               const team = person.team?.trim() || "Tim belum diisi";
               teams.set(team, [...(teams.get(team) ?? []), person]);
             }
             return (
-              <details className="card hr-building" key={division}>
+              <details className="card hr-building" key={division} open={divisionFilter === division || undefined}>
                 <summary className="hr-building-summary">
                   <span className="hr-building-icon"><Icon icon={Building2} size={26} /></span>
                   <span className="hr-building-heading"><strong>{division || "Divisi belum diisi"}</strong><span>{teams.size} tim · {people.length} anggota</span></span>
@@ -92,7 +121,6 @@ export default function HrTeams() {
                   <Icon icon={ChevronDown} size={18} className="hr-building-chevron" />
                 </summary>
                 <div className="hr-building-content">
-                  {division && <div className="hr-team toolbar"><button className="button primary" type="button" onClick={() => setMemberDivision(division)}><Icon icon={Plus} size={16} />Tambah anggota</button><button className="button secondary" type="button" onClick={() => openDialog(division)}><Icon icon={Pencil} size={16} />Edit divisi</button></div>}
                   {!people.length && <p className="muted hr-team">Belum ada anggota. Tambahkan divisi pada profil anggota untuk menempatkannya di sini.</p>}
                   {[...teams].map(([team, teamMembers]) => (
                     <section className="hr-team" key={team}>
@@ -106,6 +134,22 @@ export default function HrTeams() {
           })}
         </div>
       )}
+      {divisionAction && <Modal title={divisionAction === "members" ? "Tambah anggota ke divisi" : "Edit divisi"} onClose={() => setDivisionAction(null)}>
+        <form className="hr-follow-up-form" onSubmit={event => {
+          event.preventDefault();
+          if (!namedDivisions.includes(pickedDivision)) return;
+          actOnDivision(divisionAction, pickedDivision);
+          setDivisionAction(null);
+        }}>
+          <label className="field"><span className="field-label">Divisi</span>
+            <select className="input" required value={pickedDivision} onChange={event => setPickedDivision(event.target.value)}>
+              <option value="">Pilih divisi</option>
+              {namedDivisions.map(division => <option key={division}>{division}</option>)}
+            </select>
+          </label>
+          <button className="button primary" type="submit" disabled={!pickedDivision}>Lanjut</button>
+        </form>
+      </Modal>}
       {memberDivision && <AddDivisionMembers division={memberDivision} onClose={() => setMemberDivision(null)} />}
       {dialog && <Modal title={dialog === "add" ? "Tambah divisi" : "Edit divisi"} onClose={() => setDialog(null)}>
         <form onSubmit={(e) => void saveDivision(e)}>
