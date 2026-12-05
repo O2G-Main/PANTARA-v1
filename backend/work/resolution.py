@@ -10,6 +10,7 @@ from django.utils import timezone
 from rest_framework.exceptions import ValidationError, PermissionDenied, NotFound
 from core.models import Member, WorkProfile, Workspace
 from work.models import Task, Assignment, ResolutionPlan
+from core.team_scope import require_assignment, managed_teams
 
 STRATEGIES = {"reallocate", "split", "support", "reschedule", "staffing"}
 LEVELS = {"BEGINNER": 1, "INTERMEDIATE": 2, "ADVANCED": 3, "EXPERT": 3}
@@ -33,6 +34,15 @@ def require_manager(member):
     if role(member) != "manager":
         raise PermissionDenied("Hanya Manager yang dapat mengatur rencana.")
 
+def require_input_scope(member, value):
+    root = Task.objects.select_related('project__team').filter(pk=value.get('taskId'), project__workspace=member.team.workspace).first()
+    if not root:
+        raise NotFound('Tugas tidak ditemukan.')
+    ids = [row['memberId'] for row in value.get('changes', []) + value.get('parts', []) if row.get('memberId')]
+    if value.get('support', {}).get('memberId'):
+        ids.append(value['support']['memberId'])
+    require_assignment(member, root, ids)
+
 def today():
     return timezone.now().astimezone(timezone.get_fixed_timezone(420)).date().isoformat()
 
@@ -47,7 +57,7 @@ def days(start, end):
 
 def member_dto(member):
     profile = WorkProfile.objects.filter(member=member).first()
-    return {"id": str(member.id), "name": member.name, "email": member.email, "initials": "".join(n[0] for n in member.name.split()[:2]), "role": member.get_role_display(), "team": member.team.name, "division": member.team.name, "access": "manajer" if role(member)=="manager" else "hr" if role(member)=="hr" else "anggota", "employmentType": "freelancer" if role(member)=="freelance" else "karyawan", "isActive": not member.user_id or member.user.is_active, "availableHours": profile.available_hours if profile else None, "weeklyLimit": profile.weekly_limit if profile else 40, "leaveDates": profile.leave_dates if profile else [], "competencies": [{"id": str(s.skill_id), "level": LEVELS.get(s.declared_proficiency,0), "source": "klaim"} for s in member.employee_skills.all()], "prefers": [], "avoids": []}
+    return {"id": str(member.id), "name": member.name, "email": member.email, "initials": "".join(n[0] for n in member.name.split()[:2]), "role": member.get_role_display(), "team": "" if member.team.is_pool else member.team.name, "division": "" if member.team.is_pool else member.team.name, "access": "manajer" if role(member)=="manager" else "hr" if role(member)=="hr" else "anggota", "employmentType": "freelancer" if role(member)=="freelance" else "karyawan", "isActive": not member.user_id or member.user.is_active, "availableHours": profile.available_hours if profile else None, "weeklyLimit": profile.weekly_limit if profile else 40, "leaveDates": profile.leave_dates if profile else [], "competencies": [{"id": str(s.skill_id), "level": LEVELS.get(s.declared_proficiency,0), "source": "klaim"} for s in member.employee_skills.all()], "prefers": [], "avoids": []}
 
 def task_dto(task):
     data = copy.deepcopy(task.resolution_data)
@@ -316,7 +326,7 @@ def preview(context, raw, plan_id, at):
 
 def visible(plan,member):
     data=plan.data
-    return role(member)=="manager" or data["status"]=="applied" and any(a.get("memberId")==str(member.id) for t in data.get("audit",{}).get("after",[]) for a in t.get("assignments",[])+t.get("supportAssignments",[])) or any(a["kind"]=="hr" and role(member)=="hr" or a.get("memberId")==str(member.id) for a in data["approvals"])
+    return role(member)=="manager" and managed_teams(member).filter(pk=plan.task.project.team_id).exists() or data["status"]=="applied" and any(a.get("memberId")==str(member.id) for t in data.get("audit",{}).get("after",[]) for a in t.get("assignments",[])+t.get("supportAssignments",[])) or any(a["kind"]=="hr" and role(member)=="hr" or a.get("memberId")==str(member.id) for a in data["approvals"])
 
 def safe_plan(plan,member):
     data=copy.deepcopy(plan.data)
@@ -376,6 +386,7 @@ def operate(member,kind,payload,plan_id=None):
             input_data=parse_input(payload.get("input")); root=Task.objects.filter(pk=input_data["taskId"],project__workspace=member.team.workspace).first()
             if not root:
                 raise NotFound("Tugas tidak ditemukan.")
+            require_input_scope(member,input_data)
             checked=preview(context,input_data,pid,at)
             data={"schemaVersion":1,"id":pid,"input":input_data,"revision":checked["revision"],"status":"draft","approvals":checked["approvals"],"createdBy":member.email,"createdAt":old.data["createdAt"] if old else at,"updatedAt":at}
             plan,_=ResolutionPlan.objects.update_or_create(pk=pid,defaults={"workspace":member.team.workspace,"task":root,"creator":member,"data":data})
@@ -387,6 +398,8 @@ def operate(member,kind,payload,plan_id=None):
         if not visible(plan,member):
             raise PermissionDenied("Rencana ini bukan bagian pekerjaan Anda.")
         data=copy.deepcopy(plan.data)
+        if kind in {'request', 'apply', 'cancel'}:
+            require_input_scope(member, data['input'])
         if kind=="apply" and data["status"]=="applied" and data.get("commitKey")==payload.get("key"):
             return {"plan":safe_plan(plan,member),"tasks":context["tasks"]}
         if kind in {"request","answer","apply"}:

@@ -1,4 +1,5 @@
 "use client";
+import { AssignmentScope } from "./assignment-scope";
 import { ResolutionLauncher } from "./resolution";
 
 import styles from "./candidates.module.css";
@@ -42,7 +43,7 @@ function CandidateShortcuts({ hrefs, picked, onPick }: { hrefs: string[]; picked
 
 export function Candidates({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  const { taskById, members, tasks, settings, names, flowStart, decisions, today, loading, dispatch } = useDemo();
+  const { taskById, canManageTask, assignableMembers: members, tasks, settings, names, flowStart, decisions, today, loading, dispatch } = useDemo();
   const router = useRouter();
   const storedTask = taskById(id);
   const [preset, setPreset] = useState<PresetId>(settings.preset);
@@ -73,6 +74,7 @@ export function Candidates({ params }: { params: Promise<{ id: string }> }) {
     }
   }, [dispatch, id]);
 
+  if (task && !canManageTask(task)) return <EmptyState icon={CircleAlert} title="Tugas di luar tim Anda" text="Anda hanya dapat menetapkan penerima untuk tugas dalam tim yang ditetapkan HR." action={<Link className="button secondary" href="/tim">Lihat tim Anda</Link>} />;
   if (loading && !task) {
     return (
       <section className="card">
@@ -124,8 +126,8 @@ export function Candidates({ params }: { params: Promise<{ id: string }> }) {
   const directory = remote ? [...remote.candidates.map(candidate => candidate.member), ...remote.filtered.map(candidate => candidate.member)] : members;
   const eligibleMembers = replacement ? directory.filter(member => !task.assignments.some(assignment => assignment.memberId === member.id)) : directory;
   const localRanked = DATA_MODE === "mock" ? rankCandidates(task, eligibleMembers, replacement ? tasks.filter(item => item.id !== task.id) : tasks, { ...settings, preset }, names, today) : null;
-  const candidates = remote?.candidates ?? localRanked?.candidates ?? [];
-  const filtered = remote?.filtered ?? localRanked?.filtered ?? [];
+  const candidates = (remote?.candidates ?? localRanked?.candidates ?? []).filter(candidate=>members.some(member=>member.id===candidate.member.id));
+  const filtered = (remote?.filtered ?? localRanked?.filtered ?? []).filter(candidate=>members.some(member=>member.id===candidate.member.id));
   const effort = remote ? remote.task.dna!.effortHours : localRanked!.effort;
   const w = remote ? remote.weights : effectiveWeights(preset, task.dna.complexity);
   const overrun = remote ? { factor: remote.overrun.ratio } : overrunFactor(tasks);
@@ -198,6 +200,7 @@ export function Candidates({ params }: { params: Promise<{ id: string }> }) {
           </div></details>
         </>}
       />
+      <AssignmentScope />
       <FlowSteps current={2} />
       {recommendation.explanations?.status === "unavailable" && remote?.recommendationId && <aside className="decision-banner warn spaced" role="status"><span><strong>Ringkasan penjelasan belum tersedia</strong><span>Persentase, alasan perhitungan dan peringatan tetap bisa digunakan.</span></span><button type="button" className="button secondary" onClick={recommendation.retryExplanations}>Coba muat ringkasan</button></aside>}
       {replacement && <aside className="decision-banner warn"><span><strong>Memilih pengganti</strong><span>{task.pendingHandover?.note} Penanggung jawab sebelumnya tetap berlaku sampai pengganti ditetapkan.</span></span><Link className="button secondary" href={`/tugas/${id}`}>Kembali tanpa mengganti</Link></aside>}

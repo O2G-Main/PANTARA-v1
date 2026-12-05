@@ -1,9 +1,11 @@
+from core.team_scope import scope_rows, managed_teams
 """Authenticated v1 adapter for the frontend resolution flow; legacy APIs remain separate."""
 import json
 import os
 import urllib.request
 from datetime import date, timedelta
 from django.contrib.auth import authenticate, login, logout
+from django.db import transaction
 from django.http import JsonResponse
 from django.middleware.csrf import get_token
 from django.urls import path
@@ -14,6 +16,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.exceptions import PermissionDenied, NotFound
 from adaptive.models import Skill
+from core.models import Member, Workspace
 from work.models import Task, ResolutionPlan
 from work import resolution as service
 
@@ -68,12 +71,12 @@ def bootstrap(request):
     member=service.actor(request.user);workspace=member.team.workspace
     context=service.snapshot(workspace)
     privileged=service.role(member) in {"manager","hr"}
-    tasks=context["tasks"] if privileged else [t for t in context["tasks"] if allowed_task(t,member)]
-    members=context["members"] if privileged else [{**m,"availableHours":m["availableHours"] if m["id"]==str(member.id) else None,"leaveDates":m["leaveDates"] if m["id"]==str(member.id) else [],"competencies":m["competencies"] if m["id"]==str(member.id) else [],"email":m["email"] if m["id"]==str(member.id) else ""} for m in context["members"] if m["id"]==str(member.id) or any(any(a["memberId"]==m["id"] for a in t["assignments"]+t.get("supportAssignments",[])) for t in tasks)]
+    tasks=[t for t in context["tasks"] if Task.objects.filter(pk=t["id"],project__team__in=managed_teams(member)).exists()] if service.role(member)=="manager" else context["tasks"] if privileged else [t for t in context["tasks"] if allowed_task(t,member)]
+    members=[m for m in context["members"] if Member.objects.filter(pk=m["id"],team__in=managed_teams(member)).exists()] if service.role(member)=="manager" else context["members"] if privileged else [{**m,"availableHours":m["availableHours"] if m["id"]==str(member.id) else None,"leaveDates":m["leaveDates"] if m["id"]==str(member.id) else [],"competencies":m["competencies"] if m["id"]==str(member.id) else [],"email":m["email"] if m["id"]==str(member.id) else ""} for m in context["members"] if m["id"]==str(member.id) or any(any(a["memberId"]==m["id"] for a in t["assignments"]+t.get("supportAssignments",[])) for t in tasks)]
     current=date.fromisoformat(context["today"]);start=current-timedelta(days=current.weekday());end=start+timedelta(days=4)
     period={"id":start.isoformat(),"code":start.isoformat(),"label":f"{start.isoformat()} – {end.isoformat()}","start":start.isoformat(),"end":end.isoformat(),"isActive":True}
     plans=[service.safe_plan(p,member) for p in ResolutionPlan.objects.filter(workspace=workspace) if service.visible(p,member)]
-    return Response({"organization":{"id":str(workspace.id),"slug":str(workspace.id),"name":workspace.name,"timezone":"Asia/Jakarta","periodType":"mingguan","hoursPerWeek":40,"workDays":["sen","sel","rab","kam","jum"],"holidays":[],"baselineMinutes":0,"subscriptionPlan":"internal","onboardingDone":True},"period":period,"periods":[period],"today":context["today"],"now":service.stamp(),"settings":service.SETTINGS,"members":members,"tasks":tasks,"competencies":[{"id":str(s.id),"name":s.canonical_name,"category":s.category} for s in Skill.objects.all()],"projects":[{"id":str(p.id),"name":p.name,"client":"","dueDate":p.deadline.isoformat() if p.deadline else ""} for p in workspace.projects.all()],"decisions":[{"id":p["id"]+":"+t["id"],"taskId":t["id"],"memberIds":[a["memberId"] for a in t["assignments"]],"rank":None,"preset":"seimbang","reasonCode":"info","note":p["input"]["reason"],"decidedAt":p["updatedAt"],"decisionMs":0,"conflictsSeen":len(p.get("audit",{}).get("warnings",[]))} for p in plans if p["status"]=="applied" for t in p.get("audit",{}).get("after",[]) if not t.get("isContainer")],"resolutionPlans":plans})
+    return Response({"managementScopes":scope_rows(workspace),"hubDirectory":[{"email":m.email,"name":m.name,"role":service.role(m)} for m in Member.objects.filter(team__workspace=workspace,role__in=["ADMIN","TEAM_LEAD"])],"organization":{"id":str(workspace.id),"slug":str(workspace.id),"name":workspace.name,"timezone":"Asia/Jakarta","periodType":"mingguan","hoursPerWeek":40,"workDays":["sen","sel","rab","kam","jum"],"holidays":[],"baselineMinutes":0,"subscriptionPlan":"internal","onboardingDone":True},"period":period,"periods":[period],"today":context["today"],"now":service.stamp(),"settings":service.SETTINGS,"members":members,"tasks":tasks,"competencies":[{"id":str(s.id),"name":s.canonical_name,"category":s.category} for s in Skill.objects.all()],"projects":[{"id":str(p.id),"name":p.name,"client":"","dueDate":p.deadline.isoformat() if p.deadline else ""} for p in workspace.projects.all()],"decisions":[{"id":p["id"]+":"+t["id"],"taskId":t["id"],"memberIds":[a["memberId"] for a in t["assignments"]],"rank":None,"preset":"seimbang","reasonCode":"info","note":p["input"]["reason"],"decidedAt":p["updatedAt"],"decisionMs":0,"conflictsSeen":len(p.get("audit",{}).get("warnings",[]))} for p in plans if p["status"]=="applied" for t in p.get("audit",{}).get("after",[]) if not t.get("isContainer")],"resolutionPlans":plans})
 
 @api_view(["GET","POST"])
 @permission_classes([IsAuthenticated])
@@ -87,6 +90,7 @@ def plans(request):
 @permission_classes([IsAuthenticated])
 def preview(request):
     member=service.actor(request.user);service.require_manager(member)
+    service.require_input_scope(member, service.parse_input(request.data.get("input")))
     return Response(service.preview(service.snapshot(member.team.workspace),request.data.get("input"),service.identifier(request.data.get("id")),service.stamp()))
 
 @api_view(["POST"])
@@ -170,4 +174,52 @@ def read_notice(request,notice_id=None):
         request.session["resolution_read_notices"]=list(dict.fromkeys([*read,notice_id]))[-1000:]
     return Response({"ok":True})
 
-urlpatterns=[path("notifications",notifications),path("notifications/<str:notice_id>/read",read_notice),path("auth/csrf",csrf),path("auth/login",sign_in),path("auth/me",me),path("auth/logout",sign_out),path("workspace/bootstrap",bootstrap),path("resolutions",plans),path("resolutions/preview",preview),path("resolutions/<uuid:plan_id>/explanation",explain),path("resolutions/<uuid:plan_id>/<str:kind>",operation),path("tasks/<uuid:task_id>/support-complete",support_done)]
+@api_view(["PUT"])
+@permission_classes([IsAuthenticated])
+def team_manager(request):
+    member=service.actor(request.user)
+    if service.role(member)!="hr":
+        raise PermissionDenied("Hanya HR mengatur Manager tim.")
+    from core.models import Team
+    with transaction.atomic():
+        Workspace.objects.select_for_update().get(pk=member.team.workspace_id)
+        name=request.data.get("team")
+        if not isinstance(name,str) or request.data.get("division")!=name:
+            service.fail("Identitas tim/divisi tidak valid.")
+        choices=Team.objects.select_for_update().filter(workspace=member.team.workspace,name=name)
+        if choices.count()!=1:
+            service.fail("Tim tidak ditemukan atau namanya ambigu.")
+        team=choices.get()
+        if team.is_pool:service.fail("Kelompok belum ditempatkan tidak memiliki Manager.")
+        email=request.data.get("managerEmail","")
+        manager=None
+        if email:
+            manager=Member.objects.filter(team__workspace=member.team.workspace,email__iexact=email,role__in=["ADMIN","TEAM_LEAD"]).exclude(user__is_active=False).first()
+            if not manager:service.fail("Pilih Manager aktif dalam ruang kerja yang sama.")
+        team.manager=manager;team.save(update_fields=["manager"])
+        return Response({"scope":{"division":team.name,"team":team.name,"managerEmail":manager.email if manager else ""}})
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def place_members(request):
+    member=service.actor(request.user)
+    if service.role(member)!="hr":raise PermissionDenied("Penempatan dan perpindahan anggota hanya diatur HR.")
+    from core.models import Team
+    from adaptive.services import AdaptiveEngine
+    with transaction.atomic():
+        Workspace.objects.select_for_update().get(pk=member.team.workspace_id)
+        team_name=request.data.get("team") or request.data.get("division")
+        if not isinstance(team_name,str) or request.data.get("division")!=team_name:service.fail("Identitas tim tujuan tidak valid.")
+        choices=Team.objects.select_for_update().filter(workspace=member.team.workspace,name=team_name)
+        if choices.count()!=1:service.fail("Tim tidak ditemukan atau namanya ambigu.")
+        team=choices.get();ids=request.data.get("ids")
+        if not isinstance(ids,list) or not ids or len(ids)>100 or len(set(map(str,ids)))!=len(ids):service.fail("Pilih anggota terdaftar yang valid.")
+        ids=[service.identifier(value) for value in ids]
+        people=list(Member.objects.select_for_update().filter(pk__in=ids,team__workspace=member.team.workspace).exclude(user__is_active=False).select_related('team'))
+        if len(people)!=len(ids):raise PermissionDenied("Anggota tidak tersedia dalam direktori HR.")
+        previous={person.team_id:person.team for person in people}
+        for person in people:person.team=team;person.save(update_fields=['team'])
+        for source in [*previous.values(),team]:AdaptiveEngine.refresh_team(source,'team_changed')
+        return Response({"members":[service.member_dto(person) for person in people]})
+
+urlpatterns=[path("hr/members/place",place_members),path("hr/team-managers",team_manager),path("notifications",notifications),path("notifications/<str:notice_id>/read",read_notice),path("auth/csrf",csrf),path("auth/login",sign_in),path("auth/me",me),path("auth/logout",sign_out),path("workspace/bootstrap",bootstrap),path("resolutions",plans),path("resolutions/preview",preview),path("resolutions/<uuid:plan_id>/explanation",explain),path("resolutions/<uuid:plan_id>/<str:kind>",operation),path("tasks/<uuid:task_id>/support-complete",support_done)]

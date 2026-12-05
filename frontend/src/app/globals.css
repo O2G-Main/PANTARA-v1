@@ -73,8 +73,10 @@ html:has(.app-frame) { background: radial-gradient(ellipse 55% 50% at 92% 4%, co
 .nav-item.active { background: color-mix(in oklab, var(--color-surface) 62%, transparent); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-surface) 85%, transparent), 0 8px 24px -12px color-mix(in oklab, var(--color-on-surface) 22%, transparent); -webkit-backdrop-filter: blur(16px) saturate(1.6); backdrop-filter: blur(16px) saturate(1.6); color: var(--color-on-surface); font-weight: 600; }
 @media (prefers-reduced-transparency: reduce) { .nav-item.active { background: var(--color-surface); -webkit-backdrop-filter: none; backdrop-filter: none; } }
 .nav-item.active .nav-icon { color: var(--color-primary); }
-.nav-parent { text-align: left; }
-.nav-disclosure { margin-left: auto; flex-shrink: 0; transition: transform 240ms var(--ease); }
+.nav-parent { text-align: left; padding-inline-end: 38px; }
+.hr-team-manager { display: flex; align-items: end; flex-wrap: wrap; gap: 12px; margin-block: 12px; }
+.hr-team-manager .field { flex: 1 1 200px; max-width: 360px; }
+.nav-parent > .nav-disclosure { position: absolute; inset-inline-end: 12px; top: 50%; translate: 0 -50%; margin: 0; flex-shrink: 0; transition: transform 240ms var(--ease); }
 .nav-parent[aria-expanded="true"] .nav-disclosure { transform: rotate(180deg); }
 /* Sub-menu bercabang di sidebar (Tim): garis dasar `border`, cabang aktif tergambar `primary` (Q21) */
 .nav-branch { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 300ms var(--ease); }

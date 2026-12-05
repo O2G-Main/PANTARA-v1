@@ -598,6 +598,39 @@ Implementasi mengikuti tasks/plan.md. Kontrak, pemetaan backend, konfigurasi gat
 - [x] Test (305), typecheck, lint, Knip, build dan diff check lulus. Browser desktop 1440px serta menu ponsel 375/320px: tautan Hub berada pada cabang Tugas, penanda induk/anak benar, navigasi menutup drawer, tanpa duplikasi/overflow/page error. Menu Hub peran lain tetap tersedia.
 
 
+## Bahasa pilihan anggota - 5 Desember 2026
+- [x] Label menjadi Anggota, opsi awal Pilih anggota, dan pengantar Pilih anggota untuk ditambahkan ke tim Anda; tanpa istilah akun HR atau anggota dari HR.
+- [x] Chrome memverifikasi label Anggota, opsi Pilih anggota, teks lama tidak muncul, dropdown kosong tetap bisa dibuka, tidak ada input nama, simpan tetap nonaktif dan dialog 320px muat. Test (313), typecheck, lint, Knip, build dan diff check lulus; detector kosong.
+
+## Dropdown anggota HR kosong - 5 Desember 2026
+- [x] Hilangkan penjelasan kosong; dropdown tetap memakai opsi Pilih akun HR dan bisa dibuka, tanpa mengaktifkan simpan jika belum memilih anggota.
+- [x] Chrome: dropdown kosong tetap bisa dibuka, hanya satu opsi Pilih akun HR, pesan lama/input nama tidak ada, simpan tetap nonaktif; dialog 320px tidak overflow. Alur pemilihan anggota terdaftar dan penempatan tetap memakai handler tervalidasi sebelumnya. Test frontend (313), typecheck, lint, Knip, build dan diff check lulus; screenshot ditinjau, detector kosong, tanpa page error.
+
+## Batas tim Manager dan anggota dari direktori HR - 5 Desember 2026
+- [x] HR menetapkan Manager per tim; tanpa penetapan tidak ada kewenangan menugaskan. Satu Manager dapat memegang beberapa tim.
+- [x] Kandidat, simulasi, massal, ganti penerima, pecah tugas dan pendamping dibatasi; reducer memeriksa ulang penerima dan pemilik tugas. Perubahan penetapan HR langsung mencabut akses lama.
+- [x] Manager menambahkan anggota terdaftar tanpa tim lewat dropdown Tim tujuan dan Anggota dari HR; tidak ada input nama/akun baru dan tidak mengambil anggota Manager lain.
+- [x] Backend: Team.manager/is_pool, endpoint HR team-managers dan teams/members, bootstrap terbatas, pemeriksaan endpoint penugasan/resolusi serta perlindungan pemindahan team/project. Migrasi lokal diterapkan.
+- [x] Frontend 313 test, typecheck, lint, Knip dan build lulus. Backend 55 test dengan config.test_settings, Django check dan pemeriksaan migrasi lulus; migrasi lokal 0006 diterapkan. Uji Chrome: HR daftarkan anggota tanpa tim → Manager pilih dari dropdown → masuk tim tanpa duplikasi → penugasan ke anggota tim sendiri; task luar tim ditolak; HR transfer tanggung jawab → Manager lama dicabut, Manager baru melihat tim. Dialog 1440/768/375/320px tidak overflow, tanpa input nama, footer diberi ruang dan tetap terlihat. HR controls 1440/320px lulus; screenshot diperiksa, detector kosong, tanpa page error. Kasus request palsu/ID asing, assignment endpoint alternatif, scope kosong dan pencabutan scope dibuktikan lewat test server; fixture browser terisolasi.
+
+## Pisahkan direktori HR dan operasi Manager - 5 Desember 2026
+- [x] HR menjadi pintu tambah/impor data anggota; Manager Tim hanya membaca direktori bersama untuk tugas.
+- [x] Hapus form tambah Manager dan undang karyawan baru dari Pengaturan; Akses anggota hanya mengubah akses anggota terdaftar, tanpa mengubah employmentType.
+- [x] Penyiapan awal Manager memakai periode/direktori HR, tanpa impor atau undangan baru.
+- [x] Hapus edit nama/email/jabatan dari profil Manager; verifikasi kompetensi dan pengingat kelengkapan tetap tersedia. Bersihkan helper lama yang mencampur akses dengan hubungan kerja.
+- [x] HR membedakan daftarkan/ubah anggota dan menjelaskan data bersama; istilah jabatan terpisah dari akses aplikasi.
+- [x] Test (305), typecheck, lint, Knip, build dan diff check lulus. Browser Chrome: HR mendaftarkan freelance, Manager melihat record yang sama; mengubah akses Manager→Pekerja mempertahankan employmentType; HR mengubah jabatan dan mengimpor anggota lalu Manager melihat perubahan tanpa duplikasi. Tim, profil, Pengaturan dan penyiapan Manager tidak menawarkan pembuatan/edit identitas kepegawaian. HR diuji pada 1440/768/375/320px; screenshot ditinjau, detector kosong, tanpa page error. Seluruh fixture berada pada sesi browser terisolasi. RBAC server CRUD direktori masih kontrak BE, bukan klaim fitur backend selesai.
+
+## Ringkasan Tim dan jumlah tabel - 5 Desember 2026
+- [x] Ringkasan menjadi Anggota tim, Jam tersedia terisi, Jam tersedia belum diisi; deskripsi berukuran terbatas tanpa daftar peran/nama yang memanjang.
+- [x] Hapus klaim terverifikasi karena indikator hanya memeriksa availableHours; rincian tetap pada tabel/filter yang ada.
+- [x] Hapus hitungan kedua di bawah tabel; pager menjadi satu sumber informasi rentang dan jumlah hasil.
+- [x] Test (305), typecheck, lint, Knip, build dan diff check lulus. Chrome 1440/768/375/320px: 23 anggota awal dan fixture terisolasi 123 anggota dengan nama/peran panjang, kartu tidak overflow dan tinggi desktop tetap; angka sesuai data, filter belum diisi menampilkan dua anggota awal, paginasi halaman kedua benar, hanya satu hitungan rentang tampil. Screenshot desktop/ponsel ditinjau; detector tidak menemukan antipola pada Team; tanpa page error. Fixture tidak mengubah data pengguna.
+
+## Presisi panah submenu - 5 Desember 2026
+- [x] Tambatkan semua panah 12px dari tepi kanan dan tengah vertikal pada komponen bersama, dengan ruang label terpisah.
+- [x] Browser Chrome 1440/768/375/320px: keenam panah berjarak tepat 12px dari kanan dengan pusat vertikal sejajar (toleransi 0,2px), sebelum/sesudah membuka dan menutup submenu. Rel ringkas tetap menyembunyikan panah. Screenshot desktop/ponsel ditinjau, tanpa page error. Test (305), typecheck, lint, Knip, build dan diff check lulus; detector hanya memunculkan temuan CSS yang sudah ada.
+
 ## Rapikan menu langsung dan panah ringkas - 5 Desember 2026
 - [x] Hapus pembungkus Lainnya dan CSS/ikon terkait; Laporan dampak serta Pengaturan langsung pada grup Ruang kerja.
 - [x] Sembunyikan panah submenu ketika sidebar ringkas; tetap tampil saat hover/fokus keyboard dan pada drawer ponsel.
@@ -620,3 +653,9 @@ Implementasi mengikuti tasks/plan.md. Kontrak, pemetaan backend, konfigurasi gat
 - [x] Pindahkan permintaan Manager dari Lainnya ke submenu Pekerjaan, dengan Daftar pekerjaan sebagai pintasan daftar.
 - [x] Induk Pekerjaan aktif saat membuka /permintaan; rute dan akses peran lain dipertahankan.
 - [x] Pemeriksaan kode di atas lulus. Browser: cabang Pekerjaan berisi Daftar pekerjaan dan Permintaan pekerjaan; saat /permintaan terbuka, induk Pekerjaan serta anaknya aktif. Navigasi desktop/ponsel dan menu HR/Karyawan/Freelance lulus tanpa page error.
+
+## Koreksi penempatan anggota hanya HR — 5 Desember 2026
+Menggantikan rancangan Tambahkan ke tim pada Manager dan revisi dropdown sebelumnya.
+- [x] Hapus tombol, dialog, CSS, API dan daftar pool penempatan Manager. Penempatan awal dan perpindahan hanya HR melalui direktori bersama.
+- [x] Tolak aksi placeMembers selain HR di state frontend dan endpoint server; endpoint Manager lama dihapus. Identitas anggota tetap sama setelah dipindah.
+- [x] Frontend test, typecheck, lint, Knip dan build lulus. Backend 56 test, Django check dan pemeriksaan migrasi lulus; diff check bersih. Uji Chrome terisolasi: HR daftarkan anggota tanpa tim → tidak terlihat Manager → HR tempatkan → Manager melihat record yang sama tanpa kontrol penempatan; penugasan tim sendiri lulus dan tugas asing ditolak. HR mengganti tanggung jawab tim → Manager lama dicabut dan Manager baru mendapat akses. Desktop 1440px/tablet 768px/ponsel 375 dan 320px tanpa overflow atau page error; screenshot desktop/ponsel ditinjau. Tes server membuktikan Manager/pekerja ditolak, rute Manager lama 404 dan ID tidak sah tidak menghasilkan perpindahan sebagian.

@@ -16,6 +16,8 @@ def load(member,task_id):
     task=Task.objects.select_for_update().filter(pk=task_id,project__workspace=member.team.workspace).first()
     if not task:raise NotFound("Tugas tidak ditemukan.")
     dto=service.task_dto(task)
+    if service.role(member)=='manager':
+        service.require_input_scope(member, {'taskId':str(task.id)})
     own=str(member.id)
     primary=any(a["memberId"]==own for a in dto["assignments"])
     support=any(a["memberId"]==own for a in dto.get("supportAssignments",[]))

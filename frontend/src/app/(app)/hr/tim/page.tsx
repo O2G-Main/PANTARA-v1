@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Building2, ChevronDown, Pencil, Plus, Users } from "lucide-react";
 import { PageHeading, Person } from "@/components/app/parts";
 import { AddDivisionMembers } from "@/components/hr/add-members";
+import { TeamManager } from "@/components/hr/team-manager";
 import { AvatarGroup } from "@/components/ui/avatar";
 import { Icon, Modal } from "@/components/ui";
 import { api, ApiError, DATA_MODE } from "@/lib/api";
@@ -97,6 +98,7 @@ export default function HrTeams() {
                   {[...teams].map(([team, teamMembers]) => (
                     <section className="hr-team" key={team}>
                       <div className="hr-team-heading"><span><Icon icon={Users} size={16} /> <strong>{team}</strong></span><span className="muted">{teamMembers.length} anggota</span></div>
+                      {division && team!=="Tim belum diisi" && <TeamManager division={division} team={team} />}
                       {teamMembers.map((person) => <div className="hr-team-member" key={person.id}><Person member={person} /><span className="muted">{person.availableHours === null ? "Ketersediaan belum diisi" : `${person.availableHours} jam tersedia`}</span></div>)}
                     </section>
                   ))}

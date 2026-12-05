@@ -12,6 +12,7 @@ import { DATA_MODE } from "@/lib/api";
 import { changeResolution, type ResolutionOperation } from "@/lib/resolution/state";
 import { resolutionDiagnosis } from "@/lib/resolution/diagnosis";
 import { previewResolution } from "@/lib/resolution/engine";
+import { managesTask } from "@/lib/management-scope";
 import { resolutionApi } from "@/lib/resolution/client";
 import { STRATEGIES, type ResolutionInput, type ResolutionPlan, type ResolutionPreview, type TaskPart, type ResolutionNarrative } from "@/lib/resolution/types";
 import type { Member, Task, Requirement } from "@/lib/demo/types";
@@ -48,7 +49,7 @@ function useResolutionActions() {
  return { workspace, account, plans: workspace.resolutionPlans ?? [], run, error: workspace.error };
 }
 function Field({ title, children, full = false }: { title: string; children: ReactNode; full?: boolean }) { return <label className={`field ${full ? styles.full : ""}`}><span className="field-label">{title}</span>{children}</label>; }
-function MemberChoice({ title, value, onChange, members }: { title: string; value: string; onChange: (id: string) => void; members: Member[] }) { return <Field title={title}><select className="select" name={title} required value={value} onChange={e => onChange(e.target.value)}><option value="">Pilih anggota</option>{members.filter(m => m.isActive !== false && m.access === "anggota").map(m => <option key={m.id} value={m.id}>{m.name} · {m.team ?? m.role}</option>)}</select></Field>; }
+function MemberChoice({ title, value, onChange, members }: { title: string; value: string; onChange: (id: string) => void; members: Member[] }) { const {assignableMembers}=useDemo(); return <Field title={title}><select className="select" name={title} required value={value} onChange={e => onChange(e.target.value)}><option value="">Pilih anggota tim Anda</option>{members.filter(m => assignableMembers.some(member=>member.id===m.id)).map(m => <option key={m.id} value={m.id}>{m.name} · {m.team ?? m.role}</option>)}</select></Field>; }
 
 function Requirements({value,onChange,label}:{value:Requirement[];onChange:(value:Requirement[])=>void;label:string}) {
  const {competencies,names}=useDemo();
@@ -59,7 +60,7 @@ export function ResolutionLauncher({ taskId, existing }: { taskId: string; exist
  const { workspace, account, run } = useResolutionActions();
  const task = workspace.taskById(taskId);
  const [open,setOpen] = useState(false);
- if (account?.role !== "manager" || !task || task.isContainer || task.status === "selesai" || task.workStage === "review" || task.proposal || task.replacementOffer) return null;
+ if (account?.role !== "manager" || !task || !managesTask(account,task,workspace.members,workspace.managementScopes) || task.isContainer || task.status === "selesai" || task.workStage === "review" || task.proposal || task.replacementOffer) return null;
  return <><button type="button" className="button secondary" onClick={() => setOpen(true)}><Icon icon={ArrowRightLeft} size={16} />{existing ? "Periksa rencana" : "Atur ulang pekerjaan"}</button>{open && <ResolutionEditor task={task} existing={existing} run={run} onClose={() => setOpen(false)} />}</>;
 }
 function ResolutionEditor({ task, existing, run, onClose }: { task: Task; existing?: ResolutionPlan; run: ReturnType<typeof useResolutionActions>["run"]; onClose: () => void }) {
@@ -73,7 +74,7 @@ function ResolutionEditor({ task, existing, run, onClose }: { task: Task; existi
  useEffect(()=>{if(error)errorElement.current?.focus();},[error]);
  useEffect(() => { heading.current?.focus(); },[step]);
  const context = { tasks: [...workspace.tasks,...workspace.taskContainers], members: workspace.members, settings: workspace.settings, today: workspace.today };
- const diagnosis=resolutionDiagnosis(context,task);
+ const diagnosis=resolutionDiagnosis({...context,members:workspace.assignableMembers},task);
  const patch = (change: Partial<ResolutionInput>) => { setNarrative(undefined); setSaved(undefined); setError(""); setInput(previous => ({ ...previous,...change })); };
  const patchChange = (index: number, change: Partial<ResolutionInput["changes"][number]>) => patch({ changes: input.changes.map((item,i) => i === index ? { ...item,...change } : item) });
  const newPart = (): TaskPart => ({ id: crypto.randomUUID(), title: "", description: "", hours: Math.max(.5, task.remainingHours / 2), memberId: "", startDate: task.startDate ?? workspace.today, dueDate: task.dueDate, dueTime: task.dueTime ?? "17:00", requirements: task.dna?.requirements ?? [], confirmed: false, checklist: [] });

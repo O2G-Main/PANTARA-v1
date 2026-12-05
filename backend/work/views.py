@@ -1,7 +1,10 @@
 from rest_framework import viewsets, status
+from rest_framework.permissions import IsAuthenticated
+from core.team_scope import require_assignment, require_team, managed_teams, scope_lock
+from work.resolution import actor
 from rest_framework.decorators import action
 from rest_framework.response import Response
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import ValidationError, PermissionDenied
 from django.db import transaction
 from work.models import Project, Task, Assignment, Blocker, CompletionEvidence
 from work.serializers import (
@@ -16,18 +19,40 @@ from adaptive.serializers import AdaptiveAnalysisSerializer
 class ProjectViewSet(viewsets.ModelViewSet):
     queryset = Project.objects.all()
     serializer_class = ProjectSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        return super().get_queryset().filter(team__in=managed_teams(actor(self.request.user)))
+
+    def perform_create(self,serializer):
+        manager=actor(self.request.user);team=serializer.validated_data['team']
+        require_team(manager,team)
+        if serializer.validated_data['workspace']!=team.workspace:raise PermissionDenied('Ruang kerja tidak sesuai tim.')
+        serializer.save()
+
+    def perform_update(self,serializer):
+        manager=actor(self.request.user);team=serializer.validated_data.get('team',serializer.instance.team)
+        require_team(manager,team)
+        if serializer.validated_data.get('workspace',serializer.instance.workspace)!=team.workspace:raise PermissionDenied('Ruang kerja tidak sesuai tim.')
+        serializer.save()
 
 
 class TaskViewSet(viewsets.ModelViewSet):
     queryset = Task.objects.all()
     serializer_class = TaskSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        return super().get_queryset().filter(project__team__in=managed_teams(actor(self.request.user)))
 
     def perform_create(self, serializer):
+        require_team(actor(self.request.user), serializer.validated_data['project'].team)
         task = serializer.save()
         sync_task_requirements(task)
         AdaptiveEngine.refresh_team(task.project.team, 'task_created')
 
     def perform_update(self, serializer):
+        require_team(actor(self.request.user), serializer.validated_data.get('project',serializer.instance.project).team)
         task = serializer.save()
         if 'required_skills' in serializer.validated_data:
             sync_task_requirements(task)
@@ -59,10 +84,11 @@ class TaskViewSet(viewsets.ModelViewSet):
         if serializer.is_valid():
             if serializer.validated_data['task'] != task:
                 raise ValidationError({'task': 'Must match URL task.'})
-            if serializer.validated_data['member'].team_id != task.project.team_id:
-                raise ValidationError({'member': 'Must belong to the task team.'})
-            with transaction.atomic():
-                assignment = serializer.save()
+            manager=actor(request.user)
+            require_assignment(manager,task,[serializer.validated_data['member'].id])
+            with scope_lock(manager):
+                require_assignment(manager,task,[serializer.validated_data['member'].id])
+                assignment = serializer.save(decided_by=manager)
                 task.status = 'IN_PROGRESS'
                 task.save()
             AdaptiveEngine.refresh_team(task.project.team, 'assignment_changed')
@@ -94,18 +120,31 @@ class TaskViewSet(viewsets.ModelViewSet):
 class AssignmentViewSet(viewsets.ModelViewSet):
     queryset = Assignment.objects.all()
     serializer_class = AssignmentSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        return super().get_queryset().filter(task__project__team__in=managed_teams(actor(self.request.user)))
 
     def perform_create(self, serializer):
-        assignment = serializer.save()
+        manager=actor(self.request.user)
+        with scope_lock(manager):
+            require_assignment(manager,serializer.validated_data['task'],[serializer.validated_data['member'].id])
+            assignment = serializer.save(decided_by=manager)
         AdaptiveEngine.refresh_team(assignment.task.project.team, 'assignment_changed')
 
     def perform_update(self, serializer):
-        assignment = serializer.save()
+        manager=actor(self.request.user)
+        with scope_lock(manager):
+            require_assignment(manager,serializer.validated_data.get('task',serializer.instance.task),[serializer.validated_data.get('member',serializer.instance.member).id])
+            assignment = serializer.save(decided_by=manager)
         AdaptiveEngine.refresh_team(assignment.task.project.team, 'assignment_changed')
 
     def perform_destroy(self, instance):
         team = instance.task.project.team
-        instance.delete()
+        manager=actor(self.request.user)
+        with scope_lock(manager):
+            require_team(manager,team)
+            instance.delete()
         AdaptiveEngine.refresh_team(team, 'assignment_changed')
 
 

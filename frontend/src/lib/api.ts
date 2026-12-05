@@ -84,6 +84,7 @@ export interface HubDirectoryEntry {
 }
 
 export interface BootstrapPayload {
+  managementScopes?: import("./management-scope").TeamManagement[];
   resolutionPlans?: import("./resolution/types").ResolutionPlan[];
   organization: Organization;
   period: WorkPeriod;
@@ -315,11 +316,6 @@ export const api = {
       workDays: string[];
       holidays: string[];
     }) => request<{ organization: Organization }>("/workspace", { method: "PATCH", body: JSON.stringify(body) }),
-    completeOnboarding: (body: {
-      hoursPerWeek: number;
-      periodType: "mingguan" | "dua-mingguan";
-      invites: { name: string; email: string; role: string }[];
-    }) => request<{ members: Member[]; onboardingDone: boolean }>("/workspace/onboarding", { method: "POST", body: JSON.stringify(body) }),
     listPeriods: () => request<{ periods: WorkPeriod[] }>("/workspace/periods"),
     createPeriod: (body: { label: string; start: string; end: string; activate?: boolean }) =>
       request<{ period: WorkPeriod }>("/workspace/periods", { method: "POST", body: JSON.stringify(body) }),
@@ -524,6 +520,7 @@ export const api = {
       }),
   },
   hr: {
+    setTeamManager: (scope: import("./management-scope").TeamManagement) => request<{ scope: import("./management-scope").TeamManagement }>("/hr/team-managers", { method: "PUT", body: JSON.stringify(scope) }),
     listDivisions: () => request<{ divisions: string[] }>("/hr/divisions"),
     createDivision: (name: string) =>
       request<{ division: string }>("/hr/divisions", { method: "POST", body: JSON.stringify({ name }) }),

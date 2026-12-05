@@ -3,23 +3,19 @@
 import { Paged } from "@/components/ui/pager";
 import Link from "next/link";
 import { useState } from "react";
-import { CircleCheck, ShieldAlert, UserPlus, Users, UserCheck, Search, SearchX } from "lucide-react";
+import { ShieldAlert, Users, UserCheck, Search, SearchX } from "lucide-react";
 import { CapacityBar, DataBadge, EmptyState, MetricCard, PageHeading, Person } from "@/components/app/parts";
-import { Badge, Icon, Modal } from "@/components/ui";
-import { api, ApiError, DATA_MODE } from "@/lib/api";
+import { Badge, Icon } from "@/components/ui";
 import { PERIOD } from "@/lib/demo/seed";
 import { useDemo } from "@/lib/demo/store";
-import type { Employment, Member } from "@/lib/demo/types";
 import { allocatedHours, clashingDeadline } from "@/lib/engine/score";
 import { shortDate } from "@/lib/format";
 
 export function Team() {
-  const { members, tasks, names, period, dispatch } = useDemo();
+  const { assignableMembers: members, tasks, names, period } = useDemo();
   const [query, setQuery] = useState("");
   const [role, setRole] = useState("semua");
   const [data, setData] = useState<"semua" | "lengkap" | "belum">("semua");
-  const [adding, setAdding] = useState(false);
-  const [notice, setNotice] = useState("");
   const roles = [...new Set(members.map((m) => m.role))];
   const complete = members.filter((m) => m.availableHours !== null);
   const shown = members.filter(
@@ -35,45 +31,31 @@ export function Team() {
     <div className="page-enter">
       <PageHeading
         title="Tim"
-        subtitle="Kelola profil kerja (Profil kerja), verifikasi kompetensi, dan status kelengkapan data kapasitas karyawan."
-        actions={
-          <button className="button primary" onClick={() => { setAdding(true); setNotice(""); }}>
-            <Icon icon={UserPlus} />
-            Tambah anggota
-          </button>
-        }
+        subtitle="Anggota dari tim yang ditetapkan HR untuk Anda. Penugasan lintas tim tidak tersedia."
+
       />
-      {notice && (
-        <div className="decision-banner" role="status">
-          <Icon icon={CircleCheck} />
-          <span>
-            <strong>Undangan dikirim</strong>
-            <span>{notice}</span>
-          </span>
-        </div>
-      )}
       <div className="metrics-grid three">
         <MetricCard
           icon={Users}
-          label="Total anggota"
+          label="Anggota tim"
           value={String(members.length)}
           unit="anggota"
-          note={roles.map((r) => `${members.filter((m) => m.role === r).length} ${r.split(" ")[0].toLowerCase()}`).join(", ")}
+          note={`${roles.length} jenis jabatan`}
         />
         <MetricCard
           icon={UserCheck}
-          label="Kelengkapan data kapasitas"
+          label="Jam tersedia terisi"
           value={String(complete.length)}
-          unit={`dari ${members.length} terverifikasi`}
-          note="Ketersediaan dan beban aktif tercatat"
+          unit={`dari ${members.length} anggota`}
+          note="Untuk menghitung beban kerja"
           tone="brand"
         />
         <MetricCard
           icon={ShieldAlert}
-          label="Perhatian operasional"
+          label="Jam tersedia belum diisi"
           value={String(incomplete.length)}
-          unit="profil belum lengkap"
-          note={incomplete.length ? `Ketersediaan ${incomplete.map((m) => m.name).join(", ")} belum diisi` : "Semua profil lengkap"}
+          unit="anggota"
+          note={incomplete.length ? "Cek filter Belum diisi" : "Semua anggota sudah mengisi"}
           tone={incomplete.length ? "warn" : undefined}
         />
       </div>
@@ -82,24 +64,24 @@ export function Team() {
           <label className="search-field">
             <Icon icon={Search} size={16} />
             <span className="sr-only">Cari karyawan</span>
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari nama, peran, atau keahlian" />
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari nama, jabatan, atau keahlian" />
           </label>
           <label className="filter-select">
-            <span className="sr-only">Peran</span>
+            <span className="sr-only">Jabatan</span>
             <select value={role} onChange={(e) => setRole(e.target.value)}>
-              <option value="semua">Semua peran</option>
+              <option value="semua">Semua jabatan</option>
               {roles.map((r) => (
                 <option key={r}>{r}</option>
               ))}
             </select>
           </label>
         </div>
-        <div className="toggle" role="group" aria-label="Filter kelengkapan">
+        <div className="toggle" role="group" aria-label="Filter jam tersedia">
           {(
             [
-              ["semua", `Semua status (${members.length})`],
-              ["lengkap", `Data lengkap (${complete.length})`],
-              ["belum", `Perlu dilengkapi (${incomplete.length})`],
+              ["semua", `Semua anggota (${members.length})`],
+              ["lengkap", `Jam terisi (${complete.length})`],
+              ["belum", `Belum diisi (${incomplete.length})`],
             ] as const
           ).map(([v, l]) => (
             <button key={v} className={data === v ? "selected" : ""} aria-pressed={data === v} onClick={() => setData(v)}>
@@ -115,7 +97,7 @@ export function Team() {
                   <thead>
                     <tr>
                       <th>Anggota & keahlian</th>
-                      <th>Peran</th>
+                      <th>Jabatan</th>
                       <th>Alokasi kapasitas ({periodLabel})</th>
                       <th>Tugas aktif</th>
                       <th>Status data</th>
@@ -133,7 +115,7 @@ export function Team() {
                               <Person member={m} sub={m.competencies.slice(0, 3).map((c) => names[c.id] ?? c.id).join(", ")} />
                             </Link>
                           </td>
-                          <td data-label="Peran">{m.role}{m.employmentType === "freelancer" && <span className="table-sub">Freelancer</span>}</td>
+                          <td data-label="Jabatan">{m.role}{m.employmentType === "freelancer" && <span className="table-sub">Freelancer</span>}</td>
                           <td data-label="Kapasitas">
                             <CapacityBar allocated={allocatedHours(m.id, tasks)} available={m.availableHours} />
                           </td>
@@ -179,148 +161,11 @@ export function Team() {
             )}
           </Paged>
         ) : (
-          <EmptyState icon={SearchX} title="Tidak ada karyawan yang cocok" text="Ubah kata kunci atau filter." />
+          <EmptyState icon={SearchX} title={members.length ? "Tidak ada karyawan yang cocok" : "Belum ada anggota tim yang dapat ditugaskan"} text={members.length ? "Ubah kata kunci atau filter." : "Minta HR menetapkan tim yang Anda kelola dan menempatkan anggotanya melalui Tim & divisi."} />
         )}
-        <div className="table-footer">
-          <span>Menampilkan {shown.length} dari {members.length} karyawan tim</span>
-          <span>Jam kerja, bukan ukuran produktivitas</span>
-        </div>
+        <p className="small muted spaced">Jam kerja, bukan ukuran produktivitas</p>
       </section>
-      {adding && (
-        <AddMember
-          onClose={() => setAdding(false)}
-          onSave={async (input) => {
-            if (DATA_MODE === "api") {
-              const res = await api.members.create({
-                name: input.name,
-                email: input.email,
-                role: input.role,
-                access: "anggota",
-                employmentType: input.employmentType,
-              });
-              dispatch({ type: "upsertMember", member: res.member });
-              setAdding(false);
-              setNotice(
-                res.inviteToken
-                  ? `Undangan ke ${res.member.email} dibuat. Tautan lokal: /undangan/${res.inviteToken}`
-                  : `Undangan dikirim ke ${res.member.email}.`,
-              );
-              return;
-            }
-            dispatch({ type: "upsertMember", member: input });
-            setAdding(false);
-            setNotice(`${input.name} ditambahkan ke ruang kerja.`);
-          }}
-        />
-      )}
+
     </div>
-  );
-}
-
-function AddMember({ onClose, onSave }: { onClose: () => void; onSave: (m: Member) => Promise<void> | void }) {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [role, setRole] = useState("Pengembang perangkat lunak");
-  const [employment, setEmployment] = useState<Employment>("karyawan");
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
-
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    if (busy) return;
-    if (name.trim().length < 3) return setError("Tulis nama lengkap karyawan.");
-    if (!/^\S+@\S+\.\S+$/.test(email.trim())) return setError("Email belum valid.");
-    const trimmed = name.trim();
-    const initials = trimmed
-      .split(/\s+/)
-      .map((w) => w[0])
-      .slice(0, 2)
-      .join("")
-      .toUpperCase();
-    setBusy(true);
-    try {
-      await onSave({
-        id: trimmed.toLowerCase().replace(/[^a-z]+/g, "-"),
-        name: trimmed,
-        initials,
-        role,
-        employmentType: employment,
-        email: email.trim().toLowerCase(),
-        availableHours: null,
-        leaveDates: [],
-        weeklyLimit: 32,
-        competencies: [],
-        prefers: [],
-        avoids: [],
-        access: "anggota",
-      });
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Gagal menambahkan karyawan.");
-      setBusy(false);
-    }
-  }
-
-  return (
-    <Modal title="Tambah anggota" onClose={onClose}>
-      <form onSubmit={(e) => void submit(e)} noValidate>
-        <p className="dialog-summary">Karyawan baru menerima undangan untuk mengisi kompetensi dan ketersediaannya sendiri. Sampai diisi, ia tidak ikut rekomendasi.</p>
-        <div className="form-grid">
-          <label className="field full">
-            <span className="field-label">Nama lengkap</span>
-            <input
-              className="input"
-              value={name}
-              onChange={(e) => {
-                setName(e.target.value);
-                setError("");
-              }}
-              placeholder="Sekar Ayuningtyas"
-            />
-          </label>
-          <label className="field full">
-            <span className="field-label">Email kerja</span>
-            <input
-              className="input"
-              type="email"
-              value={email}
-              onChange={(e) => {
-                setEmail(e.target.value);
-                setError("");
-              }}
-              placeholder="sekar@pantara.id"
-            />
-          </label>
-          <label className="field full">
-            <span className="field-label">Peran</span>
-            <select className="select" value={role} onChange={(e) => setRole(e.target.value)}>
-              <option>Pengembang perangkat lunak</option>
-              <option>Desainer produk</option>
-              <option>Penguji perangkat lunak / QA</option>
-            </select>
-          </label>
-          <label className="field full">
-            <span className="field-label">Jenis hubungan kerja</span>
-            <select className="select" value={employment} onChange={(e) => setEmployment(e.target.value as Employment)}>
-              <option value="karyawan">Karyawan (minta tambahan waktu, tidak menolak tugas)</option>
-              <option value="freelancer">Freelancer (boleh menolak penugasan)</option>
-            </select>
-          </label>
-        </div>
-        {error && (
-          <p className="field-error spaced" role="alert">
-            {error}
-          </p>
-        )}
-        <div className="dialog-actions">
-          <button type="button" className="button secondary" onClick={onClose}>
-            Batal
-          </button>
-          <button type="submit" className="button primary" disabled={busy}>
-            <Icon icon={UserPlus} />
-            {busy ? "Menyimpan..." : "Tambah & undang"}
-          </button>
-        </div>
-      </form>
-    </Modal>
   );
 }

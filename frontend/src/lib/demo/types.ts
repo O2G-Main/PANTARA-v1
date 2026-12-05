@@ -112,6 +112,8 @@ export interface Assignment {
 }
 
 export interface Task {
+  /** Manager responsible for this task; never taken from an AI recommendation. */
+  managerEmail?: string;
   originalChecklist?: { id: string; text: string; done: boolean }[];
   parentTaskId?: string;
   parentTaskTitle?: string;

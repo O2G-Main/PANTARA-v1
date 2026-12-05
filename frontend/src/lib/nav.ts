@@ -48,7 +48,7 @@ export interface PageInfo {
 
 const PAGE_MAP = {
   "/hub": { id: "HUB", label: "Collaboration Hub", group: "Ruang kerja", icon: Network, description: "Pengumuman dan aktivitas tugas." },
-  "/mulai": { id: "P9", label: "Siapkan ruang kerja", group: "Ruang kerja", icon: Rocket, description: "Mengisi periode, jam kerja, dan data karyawan lewat impor CSV." },
+  "/mulai": { id: "P9", label: "Siapkan ruang kerja", group: "Ruang kerja", icon: Rocket, description: "Periksa periode penugasan dan direktori anggota yang dikelola HR." },
   "/hr/inbox": { id: "HRI", label: "Inbox", group: "HR", icon: Inbox, description: "Lihat pengajuan untuk HR." },
   "/penilaian": { id: "PEN", label: "Penilaian anggota", group: "Analisis", icon: UserCheck, description: "Menilai anggota per periode." },
   "/hr/pengaturan": { id: "HR5", label: "Pengaturan HR", group: "HR", icon: Settings, description: "Atur jam kerja dan kapasitas cadangan." },
@@ -84,7 +84,7 @@ const PAGE_MAP = {
   "/pengaturan": { id: "P28", label: "Pengaturan", group: "Sistem", icon: Settings, description: "Mengatur periode default, jam kerja, dan hari libur ruang kerja." },
   "/pengaturan/rekomendasi": { id: "P29", label: "Aturan rekomendasi", group: "Sistem", icon: SlidersHorizontal, description: "Memilih preset bobot dan syarat wajib kandidat." },
   "/pengaturan/tagihan": { id: "P32", label: "Tagihan", group: "Sistem", icon: ReceiptText, description: "Paket, jumlah kursi, dan riwayat invoice ruang kerja." },
-  "/pengaturan/anggota": { id: "P31", label: "Karyawan & peran", group: "Sistem", icon: UserCog, description: "Mengundang karyawan, mengubah peran, dan menonaktifkan akun." },
+  "/pengaturan/anggota": { id: "P31", label: "Akses anggota", group: "Sistem", icon: UserCog, description: "Mengatur akses aplikasi anggota yang sudah terdaftar oleh HR." },
   "/akun": { id: "P33", label: "Akun saya", group: "Akun", icon: CircleUser, description: "Mengubah profil, sandi, dan preferensi notifikasi." },
   "/notifikasi": { id: "P34", label: "Notifikasi", group: "Akun", icon: Bell, description: "Melihat penugasan baru, penolakan, dan pengingat." },
   "/bantuan": { id: "P35", label: "Bantuan", group: "Akun", icon: LifeBuoy, description: "Panduan singkat alur penugasan dan cara skor kandidat dihitung." },
@@ -157,7 +157,7 @@ export const SUBNAV: Partial<Record<PageRoute, { href: PageRoute; label: string;
   "/pengaturan": [
     { href: "/pengaturan", label: "Umum", icon: Building2 },
     { href: "/pengaturan/rekomendasi", label: "Aturan rekomendasi", icon: SlidersHorizontal },
-    { href: "/pengaturan/anggota", label: "Karyawan & peran", icon: UserCog },
+    { href: "/pengaturan/anggota", label: "Akses anggota", icon: UserCog },
     { href: "/pengaturan/tagihan", label: "Tagihan", icon: ReceiptText },
   ],
 };

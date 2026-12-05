@@ -25,6 +25,10 @@ class EngineFixture:
         self.strong = Member.objects.create(team=self.team, name='Strong', email='strong@example.com')
         self.available = Member.objects.create(team=self.team, name='Available', email='available@example.com')
         self.unskilled = Member.objects.create(team=self.team, name='Unskilled', email='unskilled@example.com')
+        manager_user=get_user_model().objects.create_user(username='scope-manager',email='manager@example.com')
+        self.manager=Member.objects.create(team=self.team,user=manager_user,role='TEAM_LEAD',name='Manager',email=manager_user.email)
+        self.team.manager=self.manager;self.team.save(update_fields=['manager'])
+        self.manager_client=APIClient();self.manager_client.force_authenticate(user=manager_user)
         WorkProfile.objects.create(member=self.strong, skills=['React', 'TypeScript'])
         WorkProfile.objects.create(member=self.available, skills=['React'])
         WorkProfile.objects.create(member=self.unskilled, skills=['Python'])
@@ -58,7 +62,7 @@ class AdaptiveEngineTests(EngineFixture, TestCase):
     def test_signal_reanalysis_changes_recommendation(self):
         first = AdaptiveEngine.save_analysis(self.task)
         self.assertEqual(first.recommendation['recommended_member_id'], str(self.available.id))
-        response = APIClient().post(f'/api/members/{self.available.id}/capacity/',
+        response = self.manager_client.post(f'/api/members/{self.available.id}/capacity/',
                                     {'level': 'OVER_CAPACITY', 'context': []}, format='json')
         self.assertEqual(response.status_code, 200)
         latest = self.task.analyses.first()
@@ -265,7 +269,7 @@ class AdaptiveEngineTests(EngineFixture, TestCase):
     def test_catalog_alias_and_unknown_skill_review(self):
         self.assertEqual(resolve_skill('React').id, resolve_skill('React.js').id)
         self.assertEqual(resolve_skill('ReactJS').id, resolve_skill('react').id)
-        response = APIClient().patch(f'/api/tasks/{self.task.id}/',
+        response = self.manager_client.patch(f'/api/tasks/{self.task.id}/',
                                      {'required_skills': ['UnknownFutureSkill']}, format='json')
         self.assertEqual(response.status_code, 400)
         self.assertIn('UNRESOLVED_SKILL', str(response.data))
@@ -299,7 +303,7 @@ class AdaptiveEngineTests(EngineFixture, TestCase):
         profile.save()
         sync_profile_skills(profile)
         Assignment.objects.create(task=self.task, member=self.strong, reason='assigned')
-        response = APIClient().post(f'/api/tasks/{self.task.id}/complete/', {
+        response = self.manager_client.post(f'/api/tasks/{self.task.id}/complete/', {
             'task': str(self.task.id), 'estimated_effort': 8, 'actual_effort': 10,
             'factors': ['dependency_delay'],
         }, format='json')

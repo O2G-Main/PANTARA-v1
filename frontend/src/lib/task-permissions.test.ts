@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { canConfigureTask, canExecuteTask, canPatchTask, canReviewTask } from "./task-permissions";
-import { TASKS } from "./demo/seed";
+import { TASKS, MEMBERS } from "./demo/seed";
 import { reduceWorkspace, type DemoState } from "./demo/store";
 import { DEFAULT_SETTINGS } from "./engine/score";
 import type { Account } from "./session";
@@ -10,7 +10,7 @@ const task: Task = { ...TASKS[0], status: "berjalan", workStage: "doing", propos
   assignments: [{ memberId: "bima", hours: 3 }], requiresReview: true,
   checklist: [{ id: "one", text: "Dokumen disetujui", done: false }] };
 const actor = (role: Account["role"], memberId = "bima"): Account => ({ role, memberId, email: "test@pantara.id", name: "Pengguna", title: role, initials: "P", home: "/saya" });
-const state: DemoState = { tasks: [task], members: [], projects: [], competencies: [], decisions: [], settings: DEFAULT_SETTINGS, readNotifications: [], flowStart: {} };
+const state: DemoState = { managementScopes:[{division:"Teknis",team:"Backend",managerEmail:"test@pantara.id"}], tasks: [task], members: MEMBERS, projects: [], competencies: [], decisions: [], settings: DEFAULT_SETTINGS, readNotifications: [], flowStart: {} };
 
 describe("task responsibilities", () => {
   it("allows only the manager to plan valid calendar ranges", () => {

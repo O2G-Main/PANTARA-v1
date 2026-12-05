@@ -14,10 +14,3 @@ export function roleFromAccess(access: ServerRole, employment?: Employment): Acc
 export function roleForMember(member: Member): AccessRole {
   return roleFromAccess(member.access, member.employmentType);
 }
-
-export function memberAccessForRole(role: AccessRole): Pick<Member, "access" | "employmentType"> {
-  return {
-    access: role === "manager" ? "admin" : role === "hr" ? "hr" : "anggota",
-    employmentType: role === "freelance" ? "freelancer" : "karyawan",
-  };
-}

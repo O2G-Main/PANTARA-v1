@@ -4,15 +4,14 @@ import { ResolutionLauncher } from "../tugas/resolution";
 import { Paged } from "@/components/ui/pager";
 import Link from "next/link";
 import { use, useState } from "react";
-import { BadgeCheck, BellRing, CircleAlert, Heart, Pencil, ShieldCheck, ThumbsDown } from "lucide-react";
+import { BadgeCheck, BellRing, CircleAlert, Heart, ShieldCheck, ThumbsDown } from "lucide-react";
 import { CapacityBar, DataBadge, EmptyState, PageHeading, SectionTitle, StatusBadge } from "@/components/app/parts";
-import { Badge, Icon, Modal } from "@/components/ui";
+import { Badge, Icon } from "@/components/ui";
 import { Avatar } from "@/components/ui/avatar";
 import styles from "./member-profile.module.css";
 import { api, ApiError, DATA_MODE } from "@/lib/api";
 import { PERIOD } from "@/lib/demo/seed";
 import { useDemo } from "@/lib/demo/store";
-import type { Member } from "@/lib/demo/types";
 import { LEVEL_LABEL } from "@/lib/engine/score";
 import { workloadRows } from "@/lib/workload";
 import { hours, number, shortDate } from "@/lib/format";
@@ -23,7 +22,6 @@ export function MemberProfile({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const { memberById, tasks, names, period, today, settings, loading, dispatch } = useDemo();
   const member = memberById(id);
-  const [editingProfile, setEditingProfile] = useState(false);
   const [reminded, setReminded] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -102,16 +100,6 @@ export function MemberProfile({ params }: { params: Promise<{ id: string }> }) {
     setReminded(true);
   };
 
-  const saveProfile = async (name: string, role: string, email: string) => {
-    if (DATA_MODE === "api") {
-      const res = await api.members.update(member.id, { name, role, email, weeklyLimit: member.weeklyLimit });
-      dispatch({ type: "upsertMember", member: res.member });
-      setEditingProfile(false);
-      return;
-    }
-    dispatch({ type: "upsertMember", member: { ...member, name, role, email } });
-    setEditingProfile(false);
-  };
 
   return (
     <div className="page-enter">
@@ -128,10 +116,7 @@ export function MemberProfile({ params }: { params: Promise<{ id: string }> }) {
                 {reminded ? "Pengingat terkirim" : "Ingatkan lengkapi data"}
               </button>
             )}
-            <button className="button secondary" onClick={() => setEditingProfile(true)}>
-              <Icon icon={Pencil} size={16} />
-              Ubah profil
-            </button>
+
           </>
         }
       />
@@ -293,63 +278,7 @@ export function MemberProfile({ params }: { params: Promise<{ id: string }> }) {
           </section>
         </div>
       </div>
-      {editingProfile && <EditMemberModal member={member} onClose={() => setEditingProfile(false)} onSave={saveProfile} />}
+
     </div>
-  );
-}
-
-function EditMemberModal({
-  member,
-  onClose,
-  onSave,
-}: {
-  member: Member;
-  onClose: () => void;
-  onSave: (name: string, role: string, email: string) => Promise<void> | void;
-}) {
-  const [name, setName] = useState(member.name);
-  const [role, setRole] = useState(member.role);
-  const [email, setEmail] = useState(member.email);
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
-
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    if (busy) return;
-    if (name.trim().length < 2) return setError("Nama wajib diisi.");
-    if (!/^\S+@\S+\.\S+$/.test(email.trim())) return setError("Email belum valid.");
-    setBusy(true);
-    try {
-      await onSave(name.trim(), role.trim(), email.trim().toLowerCase());
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Gagal menyimpan profil karyawan.");
-      setBusy(false);
-    }
-  }
-
-  return (
-    <Modal title="Ubah profil karyawan" onClose={onClose}>
-      <form onSubmit={(e) => void submit(e)} noValidate>
-        <div className="form-grid">
-          <label className="field full">
-            <span className="field-label">Nama lengkap</span>
-            <input className="input" value={name} onChange={(e) => { setName(e.target.value); setError(""); }} />
-          </label>
-          <label className="field full">
-            <span className="field-label">Email</span>
-            <input className="input" type="email" value={email} onChange={(e) => { setEmail(e.target.value); setError(""); }} />
-          </label>
-          <label className="field full">
-            <span className="field-label">Peran</span>
-            <input className="input" value={role} onChange={(e) => { setRole(e.target.value); setError(""); }} />
-          </label>
-        </div>
-        {error && <p className="field-error spaced" role="alert">{error}</p>}
-        <div className="dialog-actions">
-          <button type="button" className="button secondary" onClick={onClose}>Batal</button>
-          <button type="submit" className="button primary" disabled={busy}>{busy ? "Menyimpan..." : "Simpan"}</button>
-        </div>
-      </form>
-    </Modal>
   );
 }

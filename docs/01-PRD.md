@@ -189,7 +189,7 @@ Prasyarat agar alur jalan: Work Twin anggota terisi (P18, P19) dan manajer bisa 
 | P6 | Daftar organisasi | `/daftar` | tamu | Membuat ruang kerja baru | Nama organisasi, akun admin | Syarat & privasi | Buat ruang kerja | Masuk | email terpakai | Should |
 | P7 | Lupa / reset sandi | `/lupa-sandi`, `/reset-sandi` | tamu | Memulihkan akses | Email / sandi baru | Batas waktu tautan | Kirim tautan / Simpan sandi | — | tautan kedaluwarsa | Should |
 | P8 | Terima undangan | `/undangan/[token]` | tamu | Anggota bergabung ke ruang kerja | Nama organisasi, peran | Pengundang | Gabung | — | undangan kedaluwarsa | Should |
-| P9 | Onboarding ruang kerja | `/mulai` | admin | Menyiapkan data awal (Work Twin) | Langkah: periode & jam kerja → impor CSV anggota & kompetensi → undang anggota | Contoh file CSV | Lanjut | Lewati langkah | CSV error per baris | Should |
+| P9 | Siapkan ruang kerja | `/mulai` | manager | Periksa kesiapan periode dan direktori HR | Periode aktif, jumlah anggota terdaftar, batas tanggung jawab HR/Manager | — | Atur periode | Lihat anggota, Ke Dashboard | direktori kosong | Should |
 
 **Inti manajer (area aplikasi, mode Operate)**
 | # | Halaman | Rute | Peran | Tugas | Info utama (besar) | Info pendukung (kecil) | Aksi utama | Aksi sekunder (menu ⋯) | State khusus | Prioritas |
@@ -202,8 +202,8 @@ Prasyarat agar alur jalan: Work Twin anggota terisi (P18, P19) dan manajer bisa 
 | P15 | Simulasi what-if | `/tugas/[id]/simulasi` | manajer | Melihat konsekuensi sebelum menetapkan | Sebelum → sesudah per skenario: utilisasi kandidat, konflik tenggat/dependensi, sebaran beban tim | Asumsi simulasi (jam/hari, periode) | Tetapkan penugasan (dialog) | Simpan draf, Bagi ke 2 orang | konflik kritis (butuh konfirmasi), skenario > 3 | Must |
 | P16 | Detail tugas | `/tugas/[id]` | manajer, anggota yang ditugaskan | Melihat status, penanggung jawab, riwayat keputusan | Status, penanggung jawab, sisa estimasi, tenggat | Task DNA final, log keputusan (siapa, kapan, alasan) | Ubah status | Tugaskan ulang, Arsipkan | ditolak anggota (tampilkan alasan + tombol cari kandidat lagi) | Must |
 | P17 | Penugasan massal | `/tugas/massal` | manajer | Membagi banyak tugas belum ditugaskan sekaligus (OR-Tools) | Usulan pasangan tugas → anggota, total skor, utilisasi akhir per anggota | Tugas yang tidak bisa dialokasikan + sebab | Tinjau & tetapkan terpilih | Ubah pasangan | tidak feasible | Should |
-| P18 | Tim | `/tim` | manajer | Melihat Work Twin semua anggota | Nama, keahlian, peran, alokasi kapasitas, tugas aktif, status kelengkapan data | Waktu sinkron | Tambah anggota (modal) | Impor CSV, Ingatkan lengkapi data | data belum lengkap, kosong | Must |
-| P19 | Profil kerja (Work Twin) anggota | `/tim/[id]` | manajer | Memahami kondisi satu anggota | Kapasitas & ketersediaan periode, kompetensi + level + sumber (klaim/verifikasi/riwayat), tugas aktif | Preferensi, batas kerja, riwayat tugas relevan | Verifikasi kompetensi | Ubah data, Nonaktifkan | data belum lengkap | Must |
+| P18 | Tim | `/tim` | manajer | Membaca direktori HR dan kapasitas anggota | Nama, keahlian, jabatan, alokasi kapasitas, tugas aktif, jam tersedia | Waktu sinkron | Buka profil | Cari dan filter | data belum lengkap, kosong | Must |
+| P19 | Profil kerja (Work Twin) anggota | `/tim/[id]` | manajer | Memahami kondisi satu anggota | Kapasitas & ketersediaan periode, kompetensi + level + sumber (klaim/verifikasi/riwayat), tugas aktif | Preferensi, batas kerja, riwayat tugas relevan | Verifikasi kompetensi | Ingatkan lengkapi data | data belum lengkap | Must |
 | P40 | Peta keahlian | `/tim/keahlian` | manajer | Melihat siapa menguasai apa untuk semua anggota | Kompetensi rawan (dikuasai ≤ 1 anggota di level Mandiri ke atas), matriks anggota × kompetensi per kategori | Tautan ke profil anggota dan preset Sebar pengetahuan | Buka profil | Atur preset | semua aman (tidak ada kompetensi rawan) | Should |
 | P41 | Graf relasi | `/tim/graf` | manajer | Melihat hubungan anggota, kompetensi, tugas, dan proyek sebagai graf (gaya Obsidian) | Graf node-link: anggota, kompetensi (garis tebal = level), tugas terbuka, proyek | Filter jenis node, panel hubungan node terpilih | Buka node terpilih | Seret node | reduced-motion (layout statis) | Could |
 | P20 | Proyek | `/proyek`, `/proyek/[id]` | manajer | Mengelompokkan tugas per proyek/klien | Nama proyek, tenggat, tugas terbuka, anggota terlibat | Klien | Buat proyek (modal) | Arsipkan | kosong | Should |
@@ -234,7 +234,7 @@ Prasyarat agar alur jalan: Work Twin anggota terisi (P18, P19) dan manajer bisa 
 | P28 | Pengaturan ruang kerja | `/pengaturan` | admin | Periode default, jam kerja, hari libur | Nilai saat ini | — | Simpan | — | — | Should |
 | P29 | Aturan rekomendasi | `/pengaturan/rekomendasi` | admin, manajer | Memilih preset bobot dan syarat wajib | Preset (Seimbang, Kejar tenggat, Ratakan beban, Sebar pengetahuan), bobot w1-w5, ambang utilisasi | Penjelasan tiap faktor | Simpan | Kembalikan default | — | Should |
 | P30 | Katalog kompetensi | `/tim/kompetensi` | admin, manajer | Mengelola daftar kompetensi tim (data tim, bukan pengaturan sistem) | Nama, kategori, jumlah anggota | Alias | Tambah kompetensi (modal) | Gabung duplikat, Hapus | dipakai tugas aktif (tidak bisa dihapus) | Should |
-| P31 | Anggota & peran | `/pengaturan/anggota` | admin | Undang, ubah peran, nonaktifkan | Email, peran, status undangan | Terakhir aktif | Undang anggota (modal) | Kirim ulang undangan | — | Should |
+| P31 | Akses anggota | `/pengaturan/anggota` | manager | Mengatur akses anggota terdaftar tanpa mengubah data kepegawaian | Email, akses aplikasi, status akun | — | Ubah akses | Kirim ulang undangan, Nonaktifkan akses | — | Should |
 | P32 | Tagihan | `/pengaturan/tagihan` | admin | Paket, jumlah seat, invoice | Seat terpakai, biaya bulan ini | Riwayat invoice | Ubah paket | Unduh invoice | pilot (sisa hari) | Could |
 | P33 | Akun saya | `/akun` | semua | Profil, sandi, preferensi notifikasi | Nama, email | — | Simpan | Keluar dari semua perangkat | — | Should |
 | P34 | Notifikasi | `/notifikasi` | semua | Melihat penugasan baru, penolakan, pengingat | Daftar notifikasi | Waktu | Buka terkait | Tandai dibaca | kosong | Should |
@@ -268,14 +268,14 @@ Prasyarat agar alur jalan: Work Twin anggota terisi (P18, P19) dan manajer bisa 
 |---|---|---|---|---|---|---|
 | Tugas | P11 | P16 | P12 | P13 (kebutuhan), P16 (status) | Arsipkan di P16 (soft delete; riwayat keputusan disimpan) | Status: draf · belum ditugaskan · menunggu jawaban · berjalan · selesai · diarsipkan |
 | Task DNA | — (bagian Tugas) | P13, P16 | otomatis dari P12 | P13 | ikut tugas | Versi disimpan per analisis |
-| Anggota (Work Twin) | P18 | P19 | modal di P18, impor CSV di P9/P18 | P19, P27 (oleh anggota) | Nonaktifkan di P31 (data dihapus sesuai permintaan subjek data, R13) | |
+| Anggota (Work Twin) | P18 | P19 | daftar/impor di HR2 | P19, P27 (oleh anggota) | Nonaktifkan di P31 (data dihapus sesuai permintaan subjek data, R13) | |
 | Kompetensi anggota | P19 | P19 | P19, P27 | P19 (verifikasi), P27 (klaim) | P19 | Sumber: klaim / verifikasi manajer / riwayat |
 | Ketersediaan | P21 | P19 | P25, P21 | P25 | P25 | Per periode |
 | Penugasan | P16, P22 | P16 | P15 dialog, P17 | Tugaskan ulang di P16 | Batalkan di P16 | |
 | Keputusan (log) | P22 | P16 | otomatis saat tetapkan | tidak bisa diubah (audit) | tidak | Berisi Tp, peringkat kandidat, alasan override |
 | Proyek | P20 | P20 | modal di P20 | P20 | Arsipkan | |
 | Kompetensi (katalog) | P30 | — | modal P30 | P30 | P30 bila tidak dipakai | |
-| Pengguna & peran | P31 | — | undangan P31 | P31 | Nonaktifkan | |
+| Pengguna & peran | P31 | — | pendaftaran HR2 | P31 (akses), HR2 (kepegawaian) | Nonaktifkan akses | |
 | Notifikasi | P34 | — | otomatis | tandai dibaca | otomatis 90 hari | |
 
 ### 5d. Section landing (P1)
@@ -342,7 +342,7 @@ Prasyarat agar alur jalan: Work Twin anggota terisi (P18, P19) dan manajer bisa 
 | F9 | Masuk | Must | P5 | Frontend statis: email + sandi, empat peran Manager, HR, Karyawan, Freelance (arahan user 1 Des 2026); akses Admin digabung ke Manager. MVP: sesi aman |
 | F10 | Landing page | Must | P1 | Section L1-L8; lulus larangan AI slop; reduced-motion |
 | F11 | Sisi anggota minimal | Should | P24-P27 | Isi ketersediaan, terima/tolak dengan alasan, ubah status, ubah klaim kompetensi |
-| F12 | Onboarding + impor CSV | Should | P9 | Template CSV; error per baris; ≤ 10 menit untuk tim 15 orang |
+| F12 | Penyiapan Manager dan impor HR | Should | P9, HR2 | Manager memeriksa periode/direktori; HR mengimpor CSV dengan validasi per baris |
 | F13 | Aturan rekomendasi | Should | P29 | Preset + bobot manual (jumlah = 1), ambang utilisasi |
 | F14 | Riwayat keputusan & laporan dampak | Should | P22, P23 | Tp otomatis; isi Tb manual; 4 indikator proposal §4.1 |
 | F15 | Alokasi batch OR-Tools | Should | P17 | ≤ 30 tugas × 30 anggota selesai < 5 detik; tugas tak teralokasi dijelaskan |
@@ -439,3 +439,9 @@ Collaboration Hub pada navigasi Manager berada di submenu Tugas bersama Daftar t
 
 ### Penempatan Permintaan pekerjaan - 5 Desember 2026
 Pada navigasi Manager, Permintaan pekerjaan masuk submenu Pekerjaan bersama Daftar pekerjaan. URL tetap /permintaan; akses/menu peran lain dipertahankan.
+
+### Kepemilikan direktori — 5 Desember 2026
+HR menambah, mengimpor dan memelihara anggota. Manager menggunakan daftar yang sama untuk penugasan, tanpa membuat karyawan di Tim, Pengaturan atau onboarding. Jabatan dan hubungan kerja tidak berubah ketika akses aplikasi diubah. Direktori frontend disinkronkan melalui store bersama dan bootstrap/SSE pada mode API; RBAC create/import wajib diperiksa backend sesuai kontrak endpoint.
+
+### Revisi kewenangan Manager per tim - 5 Desember 2026
+Role Manager dapat dimiliki beberapa akun. HR menetapkan Manager untuk setiap tim; satu Manager dapat memegang beberapa tim, tetapi role Manager sendiri tidak memberi akses menugaskan seluruh direktori organisasi. Kandidat, penugasan massal, simulasi dan penyesuaian harus memakai anggota tim yang dikelola. Penempatan awal maupun perpindahan anggota hanya dilakukan HR. Manager tidak memiliki tombol Tambahkan ke tim atau fungsi penempatan; Manager menugaskan anggota yang sudah ditempatkan HR di tim yang dikelolanya. Penetapan Manager kosong menutup penugasan, bukan memberi akses seluruh ruang kerja.

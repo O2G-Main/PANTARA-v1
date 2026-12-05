@@ -92,6 +92,7 @@ export default function HrMembers() {
             availableHours: editing.availableHours ?? null,
           });
           dispatch({ type: "upsertMember", member: res.member });
+          setMessage(`${res.member.name} diperbarui. Perubahan digunakan bersama pada direktori Manager.`);
         }
         setEditing(null);
         setIsNew(false);
@@ -103,6 +104,7 @@ export default function HrMembers() {
       return;
     }
     dispatch({ type: "upsertMember", member: { ...editing, name, email, role, initials: name.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase() } });
+    setMessage(`${name} ${isNew ? "ditambahkan" : "diperbarui"}. Data tersimpan di direktori yang digunakan Manager untuk penugasan.`);
     setEditing(null);
     setIsNew(false);
   }
@@ -187,7 +189,7 @@ export default function HrMembers() {
   }
 
   return <div className="page-enter">
-    <PageHeading title="Anggota" subtitle="Kelola profil kerja dan data anggota organisasi." actions={<><button className="button secondary" onClick={() => { setError(""); setImportOpen(true); }}>Impor anggota</button><button className="button primary" onClick={add}><Icon icon={Plus} />Tambah anggota</button></>} />
+    <PageHeading title="Anggota" subtitle="Daftarkan karyawan dan freelance, lalu kelola jabatan, tim, dan jam kerja. Data ini digunakan Manager untuk penugasan." actions={<><button className="button secondary" onClick={() => { setError(""); setImportOpen(true); }}>Impor anggota</button><button className="button primary" onClick={add}><Icon icon={Plus} />Tambah anggota</button></>} />
     {Object.hasOwn(gaps, gap) && <p>{gaps[gap as keyof typeof gaps]} · <button className="inline-link" onClick={() => updateQuery({ gap: "" })}>Hapus filter</button></p>}
     {message && <p role="status">{message}</p>}
     <section className="card">
@@ -216,7 +218,8 @@ export default function HrMembers() {
         <div className="hr-import-actions"><button className="button secondary" type="button" onClick={() => setImportOpen(false)}>Batal</button><button className="button primary" type="button" onClick={() => void importMembers()} disabled={busy || !csv.trim()}>{busy ? "Mengimpor..." : "Impor anggota"}</button></div>
       </div>
     </Modal>}
-    {editing && <Modal title="Profil kerja anggota" onClose={() => { setEditing(null); setIsNew(false); }}><form onSubmit={(e) => void save(e)} className="form-grid">
+    {editing && <Modal title={isNew ? "Daftarkan anggota" : "Ubah data anggota"} onClose={() => { setEditing(null); setIsNew(false); }}><form onSubmit={(e) => void save(e)} className="form-grid">
+      <p className="muted full">Data tersimpan akan tersedia pada halaman Tim Manager. Ketersediaan dan keahlian dipakai untuk menilai kecocokan tugas.</p>
       {([["name", "Nama lengkap"], ["email", "Email"], ["role", "Jabatan"], ["team", "Tim"], ["division", "Divisi"]] as const).map(([key, label]) => <label className="field full" key={key}><span className="field-label">{label}</span><input className="input" value={editing[key] ?? ""} onChange={(event) => setEditing({ ...editing, [key]: event.target.value })} /></label>)}
       <Choice label="Jenis hubungan kerja" choices={employmentChoices} value={editing.employmentType ?? "karyawan"} onChange={value => setEditing({ ...editing, employmentType: value as "karyawan" | "freelancer" })} />
       {editing.employmentType === "freelancer" ? <>
@@ -228,7 +231,7 @@ export default function HrMembers() {
         <p className="muted full">Jam reguler {editing.workHoursOverride ?? hrSettings?.weeklyHours ?? 40} · Cadangan {editing.reserveHoursOverride ?? hrSettings?.reserveHours ?? 0} · Dapat direncanakan {Math.max(0, (editing.workHoursOverride ?? hrSettings?.weeklyHours ?? 40) - (editing.reserveHoursOverride ?? hrSettings?.reserveHours ?? 0))} jam per minggu.</p>
       </>}
       {error && <p className="full field-error" role="alert">{error}</p>}
-      <div className="form-actions full"><button className="button secondary" type="button" onClick={() => { setEditing(null); setIsNew(false); }}>Batal</button><button className="button primary" type="submit" disabled={busy}>{busy ? "Menyimpan..." : "Simpan profil"}</button></div>
+      <div className="form-actions full"><button className="button secondary" type="button" onClick={() => { setEditing(null); setIsNew(false); }}>Batal</button><button className="button primary" type="submit" disabled={busy}>{busy ? "Menyimpan..." : isNew ? "Daftarkan anggota" : "Simpan perubahan"}</button></div>
     </form></Modal>}
   </div>;
 }

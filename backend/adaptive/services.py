@@ -236,7 +236,7 @@ class AdaptiveEngine:
     def _fetch_team_context(cls, team):
         """Batch fetch team data to avoid per-candidate database queries."""
         from collections import defaultdict
-        members = list(team.members.all())
+        members = list(team.members.filter(role__in=['EMPLOYEE','FREELANCE']).exclude(user__is_active=False))
         member_ids = [m.id for m in members]
 
         profiles = {p.member_id: p for p in WorkProfile.objects.filter(member_id__in=member_ids)}

@@ -1,4 +1,5 @@
 "use client";
+import { AssignmentScope } from "./assignment-scope";
 import { ResolutionLauncher } from "./resolution";
 
 import { Paged } from "@/components/ui/pager";
@@ -17,7 +18,7 @@ import { hours, percent, shortDate } from "@/lib/format";
 import styles from "./batch.module.css";
 
 export function BatchAllocation() {
-  const { tasks, members, settings, names, today, memberById, decisions, dispatch, reload } = useDemo();
+  const { tasks, canManageTask, assignableMembers: members, settings, names, today, memberById, decisions, dispatch, reload } = useDemo();
   const router = useRouter();
   const [remotePairs, setRemotePairs] = useState<BatchPair[] | null>(null);
   const [localFallbackFor, setLocalFallbackFor] = useState("");
@@ -48,11 +49,11 @@ export function BatchAllocation() {
     };
   }, [settings.preset, tasks.length]);
 
-  const open = tasks.filter((t) => t.status === "belum" && t.dna?.confirmed);
+  const open = tasks.filter((t) => t.status === "belum" && t.dna?.confirmed && canManageTask(t));
   const unconfirmed = tasks.filter((t) => t.status === "belum" && !t.dna?.confirmed);
-  const pairs = remotePairs ?? allocateBatch(open, members, tasks, settings, names, today);
+  const pairs = remotePairs?.filter(pair=>canManageTask(pair.task)) ?? allocateBatch(open, members, tasks, settings, names, today);
   const reviewing = pairs.find(pair => pair.task.id === reviewingId);
-  const selectableIds = pairs.filter(p => p.memberId && memberById(p.memberId)).map(p => p.task.id);
+  const selectableIds = pairs.filter(p => p.memberId && members.some(member=>member.id===p.memberId)).map(p => p.task.id);
   const selectedIds = (picked ?? selectableIds).filter(id => selectableIds.includes(id));
   const allSelected = selectableIds.length > 0 && selectedIds.length === selectableIds.length;
 
@@ -122,6 +123,7 @@ export function BatchAllocation() {
           <span><strong>Mode fallback lokal</strong><span>Pratinjau dihitung di browser karena server tidak merespons. Alokasi lokal memakai urutan prioritas dan tenggat, bukan optimasi server.</span></span>
         </div>
       )}
+      <AssignmentScope />
       {error && (
         <p className="login-alert spaced" role="alert">
           <Icon icon={CircleAlert} size={16} />

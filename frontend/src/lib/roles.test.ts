@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MEMBERS } from "./demo/seed";
-import { ROLE_LABELS, memberAccessForRole, roleForMember, roleFromAccess } from "./roles";
+import { ROLE_LABELS, roleForMember, roleFromAccess } from "./roles";
 
 describe("empat peran frontend", () => {
   it("hanya menampilkan Manager, HR, Karyawan, dan Freelance", () => {
@@ -19,10 +19,12 @@ describe("empat peran frontend", () => {
     expect(roleFromAccess("anggota", "freelancer")).toBe("freelance");
   });
 
-  it("pilihan peran menyimpan hak akses dan hubungan kerja yang konsisten", () => {
-    expect(memberAccessForRole("manager")).toEqual({ access: "admin", employmentType: "karyawan" });
-    expect(memberAccessForRole("hr")).toEqual({ access: "hr", employmentType: "karyawan" });
-    expect(memberAccessForRole("karyawan")).toEqual({ access: "anggota", employmentType: "karyawan" });
-    expect(memberAccessForRole("freelance")).toEqual({ access: "anggota", employmentType: "freelancer" });
+  it("mengembalikan jenis pekerja dari data HR setelah akses administratif dicabut", () => {
+    const freelancer = MEMBERS.find(m => m.id === "hana")!;
+    expect(roleForMember({ ...freelancer, access: "admin" })).toBe("manager");
+    expect(roleForMember({ ...freelancer, access: "hr" })).toBe("hr");
+    expect(roleForMember({ ...freelancer, access: "anggota" })).toBe("freelance");
+    const employee = MEMBERS.find(m => m.id === "bima")!;
+    expect(roleForMember({ ...employee, access: "anggota" })).toBe("karyawan");
   });
 });

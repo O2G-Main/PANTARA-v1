@@ -21,6 +21,9 @@ export interface Account {
 const KEY = "pantara.session.email";
 
 const MOCK_ACCOUNTS: Record<string, Account> = {
+  "manager.ops@pantara.id": {
+    email: "manager.ops@pantara.id", name: "Dina Operasional", title: "Manager Operasional", initials: "DO", role: "manager", home: "/dashboard",
+  },
   "manager@pantara.id": {
     email: "manager@pantara.id",
     name: "Krisna Panca",
@@ -56,6 +59,10 @@ const MOCK_ACCOUNTS: Record<string, Account> = {
     memberId: "hana",
   },
 };
+
+export function mockManagers(): Account[] {
+  return DATA_MODE === "mock" ? Object.values(MOCK_ACCOUNTS).filter(account => account.role === "manager") : [];
+}
 
 const MOCK_ALIASES: Record<string, string> = {
   "krisna@pantara.id": "manager@pantara.id",

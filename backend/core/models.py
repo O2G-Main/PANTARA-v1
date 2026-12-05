@@ -17,6 +17,8 @@ class Team(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     workspace = models.ForeignKey(Workspace, on_delete=models.CASCADE, related_name='teams')
     name = models.CharField(max_length=255)
+    manager = models.ForeignKey('Member', null=True, blank=True, on_delete=models.SET_NULL, related_name='managed_teams')
+    is_pool = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):

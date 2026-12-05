@@ -132,6 +132,7 @@ Keputusan manajer atas pengajuan cuti.
 Peran `hr` sudah ada di frontend tetapi masih akun hardcode di `frontend/src/lib/session.ts` (`hr@pantara.id`, beranda `/hr`) dan hanya jalan di mode `mock`. `ServerRole` di `api.ts` belum memuat `hr`. Seluruh data HR di bawah hidup di `DemoState` (`frontend/src/lib/demo/store.tsx`) dan hilang saat muat ulang.
 
 ### Peran dan RBAC
+Revisi 5 Desember 2026: HR memiliki POST /members dan impor anggota; Manager membaca direktori bersama untuk penugasan dan mengelola akses akun yang sudah terdaftar melalui /members/:id/access. PATCH akses tidak boleh mengubah employmentType, jabatan, tim/divisi atau jam kepegawaian. Backend harus menolak create/import dari Manager/Karyawan/Freelance (403) berdasarkan sesi dan workspace, bukan role dari payload. Client Manager tidak lagi mengirim undangan onboarding untuk membuat anggota. CRUD direktori /api/v1 dan RBAC-nya tetap kontrak integrasi backend; perubahan ini tidak mengklaim endpoint tersebut sudah tersedia pada backend legacy /api/members.
 - Tambah `hr` ke `ServerRole`, `AuthUser.role`, dan `Member.access`. `AuthUser.home` untuk HR: `/hr`.
 - HR hanya boleh membuka rute `/hr/*` dan rute bersama (`/notifikasi`, `/akun`, `/bantuan`). Manajer dan anggota tidak boleh membuka `/hr/*` (lihat `canAccess()` di `frontend/src/lib/nav.ts`).
 
@@ -187,10 +188,16 @@ Penanda `AWAITING_BACKEND` (nonaktif di mode api) ada di berkas berikut; hapus s
 | Ajukan cuti; setujui cuti manajer / HR | §2 `leave-requests`, §3 dan §4 `decision` | `app/(app)/saya/cuti`, `components/kapasitas/capacity.tsx`, `app/(app)/hr/inbox/page.tsx` |
 | Impor tugas CSV, jam tenggat, catatan hasil | §3 `tasks/import`, `dueTime`, `result-note` | `components/tugas/task-list.tsx`, `task-form.tsx`, `task-detail.tsx` |
 | Kapasitas cadangan (slider 0 sampai 30%) | §3 `reserveRatio` | `components/kapasitas/capacity.tsx` |
-| Jenis hubungan kerja saat tambah anggota | §3 `POST /members` | `components/tim/team.tsx` |
+| Jenis hubungan kerja saat tambah anggota (HR) | §3 `POST /members` | `app/(app)/hr/anggota`, `components/hr/add-members.tsx` |
 | Anggota, tim, divisi, impor CSV anggota (HR) | §4 | `app/(app)/hr/anggota`, `hr/tim`, `components/hr/` |
 | Pengaturan HR dan kriteria performa | §4 `hr/settings`, `hr/performance-config` | `app/(app)/hr/pengaturan` |
 | Inbox HR | §4 `hr/requests` | `app/(app)/hr/inbox` |
 | Riwayat, performa, penilaian manajer | §4 `performance-reviews` | `app/(app)/hr/riwayat`, `app/(app)/penilaian` |
 
 Urutan pengerjaan yang disarankan: §1 model data, §2 anggota, §3 manajer, lalu §4 HR (butuh peran `hr` dan RBAC lebih dulu).
+
+### Team responsibility and registered member placement - 5 Desember 2026
+- `PUT /hr/team-managers`: HR-only `{division, team, managerEmail}`. Nama harus cocok dengan tepat satu Team workspace; Manager harus akun aktif dalam workspace yang sama. Kosong mencabut tanggung jawab. Model legacy memakai nama Team juga sebagai division pada DTO. Kelompok `is_pool` tidak boleh diberi Manager.
+- `POST /hr/members/place`: HR-only `{ids,division,team?}`. Maksimum 100 ID unik yang sudah terdaftar dan aktif dalam workspace yang sama. HR dapat menempatkan anggota tanpa tim dan memindahkan anggota antar tim. Tidak membuat Member; transaksi menolak seluruh permintaan bila satu ID tidak sah. Backend legacy memakai nama Team sebagai division/team dan menolak nama ambigu. Manager, karyawan dan freelance menerima 403; rute lama `/teams/members` tidak tersedia.
+- Bootstrap menyediakan `managementScopes`. Manager hanya menerima anggota/tugas tim miliknya, tanpa daftar anggota tanpa tim atau kontrol penempatan. AI tidak dapat memberi kewenangan penempatan.
+- Endpoint yang sudah diimplementasikan menolak scope asing: assignment create/update serta task assign legacy, v1 resolution preview/save/request/apply, task execution/detail, perubahan team/project, dan API kepegawaian non-HR. API v1 candidates/batch yang belum ada tetap wajib memakai kebijakan yang sama ketika dibangun; frontend memfilter respons dan state mock juga memeriksa kembali. Tidak mengklaim endpoint v1 yang belum tersedia sudah diimplementasikan.

@@ -15,7 +15,6 @@ import { useDemo } from "@/lib/demo/store";
 import type { Member, PresetId } from "@/lib/demo/types";
 import { DEFAULT_SETTINGS, PRESETS, SOURCE_CONFIDENCE, type EngineSettings } from "@/lib/engine/score";
 import { percent } from "@/lib/format";
-import { ROLE_LABELS, memberAccessForRole, roleForMember, type AccessRole } from "@/lib/roles";
 
 function Saved({ show, text }: { show: boolean; text: string }) {
   return show ? (
@@ -441,11 +440,6 @@ export function MemberSettings() {
   const { members, reload, dispatch } = useDemo();
   const [allMembers, setAllMembers] = useState<Member[] | null>(null);
   const [invitations, setInvitations] = useState<PendingInvitation[]>([]);
-  const [inviting, setInviting] = useState(false);
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [roleTitle, setRoleTitle] = useState("Pengembang perangkat lunak");
-  const [accessRole, setAccessRole] = useState<AccessRole>("karyawan");
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -477,13 +471,13 @@ export function MemberSettings() {
     return () => {
       active = false;
     };
-  }, [members.length]);
+  }, [members]);
 
   const rows = allMembers ?? members;
 
-  const updateAccess = async (m: Member, role: AccessRole) => {
+  const updateAccess = async (m: Member, access: Member["access"]) => {
     if (busy) return;
-    const patch = memberAccessForRole(role);
+    const patch = { access };
     if (DATA_MODE === "mock") {
       dispatch({ type: "upsertMember", member: { ...m, ...patch } });
       return;
@@ -492,7 +486,6 @@ export function MemberSettings() {
     setError("");
     try {
       await api.members.setAccess(m.id, { access: patch.access });
-      await api.members.update(m.id, { employmentType: patch.employmentType });
       await Promise.all([loadDirectory(), reload()]);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Gagal mengubah peran akses.");
@@ -529,67 +522,24 @@ export function MemberSettings() {
     }
   };
 
-  const sendInvite = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (busy) return;
-    if (name.trim().length < 2) return setError("Tulis nama lengkap.");
-    if (!/^\S+@\S+\.\S+$/.test(email.trim())) return setError("Email belum valid.");
-    if (DATA_MODE === "api") {
-      setBusy(true);
-      try {
-        const res = await api.members.create({
-          name: name.trim(),
-          email: email.trim().toLowerCase(),
-          role: roleTitle,
-          ...memberAccessForRole(accessRole),
-        });
-        setNotice(
-          res.inviteToken
-            ? `Undangan untuk ${res.member.email} dibuat. Tautan lokal: /undangan/${res.inviteToken}`
-            : `Undangan dikirim ke ${res.member.email}.`,
-        );
-        setName("");
-        setEmail("");
-        setInviting(false);
-        await Promise.all([loadDirectory(), reload()]);
-      } catch (err) {
-        setError(err instanceof ApiError ? err.message : "Gagal mengundang karyawan.");
-      } finally {
-        setBusy(false);
-      }
-      return;
-    }
-    setInviting(false);
-  };
 
   return (
     <div className="page-enter">
       <PageHeading
-        title="Karyawan & peran"
-        subtitle="Atur siapa yang bisa menugaskan dan siapa yang hanya menerima penugasan."
-        actions={
-          <button
-            className="button primary"
-            onClick={() => {
-              setError("");
-              setInviting(true);
-            }}
-          >
-            <Icon icon={UserPlus} />
-            Undang karyawan
-          </button>
-        }
+        title="Akses anggota"
+        subtitle="Atur akses aplikasi untuk anggota yang sudah didaftarkan HR. Akses Pekerja mengikuti jenis Karyawan atau Freelance dari HR."
+
       />
       {notice && (
         <div className="decision-banner" role="status">
           <Icon icon={CircleCheck} />
           <span>
-            <strong>Undangan diperbarui</strong>
+            <strong>Akses diperbarui</strong>
             <span>{notice}</span>
           </span>
         </div>
       )}
-      {error && !inviting && (
+      {error && (
         <div className="decision-banner warn" role="alert">
           <Icon icon={CircleAlert} />
           <span>
@@ -625,9 +575,9 @@ export function MemberSettings() {
                         <td data-label="Email">{m.email}</td>
                         <td data-label="Peran">
                           <div className="level-select" role="group" aria-label={`Peran akses ${m.name}`}>
-                            {(Object.keys(ROLE_LABELS) as AccessRole[]).map((a) => (
-                              <button key={a} type="button" disabled={busy} className={roleForMember(m) === a ? "selected" : ""} aria-pressed={roleForMember(m) === a} onClick={() => void updateAccess(m, a)}>
-                                {ROLE_LABELS[a]}
+                            {(["admin", "hr", "anggota"] as const).map((a) => (
+                              <button key={a} type="button" disabled={busy} className={(m.access === "manajer" ? "admin" : m.access) === a ? "selected" : ""} aria-pressed={(m.access === "manajer" ? "admin" : m.access) === a} onClick={() => void updateAccess(m, a)}>
+                                {a === "admin" ? "Manager" : a === "hr" ? "HR" : "Pekerja"}
                               </button>
                             ))}
                           </div>
@@ -653,7 +603,7 @@ export function MemberSettings() {
                             )}
                             {DATA_MODE === "api" && (
                               <button type="button" className="row-link" disabled={busy} onClick={() => void toggleActive(m)}>
-                                {inactive ? "Aktifkan" : "Nonaktifkan"}
+                                {inactive ? "Aktifkan akses" : "Nonaktifkan akses"}
                               </button>
                             )}
                           </div>
@@ -667,46 +617,7 @@ export function MemberSettings() {
           )}
         </Paged>
       </section>
-      {inviting && (
-        <Modal title="Undang karyawan" onClose={() => setInviting(false)}>
-          <form noValidate onSubmit={(e) => void sendInvite(e)}>
-            <p className="dialog-summary">Undangan dikirim ke email tersebut dan berlaku 7 hari.</p>
-            <div className="form-grid">
-              <label className="field full">
-                <span className="field-label">Nama lengkap</span>
-                <input className="input" value={name} onChange={(e) => { setName(e.target.value); setError(""); }} placeholder="Wulan Sari" />
-              </label>
-              <label className="field full">
-                <span className="field-label">Email</span>
-                <input className="input" type="email" value={email} onChange={(e) => { setEmail(e.target.value); setError(""); }} placeholder="wulan@pantara.id" />
-              </label>
-              <label className="field">
-                <span className="field-label">Peran kerja</span>
-                <select className="select" value={roleTitle} onChange={(e) => setRoleTitle(e.target.value)}>
-                  <option>Pengembang perangkat lunak</option>
-                  <option>Desainer produk</option>
-                  <option>Penguji perangkat lunak / QA</option>
-                </select>
-              </label>
-              <label className="field">
-                <span className="field-label">Hak akses</span>
-                <select className="select" value={accessRole} onChange={(e) => setAccessRole(e.target.value as AccessRole)}>
-                  {(Object.keys(ROLE_LABELS) as AccessRole[]).map(role => <option key={role} value={role}>{ROLE_LABELS[role]}</option>)}
-                </select>
-              </label>
-            </div>
-            {error && <p className="field-error spaced" role="alert">{error}</p>}
-            <div className="dialog-actions">
-              <button type="button" className="button secondary" onClick={() => setInviting(false)}>
-                Batal
-              </button>
-              <button type="submit" className="button primary" disabled={busy}>
-                {busy ? "Mengirim..." : "Kirim undangan"}
-              </button>
-            </div>
-          </form>
-        </Modal>
-      )}
+
     </div>
   );
 }

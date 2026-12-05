@@ -592,7 +592,13 @@ Footer harus membungkus atau menjadi satu kolom pada lebar ≤650 px; tidak bole
 ### Area Aplikasi — sidebar hover
 Semua peran memakai shell yang sama. Pada desktop/tablet dengan pointer presisi dan hover, sidebar berawal sebagai rel ikon 76px; hover atau fokus keyboard memperluasnya menjadi 264px seperti Milkgraph. Konten mengikuti lebar sidebar dengan transisi 220ms. Keluar dari sidebar merapatkannya kecuali fokus keyboard masih berada di dalam. Tidak ada tombol ciutkan atau perluas area konten maupun state manualnya. Perangkat tanpa hover tetap menampilkan label; ponsel memakai drawer dengan tombol menu. Reduced motion menonaktifkan transisi.
 
+### Area Aplikasi — ringkasan Tim
+Manager melihat anggota tim yang menjadi tanggung jawabnya tanpa tombol atau dialog penempatan. Penempatan awal dan perpindahan anggota hanya ada pada HR. Manager menugaskan anggota yang sudah ditempatkan HR di timnya. HR menetapkan Manager di setiap tim dalam Tim & divisi menggunakan pilihan akun Manager yang ada.
+HR mendaftarkan/mengimpor data anggota dan mengelola jabatan, tim, divisi serta hubungan kerja. Tim Manager membaca direktori yang sama, tidak membuat anggota. Pengaturan Akses anggota hanya untuk akses aplikasi anggota terdaftar; perubahan akses tidak mengubah hubungan kerja. Penyiapan awal Manager menunjuk periode dan direktori HR tanpa jalur impor/undangan tersendiri. Jangan menautkan Manager ke halaman HR yang tidak berhak dibuka.
+Ringkasan Tim menampilkan jumlah anggota, jumlah jam tersedia terisi dan belum diisi. Jangan menampilkan daftar nama atau gabungan semua nama peran di kartu metrik. Keberadaan availableHours tidak disebut terverifikasi. Rincian orang/peran ada di tabel dan filter; footer tidak mengulang jumlah yang sudah disajikan pager.
+
 ### Area Aplikasi — panah submenu sidebar
+Panah submenu ditambatkan 12px dari tepi kanan tombol, tepat di tengah vertikal; ruang 38px disisihkan agar label tidak bertabrakan. Posisi tidak bergantung panjang label, status aktif atau buka/tutup cabang, termasuk drawer ponsel.
 Laporan dampak dan Pengaturan tampil langsung dalam grup Ruang kerja, tanpa pembungkus Lainnya. Saat sidebar ringkas, panah submenu disembunyikan; saat melebar melalui hover atau fokus keyboard, panah kembali terlihat. Aturan ini berada pada komponen dan CSS bersama seluruh peran.
 Menu dengan anak memakai tombol disclosure pada seluruh baris, panah kanan berputar saat terbuka, aria-expanded dan aria-controls. Klik hanya membuka/menutup; halaman induk tersedia pada anak pertama. Cabang halaman aktif terbuka ketika rute berubah. Menu tanpa anak tetap tautan biasa. Pola yang sama berlaku di seluruh peran, desktop, sidebar ringkas dan drawer ponsel; cabang tertutup inert dan animasi mengikuti prefers-reduced-motion.
 

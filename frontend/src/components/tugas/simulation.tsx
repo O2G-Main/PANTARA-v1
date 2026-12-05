@@ -1,4 +1,5 @@
 "use client";
+import { AssignmentScope } from "./assignment-scope";
 import { ResolutionLauncher } from "./resolution";
 
 import { Paged } from "@/components/ui/pager";
@@ -28,7 +29,7 @@ export function Simulation({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const search = useSearchParams();
   const router = useRouter();
-  const { taskById, members, tasks, settings, names, memberById, flowStart, decisions, organization, today, loading, dispatch } = useDemo();
+  const { taskById, canManageTask, assignableMembers: members, tasks, settings, names, memberById, flowStart, decisions, organization, today, loading, dispatch } = useDemo();
   const task = taskById(id);
   const preset = (search.get("preset") as PresetId | null) ?? settings.preset;
   const chosen = search.get("karyawan");
@@ -73,7 +74,7 @@ export function Simulation({ params }: { params: Promise<{ id: string }> }) {
   const localRanked = task?.dna?.confirmed
     ? rankCandidates(task, eligibleMembers, replacement ? tasks.filter(item => item.id !== task.id) : tasks, { ...settings, preset }, names, today)
     : { candidates: [], filtered: [], effort: 0 };
-  const candidates = remoteCands ? remoteCands.candidates : localRanked.candidates;
+  const candidates = (remoteCands ? remoteCands.candidates : localRanked.candidates).filter(candidate=>members.some(member=>member.id===candidate.member.id));
   const effort = localRanked.effort;
   const top = candidates.slice(0, 3);
 
@@ -120,6 +121,7 @@ export function Simulation({ params }: { params: Promise<{ id: string }> }) {
     };
   }, [id, scenarioKey, simulationKey, taskStatus]);
 
+  if (task && !canManageTask(task)) return <EmptyState icon={CircleAlert} title="Tugas di luar tim Anda" text="Anda hanya dapat menetapkan penerima untuk tugas dalam tim yang ditetapkan HR." action={<Link className="button secondary" href="/tim">Lihat tim Anda</Link>} />;
   if (loading && !task) {
     return (
       <section className="card">
@@ -292,6 +294,7 @@ export function Simulation({ params }: { params: Promise<{ id: string }> }) {
           </>
         }
       />
+      <AssignmentScope />
       <FlowSteps current={3} />
       {replacement && <aside className="decision-banner warn"><span><strong>Simulasi penggantian penanggung jawab</strong><span>Alokasi lama tetap berlaku sampai keputusan ditetapkan. Untuk freelancer, perubahan baru berlaku setelah tawaran diterima.</span></span></aside>}
       <div className="toolbar">

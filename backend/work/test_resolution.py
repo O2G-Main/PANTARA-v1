@@ -22,6 +22,7 @@ class ResolutionApiTests(TestCase):
             person=Member.objects.create(team=self.team,user=user,name=key,email=user.email,role=role)
             WorkProfile.objects.create(member=person,available_hours=40,weekly_limit=40)
             self.people[key]=person
+        self.team.manager=self.people["manager"];self.team.save(update_fields=["manager"])
         self.project=Project.objects.create(workspace=self.workspace,team=self.team,name="Persiapan seminar",deadline="2026-10-09")
         self.task=Task.objects.create(project=self.project,title="Koordinasi kegiatan",description="Koordinasikan tempat dan peserta kegiatan",estimated_effort=8,remaining_hours=8,start_date="2026-09-29",deadline="2026-10-02",status="IN_PROGRESS")
         Assignment.objects.create(task=self.task,member=self.people["worker"],decided_by=self.people["manager"],reason="Penugasan awal")

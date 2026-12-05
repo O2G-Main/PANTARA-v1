@@ -13,7 +13,8 @@ class WorkspaceSerializer(serializers.ModelSerializer):
 class TeamSerializer(serializers.ModelSerializer):
     class Meta:
         model = Team
-        fields = ['id', 'workspace', 'name', 'created_at']
+        fields = ['id', 'workspace', 'name', 'created_at', 'manager', 'is_pool']
+        extra_kwargs = {'manager': {'read_only': True}}
         read_only_fields = ['id', 'created_at']
 
 
