@@ -1,5 +1,6 @@
 "use client";
 import { canExecuteTask } from "@/lib/task-permissions";
+import { updateQuery } from "@/lib/hr/query";
 import Link from "next/link";
 import Image from "next/image";
 import { CalendarDays, CheckSquare2, CircleAlert, CircleDashed, Flag, GripVertical, MessageSquare, Plus } from "lucide-react";
@@ -16,7 +17,7 @@ import { useSession } from "@/lib/session";
 import { shortDate } from "@/lib/format";
 import { deadlineAt } from "@/lib/engine/capacity";
 
-export function Kanban({ tasks, departmentId }: { tasks: Task[]; departmentId?: string }) {
+export function Kanban({ tasks, departmentId, compactHub = false, hideEmptyStages }: { tasks: Task[]; departmentId?: string; compactHub?: boolean; hideEmptyStages?: boolean }) {
   const account = useSession();
   const { memberById, now, dispatch, departments = [] } = useDemo();
   const path = usePathname();
@@ -43,19 +44,22 @@ export function Kanban({ tasks, departmentId }: { tasks: Task[]; departmentId?: 
   }
   function close() { open(""); setTarget(""); setInput(""); setError(""); }
   const stages = Object.entries(WORK_STAGES).map(([key, label]) => ({ stage: key as WorkStage, label, cards: tasks.filter(item => workStage(item) === key) }));
-  const visibleStages = stages.filter(column => !hideEmpty || column.cards.length > 0);
+  const visibleStages = stages.filter(column => !(hideEmptyStages ?? hideEmpty) || column.cards.length > 0);
+  const mobileStage = visibleStages.find(column => column.stage === params.get("stage"))?.stage ??
+    visibleStages.find(column => column.cards.length)?.stage;
   const projectId = params.get("proyek") ?? (path.startsWith("/proyek/") ? path.split("/")[2] : "");
   const createHref = "/tugas/baru" + (projectId ? "?proyek=" + encodeURIComponent(projectId) : departmentId ? "?dept=" + encodeURIComponent(departmentId) : "");
-  return <div className={styles.root}>
-    <div className={styles.toolbar}>
+  return <div className={styles.root} data-hub={compactHub || undefined}>
+    {!compactHub && <div className={styles.toolbar}>
       <p><strong>{tasks.length} tugas</strong><span>{manager || account?.role === "hr" ? "Buka kartu untuk melihat rincian dan hasil." : "Buka kartu untuk memperbarui progres tugasmu."}</span></p>
       <label className={styles.hideEmpty}><input type="checkbox" checked={hideEmpty} onChange={event => setHideEmpty(event.target.checked)} />Sembunyikan kolom kosong</label>
-    </div>
+    </div>}
+    {compactHub && <label className={styles.mobileStage}>Tahap tugas<select className="select" value={mobileStage} onChange={e => updateQuery({stage:e.target.value})}>{visibleStages.map(column => <option key={column.stage} value={column.stage}>{column.label} · {column.cards.length}</option>)}</select></label>}
     <nav className={styles.jumps} aria-label="Lompat ke status tugas">{visibleStages.map(({ stage, label, cards }) => <button type="button" key={stage} onClick={() => {
       const column = board.current?.querySelector<HTMLElement>(`[data-stage="${stage}"]`);
       if (column && board.current) { board.current.scrollTo({ left: column.offsetLeft - board.current.offsetLeft, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" }); column.querySelector<HTMLElement>("h3")?.focus({ preventScroll: true }); }
     }}>{label}<span>{cards.length}</span></button>)}</nav>
-    {visibleStages.length ? <div ref={board} className={styles.board} style={{ gridTemplateColumns: `repeat(${visibleStages.length}, minmax(16rem, 19rem))` }} tabIndex={0} role="region" aria-label="Papan tugas lima tahap">{visibleStages.map(({ stage, label, cards }) => <section key={stage} className={styles.column} data-board-column data-stage={stage} data-drop-target={dropStage === stage || undefined} aria-label={`${label}, ${cards.length} tugas`}
+    {visibleStages.length ? <div ref={board} className={styles.board} style={{ gridTemplateColumns: `repeat(${visibleStages.length}, minmax(16rem, 19rem))` }} tabIndex={0} role="region" aria-label="Papan tugas lima tahap">{visibleStages.map(({ stage, label, cards }) => <section key={stage} className={styles.column} data-board-column data-stage={stage} data-mobile-active={stage === mobileStage || undefined} data-drop-target={dropStage === stage || undefined} aria-label={`${label}, ${cards.length} tugas`}
       onDragOver={event => { const item = tasks.find(task => task.id === dragged); if (item && movable(item) && workStage(item) !== stage) { event.preventDefault(); setDropStage(stage); } }}
       onDragLeave={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDropStage(null); }}
       onDrop={event => { event.preventDefault(); const item = tasks.find(t => t.id === dragged); drag(""); setDropStage(null); if (item) choose(item, stage); }}>

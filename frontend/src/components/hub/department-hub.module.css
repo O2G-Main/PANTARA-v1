@@ -41,3 +41,22 @@
   .participants > svg:last-child, .tabRow button > svg { display: none; }
   .tabRow button { white-space: normal; }
 }
+.tools, .chips, .filters header, .filters footer { display: flex; align-items: center; gap: 8px; }
+.tools > input { width: min(24rem, 55%); min-width: 0; }
+.tools > button { white-space: nowrap; }
+.chips { flex-wrap: wrap; margin-top: 8px; }
+.chips button { font-size: .8125rem; padding: 6px 10px; border: 1px solid var(--color-border); border-radius: var(--radius-full); background: var(--color-surface); }
+.chips button[aria-pressed=true] { color: var(--color-primary); background: var(--color-accent-soft); border-color: var(--color-primary); }
+.filters { position: fixed; inset: var(--panel-top) auto auto var(--panel-left); margin: 0; width: 328px; max-height: calc(100dvh - 16px); overflow: auto; padding: 18px; color: var(--color-on-surface); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-sm); box-shadow: 0 12px 32px #0002; }
+.filters[open] { display: grid; gap: 14px; }
+.filters header, .filters footer { justify-content: space-between; }
+.filters h2 { margin: 0; font-size: 1.125rem; }
+.filters footer button { padding-inline: 12px; }
+.filters::backdrop { background: transparent; }
+@media (max-width: 600px) {
+  .filters { inset: auto 0 0; width: 100%; max-width: 100%; max-height: 88dvh; border-radius: 20px 20px 0 0; padding-bottom: max(18px, env(safe-area-inset-bottom)); }
+  .filters::backdrop { background: #0004; }
+  .handle { height: 14px; touch-action: none; }
+  .handle::before { content: ""; display: block; margin: auto; width: 40px; height: 4px; background: var(--color-border); border-radius: 4px; }
+  .tools > button { padding-inline: 12px; }
+}

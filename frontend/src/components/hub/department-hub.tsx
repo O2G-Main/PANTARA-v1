@@ -8,17 +8,17 @@ import { useSearchParams } from "next/navigation";
 import type { Account } from "@/lib/session";
 import { api, ApiError, DATA_MODE } from "@/lib/api";
 import { useDemo } from "@/lib/demo/store";
-import { hubEmail, isDivisionMember, participates, sortBoard } from "@/lib/demo/departments";
+import { hubEmail, isDivisionMember, participates } from "@/lib/demo/departments";
 import { hubActivity } from "@/lib/demo/hub";
 import { Choice } from "@/components/hr/filter-combobox";
 import { Modal } from "@/components/ui";
 import { HubActivity } from "./hub-activity";
 import { Announcements } from "./announcements";
-import { Kanban } from "@/components/tugas/kanban";
+import { HubBoard } from "./hub-board";
 import { updateQuery } from "@/lib/hr/query";
 
 export function DepartmentHub({ account }: { account: Account }) {
-  const { departments = [], hubDirectory = [], members, decisions, tasks, dispatch } = useDemo();
+  const { departments = [], hubDirectory = [], members, decisions, tasks, now, dispatch } = useDemo();
   const params = useSearchParams();
   const [manage, setManage] = useState("");
   const [participantSearch, setParticipantSearch] = useState("");
@@ -32,11 +32,6 @@ export function DepartmentHub({ account }: { account: Account }) {
   const requestedTab = params.get("tab");
   const activeTab = selected ? (requestedTab === "activity" && account.role !== "hr") || requestedTab === "news" ? requestedTab : "board" : "news";
   const scoped = selected ? tasks.filter(task => task.departmentId === selected.id) : [];
-  const query = params.get("q") ?? "";
-  const pic = params.get("pic") ?? "";
-  const priority = params.get("priority") ?? "";
-  const sort = params.get("sort") ?? "due";
-  const cards = sortBoard(scoped.filter(t => t.title.toLowerCase().includes(query.trim().toLowerCase()) && (!pic || t.assignments.some(a => a.memberId === pic)) && (!priority || t.priority === priority)), sort);
   const requestedKind = params.get("kind") ?? "";
   const kind = ["baru", "penugasan", "progres", "komentar"].includes(requestedKind) ? requestedKind : "";
   const events = activeTab === "activity" ? hubActivity(account, scoped, decisions).filter(e => !kind || kind === e.kind) : [];
@@ -53,7 +48,7 @@ export function DepartmentHub({ account }: { account: Account }) {
     <section className={`card ${styles.header}`} aria-label="Departemen dan tampilan Hub">
       <h1>Collaboration Hub</h1>
       <div className={styles.context}>
-        {hubs.length > 1 ? <div className={styles.department}><Choice label="Departemen" value={selected!.id} choices={Object.fromEntries(hubs.map(h => [h.id,h.name]))} onChange={dept => { updateQuery({ dept, q:"", pic:"", priority:"" }); }} /></div>
+        {hubs.length > 1 ? <div className={styles.department}><Choice label="Departemen" value={selected!.id} choices={Object.fromEntries(hubs.map(h => [h.id,h.name]))} onChange={dept => { updateQuery({ dept, q:"", pic:"", priority:"", quick:"", stage:"", card:"" }); }} /></div>
           : selected ? <div className={styles.currentDepartment}><Building2 size={20} aria-hidden="true" /><div><span>Departemen</span><strong>{selected.name}</strong></div></div>
           : <p className={styles.empty}>Kamu belum bergabung di Hub departemen.</p>}
         {selected && (canManage ? <button type="button" className={styles.participants} onClick={() => { setParticipantSearch(""); setGuestError(""); setManage(selected.id); }} aria-label={`Kelola peserta ${selected.name}, ${participants.length} peserta`}>
@@ -69,12 +64,7 @@ export function DepartmentHub({ account }: { account: Account }) {
     </section>
     <div className={styles.content} key={`${selected?.id ?? "none"}-${activeTab}`}>
     {activeTab === "news" && <Announcements account={account} />}
-    {activeTab === "board" && selected && <><div className="toolbar card spaced">
-      <label className="field"><span className="field-label">Cari tugas</span><input className="input" value={query} onChange={e => updateQuery({q:e.target.value})} placeholder="Judul tugas" /></label>
-      <Choice label="Penanggung jawab" choices={{"":"Semua anggota", ...Object.fromEntries(members.filter(m => scoped.some(t => t.assignments.some(a => a.memberId === m.id))).map(m => [m.id,m.name]))}} value={pic} onChange={pic => updateQuery({pic})}/>
-      <Choice label="Prioritas" choices={{"":"Semua prioritas",tinggi:"Tinggi",normal:"Normal",rendah:"Rendah"}} value={priority} onChange={priority => updateQuery({priority})}/>
-      <Choice label="Urutan" choices={{due:"Tenggat terdekat",priority:"Prioritas tertinggi"}} value={sort} onChange={sort => updateQuery({sort})}/>
-    </div><Kanban key={selected.id} tasks={cards} departmentId={selected.id}/></>}
+    {activeTab === "board" && selected && <HubBoard tasks={scoped} members={members} now={now} account={account} departmentId={selected.id}/>}
     {activeTab === "activity" && <HubActivity key={`${selected?.id ?? "none"}-${kind}`} events={events} kind={kind} onKindChange={kind => updateQuery({kind})} />}
     </div>
     {editing && canManage && <Modal title="Kelola peserta Hub" onClose={() => { setManage(""); setGuestError(""); }}><Choice label="Departemen" choices={Object.fromEntries(departments.map(h => [h.id,h.name]))} value={manage} onChange={setManage}/>
