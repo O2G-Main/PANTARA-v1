@@ -68,7 +68,7 @@ export function DepartmentHub({ account }: { account: Account }) {
     <div className={styles.content} key={`${selected?.id ?? "none"}-${activeTab}`}>
     {activeTab === "news" && <Announcements account={account} />}
     {activeTab === "board" && selected && <HubBoard tasks={scoped} members={members} now={now} account={account} departmentId={selected.id}/>}
-    {showActivity && <Modal title="Aktivitas terakhir" onClose={() => updateQuery({activity:"", tab:activeTab})}><HubActivity key={`${selected?.id ?? "none"}-${kind}`} events={events} kind={kind} onKindChange={kind => updateQuery({kind})} /></Modal>}
+    {showActivity && <Modal title="Aktivitas terakhir" onClose={() => updateQuery({activity:"", tab:activeTab})}><HubActivity key={`${selected?.id ?? "none"}-${kind}`} events={events} tasks={scoped} kind={kind} onKindChange={kind => updateQuery({kind})} /></Modal>}
     </div>
     {editing && canManage && <Modal title="Kelola peserta Hub" onClose={() => { setManage(""); setGuestError(""); }}><Choice label="Departemen" choices={Object.fromEntries(departments.map(h => [h.id,h.name]))} value={manage} onChange={setManage}/>
       <label className="field spaced"><span className="field-label">Cari peserta</span><input className="input" value={participantSearch} onChange={e => setParticipantSearch(e.target.value)} placeholder="Nama atau email" /></label>

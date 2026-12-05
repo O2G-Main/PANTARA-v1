@@ -8,6 +8,7 @@ import styles from "./kanban.module.css";
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Modal } from "@/components/ui";
+import { TaskDiscussion, canWriteDiscussion } from "./task-discussion";
 import { HubTaskSummary } from "@/components/hub/hub-task-summary";
 import { PriorityBadge } from "@/components/app/parts";
 import { useDemo } from "@/lib/demo/store";
@@ -23,6 +24,7 @@ export function Kanban({ tasks, departmentId, compactHub = false, hideEmptyStage
   const { memberById, now, dispatch, departments = [] } = useDemo();
   const path = usePathname();
   const params = useSearchParams();
+  const [showDiscussion, setDiscussion] = useState(false);
   const [opened, open] = useState("");
   const [target, setTarget] = useState<WorkStage | "">("");
   const [input, setInput] = useState("");
@@ -54,7 +56,7 @@ export function Kanban({ tasks, departmentId, compactHub = false, hideEmptyStage
     if (next === "review") next = "done";
     open(item.id); setInput(""); setTarget(next); setError("");
   }
-  function close() { open(""); setTarget(""); setInput(""); setError(""); }
+  function close() { setDiscussion(false); open(""); setTarget(""); setInput(""); setError(""); }
   const stages = Object.entries(WORK_STAGES).map(([key, label]) => ({ stage: key as WorkStage, label, cards: tasks.filter(item => workStage(item) === key) }));
   const visibleStages = stages.filter(column => !(hideEmptyStages ?? hideEmpty) || column.cards.length > 0);
   const mobileStage = visibleStages.find(column => column.stage === params.get("stage"))?.stage ??
@@ -92,9 +94,9 @@ export function Kanban({ tasks, departmentId, compactHub = false, hideEmptyStage
           <span className={styles.metadata}><span className={styles.due} data-late={late || undefined}><CalendarDays size={14} aria-hidden="true" /><span>{shortDate(item.dueDate)}<span className={styles.dueTime}> · {item.dueTime ?? "17:00"} WIB</span>{late && <span> · Terlambat</span>}</span></span><span className={styles.priority} data-priority={item.priority}><Flag size={13} aria-hidden="true" />{({ rendah: "Rendah", normal: "Normal", tinggi: "Tinggi" })[item.priority]}</span></span>
           <span className={styles.cardFooter}>
             <span className={styles.assignee} title={people(item)}><span className={styles.avatars} aria-hidden="true">{assigned.slice(0, 2).map(member => <span className={styles.avatar} key={member.id}>{member.photo ? <Image src={member.photo} alt="" width={24} height={24} /> : member.initials}</span>)}</span><span>{assigned.length ? assigned.length === 1 ? assigned[0].name : `${assigned[0].name.split(" ")[0]} +${assigned.length - 1}` : "Belum dibagikan"}</span></span>
-            <span className={styles.indicators}>{!!item.checklist?.length && <span title={`${completed} dari ${item.checklist.length} langkah selesai`}><CheckSquare2 size={13} aria-hidden="true" />{completed}/{item.checklist.length}<span className="sr-only"> langkah selesai</span></span>}{!discussion && !!item.comments?.length && <span title={`${item.comments.length} komentar`}><MessageSquare size={13} aria-hidden="true" />{item.comments.length}<span className="sr-only"> komentar</span></span>}</span>
+            <span className={styles.indicators}>{!!item.checklist?.length && <span title={`${completed} dari ${item.checklist.length} langkah selesai`}><CheckSquare2 size={13} aria-hidden="true" />{completed}/{item.checklist.length}<span className="sr-only"> langkah selesai</span></span>}{!compactHub && !!item.comments?.length && <span title={`${item.comments.length} komentar`}><MessageSquare size={13} aria-hidden="true" />{item.comments.length}<span className="sr-only"> komentar</span></span>}</span>
           </span>
-        </button>{discussion && <Link className={styles.discussLink} href={taskHref(item) + "#discussion-" + item.id} aria-label={"Buka diskusi " + item.title}><MessageSquare size={14}/>{item.comments?.length ?? 0}</Link>}</div>;
+        </button>{discussion && <button type="button" className={styles.discussLink} onClick={() => {setTarget(""); setDiscussion(true); open(item.id);}}><MessageSquare size={14}/>{item.comments?.length ? "Diskusi · " + item.comments.length : canWriteDiscussion(item, account) ? "Mulai diskusi" : "Diskusi"}</button>}</div>;
       })}
       {!cards.length && <p className={styles.empty}><CircleDashed size={18} aria-hidden="true" />Tidak ada tugas</p>}
       </div>
@@ -102,6 +104,11 @@ export function Kanban({ tasks, departmentId, compactHub = false, hideEmptyStage
     </section>)}</div> : <div className={styles.emptyBoard}><CircleDashed size={24} aria-hidden="true" /><p>Belum ada tugas di papan ini.</p>{manager && <Link className="button secondary" href={createHref}><Plus size={16} aria-hidden="true" />Buat tugas</Link>}</div>}
     {feedback && <p className={styles.feedback} role="status">{feedback}</p>}
   {task && <Modal title={task.title} onClose={close}>
+    {compactHub && (manager ? !task.isContainer || task.workStage === "review" : account?.role !== "hr" && canReadMemberTask(task, account?.memberId ?? "")) && <div className="toggle" role="group" aria-label="Isi kartu">
+      <button aria-pressed={!showDiscussion} className={!showDiscussion ? "selected" : ""} onClick={() => setDiscussion(false)}>Ringkasan</button>
+      <button aria-pressed={showDiscussion} className={showDiscussion ? "selected" : ""} onClick={() => setDiscussion(true)}>Diskusi · {task.comments?.length ?? 0}</button>
+    </div>}
+    {showDiscussion && (manager || (account?.role !== "hr" && canReadMemberTask(task, account?.memberId ?? ""))) ? <TaskDiscussion task={task} newestFirst/> : <>
     {compactHub ? <HubTaskSummary task={task} detailed={manager || (account?.role !== "hr" && canReadMemberTask(task, account?.memberId ?? ""))}/> : <><p>{WORK_STAGES[workStage(task)]} · {people(task)}</p><p>Tenggat {shortDate(task.dueDate)} · {task.dueTime ?? "17:00"} WIB</p>
     <PriorityBadge priority={task.priority} /></>}
     {task.blockedReason && <p className="work-note spaced"><strong>Hambatan</strong>{task.blockedReason}{task.blockerMemberId && <span>Menunggu {memberById(task.blockerMemberId)?.name ?? "anggota terkait"}</span>}</p>}
@@ -147,6 +154,7 @@ export function Kanban({ tasks, departmentId, compactHub = false, hideEmptyStage
       {target === "done" && task.checklist?.some(item => !item.done) && <p className="warn-text">Selesaikan checklist di detail tugas terlebih dahulu.</p>}
       {target && <button className="button primary" disabled={busy || (target === "blocked" && input.trim().length < 10) || (target === "done" && (!validActualHours(Number(input)) || task.checklist?.some(item => !item.done)))}>{busy ? "Menyimpan..." : "Simpan progres"}</button>}
     </form>}
+    </>}
     {(manager || (account?.role !== "hr" && canReadMemberTask(task, account?.memberId ?? ""))) && <Link className="button secondary spaced" href={taskHref(task)}>Buka tugas lengkap</Link>}
   </Modal>}</div>;
 }

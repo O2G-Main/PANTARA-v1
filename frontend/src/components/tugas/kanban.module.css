@@ -68,3 +68,6 @@
 .cardWrap:has(.discussLink) .cardFooter { padding-inline-end: 44px; }
 .discussLink { display: inline-flex; align-items: center; justify-content: center; gap: 4px; position: absolute; right: 6px; bottom: 6px; min-width: 44px; min-height: 44px; color: var(--color-primary); border-radius: var(--radius-sm); font-size: .75rem; }
 .discussLink:hover { background: var(--color-accent-soft); }
+.cardWrap:has(.discussLink) .cardFooter { padding-inline-end: 0; }
+.cardWrap:has(.discussLink) .task { padding-block-end: 42px; }
+.discussLink { right: auto; left: 12px; bottom: 2px; min-height: 36px; padding: 0 5px; font-size: .8125rem; gap: 6px; }
