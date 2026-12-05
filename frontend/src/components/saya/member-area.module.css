@@ -1,0 +1,118 @@
+.priority :global(.daily-decision-grid) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+}
+
+/* Kartu tugas berjalan adalah aksi utama karyawan: judul, tenggat, dan tombolnya dibuat lebih tegas. */
+.running :global(.dna-row) { padding-block: 18px; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
+.running :global(.dna-row h4) { font-size: 16px; font-weight: 600; line-height: 1.4; }
+.running :global(.dna-row p) { font-size: 13px; line-height: 1.5; margin-top: 6px; }
+.running :global(.dna-row .page-actions) { align-items: center; justify-content: flex-start; flex-wrap: wrap; gap: 8px; }
+.running :global(.row-link) { min-block-size: 36px; padding-inline: 14px; font-size: 13px; background: var(--color-surface); box-shadow: inset 0 0 0 1px var(--color-border); }
+.running :global(.row-link:hover) { background: var(--color-accent-soft); box-shadow: inset 0 0 0 1px var(--color-primary); }
+.running :global(.row-link.accent) { background: var(--color-accent-soft); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-primary) 35%, transparent); }
+
+@media (max-width: 1199px) {
+  .running :global(.row-link) { min-block-size: 44px; font-size: 14px; }
+}
+
+.priority :global(.daily-decision-card) {
+  border-radius: var(--radius-md);
+}
+
+.priority :global(.daily-decision-task strong) {
+  font-size: var(--text-body);
+  font-weight: 600;
+}
+
+.priority :global(.daily-decision-task small),
+.priority :global(.card > p) {
+  font-size: var(--text-body);
+  line-height: 1.5;
+}
+
+.profile :global(table) {
+  inline-size: 100%;
+  table-layout: fixed;
+  font-size: var(--text-body);
+}
+
+.profile :global(th) {
+  font-size: var(--text-label);
+  font-weight: 500;
+}
+
+.profile :global(th:first-child) { width: 30%; }
+.profile :global(th:nth-child(2)) { width: 44%; }
+.profile :global(th:nth-child(3)) { width: 16%; }
+.profile :global(th:last-child) { width: 10%; }
+
+.profile :global(td strong) {
+  font-size: var(--text-body);
+  overflow-wrap: anywhere;
+}
+
+.profile :global(.table-sub) {
+  font-size: var(--text-label);
+}
+
+.profile :global(td .badge) {
+  font-size: var(--text-label);
+}
+
+.profile :global(td .level-select button) {
+  font-size: var(--text-label);
+}
+
+@media (max-width: 1199px) {
+  .workList :global(.dna-row) { grid-template-columns: minmax(0, 1fr); }
+  .workList :global(.page-actions) { flex-wrap: wrap; min-width: 0; }
+
+  .profile :global(thead) { display: none; }
+  .profile :global(table),
+  .profile :global(tbody) { display: block; width: 100%; }
+  .profile :global(tr) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+    border-top: 1px solid var(--color-border);
+    padding: calc(var(--spacing) * 4) 0;
+  }
+  .profile :global(td) {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 2);
+    border: 0;
+    padding: 0;
+    font-size: var(--text-body-mobile);
+    white-space: normal;
+    text-align: left;
+  }
+  .profile :global(td:first-child),
+  .profile :global(td:nth-child(2)) { display: block; flex: 0 0 100%; }
+  .profile :global(td:nth-child(2)::before) {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: calc(var(--spacing) * 2);
+    color: var(--color-on-surface-muted);
+    font-size: var(--text-label);
+  }
+  .profile :global(td:nth-child(3)::before),
+  .profile :global(td:last-child::before) {
+    content: attr(data-label);
+    color: var(--color-on-surface-muted);
+    font-size: var(--text-label);
+  }
+  .profile :global(td .level-select button) { min-height: 44px; }
+}
+
+@media (max-width: 767px) {
+  .priority :global(.daily-decision-task strong),
+  .priority :global(.daily-decision-task small),
+  .priority :global(.card > p),
+  .profile :global(td strong) {
+    font-size: var(--text-body-mobile);
+  }
+  .priority :global(.daily-decision-task) { min-height: 44px; }
+  .profile :global(td:last-child) { min-height: 44px; }
+}

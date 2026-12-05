@@ -1,9 +1,6 @@
-import type { Metadata } from "next";
-import { MyProfile } from "@/components/saya/member-area";
-import { PAGES } from "@/lib/nav";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: PAGES["/saya/profil"].label };
-
+// Profil kerja sudah digabung ke halaman Akun; URL lama tetap diarahkan ke sana.
 export default function ProfilSayaPage() {
-  return <MyProfile />;
+  redirect("/akun");
 }

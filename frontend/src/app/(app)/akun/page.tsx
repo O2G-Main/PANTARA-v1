@@ -4,6 +4,7 @@ import { PAGES } from "@/lib/nav";
 
 export const metadata: Metadata = { title: PAGES["/akun"].label };
 
-export default function AkunPage() {
-  return <Account />;
+export default async function AkunPage({ searchParams }: { searchParams: Promise<{ edit?: string }> }) {
+  const params = await searchParams;
+  return <Account initialEdit={params.edit === "1"} />;
 }

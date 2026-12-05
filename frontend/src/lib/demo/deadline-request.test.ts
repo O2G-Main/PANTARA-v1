@@ -27,8 +27,11 @@ describe("deadline extension approval", () => {
     expect(() => requestDeadline(requested, employee, { ...input, id: "duplicate" }, at)).toThrow();
     expect(task.deadlineRequests).toBeUndefined();
   });
-  it("rejects non-owners, managers, freelancers, unaccepted, completed and review tasks", () => {
-    for (const account of [null, manager, { ...employee, memberId: "other" }, { ...employee, role: "freelance" as const }]) expect(() => requestDeadline(task, account, input, at)).toThrow();
+  it("mengizinkan karyawan dan freelance pemilik tugas, menolak peran lain dan tugas yang tidak aktif", () => {
+    const freelancer: Account = { ...employee, role: "freelance", email: "freelance@pantara.id" };
+    expect(canRequestDeadline(task, freelancer)).toBe(true);
+    expect(requestDeadline(task, freelancer, input, at).deadlineRequests?.[0].memberId).toBe("bima");
+    for (const account of [null, manager, { ...employee, memberId: "other" }, { ...freelancer, memberId: "other" }]) expect(() => requestDeadline(task, account, input, at)).toThrow();
     for (const t of [{ ...task, status: "menunggu" as const }, { ...task, status: "selesai" as const }, { ...task, workStage: "review" as const }]) expect(() => requestDeadline(t, employee, input, at)).toThrow();
   });
   it("validates real dates, WIB times, a later future deadline and meaningful reason", () => {

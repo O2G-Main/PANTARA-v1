@@ -203,7 +203,7 @@ Scope disetujui: poin 1-4 `MAPPING-FRONTEND.md`, branch `hadooyy`. Backend tidak
 | P30 | Katalog kompetensi | Should | ✅ | Tab di halaman Tim (`/tim/kompetensi`), dipindah dari Pengaturan 16 Okt |
 | P31 | Anggota & peran | Should | ✅ | Mockup M0 dengan data contoh |
 | P32 | Tagihan | Could | ✅ | Kursi terpakai dari data; paket & harga menunggu rancangan bisnis, 16 Okt |
-| P33 | Akun saya | Should | ✅ | Mockup M0 dengan data contoh |
+| P33 | Akun saya | Should | 🟡 | Halaman akun dipisah dari profil kerja: identitas, keamanan, preferensi notifikasi. Mode mock menampilkan identitas tetap tanpa simpan palsu, sandi/pengaturan belum tersedia, keluar hanya dari browser ini; mode API memakai endpoint akun yang sudah ada. Perlu backend untuk aksi akun sesungguhnya. |
 | P34 | Notifikasi | Should | ✅ | Mockup M0 dengan data contoh |
 | P35 | Bantuan | Could | ✅ | Mockup M0 dengan data contoh |
 | P36 | 404 | Should | ✅ | Mockup M0 dengan data contoh |
@@ -722,3 +722,62 @@ Menggantikan rancangan Tambahkan ke tim pada Manager dan revisi dropdown sebelum
 ### Sinkronisasi dewa → hadooyy → main — 5 Desember 2026
 - [x] Gabungkan pembaruan HR dan Collaboration Hub dari origin/hadooyy (9547300) dengan batas penempatan khusus HR dan scope penugasan Manager; pertahankan kedua rangkaian perubahan saat menyelesaikan konflik.
 - [x] Hasil gabungan lulus test, typecheck, lint, Knip dan build frontend; 56 test backend, Django check, pemeriksaan migrasi dan diff check lulus. Browser Chrome memverifikasi alur HR → tim Manager, pencabutan scope dan regresi penugasan; smoke halaman HR/Hub pada empat peran tanpa page error atau overflow.
+
+## Rapikan tampilan Hub, Kerja saya, dan Akun - 5 Desember 2026
+- [x] Hub: judul "Collaboration Hub", panel tugas departemen dengan filter empat kolom berlabel jelas, pencarian tidak lagi kehilangan ketikan cepat (state lokal + debounce URL), pesan kosong dengan aksi hapus filter, dan default "sembunyikan kolom kosong" pada papan departemen.
+- [x] Papan departemen mengikuti kotak Pantara: panel putih dengan border dan shadow yang sama seperti kartu lain (radius 24px), lane abu muda radius 16px dengan shadow tipis, dan kartu tugas radius 10px dengan shadow tipis agar tidak menyatu. Lebar lane mengisi panel (prop `fill` pada Kanban) dan tingginya seragam.
+- [x] Panel Tugas departemen memakai animasi masuk yang sama dengan kotak lain (560ms, rise-in design token `var(--spring)`); keyframes lokal `board-panel-in` dipakai karena CSS Module tidak bisa merujuk keyframes global lewat shorthand, dan reduced motion tetap mematikan animasi.
+- [x] Ukuran teks Hub dinaikkan: judul kartu 15px, metadata 13px, tab 14px, isi pengumuman 16px; label filter 14px dan 16px pada ponsel.
+- [x] CSS papan tugas dikembalikan ke keadaan sebelum percobaan box (tanpa capt pan tinggi/kolom scroll) agar papan Tugas tidak berubah; perubahan Hub dibatasi pada modul Hub.
+- [x] Kerja saya: kartu tenggat mengisi lebar kartu induk lewat grid auto-fit, ukuran teks keputusan 14px/16px ponsel, dan tabel Profil kerja memakai kolom 30/44/16/10 persen dengan teks 14px.
+- [x] Akun: halaman dipisah menjadi Identitas akun, Keamanan, dan Preferensi notifikasi; mode mock menampilkan data tetap tanpa simpan palsu, dan Profil kerja ditautkan terpisah.
+- [x] Shell: modal profil ringkas (identitas, Akun saya, Notifikasi, Keluar) dan popover notifikasi dengan tautan ke halaman penuh.
+- [x] Typecheck dan build sempat gagal karena `vis-network` hilang dari node_modules meski tercatat di package.json/package-lock; dipulihkan dengan `npm install` (tanpa perubahan package.json/lock) sehingga typecheck dan build lulus.
+- [x] Test (309), lint, Knip dan diff check lulus. Browser mock 1440/768/375: Hub, Kerja saya, Profil kerja, Akun dan modal shell tanpa overflow; filter, tab, dan tautan akun diperiksa. Backend tidak disentuh.
+
+## Gabung Profil kerja ke Akun - 5 Desember 2026
+- [x] Halaman /akun memuat empat bagian berurutan: Identitas akun, Keamanan, Keahlian dan minat, lalu Preferensi notifikasi. Profil kerja tidak lagi menjadi halaman terpisah.
+- [x] Menu sidebar karyawan/freelance berubah dari "Profil kerja saya" menjadi "Akun" dan menunjuk /akun; label halaman serta judul dokumen ikut "Akun".
+- [x] /saya/profil dipertahankan sebagai pengalihan ke /akun agar tautan lama tetap bekerja; entri rute Profil kerja dihapus dari peta halaman.
+- [x] Modal profil di shell: hapus tautan "Akun saya", tambah deskripsi singkat pengguna (peran, divisi, jenis hubungan kerja, jumlah tugas aktif).
+- [x] Ukuran teks halaman Akun dinaikkan: keterangan 14px, judul preferensi 15px, dan 16px pada ponsel.
+- [x] Tata letak Akun dibuat berdampingan: Identitas | Keamanan pada baris pertama, Keahlian dan minat | Preferensi notifikasi pada baris kedua (grid 1.65fr/1fr, satu kolom di bawah 1180px). Tabel keahlian menampilkan 6 baris per halaman sehingga tinggi halaman turun dari 1580px ke 1312px pada viewport 1440x900.
+- [x] Modal profil memakai daftar dua kolom (Peran, Divisi, Status kerja, Tugas aktif) dengan label 13px dan nilai 15px, menggantikan satu kalimat bertitik yang sulit dibaca.
+- [x] Halaman Akun tidak lagi dibatasi 1180px sehingga kartu mengisi lebar konten (Identitas 730px + Keamanan 664px pada viewport 1790px).
+- [x] Test (310), typecheck, lint, Knip dan diff check lulus.
+
+## Menu Kerja bertingkat dan hapus tombol kembali - 5 Desember 2026
+- [x] Sidebar karyawan/freelance: menu induk "Kerja" berisi submenu Kerja saya, Ketersediaan saya, dan Pengajuan cuti; Collaboration Hub, Permintaan pekerjaan, dan Akun tetap di tingkat atas. Enam item datar menjadi empat.
+- [x] PAGES menerima `navLabel` opsional agar label menu induk ("Kerja") berbeda dari judul halaman ("Kerja saya"); judul dokumen dan heading tidak berubah.
+- [x] Tombol kembali global (`.back-link` "Kembali ke ...") dihapus dari shell beserta komponen `BackLink`, impor `ChevronLeft`/`useSearchParams`, dan pemakaiannya di `main`. Kelas `.back-link` dipertahankan karena masih dipakai `group-performance`.
+- [x] Test (311), typecheck, lint, Knip dan diff check lulus. Browser 1440: menu Kerja terbuka pada /saya, /saya/ketersediaan, /saya/cuti dengan anak yang tepat aktif, tertutup di /hub; tidak ada `.back-link` pada /akun, /saya, /hub, /saya/cuti, /notifikasi.
+
+## Keterbacaan judul halaman dan kartu Tugas berjalan - 5 Desember 2026
+- [x] Breadcrumb 12px menjadi 13px (12px di tablet), subjudul PageHeading 13px menjadi 15px sehingga keterangan halaman mudah dibaca.
+- [x] Kartu "Tugas berjalan" ditata ulang: judul 16px tebal, tenggat/sisa jam 13px, lalu tombol di baris sendiri (bukan berebut lebar dengan judul) agar judul tidak terpotong menjadi empat baris.
+- [x] Tombol baris pada kartu itu naik dari 11px/32px menjadi 13px/36px dengan latar putih dan garis tepi; 14px/44px pada layar sentuh. Hover memakai accent-soft dengan garis tepi primary.
+- [x] Test, typecheck, lint, Knip dan build lulus. Browser 1440: judul "Integrasi webhook notifikasi WhatsApp" satu baris, empat tombol terbaca, subjudul 15px, breadcrumb 13px, tanpa overflow.
+
+## Edit profil di Akun dan tombol Edit pada modal - 5 Desember 2026
+- [x] Kartu Identitas akun punya tombol "Edit profil" yang membuka form Nama akun + Jabatan (mode mock), dengan tombol Batal dan Simpan identitas serta banner "Identitas tersimpan".
+- [x] Simpan di mode mock memakai `upsertMember` ke data anggota sehingga nama dan jabatan langsung terpakai di halaman Akun, modal profil, dan footer sidebar. Email dan peran akses tetap read-only karena diatur HR.
+- [x] Modal profil shell mendapat tautan "Edit profil" menuju `/akun?edit=1`; halaman membaca `searchParams` di server dan meneruskan `initialEdit` sehingga form langsung terbuka tanpa setState di effect.
+- [x] Test (311), typecheck, lint, Knip dan build lulus. Browser 1440: simpan "Bima P. Nugraha"/"Backend Engineer" memperbarui kartu, banner, footer sidebar, dan modal; tautan Edit profil dari modal membuka /akun?edit=1 dengan form terisi.
+
+## Freelance lebih fleksibel: perpanjangan tenggat dan tambahan jam - 5 Desember 2026
+- [x] `canRequestDeadline` menerima peran freelance selain karyawan, dengan syarat yang sama: pemilik tugas, status berjalan, bukan tahap tinjauan, dan belum ada pengajuan menunggu.
+- [x] `canRequestExtraTime` tidak lagi menolak freelancer; aturan jendela Senin-Jumat 15.00-17.00, bukan hari cuti, dan satu pengajuan aktif tetap berlaku sama untuk kedua jenis hubungan kerja.
+- [x] Catatan "Pengajuan tambahan jam tersedia..." kini tampil untuk semua anggota, termasuk freelance, dan petunjuk pada tawaran yang menunggu jawaban juga tampil untuk freelance.
+- [x] `docs/CORPORATE-FIRST.md` diperbarui: freelancer memakai aturan tambahan jam yang sama dan dapat mengajukan perpanjangan tenggat, di samping menolak tawaran.
+- [x] Test (312), typecheck, lint, Knip dan build lulus. Browser 1440: akun freelance Hana membuka modal "Ajukan perpanjangan tenggat" dan melihat tautan Ajukan perpanjangan pada kartu Tugas berjalan serta catatan tambahan jam; karyawan tidak berubah.
+
+## Hapus pengajuan cuti untuk freelance - 5 Desember 2026
+- [x] Sub-menu "Pengajuan cuti" hanya tampil untuk karyawan: `SUBNAV` item punya `roles`, dan `subnavFor(role, href)` menyaringnya di sidebar desktop dan drawer ponsel.
+- [x] `canAccess` menolak `/saya/cuti` untuk freelance sehingga URL langsung diarahkan ke 403.
+- [x] Halaman Ketersediaan hanya menampilkan tombol "Ajukan cuti" dan baris pengajuan menunggu untuk karyawan; notifikasi hasil cuti hanya dibuat untuk akun karyawan.
+- [x] Test (313), typecheck, lint, Knip dan build lulus. Browser 1440 akun freelance: menu Kerja hanya berisi Kerja saya dan Ketersediaan saya, tombol Ajukan cuti tidak ada, /saya/cuti mengalihkan ke /403; akun karyawan tetap melihat Pengajuan cuti.
+### Gabungan Hub, Akun, dan alur anggota — 5 Desember 2026
+
+- [x] Gabungkan pekerjaan lokal dengan `hadooyy`: Hub memakai HubBoard di dalam panel, Kanban menerima `fill` bersama `compactHub`, dan sidebar menyaring submenu per peran.
+- [x] Selesaikan lima konflik (nav, app-shell, kanban, department-hub, 04-TODO); aturan CSS yang tidak terpakai dihapus.
+- [x] Verifikasi 354 tes, typecheck, lint, Knip, dan build; Chromium memeriksa Hub, Kerja, Akun, cuti karyawan, dan 403 freelance.

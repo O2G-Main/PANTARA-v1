@@ -2,13 +2,13 @@
 .heading { display: flex; align-items: start; justify-content: space-between; flex-wrap: wrap; gap: 16px 24px; }
 .heading > div:first-child { min-inline-size: 0; display: grid; gap: 6px; }
 .heading h2 { margin: 0; font-size: 1.125rem; line-height: 1.5; }
-.heading p { margin: 0; color: var(--color-on-surface-muted); font-size: .8125rem; line-height: 1.6; }
+.heading p { margin: 0; color: var(--color-on-surface-muted); font-size: .875rem; line-height: 1.6; }
 .filter { inline-size: 17rem; max-inline-size: 100%; }
 .filter :global(.field) { margin: 0; }
 .activitySplit { display: grid; grid-template-columns: minmax(16rem, 24rem) minmax(0, 1fr); gap: 24px; block-size: 34rem; min-inline-size: 0; }
 .activityList { display: grid; align-content: start; gap: 20px; min-block-size: 0; overflow-y: auto; overscroll-behavior-y: contain; padding: 2px 8px 2px 2px; scrollbar-width: thin; }
 .day { min-inline-size: 0; }
-.day h3 { margin: 0 0 8px; padding-inline: 10px; font-size: .75rem; font-weight: 550; line-height: 1.5; color: var(--color-on-surface-muted); }
+.day h3 { margin: 0 0 8px; padding-inline: 10px; font-size: .875rem; font-weight: 550; line-height: 1.5; color: var(--color-on-surface-muted); }
 .taskRows { display: grid; gap: 4px; }
 .taskTrigger { display: grid; grid-template-columns: 18px minmax(0, 1fr) 15px; align-items: center; gap: 10px; inline-size: 100%; min-block-size: 76px; padding: 12px 10px; text-align: start; border: 1px solid transparent; border-radius: var(--radius-sm); }
 .taskTrigger:hover { background: var(--color-surface-muted); }
@@ -16,18 +16,18 @@
 .taskTrigger > svg { color: var(--color-on-surface-muted); }
 .taskTrigger[aria-pressed=true] > svg { color: var(--color-primary); }
 .taskSummary { display: grid; gap: 6px; min-inline-size: 0; }
-.taskSummary strong { font-size: .8125rem; font-weight: 550; line-height: 1.55; overflow-wrap: anywhere; }
-.taskSummary > span { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--color-on-surface-muted); font-size: .75rem; line-height: 1.5; }
+.taskSummary strong { font-size: .9375rem; font-weight: 550; line-height: 1.55; overflow-wrap: anywhere; }
+.taskSummary > span { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--color-on-surface-muted); font-size: .8125rem; line-height: 1.5; }
 .taskSummary time { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .history { display: flex; flex-direction: column; min-block-size: 0; min-inline-size: 0; padding-inline-start: 24px; border-inline-start: 1px solid var(--color-border); scroll-margin-block-start: 110px; }
 .historyHeading { display: grid; gap: 8px; padding-block: 2px 20px; }
 .historyHeading h3 { margin: 0; font-size: 1.0625rem; line-height: 1.5; overflow-wrap: anywhere; }
-.historyHeading p { margin: 0; font-size: .75rem; line-height: 1.5; color: var(--color-on-surface-muted); }
+.historyHeading p { margin: 0; font-size: .875rem; line-height: 1.5; color: var(--color-on-surface-muted); }
 .historyChanges { display: grid; align-content: start; gap: 0; flex: 1; min-block-size: 0; overflow-y: auto; scrollbar-width: thin; list-style: none; padding: 0 8px 0 0; margin: 0; }
 .historyChanges li { display: grid; grid-template-columns: 5rem minmax(0, 1fr); align-items: baseline; gap: 12px; padding-block: 16px; }
 .historyChanges li + li { border-block-start: 1px solid var(--color-border); }
-.historyChanges time { font-size: .75rem; line-height: 1.6; color: var(--color-on-surface-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.historyChanges p { margin: 0; font-size: .875rem; line-height: 1.6; overflow-wrap: anywhere; }
+.historyChanges time { font-size: .8125rem; line-height: 1.6; color: var(--color-on-surface-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.historyChanges p { margin: 0; font-size: .9375rem; line-height: 1.6; overflow-wrap: anywhere; }
 .historyAction { padding-block-start: 16px; border-block-start: 1px solid var(--color-border); }
 .historyAction a { min-block-size: 44px; }
 @media (max-width: 800px) { .activitySplit { grid-template-columns: minmax(0, 1fr); block-size: auto; gap: 20px; } .activityList { block-size: 18rem; } .history { block-size: 24rem; padding-inline-start: 0; padding-block-start: 20px; border-inline-start: 0; border-block-start: 1px solid var(--color-border); } }
@@ -42,12 +42,12 @@
 .postHeading { display: flex; align-items: start; justify-content: space-between; flex-wrap: wrap; gap: 8px 24px; }
 .postHeading > div:first-child { display: grid; gap: 8px; min-inline-size: 0; flex: 1 1 240px; }
 .postHeading h3 { margin: 0; font-size: 1.0625rem; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }
-.byline { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; margin: 0; font-size: .75rem; line-height: 1.6; color: var(--color-on-surface-muted); }
+.byline { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; margin: 0; font-size: .8125rem; line-height: 1.6; color: var(--color-on-surface-muted); }
 .byline > span { display: inline-flex; align-items: center; gap: 6px; overflow-wrap: anywhere; }
 .byline > time { font-variant-numeric: tabular-nums; }
-.postBody { margin: 0; max-inline-size: 75ch; font-size: .875rem; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
+.postBody { margin: 0; max-inline-size: 75ch; font-size: 1rem; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
 .actions { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-.action { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-block-size: 44px; padding-inline: 10px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-size: .75rem; color: var(--color-on-surface-muted); background: var(--color-surface); }
+.action { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-block-size: 44px; padding-inline: 10px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-size: .875rem; color: var(--color-on-surface-muted); background: var(--color-surface); }
 .action:hover { color: var(--color-on-surface); background: var(--color-surface-muted); }
 .editor { display: grid; gap: 16px; }
 .editor :global(.field) { margin: 0; }
