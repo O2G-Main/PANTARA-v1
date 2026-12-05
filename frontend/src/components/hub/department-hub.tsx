@@ -70,7 +70,13 @@ export function DepartmentHub({ account }: { account: Account }) {
     {editing && canManage && <Modal title="Kelola peserta Hub" onClose={() => { setManage(""); setGuestError(""); }}><Choice label="Departemen" choices={Object.fromEntries(departments.map(h => [h.id,h.name]))} value={manage} onChange={setManage}/>
       <label className="field spaced"><span className="field-label">Cari peserta</span><input className="input" value={participantSearch} onChange={e => setParticipantSearch(e.target.value)} placeholder="Nama atau email" /></label>
       {guestError && <p className="field-error" role="alert">{guestError}</p>}
-      <div className="hub-participant-list">{[...directory].filter(([email,name]) => (name + " " + email).toLowerCase().includes(participantSearch.trim().toLowerCase())).map(([email,name]) => { const automatic = isDivisionMember(email, editing.name, members);
+      <div className="hub-participant-list">{["Anggota divisi", "Tamu", "Undang peserta"].map(group => {
+        const rows = [...directory].filter(([email, name]) => {
+          const category = isDivisionMember(email, editing.name, members) ? "Anggota divisi" : editing.guests.includes(email) ? "Tamu" : "Undang peserta";
+          return group === category && (name + " " + email).toLowerCase().includes(participantSearch.trim().toLowerCase());
+        });
+        return rows.length > 0 && <section key={group}><h3>{group} · {rows.length}</h3>{rows.map(([email,name]) => {
+          const automatic = group === "Anggota divisi";
         return <label className="hub-participant" key={email}><input type="checkbox" disabled={automatic || guestBusy} checked={automatic || editing.guests.includes(email)} onChange={async e => {
           const add = e.target.checked;
           if (DATA_MODE === "api") {
@@ -87,6 +93,9 @@ export function DepartmentHub({ account }: { account: Account }) {
           }
           dispatch({type:"hubGuest",id:editing.id,email,add});
         }}/><span className="hub-avatar" aria-hidden="true">{name.split(" ").slice(0,2).map(n => n[0]).join("")}</span><span className="hub-participant-copy"><strong>{name}</strong><small>{automatic ? "Anggota divisi · Akses otomatis" : email}</small></span></label>;
-      })}</div></Modal>}
+        })}</section>;
+      })}
+      {![...directory].some(([email,name]) => (name + " " + email).toLowerCase().includes(participantSearch.trim().toLowerCase())) && <p>Tidak ada peserta yang cocok.</p>}
+      </div></Modal>}
   </div>;
 }

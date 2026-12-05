@@ -63,3 +63,8 @@
   .root[data-hub] .column:not([data-mobile-active]), .root[data-hub] .jumps, .root[data-hub] .columnHeader { display: none; }
   .mobileStage { display: flex; align-items: center; gap: 12px; font-size: .8125rem; white-space: nowrap; }
 }
+
+.cardWrap { position: relative; }
+.cardWrap:has(.discussLink) .cardFooter { padding-inline-end: 44px; }
+.discussLink { display: inline-flex; align-items: center; justify-content: center; gap: 4px; position: absolute; right: 6px; bottom: 6px; min-width: 44px; min-height: 44px; color: var(--color-primary); border-radius: var(--radius-sm); font-size: .75rem; }
+.discussLink:hover { background: var(--color-accent-soft); }

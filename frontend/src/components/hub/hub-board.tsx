@@ -20,7 +20,7 @@ export function HubBoard({ tasks, members, departmentId, account, now }: {
 }) {
   const params = useSearchParams();
   const query = params.get("q") ?? "";
-  const active = {pic: params.get("pic") ?? "", priority: params.get("priority") ?? "", sort: params.get("sort") ?? "", hide: params.get("hide") ?? ""};
+  const active = {pic: params.get("pic") ?? "", priority: params.get("priority") ?? "", sort: params.get("sort") === "priority" ? "priority" : "", hide: params.get("hide") ?? ""};
   const [draft, setDraft] = useState(active);
   const dialog = useRef<HTMLDialogElement>(null);
   const touchStart = useRef(0);
@@ -62,7 +62,8 @@ export function HubBoard({ tasks, members, departmentId, account, now }: {
       {tasks.length ? <button className="button secondary" onClick={reset}>Hapus filter</button> : account.role === "manager" && <Link className="button primary" href={"/tugas/baru?dept=" + encodeURIComponent(departmentId)}>Buat tugas</Link>}</div>}
 
     {/* Filter popover Origin UI dan bottom sheet Wensity (21st.dev), memakai token PANTARA. */}
-    <dialog ref={dialog} aria-label="Filter & tampilan" className={styles.filters} onClick={e => { if (e.target === e.currentTarget && !(e.target as HTMLElement).matches(":hover")) dialog.current?.close(); }}>
+    <dialog ref={dialog} aria-label="Filter & tampilan" className={styles.filters} onClick={e => { const box = e.currentTarget.getBoundingClientRect();
+        if (e.target === e.currentTarget && (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom)) dialog.current?.close(); }}>
       <div className={styles.handle} onTouchStart={e => {touchStart.current = e.touches[0].clientY;}} onTouchEnd={e => {if (e.changedTouches[0].clientY - touchStart.current > 48) dialog.current?.close();}}/>
       <header><h2>Filter &amp; tampilan</h2><button className="icon-button" aria-label="Tutup filter" onClick={() => dialog.current?.close()}><X size={18}/></button></header>
       <label className="field">Penanggung jawab<select className="select" value={draft.pic} onChange={e => setDraft({...draft, pic:e.target.value})}><option value="">Semua anggota</option>{members.filter(m => tasks.some(t => t.assignments.some(a => a.memberId === m.id))).map(m => <option key={m.id} value={m.id}>{m.name}</option>)}</select></label>
