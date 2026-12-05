@@ -46,3 +46,14 @@
 }
 
 .onboardingHeader h3 { font-size: 1rem; }
+
+.options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.options button { align-content: start; color: var(--color-primary-hover); background: var(--color-accent-soft); }
+.options button[data-approach="mentoring"] { background: #eaf0fb; color: #314667; }
+.options button[data-approach="training"] { background: #f3ebd8; color: #654a20; }
+.options button[aria-pressed=true] { box-shadow: inset 0 0 0 1px currentColor; border-color: currentColor; }
+.suggestion { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; padding: 12px; border-radius: var(--radius-md); background: var(--color-surface-muted); font-size: .85rem; overflow-wrap: anywhere; }
+.suggestion dt { font-weight: 600; }
+.suggestion dd { margin: 0; }
+.fillActions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+@media (max-width: 540px) { .options { grid-template-columns: 1fr; } }

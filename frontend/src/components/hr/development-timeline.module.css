@@ -7,3 +7,9 @@
 .timeline li::after { content: ""; position: absolute; top: 18px; left: -4px; width: 10px; height: 10px; border-radius: 50%; background: var(--color-primary); }
 .timeline time { display: inline-block; margin-left: 6px; font-size: .8rem; color: var(--color-on-surface-muted); }
 .timeline p { margin: 0 0 8px; }
+
+.stages { list-style: none; padding: 0; margin: 0 0 14px; display: flex; flex-wrap: wrap; gap: 6px; }
+.stages li { display: flex; align-items: center; gap: 5px; padding: 5px 9px; border-radius: var(--radius-full); background: var(--color-canvas); font-size: .78rem; }
+.stages li span { font-weight: 600; }
+.stages [data-complete=true] { background: var(--color-status-ok-soft); color: var(--color-status-ok); }
+.stages [aria-current=step] { background: var(--color-primary); color: var(--color-on-primary); }

@@ -26,11 +26,19 @@ export function DevelopmentWorkflow({ progress, evidence, minimum, stale, ready,
   const [observation, setObservation] = useState(false);
   const [level, setLevel] = useState("");
   const event = progress?.events.at(-1);
+  const stages = ["Draf", "Kesepakatan", "Praktik", "Tinjauan", "Tervalidasi"];
+  const currentStage = { draft: 0, agreement: 1, manager: 1, active: 2, returned: 2, review: 3, validated: 4 }[status];
   const task = evidence.find(item => item.id === event?.taskId);
   const useObservation = allowObservation && (observation || !evidence.length);
 
   return <section className="card spaced" id="progres-pengembangan">
     <SectionTitle title="Progres dan bukti" subtitle="Simulasi anggota dan manajer · tersimpan di sesi tab ini." />
+    <ol className={styles.stages} aria-label="Tahapan pengembangan">
+      {stages.map((stage, index) => <li key={stage} aria-current={!stale && index === currentStage ? "step" : undefined}
+        data-complete={!stale && (index < currentStage || status === "validated")}>
+        <span aria-hidden="true">{!stale && (index < currentStage || status === "validated") ? "✓" : index + 1}</span>{stage}
+      </li>)}
+    </ol>
     <p role="status"><strong>{stale ? "Perlu ditinjau" : developmentStatuses[status]}</strong></p>
     {stale ? <p className="muted">Tinjau tautan target sebelum melanjutkan rencana.</p> : <>
       {status === "draft" && !ready && <p>Isi kriteria keberhasilan di rencana sebelum meminta kesepakatan.</p>}

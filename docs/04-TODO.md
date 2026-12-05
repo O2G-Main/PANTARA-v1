@@ -627,3 +627,5 @@ Implementasi mengikuti tasks/plan.md. Kontrak, pemetaan backend, konfigurasi gat
 - [x] Samakan tampilan daftar Pengembangan Individu dengan tabel Anggota dan ringkas tombol aksi menjadi kapsul berwarna.
 
 - [x] Rapikan kartu onboarding dan batasi ke Individu. Tambahkan jenis rencana kompetensi atau karier, aturan cakupan karyawan terverifikasi untuk target baru, dan bukti catatan praktik karier.
+
+- [x] Ringkas kartu pendekatan, tambahkan Bantu isi untuk kolom kosong, serta tampilkan cakupan divisi dan tahapan individu secara visual.

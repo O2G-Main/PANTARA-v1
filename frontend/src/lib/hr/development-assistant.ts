@@ -29,13 +29,14 @@ export async function currentNeedReading(read: () => NeedsReading | Promise<Need
   }
 }
 
-export function developmentOptions(goal: string, available: Approach[]): DevelopmentOption[] {
+export function developmentOptions(goal: string, available: Approach[], competency?: string): DevelopmentOption[] {
+  const context = competency ? "Kompetensi: " + competency : "Sasaran: " + goal;
   const options: Record<Approach, Omit<DevelopmentOption, "id">> = {
-    practice: { action: "Praktik terarah untuk " + goal, support: "Contoh kasus dan kriteria pemeriksaan",
+    practice: { action: "Kerjakan satu kasus latihan dan bandingkan hasilnya dengan contoh. " + context, support: "Contoh kasus dan kriteria pemeriksaan",
       evidence: "Hasil praktik beserta pemeriksaan terhadap kriteria.", reason: "Kesempatan praktik tersedia." },
-    mentoring: { action: "Amati contoh, lalu praktikkan " + goal + " bersama pendamping", support: "Sesi contoh dan umpan balik pendamping",
+    mentoring: { action: "Amati contoh dari pendamping, coba satu kasus, lalu bahas hasilnya. " + context, support: "Sesi contoh dan umpan balik pendamping",
       evidence: "Hasil praktik mandiri setelah menerima umpan balik.", reason: "Dukungan pendamping tersedia." },
-    training: { action: "Pelajari materi, lalu terapkan " + goal + " pada satu kasus", support: "Materi belajar dan kesempatan penerapan",
+    training: { action: "Pelajari materi yang tersedia dan terapkan pada satu kasus kerja. " + context, support: "Materi belajar dan kesempatan penerapan",
       evidence: "Hasil penerapan materi pada satu kasus kerja.", reason: "Materi dan kesempatan penerapan tersedia." },
   };
   return [...new Set(available)].map(id => ({ id, ...options[id] }));

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { Check, ChevronRight, Sparkles } from "lucide-react";
+import { BookOpen, Check, ChevronRight, ClipboardCheck, Sparkles, Users } from "lucide-react";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Modal } from "@/components/ui";
 import { date } from "@/lib/format";
@@ -15,6 +15,12 @@ import styles from "./development-editor.module.css";
 const levels = ["", "Dasar", "Mandiri", "Mahir"];
 const emptyDevelopment: DevelopmentDraft = { goal: "", evidence: "", action: "", reviewDate: "", competencyId: "", level: 2, target: 1 };
 const resources: Record<Approach, string> = { practice: "Kesempatan praktik", mentoring: "Pendamping", training: "Materi dan kesempatan praktik" };
+
+const approachCards = {
+  practice: { icon: ClipboardCheck, flow: "Coba → Bandingkan → Tinjau" },
+  mentoring: { icon: Users, flow: "Amati → Coba → Bahas" },
+  training: { icon: BookOpen, flow: "Pelajari → Terapkan → Tinjau" },
+};
 
 interface EditorSelection { owner: string; targetKey: string; submit: boolean }
 interface Preview { actual: number; baseline: number; contributions: number; projected: number; target: number }
@@ -67,6 +73,9 @@ function DevelopmentDialog({ draft, save, competencies, people, demo, month, sta
   const [step, setStep] = useState(draft ? 3 : 1);
   const [assisted, setAssisted] = useState(false);
   const [available, setAvailable] = useState<Approach[]>([]);
+  const [chosen, setChosen] = useState<Approach>();
+  const [fillMessage, setFillMessage] = useState("");
+  const activityField = useRef<HTMLTextAreaElement>(null);
   const [reading, setReading] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -78,11 +87,12 @@ function DevelopmentDialog({ draft, save, competencies, people, demo, month, sta
   const heading = useRef<HTMLHeadingElement>(null);
   const division = !!people;
   const ownerName = owners?.find(item => item.id === owner)?.name;
-  const options = developmentOptions(plan.goal.trim(), available);
   const choices = targets?.(owner) ?? [];
   const linked = choices.find(item => item.key === target);
   const effective = linked ? { ...plan, competencyId: linked.competencyId, level: linked.level } : plan;
   const skillName = competencies.find(item => item.id === effective.competencyId)?.name;
+  const options = developmentOptions(plan.goal.trim(), available, skillName);
+  const suggestion = options.find(option => option.id === chosen);
   const size = divisionSize?.(owner);
   const legacy = !demo;
   const career = plan.kind === "career";
@@ -142,6 +152,21 @@ function DevelopmentDialog({ draft, save, competencies, people, demo, month, sta
     const issue = needError({ ...plan, competencyId: suggestedSkill ?? plan.competencyId });
     if (issue) setReading(issue);
     else { setReading(""); go(2); }
+  }
+
+  function fillDraft() {
+    if (!suggestion) return;
+    if (plan.action.trim() && plan.support?.trim() && plan.evidence.trim()) {
+      setFillMessage("Semua kolom sudah terisi.");
+      return;
+    }
+    change({
+      approach: suggestion.id,
+      action: plan.action.trim() ? plan.action : suggestion.action,
+      support: plan.support?.trim() ? plan.support : suggestion.support,
+      evidence: plan.evidence.trim() ? plan.evidence : suggestion.evidence,
+    });
+    setFillMessage("Saran ditambahkan ke kolom yang kosong.");
   }
 
   async function finish(submit: boolean) {
@@ -235,14 +260,33 @@ function DevelopmentDialog({ draft, save, competencies, people, demo, month, sta
           {assisted && skillName && <p className={styles.note}>Kompetensi · {skillName}</p>}
           {demo && <><fieldset className={styles.resources}><legend>Dukungan yang tersedia</legend>{(Object.keys(resources) as Approach[]).map(key =>
             <label key={key}><input type="checkbox" checked={available.includes(key)} onChange={e => {
-              if (!e.target.checked && plan.approach === key) change({ approach: undefined });
+              if (!e.target.checked && chosen === key) setChosen(undefined);
+              setFillMessage("");
               setAssisted(true); setAvailable(e.target.checked ? [...available, key] : available.filter(value => value !== key));
             }} />{resources[key]}</label>)}</fieldset>
-            {assisted && !options.length && <p className="small muted">Centang dukungan yang tersedia untuk menampilkan rekomendasi, atau tulis aktivitas sendiri.</p>}
-            {assisted && <div className={styles.options}>{options.map(option => <button key={option.id} type="button" aria-pressed={plan.approach === option.id}
-              onClick={() => change({ approach: option.id, action: option.action, evidence: option.evidence, support: option.support })}>
-              <strong>{approaches[option.id]}</strong><span>{option.reason}</span><span>{option.action}</span><small>Dukungan · {option.support}</small><small>Bukti · {option.evidence}</small></button>)}</div>}</>}
-          <label>Aktivitas praktik<textarea required rows={2} value={plan.action} onChange={e => change({ action: e.target.value })} /></label>
+            {options.length > 0 && <div className={styles.options}>{options.map(option => {
+              const { icon: ApproachIcon, flow } = approachCards[option.id];
+              return <button key={option.id} type="button" data-approach={option.id} aria-pressed={chosen === option.id}
+                onClick={() => { setChosen(option.id); setFillMessage(""); }}>
+                <ApproachIcon size={20} aria-hidden="true" />
+                <strong>{approaches[option.id]}</strong><small>{flow}</small>
+              </button>;
+            })}</div>}
+            {suggestion && <dl className={styles.suggestion}>
+              <dt>Aktivitas</dt><dd>{suggestion.action}</dd>
+              <dt>Dukungan</dt><dd>{suggestion.support}</dd>
+              <dt>Bukti</dt><dd>{suggestion.evidence}</dd>
+            </dl>}
+            <div className={styles.fillActions}>
+              <button type="button" className="button secondary" disabled={!suggestion} onClick={fillDraft}>
+                <Sparkles size={15} aria-hidden="true" /> Bantu isi
+              </button>
+              <button type="button" className="text-link" onClick={() => activityField.current?.focus()}>Isi sendiri</button>
+            </div>
+            {!suggestion && <p className="small muted">{options.length ? "Pilih pendekatan untuk mengisi draf." : "Centang dukungan untuk melihat pendekatan."}</p>}
+            {fillMessage && <p role="status" className="small muted">{fillMessage}</p>}
+          </>}
+          <label>Aktivitas praktik<textarea ref={activityField} required rows={2} value={plan.action} onChange={e => change({ action: e.target.value })} /></label>
           {divisionSize && <label>PIC pelaksana (opsional)<input className="input" value={plan.lead ?? ""} onChange={event => change({ lead: event.target.value })} /></label>}
           {!legacy && <label>Dukungan yang disepakati (opsional)<input className="input" value={plan.support ?? ""} onChange={e => change({ support: e.target.value })} /></label>}
           <label>{demo ? "Kriteria keberhasilan" : "Bukti keberhasilan"}<textarea rows={2} value={plan.evidence} onChange={e => change({ evidence: e.target.value })} /></label>

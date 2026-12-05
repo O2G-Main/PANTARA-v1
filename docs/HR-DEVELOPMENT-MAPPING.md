@@ -50,3 +50,9 @@ Target baru membekukan cakupan awal ketika diterbitkan. Target lama yang belum m
 | Rencana karier | Arah karier dan capaian yang bisa diamati, aktivitas, dukungan, kriteria, dan tanggal tinjauan | Profil dan tugas selesai opsional. Anggota dapat mengajukan catatan hasil praktik | Manajer membandingkan catatan atau tugas dengan kriteria yang disepakati |
 
 Tahapan 30/60/90 digunakan untuk perjalanan anggota baru. Template onboarding departemen dapat menyediakan tugas dan materi bersama. Rencana karier mengacu pada praktik Individual Growth Plan untuk pengembangan keahlian dan transisi peran. Target divisi mengikuti analisis kebutuhan belajar berbasis kesenjangan kemampuan. [Microsoft New Employee Onboarding](https://learn.microsoft.com/en-us/SharePoint/provision-neo-hub) · [GitLab Individual Growth Plan](https://handbook.gitlab.com/handbook/people-group/learning-and-development/career-development/igp-guide/) · [CIPD Learning Needs Analysis](https://www.cipd.org/uk/knowledge/factsheets/learning-needs-factsheet)
+
+## Penyajian pendekatan dan progres
+
+Kartu pendekatan memperlihatkan urutan kegiatan singkat. Memilih kartu membuka pratinjau aktivitas, dukungan, dan bukti. **Bantu isi** memakai saran lokal untuk mengisi kolom kosong. **Isi sendiri** memindahkan fokus ke kolom aktivitas.
+
+Kartu divisi memperlihatkan kompetensi, level, dan cakupan. Klik divisi tanpa target untuk membuka formulir dengan divisi terisi. Detail divisi menampilkan cakupan dan kontributor tervalidasi. Detail individu menampilkan tahapan dan tindakan berikutnya. Aktivitas, PIC, dukungan, dan kriteria tersedia melalui **Detail rencana**.

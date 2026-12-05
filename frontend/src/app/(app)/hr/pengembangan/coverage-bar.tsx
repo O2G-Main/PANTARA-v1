@@ -6,6 +6,7 @@ type Coverage = ReturnType<typeof developmentCoverage>;
 export function CoverageBar({ target, coverage, compact }: { target: number; coverage?: Coverage; compact?: boolean }) {
   if (!coverage) return <span className={styles.coverage}>
     <strong>Target {target} anggota</strong>
+    <span className={styles.unrecorded} aria-hidden="true" />
     <small>Cakupan awal belum tercatat</small>
   </span>;
 

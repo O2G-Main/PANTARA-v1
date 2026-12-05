@@ -79,3 +79,16 @@
 .editAction { --action-surface: var(--color-accent-soft); --action-text: var(--color-primary); }
 .contextAction { --action-surface: var(--color-surface-muted); --action-text: var(--color-on-surface); }
 .onboardingAction { --action-surface: #f3ebd8; --action-text: #654a20; }
+
+.divisionIcon { display: grid; flex: 0 0 36px; height: 36px; place-items: center; border-radius: var(--radius-sm); background: var(--color-accent-soft); }
+.divisionCard[data-empty=true] { background: var(--color-canvas); border-style: dashed; }
+.tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.tags > span { white-space: normal; }
+.unrecorded { height: 10px; border: 1px dashed var(--color-on-surface-muted); border-radius: var(--radius-full); }
+.summaryTiles, .planFields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr)); gap: 10px; }
+.summaryTiles > div, .planFields > div { display: grid; align-content: start; justify-items: start; gap: 6px; border-radius: var(--radius-md); padding: 14px; background: var(--color-canvas); overflow-wrap: anywhere; }
+.summaryTiles svg { color: var(--color-primary); }
+.summaryTiles > div > span:not(:last-child), .planFields dt { font-size: .8rem; color: var(--color-on-surface-muted); }
+.planFields dd { margin: 0; }
+.coveragePanel { margin-top: 16px; padding: 12px 16px; border-radius: var(--radius-md); background: var(--color-accent-soft); }
+.coveragePanel > p { margin-top: 10px; }

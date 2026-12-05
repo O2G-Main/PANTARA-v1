@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ArrowUpRight, Building2, Search, Users } from "lucide-react";
+import { ArrowUpRight, Building2, CalendarDays, Search, Target, Users } from "lucide-react";
 import { EmptyState, PageHeading, Person, SectionTitle } from "@/components/app/parts";
 import { Choice } from "@/components/hr/filter-combobox";
 import { Badge, Icon, type Tone } from "@/components/ui";
@@ -19,7 +19,7 @@ import { developmentCoverage, developmentEvidence, developmentKey, developmentRe
   cycleMatches, divisionBaseline, divisionEmployees, emptyDevelopmentCycles, targetBelongsToMember } from "@/lib/hr/development-cycle";
 import { approaches, type Approach } from "@/lib/hr/development-assistant";
 import { developmentRecords, recordIdentity } from "@/lib/hr/development-records";
-import { emptyFollowUps } from "@/lib/hr/follow-up";
+import { emptyFollowUps, type DevelopmentDraft } from "@/lib/hr/follow-up";
 import { monthName } from "@/lib/hr/overview";
 import { updateQuery } from "@/lib/hr/query";
 import { validCalendarMonth } from "@/lib/task-calendar";
@@ -33,6 +33,19 @@ type PlanStatus = keyof typeof planLabels;
 const planTones: Partial<Record<PlanStatus, Tone>> = {
   validated: "ok", review: "warn", stale: "warn", returned: "crit",
 };
+
+function PlanDetails({ draft }: { draft: DevelopmentDraft }) {
+  const fields = [
+    ["Aktivitas", draft.action], ["PIC pelaksana", draft.lead],
+    ["Dukungan", draft.support], ["Kriteria keberhasilan", draft.evidence],
+  ].filter(([, value]) => value);
+  if (!fields.length) return null;
+  return <details className={styles.disclosure}>
+    <summary>Detail rencana</summary>
+    <dl className={styles.planFields}>{fields.map(([label, value]) =>
+      <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+  </details>;
+}
 
 export default function HrDevelopmentPage() {
   const params = useSearchParams();
@@ -229,17 +242,20 @@ export default function HrDevelopmentPage() {
         <section className="card spaced">
           <SectionTitle title={division} subtitle={monthName(month)} />
           {divisionDraft ? <>
-            {divisionDraft.goal && <p>{divisionDraft.goal}</p>}
-            {divisionDraft.published === false && <p className="muted">Draf target divisi</p>}
-            <p><strong>{skillName(divisionDraft.competencyId)}</strong> · Minimum {LEVEL_LABEL[divisionDraft.level]}</p>
-            {divisionDraft.divisionPopulation === "employees" && <p className="small muted">Cakupan karyawan · Level terverifikasi pada awal target</p>}
-            {divisionDraft.lead && <p>PIC pelaksana · {divisionDraft.lead}</p>}
-            {divisionDraft.action && <p>{divisionDraft.action}</p>}
-            {divisionDraft.support && <p>Dukungan · {divisionDraft.support}</p>}
-            {divisionDraft.evidence && <p>Kriteria keberhasilan · {divisionDraft.evidence}</p>}
-            {divisionDraft.reviewDate && <p className="muted">Tinjauan {date(divisionDraft.reviewDate)}</p>}
-            <CoverageBar target={divisionDraft.target} coverage={coverage} />
-            {coverage && <p>Jika semua sasaran tertaut tervalidasi · {coverage.projected} dari {divisionDraft.target} anggota</p>}
+            <div className={styles.summaryTiles}>
+              <div><Target size={18} aria-hidden="true" /><span>Kompetensi</span>
+                <strong>{skillName(divisionDraft.competencyId)}</strong><Badge>{LEVEL_LABEL[divisionDraft.level]}</Badge></div>
+              <div><Users size={18} aria-hidden="true" /><span>Target</span>
+                <strong>{divisionDraft.target} anggota</strong>{divisionDraft.published === false && <Badge>Draf</Badge>}</div>
+              {divisionDraft.reviewDate && <div><CalendarDays size={18} aria-hidden="true" /><span>Tinjauan</span>
+                <strong>{date(divisionDraft.reviewDate)}</strong></div>}
+            </div>
+            {divisionDraft.goal && <p className="spaced">{divisionDraft.goal}</p>}
+            <div className={styles.coveragePanel}>
+              <CoverageBar target={divisionDraft.target} coverage={coverage} />
+              {coverage && <p className="small muted">Jika semua sasaran tertaut tervalidasi · {coverage.projected} dari {divisionDraft.target} anggota</p>}
+            </div>
+            <PlanDetails draft={divisionDraft} />
             {!!coverage?.contributions && <details className={styles.disclosure}>
               <summary>Kontribusi tervalidasi · {coverage.contributions}</summary>
               <ul className={styles.list}>{eligible.filter(item => coverage.contributorIds.includes(item.id)).map(item =>
@@ -256,9 +272,10 @@ export default function HrDevelopmentPage() {
           {linkedGoals.length ? <ul className={styles.list}>{linkedGoals.map(({ item, row }) => {
             const key = row.key;
             const itemProgress = hrDevelopment.plans[key];
+            const state = developmentRelation(item, month, itemProgress, hrDevelopment, drafts) === "stale"
+              ? "stale" : developmentStatus(itemProgress);
             return <li key={key}><Link href={memberHref(item.id, division, key)} className="text-link">{item.name} · {row.draft.goal}</Link>
-              <span>{developmentRelation(item, month, itemProgress, hrDevelopment, drafts) === "stale"
-                ? "Perlu ditinjau" : developmentStatuses[developmentStatus(itemProgress)]}{drafts[key]?.reviewDate && " · Tinjauan " + date(drafts[key].reviewDate)}</span></li>;
+              <Badge tone={planTones[state]}>{planLabels[state]}</Badge></li>;
           })}</ul> : <p className="muted">Belum ada rencana tertaut.</p>}
         </section>
       </> : <section className="card spaced">
@@ -266,10 +283,10 @@ export default function HrDevelopmentPage() {
         {selectedDivision && <p role="status">Divisi tersebut sudah tidak tersedia. Pilih divisi dari daftar.</p>}
         {divisions.length ? <div className={styles.cards}>{divisions.map(name => {
           const { draft, coverage } = divisionReport(name);
-          return <Link key={name} className={styles.divisionCard} href={divisionHref(name)}>
-            <span className={styles.cardTitle}><Building2 size={18} aria-hidden="true" /><strong>{name}</strong><ArrowUpRight size={16} aria-hidden="true" /></span>
+          return <Link key={name} className={styles.divisionCard} data-empty={!draft} href={editable && !draft ? getHref({ view: "division", division: name, target: null, edit: "1" }) : divisionHref(name)}>
+            <span className={styles.cardTitle}><span className={styles.divisionIcon}><Building2 size={18} aria-hidden="true" /></span><strong>{name}</strong><ArrowUpRight size={16} aria-hidden="true" /></span>
             {draft ? <>
-              <span>{skillName(draft.competencyId)} · {LEVEL_LABEL[draft.level]}</span>
+              <span className={styles.tags}><Badge>{skillName(draft.competencyId)}</Badge><Badge>{LEVEL_LABEL[draft.level]}</Badge>{draft.published === false && <Badge>Draf</Badge>}</span>
               <CoverageBar target={draft.target} coverage={coverage} compact />
             </> : <><span>Belum ada target</span><span className="text-link">{editable ? "Tetapkan target" : "Lihat divisi"}</span></>}
           </Link>;
@@ -288,9 +305,7 @@ export default function HrDevelopmentPage() {
           {memberDraft && <>
             {memberDraft.kind && <Badge>{memberDraft.kind === "career" ? "Karier" : "Kompetensi kerja"}</Badge>}
             <p><strong>{memberDraft.goal}</strong></p>
-            <p className="muted">{memberDraft.action}</p>
-            {memberDraft.support && <p>Dukungan · {memberDraft.support}</p>}
-            {memberDraft.evidence && <p>Kriteria keberhasilan · {memberDraft.evidence}</p>}
+            <PlanDetails draft={memberDraft} />
             {relation === "independent" && memberDraft.kind === "competency" &&
               <p>{skillName(memberDraft.competencyId)} · Sasaran {LEVEL_LABEL[memberDraft.level]}</p>}
             {memberDraft.reviewDate && <p>Tinjauan {date(memberDraft.reviewDate)}</p>}</>}
