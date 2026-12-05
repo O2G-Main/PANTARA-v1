@@ -25,3 +25,5 @@
 .sectionTitle > svg { color: var(--color-primary); }
 .root :global(.work-execution) { padding-block-start: 24px; border-block-start: 1px solid var(--color-border); gap: 24px; }
 .root :global(.work-section + .work-section), .root :global(.work-settings-actions) { padding-block-start: 24px; border-block-start: 1px solid var(--color-border); }
+.comments { min-inline-size: 0; overflow-wrap: anywhere; }
+:global(dialog) .discussion .comments { max-block-size: 36dvh; overflow-y: auto; overscroll-behavior: contain; }

@@ -289,3 +289,13 @@ Engine resolution dan adapter Django menjaga satu tugas asal per rencana. Nama i
 
 ### Team responsibility and placement - 5 Desember 2026
 Frontend TeamManagement menyimpan pasangan division/team dengan managerEmail, dimiliki HR dalam state bersama. Server menyimpan Team.manager (FK Member) dan Team.is_pool, dengan default null/false agar tidak memberikan kewenangan implisit. managed_teams/require_assignment memeriksa sesi, workspace, tim tugas dan penerima; AI tidak membawa hak akses. Penetapan/resolusi memeriksa ulang scope pada commit. Penempatan awal dan perpindahan anggota hanya dilakukan HR, tanpa membuat Member baru. Manager tidak memiliki aksi penempatan, termasuk ke timnya sendiri. Bootstrap mengirim managementScopes dan direktori sesuai kewenangan; pool tidak diekspos kepada Manager dan tidak memberikan akses menugaskan. Tim legacy yang belum punya Manager harus dikonfigurasi HR. Migrasi 0006 tidak menebak pemilik tim. Mock mempunyai dua akun Manager dengan scope contoh yang eksplisit: manager@pantara.id (tim Teknis) dan manager.ops@pantara.id (Operasional/Pemasaran), sandi demo yang sama. Test backend memakai config.test_settings (database terisolasi dan hashing cepat khusus tes; autentikasi/otorisasi tetap diperiksa).
+
+### Collaboration Hub departemen · 5 Desember 2026
+
+Di `/hub`, peserta membuka papan departemen atau pengumuman seluruh organisasi. Aktivitas mengikuti akses riwayat tugas milik Manager, Karyawan dan Freelance. HR mengelola peserta dan pengumuman. Anggota otomatis, tamu dan calon undangan dikelompokkan terpisah.
+
+Filter cepat menghitung tugas departemen setelah pencarian judul, PIC dan prioritas diterapkan. Pilihan cepat saling menggantikan. Manager dapat menyaring tugas yang perlu ditinjau, sedangkan Karyawan dan Freelance memiliki pintasan Tugas saya. Filter lanjutan diterapkan melalui tombol Tampilkan. Pencarian, filter, tahap dan urutan tersimpan dalam URL.
+
+Pada lebar hingga 600 px, Hub menampilkan satu tahap. Klik kartu membuka ringkasan PIC, tenggat, hambatan dan progres checklist. Tombol Diskusi membuka percakapan langsung di popup. Halaman tugas lengkap dan popup memakai komponen komentar yang sama untuk membaca, mengirim dan menandai anggota sesuai izin. HR melihat ringkasan operasional. Papan lintas pekerjaan dan papan proyek tetap menggunakan tampilan Kanban bersama dengan navigasi kolom.
+
+Tombol Aktivitas terakhir membuka kejadian departemen menurut hari WIB. Kejadian komentar membuka diskusi di dialog yang sama. Kembali ke aktivitas memulihkan fokus dan posisi daftar. Tautan lama `?tab=activity` membuka popup bagi peran yang memiliki akses.

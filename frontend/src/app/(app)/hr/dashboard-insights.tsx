@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { useId, useState } from "react";
 import { SectionTitle } from "@/components/app/parts";
 import type { Member, PerformanceReview } from "@/lib/demo/types";
 import { monthlyResults, monthName } from "@/lib/hr/overview";
@@ -12,6 +13,8 @@ export function ReviewCoverageHistory({ members, reviews, month, endMonth, onMon
   endMonth: string;
   onMonthChange: (month: string) => void;
 }) {
+  const [expanded, setExpanded] = useState(false);
+  const chartId = useId();
   const points = monthsEnding(endMonth).map(period => {
     const rows = monthlyResults(members, reviews, period);
     return {
@@ -23,6 +26,9 @@ export function ReviewCoverageHistory({ members, reviews, month, endMonth, onMon
 
   return <section className="card">
     <SectionTitle title="Cakupan penilaian 6 bulan" subtitle="Penilaian lengkap berdasarkan anggota yang terdaftar saat ini." />
+    <button className={`button secondary ${styles.mobileTrendToggle}`} type="button" aria-expanded={expanded} aria-controls={chartId}
+      onClick={() => setExpanded(value => !value)}>{expanded ? "Tutup tren enam bulan" : "Buka tren enam bulan"}</button>
+    <div id={chartId} className={styles.mobileTrendContent} data-expanded={expanded}>
     {!points.some(point => point.recorded) ? <p className="muted">Belum ada penilaian tercatat dalam enam bulan ini.</p> : <>
       <div className={styles.historyChart}>
         <div className={styles.historyAxis} aria-hidden="true"><span>100%</span><span>50%</span><span>0%</span></div>
@@ -45,6 +51,7 @@ export function ReviewCoverageHistory({ members, reviews, month, endMonth, onMon
       </div>
       <p className="small muted">Pilih bulan untuk memperbarui ringkasan penilaian. Tanda — berarti belum ada penilaian tercatat.</p>
     </>}
+    </div>
   </section>;
 }
 
@@ -58,13 +65,13 @@ export function DivisionComposition({ members }: { members: Member[] }) {
     groups.set(name, entry);
   }
   const divisions = [...groups].map(([name, count]) => ({
-    id: "division:" + name, name, ...count, total: count.employees + count.freelancers,
+    id: "division:" + name, name, other: false, ...count, total: count.employees + count.freelancers,
   })).sort((a, b) => b.total - a.total || a.name.localeCompare(b.name, "id"));
   const visible = divisions.slice(0, divisions.length > 6 ? 5 : 6);
   const other = divisions.slice(visible.length);
   if (other.length) {
     visible.push({
-      id: "other",
+      id: "other", other: true,
       name: `${other.length} kelompok lainnya`,
       employees: other.reduce((sum, row) => sum + row.employees, 0),
       freelancers: other.reduce((sum, row) => sum + row.freelancers, 0),
@@ -78,17 +85,17 @@ export function DivisionComposition({ members }: { members: Member[] }) {
       subtitle={members.length ? `${members.length} anggota · ${groups.size - Number(groups.has(""))} divisi terisi` : "Komposisi muncul setelah anggota ditambahkan."}
       action={<Link className="text-link" href="/hr/tim">Buka tim &amp; divisi</Link>} />
     {divisions.length > 0 && <>
-      <div className={styles.divisionLegend} aria-hidden="true"><span>Karyawan</span><span>Freelance</span></div>
-      <ul className={styles.divisionList}>{visible.map(({ id, name, employees, freelancers, total }) => (
+      <div className={styles.divisionLegend} aria-hidden="true"><span>Karyawan</span><span>Freelancer</span></div>
+      <ul className={styles.divisionList}>{visible.map(({ id, name, employees, freelancers, total, other }) => (
         <li key={id}>
           <div className={styles.divisionLabel}>
-            <strong>{name || "Belum masuk divisi"}</strong><span className="small muted">{total} anggota</span>
+            <Link className="text-link" href={other ? "/hr/tim" : "/hr/tim?division=" + encodeURIComponent(name)}>{name || "Belum masuk divisi"}</Link><span className="small muted">{total} anggota</span>
           </div>
           <div className={styles.divisionTrack} aria-hidden="true">
             <span style={{ width: `${employees / scale * 100}%` }} />
             <span style={{ width: `${freelancers / scale * 100}%` }} />
           </div>
-          <p className="small muted">{employees} karyawan · {freelancers} freelance</p>
+          <p className="small muted">{employees} karyawan · {freelancers} freelancer</p>
         </li>
       ))}</ul>
     </>}

@@ -1,4 +1,4 @@
-import { percent } from "@/lib/format";
+import { date, percent } from "@/lib/format";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import type { ReactNode } from "react";
@@ -7,6 +7,7 @@ import type { Competency, Member, PerformanceReview, Task } from "@/lib/demo/typ
 import { divisionComparison, finishedForPeople, teamChoices, type ReviewRows } from "@/lib/hr/division-report";
 import { groupIdentity, type DevelopmentDraft } from "@/lib/hr/follow-up";
 import { monthName, statuses } from "@/lib/hr/overview";
+import { developmentSchedule } from "@/lib/hr/development-queue";
 import { updateQuery } from "@/lib/hr/query";
 import { Choice } from "./filter-combobox";
 import { DivisionComparison, DivisionTrend, ReviewDonut, type DetailHref } from "./division-charts";
@@ -37,8 +38,16 @@ export function GroupPerformance({ rows, allRows, tasks, month, selected, teamKe
     if (!rows.length) return <section className="card spaced"><SectionTitle title="Belum ada divisi dalam cakupan ini" /><p className="muted">Ubah filter untuk melihat anggota dan tugas divisi lain.</p></section>;
     const groups = divisionComparison(rows, tasks, month);
     const people = rows.map(row => row.member);
+    const plans = developmentSchedule(people, drafts).filter(item => item.scope !== "individual" && item.month === month);
     return <div className={styles.report}>
       <p className={styles.scope}>{monthName(month)} · {filtered ? "Divisi dan anggota sesuai filter" : "Seluruh divisi"}</p>
+      {plans.length > 0 && <section className="card">
+        <SectionTitle title="Jadwal tinjauan pengembangan" />
+        <ul className={styles.planList}>{plans.map(plan => <li key={plan.key}>
+          <Link className="text-link" href={plan.href}>{plan.label}</Link>
+          <span>Draf tersimpan · Tinjauan {date(plan.reviewDate)}</span>
+        </li>)}</ul>
+      </section>}
       <div className={styles.grid}>
         <ReviewDonut rows={rows} href={status => href("", { group: "individual", status, contracts: "", teamKey: "", section: "", segment: "" })} />
         <DivisionTrend people={people} reviews={reviews} month={month} memberHref={memberHref} />
@@ -57,6 +66,7 @@ export function GroupPerformance({ rows, allRows, tasks, month, selected, teamKe
   const group = team ? "team" : "division";
   const groupKey = team || selected;
   const plan = development(group, groupKey, fullPeople);
+  const savedDraft = drafts[JSON.stringify([group, groupKey, month])];
   const sections = { summary: "Ringkasan", members: "Anggota", skills: "Kompetensi", ...(plan ? { plan: "Rencana pengembangan" } : {}) };
   const active = Object.hasOwn(sections, section) ? section : "summary";
   const to = (section: string, segment = "") => href(selected, { section, segment, teamKey: team });
@@ -67,6 +77,7 @@ export function GroupPerformance({ rows, allRows, tasks, month, selected, teamKe
     <section className="card">
       <div className={styles.detailTitle}><SectionTitle title={division.label} subtitle={monthName(month) + " · " + (team ? choices[team] : "Seluruh divisi") + " · " + fullPeople.length + " anggota"} />
         <Choice label="Tim dalam divisi" value={team} choices={choices} onChange={key => updateQuery({ group: "division", groupKey: selected, teamKey: key, segment: "" }, true)} /></div>
+      {savedDraft && <p className="small muted">Draf tersimpan{savedDraft.reviewDate && " · Tinjauan " + date(savedDraft.reviewDate)}</p>}
       <nav className={styles.sections} aria-label="Detail divisi">{Object.entries(sections).map(([key, label]) => <Link href={to(key)} scroll={false} key={key} aria-current={active === key ? "page" : undefined}>{label}</Link>)}</nav>
     </section>
     {filtered && <p className={styles.scope}>{active === "skills" || active === "plan" ? "Kompetensi dan target pengembangan mencakup seluruh anggota kelompok terpilih." : people.length + " dari " + fullPeople.length + " anggota kelompok sesuai filter aktif."}</p>}

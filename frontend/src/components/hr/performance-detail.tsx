@@ -56,15 +56,15 @@ export function PerformanceDetail({ member, month, reviews, tasks }: { member: M
         {result.manual !== null && <progress aria-label="Penilaian manajer" value={result.manual} max={100} />}{review.criteria.map(item => <p key={item.id}>{item.name} · {points(item.score)} · porsi {percent(criteriaWeight ? item.weight / criteriaWeight : 0)}</p>)}</div></div>
       </>}
     </section>
-    <Trend month={month} reviews={ownReviews} />
-    {review && <section className="card spaced">
-      <SectionTitle title="Catatan manajer" subtitle={review.author} />
-      <p>{review.note || "Belum ada catatan."}</p>
-    </section>}
     <section className="card spaced"><SectionTitle title="Tugas pendukung" subtitle={monthName(month) + " · berdasarkan tanggal selesai"} />
       {undated > 0 && <p className="muted">{undated} tugas selesai belum memiliki tanggal sehingga bulannya belum diketahui.</p>}
       {monthly.length ? <><p>{monthly.filter(completedOnTime).length} dari {monthly.length} tugas selesai tepat waktu. {monthly.filter(task => task.qualityScore != null).length} dari {monthly.length} tugas memiliki nilai kualitas.</p>
       <div className="table-scroll stack-table"><table><thead><tr><th>Tugas</th><th>Tenggat</th><th>Selesai</th><th>Kualitas</th></tr></thead><tbody>{monthly.map(task => <tr key={task.id}><td>{task.title}</td><td data-label="Tenggat">{shortDate(task.dueDate)}</td><td data-label="Selesai">{shortDate(task.completedAt!)}</td><td data-label="Kualitas">{task.qualityScore == null ? "Belum diisi" : percent(task.qualityScore / 100)}</td></tr>)}</tbody></table></div></> : <p>Belum ada tugas dengan tanggal selesai pada bulan ini.</p>}
     </section>
+    <Trend month={month} reviews={ownReviews} />
+    {review && <section className="card spaced">
+      <SectionTitle title="Catatan manajer" subtitle={review.author} />
+      <p>{review.note || "Belum ada catatan."}</p>
+    </section>}
   </>;
 }

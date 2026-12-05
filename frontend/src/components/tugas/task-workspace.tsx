@@ -1,8 +1,8 @@
 "use client";
 
-import { FileText, MessageSquare } from "lucide-react";
+import { FileText } from "lucide-react";
 import { canExecuteTask } from "@/lib/task-permissions";
-import { Choice } from "@/components/hr/filter-combobox";
+import { TaskDiscussion } from "./task-discussion";
 import { Modal } from "@/components/ui";
 import { useState } from "react";
 import { useDemo } from "@/lib/demo/store";
@@ -22,10 +22,7 @@ export function TaskWorkspace({ task, showContext = true }: { task: Task; showCo
   const { members, dispatch, now } = useDemo();
   const account = useSession();
   const [actualHours, setActualHours] = useState(String(task.actualHours ?? task.assignments.reduce((sum, assignment) => sum + assignment.hours, 0)));
-  const [text, setText] = useState("");
   const [reason, setReason] = useState("");
-  const [mention, setMention] = useState("");
-  const [mentions, setMentions] = useState<string[]>([]);
   const [extra, setExtra] = useState(false);
   const [feedback, setFeedback] = useState("");
   const [progressOpen, setProgressOpen] = useState(false);
@@ -36,30 +33,9 @@ export function TaskWorkspace({ task, showContext = true }: { task: Task; showCo
   const mine = task.assignments.some(a => a.memberId === account?.memberId);
   const manager = account?.role === "manager";
   const writable = canExecuteTask(task, account);
-  const canDiscuss = manager || ((account?.role === "karyawan" || account?.role === "freelance") && (mine || (task.comments ?? []).some(comment => comment.mentions.includes(account.memberId ?? ""))));
   const stage = workStage(task);
   const [nextStage, setNextStage] = useState<WorkStage | null>(null);
   const selectedStage = nextStage ?? stage;
-
-  async function comment(event: React.FormEvent) {
-    event.preventDefault();
-    if (!text.trim() || !canDiscuss || busy) return;
-    if (DATA_MODE === "api") {
-      setBusy(true); setFeedback("");
-      try {
-        const res = await api.tasks.addComment(task.id, { text: text.trim(), mentions });
-        dispatch({ type: "upsertTask", task: res.task });
-        setText(""); setMentions([]); setFeedback("Komentar dikirim.");
-      } catch (err) {
-        setFeedback(err instanceof ApiError ? err.message : "Gagal mengirim komentar.");
-      } finally {
-        setBusy(false);
-      }
-      return;
-    }
-    dispatch({ type: "comment", id: task.id, comment: { id: crypto.randomUUID(), author: actor, text: text.trim(), mentions, at: now } });
-    setText(""); setMentions([]); setFeedback("Komentar dikirim.");
-  }
 
   return <section className={`card task-workspace ${styles.root} ${showContext ? "spaced" : ""}`}>
     <section className={styles.overview} aria-label="Deskripsi tugas">
@@ -121,20 +97,8 @@ export function TaskWorkspace({ task, showContext = true }: { task: Task; showCo
       setExtra(false); setFeedback("Permintaan tambahan jam dikirim.");
     }} />}
     <WorkExecution task={task} />
-    <section className={styles.discussion} aria-labelledby={`discussion-${task.id}`}><h2 className={styles.sectionTitle} id={`discussion-${task.id}`}><MessageSquare size={18} aria-hidden="true" />Diskusi tugas</h2>
-    <div className={styles.comments}>
-    {(task.comments ?? []).map(item => <article className="workspace-comment" key={item.id}><strong>{item.author}</strong><small> · {new Date(item.at).toLocaleString("id-ID")}</small><p style={{ whiteSpace: "pre-wrap" }}>{item.text}</p>{item.mentions.length > 0 && <small>Ditandai · {item.mentions.map(id => members.find(member => member.id === id)?.name ?? id).join(", ")}</small>}</article>)}
-    {!task.comments?.length && <p className="small muted">Belum ada komentar. Tanyakan atau sampaikan perkembangan tugas di sini.</p>}
-    </div>
-    {canDiscuss && <form className={styles.composer} onSubmit={comment}><label className="field"><span className="field-label">Tulis komentar</span><textarea rows={3} required maxLength={4000} value={text} onChange={event => setText(event.target.value)} placeholder="Tulis perkembangan atau pertanyaan tentang tugas ini" /></label>
-      <div className={styles.commentActions}><Choice label="Tandai anggota (opsional)" choices={{ "": "Tandai anggota", ...Object.fromEntries(members.map(member => [member.id, member.name])) }} value={mention} onChange={id => {
-        setMention("");
-        if (id && !mentions.includes(id)) { setMentions([...mentions, id]); setText(text + " @" + members.find(member => member.id === id)?.name); }
-      }} /><button type="submit" className="button primary" disabled={busy || !text.trim()}>Kirim komentar</button></div>
-      {mentions.length > 0 && <button className="inline-link" type="button" onClick={() => setMentions([])}>Hapus penerima mention</button>}
-    </form>}
+    <TaskDiscussion task={task}/>
     {feedback && <p role="status" className={styles.feedback}>{feedback}</p>}
-    </section>
     {showContext && <details className="disclosure"><summary>Aktivitas tugas</summary>{(task.activity ?? []).map(item => <p key={item.id}><strong>{item.actor}</strong> · {item.text} · {new Date(item.at).toLocaleString("id-ID")}</p>)}{!task.activity?.length && <p className="muted">Belum ada perubahan progres.</p>}</details>}
   </section>;
 }

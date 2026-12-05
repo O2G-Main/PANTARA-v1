@@ -9,17 +9,20 @@ import { MonthlySummary } from "@/components/hr/monthly-summary";
 import { MonthPicker } from "@/components/hr/month-picker";
 import { Choice, FilterCombobox } from "@/components/hr/filter-combobox";
 import { PerformanceDetail } from "@/components/hr/performance-detail";
-import { ContractFollowUp, DevelopmentFollowUp } from "@/components/hr/review-follow-up";
-import { PageHeading, Person, SectionTitle } from "@/components/app/parts";
+import { developmentRecords } from "@/lib/hr/development-records";
+import { DevelopmentFollowUp } from "@/components/hr/development-editor";
+import { ContractFollowUp } from "@/components/hr/review-follow-up";
+import { EmptyState, PageHeading, Person, SectionTitle } from "@/components/app/parts";
 import { api, DATA_MODE } from "@/lib/api";
 import { date, percent } from "@/lib/format";
 import { PERIOD } from "@/lib/demo/seed";
 import { useDemo } from "@/lib/demo/store";
 import { useSession } from "@/lib/session";
+import { contractFilters, contractQueue } from "@/lib/hr/contract-queue";
 import { emptyFollowUps, employmentKind, employmentLabels } from "@/lib/hr/follow-up";
 import { monthlyResults, monthName, statuses } from "@/lib/hr/overview";
 import { finishedForPeople } from "@/lib/hr/division-report";
-import { historyHref, historyParams } from "@/lib/hr/history-navigation";
+import { historyHref, historyMemberHref, historyParams } from "@/lib/hr/history-navigation";
 import styles from "./history.module.css";
 
 const overview = { groupKey: "", teamKey: "", section: "", segment: "" };
@@ -27,7 +30,7 @@ const clearFilters = { q: "", division: "", team: "", status: "", employment: ""
 
 export default function HrHistory() {
   const account = useSession();
-  const { members, tasks, competencies, performanceReviews = [], period, hrDemoHistoryReady, hrFollowUps = emptyFollowUps, dispatch } = useDemo();
+  const { members, tasks, competencies, performanceReviews = [], period, hrDemoHistoryReady, hrFollowUps = emptyFollowUps, dispatch, loading, error, today } = useDemo();
   const params = historyParams(useSearchParams());
   const [filtersOpen, setFiltersOpen] = useState(false);
   const rawMonth = params.get("month") ?? "";
@@ -39,22 +42,26 @@ export default function HrHistory() {
   const status = params.get("status") ?? "";
   const group = params.get("group") === "division" ? "division" : "individual";
   const groupKey = params.get("groupKey") ?? "";
-  const contractView = params.get("contracts") === "1";
+  const contractView = group === "individual" && params.get("contracts") === "1";
+  const rawDeadline = params.get("contractDeadline") ?? "";
+  const deadline = contractView && Object.hasOwn(contractFilters, rawDeadline) ? rawDeadline : "";
   const editable = DATA_MODE === "mock" || account?.role === "hr";
   const divisions = [...new Set(members.flatMap(member => member.division?.trim() || []))].sort();
   const teams = [...new Set(members.flatMap(member => (!division || member.division?.trim() === division) && member.team?.trim() || []))].sort();
   const results = monthlyResults(members, performanceReviews, month);
   const selected = results.find(row => row.member.id === params.get("member"));
   const completed = finishedForPeople(tasks, members, month);
-  const scoped = results.filter(({ member }) => {
+  const matching = results.filter(({ member }) => {
     const employment = employmentKind(member, hrFollowUps.contracts[member.id]);
     return (!division || member.division?.trim() === division) &&
       (!team || member.team?.trim() === team) &&
       (!kind || employment === kind) &&
-      (!contractView || group !== "individual" || employment !== "employee") &&
       (member.name + " " + member.email).toLowerCase().includes(query.trim().toLowerCase());
   });
+  const contracts = contractView ? contractQueue(matching, hrFollowUps.contracts, today) : [];
+  const scoped = contractView ? contracts.filter(item => !deadline || item.deadline === deadline).map(item => item.row) : matching;
   const shown = scoped.filter(row => !status || row.status === status);
+  const contractByMember = new Map(contracts.map(item => [item.row.member.id, item]));
   const ids = new Set(shown.map(row => row.member.id));
   const scopedTasks = completed.filter(task => task.assignments.some(a => ids.has(a.memberId)));
 
@@ -71,48 +78,13 @@ export default function HrHistory() {
     href({ ...overview, group: "division", groupKey: key, ...(key && key === groupKey ? {
       teamKey: params.get("teamKey") ?? "", section: params.get("section") ?? "", segment: params.get("segment") ?? "",
     } : {}), ...patch });
-  const memberHref = (member: string, period = month) => href({ member, month: period });
+  const memberHref = (member: string, period = month) => historyMemberHref(params, month, member, period);
 
-  return <div className="page-enter">
-    <PageHeading title="Riwayat & performa" subtitle="Tinjau penilaian, bukti kerja, dan kebutuhan pengembangan anggota."
-      actions={<MonthPicker value={month} onChange={month => change({ month })} />} />
-    {!selected && <>
-      <div className={styles.controls}>
-        <div className="toggle" role="group" aria-label="Tingkat rekap">
-          <button type="button" aria-pressed={group === "individual"} className={group === "individual" ? "selected" : ""} onClick={() => change({ ...overview, group: "individual", contracts: "" })}><Users size={16} />Individu</button>
-          <button type="button" aria-pressed={group === "division"} className={group === "division" ? "selected" : ""} onClick={() => change({ ...overview, group: "division", contracts: "" })}><Building2 size={16} />Divisi</button>
-        </div>
-        <div className={styles.tools}>
-          {group === "individual" && <button className="button secondary" aria-pressed={contractView} onClick={() => change({ contracts: contractView ? "" : "1", employment: "" })}>Tinjauan kontrak</button>}
-          <button className="button secondary" type="button" aria-expanded={filtersOpen} aria-controls="hr-history-filters" onClick={() => setFiltersOpen(!filtersOpen)}>
-            <ListFilter size={16} />Filter{filters.length > 0 && <span className={styles.badge}>{filters.length}</span>}
-          </button>
-        </div>
-      </div>
-      <div id="hr-history-filters" hidden={!filtersOpen} className={styles.filters}>
-        <FilterCombobox label="Anggota" placeholder="Cari nama atau email" options={members.map(member => ({ label: member.name, detail: member.email }))} value={query} onChange={q => change({ ...overview, q })} />
-        <FilterCombobox label="Divisi" placeholder="Semua divisi" options={divisions.map(label => ({ label }))} value={division} onChange={division => change({ ...overview, division, team: "" })} />
-        <FilterCombobox label="Tim" placeholder="Semua tim" options={teams.map(label => ({ label }))} value={team} onChange={team => change({ ...overview, team })} />
-        <Choice label="Jenis hubungan kerja" choices={{ "": "Semua jenis", ...employmentLabels }} value={kind} onChange={employment => change({ ...overview, employment, ...(employment === "employee" ? { contracts: "" } : {}) })} />
-        <Choice label="Status penilaian" choices={{ "": "Semua status", ...statuses }} value={status} onChange={status => change({ ...overview, status })} />
-        {filters.length > 0 && <button className="text-link" type="button" onClick={() => change({ ...overview, ...clearFilters })}>Hapus filter</button>}
-      </div>
-      {filters.length > 0 && <div className={styles.applied} aria-label="Filter aktif">
-        {filters.map(filter => <button type="button" key={filter.key} aria-label={`Hapus filter ${filter.label} ${filter.value}`}
-          onClick={() => change({ ...overview, [filter.key]: "", ...(filter.key === "division" ? { team: "" } : {}) })}>
-          {filter.label} · {filter.value}<X size={13} />
-        </button>)}
-      </div>}
-      {DATA_MODE === "mock" && !hrDemoHistoryReady && <aside className={styles.demo}>
-        <p>Tambahkan contoh riwayat Juli sampai September 2026 ke sesi ini.</p>
-        <button className="button secondary" onClick={() => dispatch({ type: "completeHrDemoHistory" })}>Lengkapi data demo</button>
-      </aside>}
-    </>}
-    {selected ? <>
-      <Link className="button secondary" href={memberHref("")}>{group === "division" && groupKey ? "Kembali ke divisi" : "Kembali ke ringkasan"}</Link>
-      <PerformanceDetail member={selected.member} month={month} reviews={performanceReviews} tasks={tasks} />
-      {editable && <ContractFollowUp
+  const isContract = selected && employmentKind(selected.member, hrFollowUps.contracts[selected.member.id]) !== "employee";
+  const contract = selected && (
+    <ContractFollowUp
         key={JSON.stringify(["contract", selected.member.id, month])}
+        secondary={!isContract}
         member={selected.member} profile={hrFollowUps.contracts[selected.member.id]}
         draft={hrFollowUps.renewals[JSON.stringify([selected.member.id, month])]}
         tasks={completed.filter(task => task.assignments.some(a => a.memberId === selected.member.id))}
@@ -129,8 +101,14 @@ export default function HrHistory() {
           }
           dispatch({ type: "hrFollowUp", section: "renewals", key, draft });
         }}
-      />}
-      {editable && selected.member.employmentType !== "freelancer" && <DevelopmentFollowUp
+      />
+  );
+  const plans = developmentRecords(hrFollowUps.development, month);
+  const planLink = (view: "individual" | "division", owner: string) => <Link className="button secondary spaced" href={
+    "/hr/pengembangan?" + new URLSearchParams({ view, month, [view === "division" ? "division" : "member"]: owner, edit: "1" })
+  }>Buka rencana pengembangan</Link>;
+  const development = selected && selected.member.employmentType !== "freelancer" && (
+    DATA_MODE === "mock" ? planLink("individual", selected.member.id) : <DevelopmentFollowUp
         key={JSON.stringify(["individual", selected.member.id, month])} competencies={competencies}
         draft={hrFollowUps.development[JSON.stringify(["individual", selected.member.id, month])]}
         save={async draft => {
@@ -140,7 +118,54 @@ export default function HrHistory() {
           }
           dispatch({ type: "hrFollowUp", section: "development", key, draft });
         }}
-      />}
+      />
+  );
+
+  return <div className="page-enter">
+    <PageHeading title="Riwayat & performa" subtitle="Tinjau penilaian, bukti kerja, dan kebutuhan pengembangan anggota."
+      actions={<MonthPicker value={month} onChange={month => change({ month })} />} />
+    {error && <p className="decision-banner warn" role="alert">{error}</p>}
+    {loading && !members.length && <p className="card" role="status">Memuat riwayat &amp; performa…</p>}
+    {(!loading || members.length > 0) && <>{!selected && <>
+      <div className={styles.controls}>
+        <div className="toggle" role="group" aria-label="Tingkat rekap">
+          <button type="button" aria-pressed={group === "individual"} className={group === "individual" ? "selected" : ""} onClick={() => change({ ...overview, group: "individual", contracts: "", contractDeadline: "" })}><Users size={16} />Individu</button>
+          <button type="button" aria-pressed={group === "division"} className={group === "division" ? "selected" : ""} onClick={() => change({ ...overview, group: "division", contracts: "", contractDeadline: "" })}><Building2 size={16} />Divisi</button>
+        </div>
+        <div className={styles.tools}>
+          {group === "individual" && <button className="button secondary" aria-pressed={contractView} onClick={() => change({ contracts: contractView ? "" : "1", contractDeadline: "", employment: "" })}>Tinjauan kontrak</button>}
+          <button className="button secondary" type="button" aria-expanded={filtersOpen} aria-controls="hr-history-filters" onClick={() => setFiltersOpen(!filtersOpen)}>
+            <ListFilter size={16} />Filter{filters.length > 0 && <span className={styles.badge}>{filters.length}</span>}
+          </button>
+        </div>
+      </div>
+      <div id="hr-history-filters" hidden={!filtersOpen} className={styles.filters}>
+        <FilterCombobox label="Anggota" placeholder="Cari nama atau email" options={members.map(member => ({ label: member.name, detail: member.email }))} value={query} onChange={q => change({ ...overview, q })} />
+        <FilterCombobox label="Divisi" placeholder="Semua divisi" options={divisions.map(label => ({ label }))} value={division} onChange={division => change({ ...overview, division, team: "" })} />
+        <FilterCombobox label="Tim" placeholder="Semua tim" options={teams.map(label => ({ label }))} value={team} onChange={team => change({ ...overview, team })} />
+        <Choice label="Jenis hubungan kerja" choices={{ "": "Semua jenis", ...employmentLabels }} value={kind} onChange={employment => change({ ...overview, employment, ...(employment === "employee" ? { contracts: "", contractDeadline: "" } : {}) })} />
+        <Choice label="Status penilaian" choices={{ "": "Semua status", ...statuses }} value={status} onChange={status => change({ ...overview, status })} />
+        {filters.length > 0 && <button className="text-link" type="button" onClick={() => change({ ...overview, ...clearFilters, contractDeadline: "" })}>Hapus filter</button>}
+      </div>
+      {contractView && <div className={styles.contractFilter}><Choice label="Tanggal akhir kontrak" choices={contractFilters} value={deadline}
+        onChange={contractDeadline => change({ contractDeadline })} /></div>}
+      {filters.length > 0 && <div className={styles.applied} aria-label="Filter aktif">
+        {filters.map(filter => <button type="button" key={filter.key} aria-label={`Hapus filter ${filter.label} ${filter.value}`}
+          onClick={() => change({ ...overview, [filter.key]: "", ...(filter.key === "division" ? { team: "" } : {}) })}>
+          {filter.label} · {filter.value}<X size={13} />
+        </button>)}
+      </div>}
+      {DATA_MODE === "mock" && !hrDemoHistoryReady && <aside className={styles.demo}>
+        <p>Tambahkan contoh riwayat Juli sampai September 2026 ke sesi ini.</p>
+        <button className="button secondary" onClick={() => dispatch({ type: "completeHrDemoHistory" })}>Lengkapi data demo</button>
+      </aside>}
+    </>}
+    {selected ? <>
+      <div className="toolbar">
+        <Link className="button secondary" href={memberHref("")}>{group === "division" && groupKey ? "Kembali ke divisi" : "Kembali ke ringkasan"}</Link>
+        {editable && <><div id="rencana-pengembangan">{development}</div>{contract}</>}
+      </div>
+      <PerformanceDetail member={selected.member} month={month} reviews={performanceReviews} tasks={tasks} />
     </> : <>
       {group === "individual" && <MonthlySummary rows={scoped} members={members} tasks={scopedTasks} status={status} segment={params.get("segment") ?? ""} href={href} />}
       {group === "division" ? <GroupPerformance
@@ -149,7 +174,8 @@ export default function HrHistory() {
         filtered={filters.length > 0} href={groupHref} memberHref={memberHref} competencies={competencies} drafts={hrFollowUps.development}
         development={(by, key, people) => {
           const draftKey = JSON.stringify([by, key, month]);
-          return editable && <DevelopmentFollowUp key={draftKey} people={people} competencies={competencies}
+          if (DATA_MODE === "mock" && by === "division" && people[0]?.division?.trim()) return planLink("division", people[0].division.trim());
+          return editable && <DevelopmentFollowUp demo={DATA_MODE === "mock"} key={draftKey} people={people} competencies={competencies}
             draft={hrFollowUps.development[draftKey]}
             save={async draft => {
               if (DATA_MODE === "api") {
@@ -163,16 +189,22 @@ export default function HrHistory() {
         {shown.length ? <div className="hr-people-grid">{shown.map(({ member, status, score }) => {
           const profile = hrFollowUps.contracts[member.id];
           const employment = employmentKind(member, profile);
+          const contractInfo = contractByMember.get(member.id);
+          const plan = plans.find(row => row.scope === "individual" && row.owner === member.id)?.draft;
           const renewal = hrFollowUps.renewals[JSON.stringify([member.id, month])];
           return <Link key={member.id} className="hr-person-card" href={memberHref(member.id)}>
             <Person member={member} />
             <p className="muted">{employmentLabels[employment]} · {member.division || "Divisi belum diisi"}{member.team && " · " + member.team}</p>
-            {contractView && <p>Akhir kontrak {profile?.endDate ? date(profile.endDate) : "belum diisi"}{renewal && " · Draf tersimpan"}</p>}
+            {contractView && <p>Akhir kontrak {contractInfo?.endDate ? date(contractInfo.endDate) : "belum diisi"}{contractInfo?.deadline && " · " + contractFilters[contractInfo.deadline]}{renewal && " · Draf tersimpan"}</p>}
+            {plan && <p>Rencana pengembangan tersimpan{plan.reviewDate && " · Tinjauan " + date(plan.reviewDate)}</p>}
             <p>{completed.filter(task => task.assignments.some(a => a.memberId === member.id)).length} tugas selesai</p>
             <div className="hr-card-result"><span data-status={status}>{statuses[status]}</span>{score !== null && <strong>{percent(score / 100)}</strong>}</div>
           </Link>;
-        })}</div> : <p>Tidak ada anggota yang cocok dengan filter ini.</p>}
+        })}</div> : <EmptyState icon={Users}
+          title={filters.length || deadline ? "Tidak ada anggota yang cocok" : contractView ? "Belum ada anggota kontrak" : "Belum ada anggota"}
+          text={filters.length || deadline ? "Ubah pilihan atau hapus filter untuk melihat hasil lain." : contractView ? "Freelancer dan karyawan bertanda kontrak akan muncul di sini." : "Tambahkan anggota dari halaman Anggota untuk memulai."}
+          action={filters.length || deadline ? <button type="button" className="button secondary" onClick={() => change({ ...overview, ...clearFilters, contractDeadline: "" })}>Hapus filter</button> : undefined} />}
       </section>}
-    </>}
+    </>}</>}
   </div>;
 }

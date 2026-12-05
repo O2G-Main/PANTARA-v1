@@ -116,3 +116,12 @@ a.barLabel:hover span { text-decoration: underline; }
 .divisionTrack { display: flex; height: 10px; margin-block: 5px; background: var(--color-surface-muted); border-radius: var(--radius-full); overflow: clip; }
 .divisionTrack span { background: var(--color-primary); }
 .divisionTrack span + span { background: var(--color-status-warn); }
+
+.monthlySummary { min-width: 0; }
+.mobileTrendToggle { display: none; }
+
+@media (max-width: 767px) {
+  .monthlySummary { grid-row: 1; }
+  .mobileTrendToggle { display: inline-flex; margin-block: 8px 0; }
+  .mobileTrendContent[data-expanded="false"] { display: none; }
+}

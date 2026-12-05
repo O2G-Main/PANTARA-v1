@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { canConfigureTask, canExecuteTask, canPatchTask, canReviewTask } from "./task-permissions";
 import { TASKS, MEMBERS } from "./demo/seed";
+import { canWriteDiscussion } from "../components/tugas/task-discussion";
 import { reduceWorkspace, type DemoState } from "./demo/store";
 import { DEFAULT_SETTINGS } from "./engine/score";
 import type { Account } from "./session";
@@ -13,6 +14,14 @@ const actor = (role: Account["role"], memberId = "bima"): Account => ({ role, me
 const state: DemoState = { managementScopes:[{division:"Teknis",team:"Backend",managerEmail:"test@pantara.id"}], tasks: [task], members: MEMBERS, projects: [], competencies: [], decisions: [], settings: DEFAULT_SETTINGS, readNotifications: [], flowStart: {} };
 
 describe("task responsibilities", () => {
+  it("allows discussion for a mentioned worker and excludes unrelated participants and HR", () => {
+    const thread = { ...task, comments: [{ id: "c1", at: "2026-09-28T08:00:00Z", author: "Manager", text: "Mohon tinjau", mentions: ["ayu"] }] };
+    expect(canWriteDiscussion(thread, actor("karyawan", "ayu"))).toBe(true);
+    expect(canWriteDiscussion(thread, actor("freelance", "ayu"))).toBe(true);
+    expect(canWriteDiscussion(thread, actor("karyawan", "lain"))).toBe(false);
+    expect(canWriteDiscussion(thread, actor("hr", "ayu"))).toBe(false);
+    expect(canWriteDiscussion(thread, null)).toBe(false);
+  });
   it("allows only the manager to plan valid calendar ranges", () => {
     const patch = { startDate: "2026-09-29", dueDate: "2026-10-02" };
     expect(canPatchTask(task, patch, actor("manager"))).toBe(true);

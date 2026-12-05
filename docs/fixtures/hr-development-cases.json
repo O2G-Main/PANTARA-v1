@@ -1,0 +1,24 @@
+[
+  {
+    "division": "Finance",
+    "need": "Dua anggota mampu melakukan rekonsiliasi bank secara mandiri.",
+    "competency": { "id": "finance-recon", "name": "Rekonsiliasi bank", "category": "Keuangan" },
+    "resources": ["mentoring"],
+    "expectedOptions": ["mentoring"],
+    "target": 2,
+    "baseline": 1,
+    "practice": "Rekonsiliasi mutasi rekening latihan dan jelaskan selisihnya.",
+    "evidence": "Lembar rekonsiliasi latihan yang telah diperiksa pendamping."
+  },
+  {
+    "division": "Mutu",
+    "need": "Tim mampu menjalankan pengujian E2E untuk alur ekspor.",
+    "competency": { "id": "e2e", "name": "Pengujian E2E", "category": "Mutu" },
+    "resources": ["practice", "mentoring", "training"],
+    "expectedOptions": ["practice", "mentoring", "training"],
+    "target": 2,
+    "baseline": 1,
+    "practice": "Susun skenario berhasil dan gagal untuk fitur ekspor.",
+    "evidence": "Checklist uji fitur ekspor dengan hasil kedua skenario."
+  }
+]

@@ -160,7 +160,7 @@ Revisi 5 Desember 2026: HR memiliki POST /members dan impor anggota; Manager mem
 
 ### Cuti (CF10)
 - **`GET /hr/leave-requests?status=menunggu`:** antrean pengajuan cuti seluruh organisasi.
-- **`POST /hr/leave-requests/:reqId/decision`** `{ approve }`. Mengisi `hr` pada pengajuan, aturan gabungan sama seperti §1. Frontend: antrean cuti tampil di `/hr/inbox`.
+- **`POST /hr/leave-requests/:reqId/decision`** `{ approve }`. Mengisi `hr` pada pengajuan, aturan gabungan sama seperti §1. HR dan Manajer memberi keputusan di `/cuti?request=<id>`. Inbox menampilkan ringkasan yang membuka Kelola cuti.
 - **`PUT /members/:id/availability`** (khusus HR): `{ periodId, availableHours, weeklyLimit, leaveDates }`.
 
 ### Riwayat dan performa (`/hr/riwayat`, `/penilaian`)
@@ -185,7 +185,7 @@ Penanda `AWAITING_BACKEND` (nonaktif di mode api) ada di berkas berikut; hapus s
 | Fitur di UI | Endpoint | Berkas frontend |
 | --- | --- | --- |
 | Minta tambahan waktu / keputusan manajer | §2 `extra-time`, §3 `extra-time/decision` | `components/saya/member-area.tsx`, `components/tugas/task-detail.tsx` |
-| Ajukan cuti; setujui cuti manajer / HR | §2 `leave-requests`, §3 dan §4 `decision` | `app/(app)/saya/cuti`, `components/kapasitas/capacity.tsx`, `app/(app)/hr/inbox/page.tsx` |
+| Ajukan cuti dan beri keputusan sebagai Manajer atau HR | §2 `leave-requests`, §3 dan §4 `decision` | `app/(app)/saya/cuti`, `app/(app)/cuti`, `components/cuti/leave-management.tsx` |
 | Impor tugas CSV, jam tenggat, catatan hasil | §3 `tasks/import`, `dueTime`, `result-note` | `components/tugas/task-list.tsx`, `task-form.tsx`, `task-detail.tsx` |
 | Kapasitas cadangan (slider 0 sampai 30%) | §3 `reserveRatio` | `components/kapasitas/capacity.tsx` |
 | Jenis hubungan kerja saat tambah anggota (HR) | §3 `POST /members` | `app/(app)/hr/anggota`, `components/hr/add-members.tsx` |

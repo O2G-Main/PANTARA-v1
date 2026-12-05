@@ -54,6 +54,7 @@ const PAGE_MAP = {
   "/hr/pengaturan": { id: "HR5", label: "Pengaturan HR", group: "HR", icon: Settings, description: "Atur jam kerja dan kapasitas cadangan." },
   "/hr/anggota": { id: "HR2", label: "Anggota", group: "HR", icon: Users, description: "Kelola profil anggota." },
   "/hr/tim": { id: "HR3", label: "Tim & divisi", group: "HR", icon: Building2, description: "Lihat anggota menurut tim dan divisi." },
+  "/hr/pengembangan": { id: "HR6", label: "Pengembangan", group: "HR", icon: Users, description: "Tinjau rencana individu dan target kompetensi divisi." },
   "/hr/riwayat": { id: "HR4", label: "Riwayat & performa", group: "HR", icon: History, description: "Tinjau riwayat pekerjaan anggota." },
   "/hr": { id: "HR", label: "Dashboard HR", group: "HR", icon: Gauge, description: "Pantau pengajuan, kelengkapan profil, dan progres penilaian." },
   "/dashboard": { id: "P10", label: "Dashboard", group: "Ruang kerja", icon: LayoutDashboard, description: "Memantau proyek, membagikan tugas, dan menangani hambatan tim." },
@@ -104,8 +105,19 @@ export const EMPLOYEE_NAVIGATION: { group: string; routes: PageRoute[] }[] = [
   { group: "Anggota tim", routes: ["/hub", "/saya", "/permintaan", "/saya/ketersediaan", "/saya/cuti", "/saya/profil"] },
 ];
 
+// Rute pertama menjadi tujuan tautan induk di sidebar HR.
+const HR_SECTIONS: { label: string; icon: LucideIcon; routes: readonly [PageRoute, ...PageRoute[]] }[] = [
+  { label: "Inbox & permintaan", icon: Inbox, routes: ["/hr/inbox", "/permintaan", "/cuti"] },
+  { label: "Organisasi", icon: Building2, routes: ["/hr/anggota", "/hr/tim"] },
+  { label: "Performa & pengembangan", icon: BarChart3, routes: ["/hr/riwayat", "/hr/pengembangan"] },
+];
+
+export function hrSectionOf(pathname: string) {
+  return HR_SECTIONS.find(({ routes }) => routes.some(route => route === pathname));
+}
+
 export function navigationForRole(role: AccessRole): { group: string; routes: PageRoute[] }[] {
-  if (role === "hr") return [{ group: "HR", routes: ["/hr", "/hub", "/permintaan", "/hr/anggota", "/hr/tim", "/hr/riwayat", "/cuti", "/hr/inbox", "/hr/pengaturan"] }];
+  if (role === "hr") return [{ group: "HR", routes: ["/hr", ...HR_SECTIONS.map(section => section.routes[0]), "/hub", "/hr/pengaturan"] }];
   if (role === "karyawan") return EMPLOYEE_NAVIGATION;
   if (role === "freelance") return EMPLOYEE_NAVIGATION.map(group => ({ ...group, group: "Freelance" }));
   return NAVIGATION;
@@ -133,6 +145,10 @@ export const SUBNAV: Partial<Record<PageRoute, { href: PageRoute; label: string;
   "/proyek": [
     { href: "/proyek", label: "Daftar pekerjaan", icon: FolderKanban },
     { href: "/permintaan", label: "Permintaan pekerjaan", icon: Inbox },
+  ],
+  "/hr/riwayat": [
+    { href: "/hr/riwayat", label: PAGES["/hr/riwayat"].label, icon: History },
+    { href: "/hr/pengembangan", label: PAGES["/hr/pengembangan"].label, icon: Users },
   ],
   "/kapasitas": [
     { href: "/kapasitas", label: "Beban kerja", icon: Gauge },
@@ -170,6 +186,8 @@ function mostSpecific(pathname: string, hrefs: string[]) {
 /** Menu sidebar yang aktif. */
 export function activeNav(pathname: string, navigation = NAVIGATION): string | undefined {
   const routes = navigation.flatMap(g => g.routes);
+  const hrSection = hrSectionOf(pathname);
+  if (hrSection && routes.includes(hrSection.routes[0])) return hrSection.routes[0];
   return mostSpecific(pathname, routes) ?? routes.find(route => SUBNAV[route]?.some(item => isActive(pathname, item.href)));
 }
 
@@ -201,11 +219,16 @@ export type Crumb = { label: string; href?: string; entity?: { kind: "tugas" | "
  * Halaman tingkat atas hanya "Ruang kerja / Halaman". Induk (`back`) kosong untuk halaman tingkat atas dan untuk tab sub-menu
  * (Peta keahlian, Aturan rekomendasi, dan sejenisnya), karena sidebar sudah menunjukkan posisinya.
  */
-export function trailOf(pathname: string): { trail: Crumb[]; back?: Crumb } {
+export function trailOf(pathname: string, role?: AccessRole): { trail: Crumb[]; back?: Crumb } {
   const parts = pathname.split("/").filter(Boolean);
   const page = matchPage(pathname);
   const root: Crumb = { label: "Ruang kerja" };
   const current: Crumb = { label: page?.label ?? "Halaman" };
+  const hrSection = role === "hr" ? hrSectionOf(pathname) : undefined;
+  if (hrSection) {
+    const href = hrSection.routes[0];
+    return { trail: [root, { label: hrSection.label, ...(href !== pathname && { href }) }, current] };
+  }
   const [first, second, third] = parts;
   const parents: Crumb[] = [];
   const section = (href: PageRoute) => ({ label: PAGES[href].label, href });

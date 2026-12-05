@@ -13,12 +13,12 @@ export interface Announcement {
 
 export function hubActivity(account: Account, tasks: Task[], decisions: Decision[]) {
   const manager = account.role === "manager";
-  const entries: { id: string; kind: string; at: string; label: string; title: string; href: string }[] = [];
+  const entries: { taskId: string; id: string; kind: string; at: string; label: string; title: string; href: string }[] = [];
   for (const task of tasks) {
     if (!manager && (account.role === "hr" || !canReadMemberTask(task, account.memberId ?? ""))) continue;
     const href = (manager ? "/tugas/" : "/saya/tugas/") + task.id;
     function add(id: string, kind: string, at: string, label: string) {
-      if (Number.isFinite(Date.parse(at))) entries.push({ id: task.id + "/" + id, kind, at, label, title: task.title, href });
+      if (Number.isFinite(Date.parse(at))) entries.push({ taskId: task.id, id: task.id + "/" + id, kind, at, label, title: task.title, href });
     }
     add("created", "baru", task.createdAt, "Tugas dibuat");
     for (const decision of decisions) {

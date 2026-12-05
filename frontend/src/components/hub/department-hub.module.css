@@ -28,3 +28,55 @@
 @media (max-width: 600px) { .context { align-items: stretch; gap: 12px; } .department, .participants { inline-size: 100%; } .participants > svg:last-child { margin-inline-start: auto; } .tabRow > :global(.toggle) { inline-size: 100%; } .tabRow button { flex: 1; padding-inline: 8px; gap: 6px; font-size: .75rem; } }
 
 @media (max-width: 359px) { .tabRow button > svg { display: none; } .tabRow button { padding-inline: 6px; } }
+
+.header { padding: 16px 20px; gap: 10px; }
+.header h1 { margin: 0; font-size: clamp(1.35rem, 3vw, 1.9rem); line-height: 1.2; }
+.context { justify-content: flex-start; align-items: center; gap: 8px 14px; }
+.department { inline-size: min(15rem, 100%); }
+.participants { inline-size: auto; min-block-size: 44px; gap: 6px; }
+.tabRow { padding-block-start: 8px; }
+@media (max-width: 600px) {
+  .header { padding: 12px; }
+  .department { flex: 1 1 8rem; }
+  .participants > svg:last-child, .tabRow button > svg { display: none; }
+  .tabRow button { white-space: normal; }
+}
+.tools, .chips, .filters header, .filters footer { display: flex; align-items: center; gap: 8px; }
+.tools > input { width: min(24rem, 55%); min-width: 0; }
+.tools > button { white-space: nowrap; }
+.chips { flex-wrap: wrap; margin-top: 8px; }
+.chips button { font-size: .8125rem; padding: 6px 10px; border: 1px solid var(--color-border); border-radius: var(--radius-full); background: var(--color-surface); }
+.chips button[aria-pressed=true] { color: var(--color-primary); background: var(--color-accent-soft); border-color: var(--color-primary); }
+.filters { position: fixed; inset: var(--panel-top) auto auto var(--panel-left); margin: 0; width: 328px; max-height: calc(100dvh - 16px); overflow: auto; padding: 18px; color: var(--color-on-surface); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-sm); box-shadow: 0 12px 32px #0002; }
+.filters[open] { display: grid; gap: 14px; }
+.filters header, .filters footer { justify-content: space-between; }
+.filters h2 { margin: 0; font-size: 1.125rem; }
+.filters footer button { padding-inline: 12px; }
+.filters::backdrop { background: transparent; }
+@media (max-width: 600px) {
+  .filters { inset: auto 0 0; width: 100%; max-width: 100%; max-height: 88dvh; border-radius: 20px 20px 0 0; padding-bottom: max(18px, env(safe-area-inset-bottom)); }
+  .filters::backdrop { background: #0004; }
+  .handle { height: 14px; touch-action: none; }
+  .handle::before { content: ""; display: block; margin: auto; width: 40px; height: 4px; background: var(--color-border); border-radius: 4px; }
+  .tools > button { padding-inline: 12px; }
+}
+
+.participants[data-primary] { background: var(--color-primary); color: var(--color-on-primary); border-color: transparent; }
+.participants[data-primary] > span > span, .participants[data-primary] > svg { color: inherit; }
+.context .participants { order: 1; margin-inline-start: auto; }
+.tabRow { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+@media (max-width: 600px) { .tabRow > :global(.toggle) { inline-size: auto; } }
+.summary { display: grid; gap: 16px; margin: 12px 0; }
+.summary p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.status, .taskFacts dt, .taskFacts dd span { display: flex; align-items: center; gap: 8px; }
+.status strong { font-size: .875rem; color: var(--color-primary); }
+.taskFacts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin: 0; }
+.taskFacts > div { padding: 14px; background: var(--color-surface-muted); border-radius: var(--radius-sm); }
+.taskFacts dt { font-size: .8125rem; color: var(--color-on-surface-muted); }
+.taskFacts dd { margin: 8px 0 0; font-weight: 550; }
+.taskFacts b { background: var(--color-accent-soft); color: var(--color-primary); border-radius: 50%; padding: 6px; font-size: .75rem; }
+.summary progress { display: block; width: 100%; height: 8px; margin: 8px 0; accent-color: var(--color-primary); }
+.summary details summary { cursor: pointer; }
+@media (max-width: 600px) { .taskFacts { grid-template-columns: 1fr; } }
+
+.context .createTask { align-self: flex-end; }

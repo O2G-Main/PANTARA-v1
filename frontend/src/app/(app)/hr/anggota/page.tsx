@@ -1,21 +1,23 @@
 "use client";
 
 import { Choice, employmentChoices } from "@/components/hr/filter-combobox";
+import { HrSectionNav } from "@/components/hr/section-nav";
 import { useSearchParams } from "next/navigation";
 import { gaps, missing } from "@/lib/hr/overview";
 import { updateQuery } from "@/lib/hr/query";
 import { useState } from "react";
 import { FileSpreadsheet, Plus, Search, Upload } from "lucide-react";
-import { PageHeading, Person } from "@/components/app/parts";
+import { EmptyState, PageHeading, Person } from "@/components/app/parts";
 import { Icon, Modal } from "@/components/ui";
 import { api, ApiError, DATA_MODE } from "@/lib/api";
 import { useDemo } from "@/lib/demo/store";
 import type { Member } from "@/lib/demo/types";
 
 export default function HrMembers() {
-  const { members, hrSettings, dispatch } = useDemo();
+  const { members, hrSettings, dispatch, loading, error: loadError } = useDemo();
   const params = useSearchParams();
   const gap = params.get("gap") ?? "";
+  const gapLabel = gap === "any" ? "Profil belum lengkap" : Object.hasOwn(gaps, gap) ? gaps[gap as keyof typeof gaps] : "";
   const query = params.get("q") ?? "";
   const setQuery = (q: string) => updateQuery({ q });
   const [editing, setEditing] = useState<Member | null>(null);
@@ -23,7 +25,9 @@ export default function HrMembers() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const filter = params.get("jenis") || "semua";
-  const setFilter = (jenis: string) => updateQuery({ jenis });
+  const setFilter = (jenis: string) => updateQuery({ jenis: jenis === "semua" ? "" : jenis });
+  const filtered = Boolean(gapLabel || query || filter !== "semua");
+  const clearFilters = () => updateQuery({ gap: "", q: "", jenis: "" });
   const [importOpen, setImportOpen] = useState(false);
   const [csv, setCsv] = useState("");
   const [fileName, setFileName] = useState("");
@@ -190,17 +194,23 @@ export default function HrMembers() {
 
   return <div className="page-enter">
     <PageHeading title="Anggota" subtitle="Daftarkan karyawan dan freelance, lalu kelola jabatan, tim, dan jam kerja. Data ini digunakan Manager untuk penugasan." actions={<><button className="button secondary" onClick={() => { setError(""); setImportOpen(true); }}>Impor anggota</button><button className="button primary" onClick={add}><Icon icon={Plus} />Tambah anggota</button></>} />
-    {Object.hasOwn(gaps, gap) && <p>{gaps[gap as keyof typeof gaps]} · <button className="inline-link" onClick={() => updateQuery({ gap: "" })}>Hapus filter</button></p>}
+    <HrSectionNav route="/hr/anggota" />
+    {loadError && <p className="decision-banner warn" role="alert">{loadError}</p>}
     {message && <p role="status">{message}</p>}
     <section className="card">
       <div className="toolbar">
         <label className="search-field"><Icon icon={Search} size={16} /><span className="sr-only">Cari anggota</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Cari nama, jabatan, tim, atau divisi" /></label>
         <Choice label="Jenis hubungan kerja" choices={{ semua: "Semua jenis", ...employmentChoices }} value={filter} onChange={setFilter} />
+        {filtered && <button className="text-link" type="button" onClick={clearFilters}>Hapus filter</button>}
       </div>
-      <div className="table-scroll stack-table spaced"><table><thead><tr><th>Anggota</th><th>Jenis</th><th>Tim</th><th>Divisi</th><th>Jam kerja</th><th>Aksi</th></tr></thead><tbody>
+      {gapLabel && <p className="small muted spaced">Filter aktif · {gapLabel}</p>}
+      {shown.length > 0 && <div className="table-scroll stack-table spaced"><table><thead><tr><th>Anggota</th><th>Jenis</th><th>Tim</th><th>Divisi</th><th>Jam kerja</th><th>Aksi</th></tr></thead><tbody>
         {shown.map((member) => <tr key={member.id}><td><Person member={member} /></td><td data-label="Jenis">{member.employmentType === "freelancer" ? "Freelancer" : "Karyawan"}</td><td data-label="Tim">{member.team || "Belum diisi"}</td><td data-label="Divisi">{member.division || "Belum diisi"}</td><td data-label="Jam kerja">{member.weeklyLimit} jam/minggu</td><td><button className="button secondary" onClick={() => { setError(""); setIsNew(false); setEditing(member); }}>Ubah profil</button></td></tr>)}
-      </tbody></table></div>
-      {!shown.length && <p>Tidak ada anggota yang cocok.</p>}
+      </tbody></table></div>}
+      {loading && !shown.length ? <p role="status" className="spaced">Memuat anggota…</p> : !shown.length && (
+        <EmptyState icon={Search} title={filtered ? "Tidak ada anggota yang cocok" : "Belum ada anggota"}
+          text={filtered ? "Ubah pencarian atau hapus filter untuk melihat anggota lain." : "Tambahkan anggota pertama atau impor daftar anggota."} />
+      )}
     </section>
     {importOpen && <Modal title="Impor anggota" onClose={() => setImportOpen(false)}>
       <div className="hr-import">

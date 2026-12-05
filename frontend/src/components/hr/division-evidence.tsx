@@ -2,7 +2,8 @@ import Link from "next/link";
 import { SectionTitle } from "@/components/app/parts";
 import type { Competency, Member, Task } from "@/lib/demo/types";
 import { shortDate, percent } from "@/lib/format";
-import { competencyCoverage, completedOnTime, type DevelopmentDraft } from "@/lib/hr/follow-up";
+import { divisionBaseline } from "@/lib/hr/development-cycle";
+import { completedOnTime, type DevelopmentDraft } from "@/lib/hr/follow-up";
 import styles from "./division-report.module.css";
 
 export function TaskEvidence({ tasks, members, segment, href }: {
@@ -36,12 +37,12 @@ export function CompetencyEvidence({ people, competencies, draft, planHref, edit
     return { ...skill, counts, total: counts[1] + counts[2] + counts[3] };
   }).filter(skill => skill.total || skill.id === draft?.competencyId).sort((a, b) => b.total - a.total || a.name.localeCompare(b.name, "id"));
   const priority = draft?.competencyId && competencies.find(skill => skill.id === draft.competencyId);
-  const current = draft ? competencyCoverage(people, draft.competencyId, draft.level) : 0;
+  const current = draft ? divisionBaseline(draft, people).length : 0;
   const gap = draft ? Math.max(0, draft.target - current) : 0;
   return <section className="card"><SectionTitle title="Cakupan kompetensi" subtitle={"Profil saat ini · " + people.length + " anggota dalam kelompok"} />
     {draft && priority ? <div className={styles.target}>
       <div><small>Prioritas pengembangan</small><h3>{priority.name}</h3><p>Level minimum {levels[draft.level]?.toLowerCase() || draft.level}</p></div>
-      <div><b>{current} / {draft.target}</b><p>{gap ? "Perlu " + gap + " anggota lagi" : "Target tercapai"}</p></div>
+      <div><b>{current} / {draft.target}</b><p>{draft.divisionPopulation === "employees" ? "Karyawan terverifikasi di profil saat ini" : gap ? "Perlu " + gap + " anggota lagi" : "Target tercapai"}</p></div>
     </div> : <p className={styles.note}>Belum ada target kompetensi untuk periode ini.{editable && <> <Link className="text-link" href={planHref}>Tetapkan target</Link></>}</p>}
     {skills.length ? <div className="table-scroll stack-table"><table><thead><tr><th>Kompetensi</th>{levels.slice(1).map(label => <th key={label}>{label}</th>)}<th>Total anggota</th></tr></thead>
       <tbody>{skills.map(skill => <tr key={skill.id}><td>{skill.name}</td>{skill.counts.slice(1).map((count, i) => <td key={i} data-label={levels[i + 1]}><span className={styles.heat} data-populated={count > 0}>{count}</span></td>)}<td data-label="Total anggota"><strong>{skill.total}</strong></td></tr>)}</tbody>
