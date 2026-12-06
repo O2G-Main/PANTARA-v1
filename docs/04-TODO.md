@@ -100,10 +100,10 @@ Scope disetujui: poin 1-4 `MAPPING-FRONTEND.md`, branch `hadooyy`. Backend tidak
 | B4 | Model & API tugas | — | Must | ⬜ | — |
 | B5 | `seed_demo` | — | Must | ⬜ | — |
 | B6 | API Work Twin + impor CSV | — | Should | ⬜ | — |
-| AI1 | Eval set 40 tugas + pilih penyedia | — | Must | ⬜ | — |
-| AI2 | Primitif kompetensi + level | — | Must | ⬜ | — |
-| AI3 | Primitif upaya, kompleksitas, dependensi + ambang + fallback | — | Must | ⬜ | — |
-| AI4 | Endpoint analisis + versi + koreksi | — | Must | ⬜ | — |
+| AI1 | Eval set 40 tugas + pilih penyedia | — | Must | 🟡 | Jev diuji pada 40 kasus dan 80 panggilan. Hasil provisional data simulasi: kebutuhan tepat 33/40, level 13/40, kompleksitas 23/40, upaya 29/40, keputusan diskret konsisten 38/40 saat katalog dibalik, precision 0,992 dan recall 0,925 pada threshold evaluasi 0,7. Belum cukup memilih provider produksi; perlu label Manager nyata dan pembanding. |
+| AI2 | Primitif kompetensi + level | — | Must | 🟡 | Adapter Jev terisolasi dan terikat katalog. Hasil level provisional 13/40; belum endpoint produksi dan wajib review Manager. |
+| AI3 | Primitif upaya, kompleksitas, dependensi + ambang + fallback | — | Must | ✅ | Upaya, kompleksitas dan dependensi maksimum 10 tugas tersedia sebagai proposal. Ambang kompetensi 0,8/0,6 dan dependensi 0,8/0,5 sesuai PRD §6; kegagalan dapat kembali ke input manual kosong. Validasi input, probabilitas invalid, jaringan gagal, threshold dan fallback diuji. Backend: 64 test + 16 subtest, Ruff dan Django check lulus. Eval live 40 kasus/80 panggilan selesai; hasil provisional data simulasi, bukan akurasi produksi. |
+| AI4 | Endpoint analisis + versi + koreksi | — | Must | ✅ | Modul AI siap diintegrasikan backend: endpoint analisis/konfirmasi, versi terkunci, koreksi Manager, fallback manual kosong, snapshot sumber, penolakan stale/ulang, pemeriksaan siklus dependensi, katalog Skill, dan sinkronisasi Task tersedia. Adapter frontend memvalidasi respons runtime serta acknowledgement review; mock tetap terpisah. Handoff env, migrasi, payload, batas wewenang Jev, dan prosedur aktivasi tercatat di `RESOLUTION-API-CONTRACT.md`. Verifikasi: 72 test + 16 subtest backend, 366 test frontend, Ruff terarah, ESLint terarah, Django check, dan migration check lulus. Server lokal tidak hidup saat smoke test akhir; browser sebelumnya membuktikan login/bootstrap/dashboard mode API. Build/typecheck tetap terhalang import `vis-network`; Knip gagal alokasi buffer parser, keduanya masalah lama di luar AI4. |
 | E1 | Port engine ke Python | — | Must | ⬜ | — |
 | E2 | What-if Python + RecommendationRun + Decision log | — | Must | ⬜ | — |
 | E3 | Alokasi batch OR-Tools | — | Should | ⬜ | — |

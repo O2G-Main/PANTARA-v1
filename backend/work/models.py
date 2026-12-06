@@ -1,6 +1,9 @@
 import uuid
+from typing import ClassVar
+
 from django.db import models
-from core.models import Workspace, Team, Member
+
+from core.models import Member, Team, Workspace
 
 
 class Project(models.Model):
@@ -52,6 +55,26 @@ class Task(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class TaskDna(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    task = models.ForeignKey(Task, on_delete=models.CASCADE, related_name='dna_versions')
+    version = models.PositiveIntegerField()
+    proposal = models.JSONField(default=dict)
+    final = models.JSONField(default=dict)
+    model = models.CharField(max_length=100, blank=True)
+    prompt = models.CharField(max_length=100, blank=True)
+    source_snapshot = models.JSONField(default=dict)
+    status = models.CharField(max_length=20, default='proposal')
+    confirmed_by = models.ForeignKey(Member, null=True, blank=True, on_delete=models.SET_NULL,
+                                     related_name='confirmed_task_dnas')
+    confirmed_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints: ClassVar = [models.UniqueConstraint(fields=['task', 'version'], name='unique_task_dna_version')]
+        ordering: ClassVar = ['-version']
 
 
 class Assignment(models.Model):
@@ -114,4 +137,4 @@ class ResolutionPlan(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        ordering = ["-updated_at"]
+        ordering: ClassVar = ["-updated_at"]

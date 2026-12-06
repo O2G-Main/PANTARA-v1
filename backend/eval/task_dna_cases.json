@@ -1,0 +1,319 @@
+[
+  {
+    "id": "sim-001",
+    "title": "Endpoint autentikasi OAuth",
+    "description": "Bangun endpoint backend untuk login OAuth2, validasi token, dan pengujian alur sesi.",
+    "skills": [
+      {"id": "backend-api", "name": "Backend API"},
+      {"id": "oauth2", "name": "OAuth2"},
+      {"id": "qa", "name": "Quality Assurance"}
+    ],
+    "expected": {"required": ["backend-api", "oauth2"], "levels": {"backend-api": "intermediate", "oauth2": "advanced"}, "complexity": "high", "effortSize": "M"}
+  },
+  {
+    "id": "sim-002",
+    "title": "Perbarui panduan penggunaan",
+    "description": "Perbarui satu halaman panduan internal berdasarkan perubahan label menu. Tidak ada perubahan kode.",
+    "skills": [
+      {"id": "technical-writing", "name": "Technical Writing"},
+      {"id": "react", "name": "React"},
+      {"id": "qa", "name": "Quality Assurance"}
+    ],
+    "expected": {"required": ["technical-writing"], "levels": {"technical-writing": "intermediate"}, "complexity": "low", "effortSize": "S"}
+  },
+  {
+    "id": "sim-003",
+    "title": "Migrasi skema database",
+    "description": "Rancang dan jalankan migrasi skema database produksi, siapkan rollback, uji data, dan koordinasikan deployment.",
+    "skills": [
+      {"id": "sql", "name": "SQL Database"},
+      {"id": "devops", "name": "DevOps"},
+      {"id": "qa", "name": "Quality Assurance"}
+    ],
+    "expected": {"required": ["sql", "devops"], "levels": {"sql": "advanced", "devops": "advanced"}, "complexity": "high", "effortSize": "L"}
+  },
+  {
+    "id": "seed-tgs-0143",
+    "source": "frontend seed confirmed, provisional",
+    "title": "Penyempurnaan halaman onboarding pasien",
+    "description": "Rapikan alur onboarding pasien baru di aplikasi web: langkah isi data diri dipecah jadi tiga, validasi NIK langsung di form, dan tampilan mengikuti design system klinik. Komponen React dan Tailwind yang sudah ada dipakai ulang.",
+    "skills": [
+      {"id": "react", "name": "Frontend React"},
+      {"id": "tailwind", "name": "Tailwind CSS"},
+      {"id": "uiux", "name": "UI/UX"}
+    ],
+    "expected": {"required": ["react", "tailwind", "uiux"], "levels": {"react": "intermediate", "tailwind": "beginner", "uiux": "beginner"}, "complexity": "low", "effortSize": "M"}
+  },
+  {
+    "id": "seed-tgs-0144",
+    "source": "frontend seed confirmed, provisional",
+    "title": "Pengujian alur penugasan",
+    "description": "Buat skenario uji end-to-end untuk alur buat tugas sampai tetapkan penugasan, termasuk kasus kandidat tidak lolos syarat dan simpan draf. Hasil uji ditulis sebagai checklist QA.",
+    "skills": [
+      {"id": "qa", "name": "QA testing"},
+      {"id": "e2e", "name": "Pengujian E2E"}
+    ],
+    "expected": {"required": ["qa", "e2e"], "levels": {"qa": "advanced", "e2e": "intermediate"}, "complexity": "medium", "effortSize": "S"}
+  },
+  {
+    "id": "seed-tgs-0166",
+    "source": "frontend seed confirmed, provisional",
+    "title": "Notifikasi status pendaftaran lewat email",
+    "description": "Kirim email otomatis saat status pendaftaran calon siswa berubah (diverifikasi, diterima, cadangan). Backend API menyimpan antrean email dan memanggil layanan pengirim email sekolah.",
+    "skills": [
+      {"id": "backend-api", "name": "Backend API"},
+      {"id": "integrasi-api", "name": "Integrasi API"}
+    ],
+    "expected": {"required": ["backend-api", "integrasi-api"], "levels": {"backend-api": "intermediate", "integrasi-api": "beginner"}, "complexity": "low", "effortSize": "M"}
+  },
+  {
+    "id": "seed-tgs-0167",
+    "source": "frontend seed confirmed, provisional",
+    "title": "Optimasi gambar produk dan lazy load",
+    "description": "Halaman katalog terasa lambat di ponsel. Kompres foto produk, sajikan ukuran sesuai layar, dan muat gambar saat terlihat di komponen React katalog.",
+    "skills": [
+      {"id": "react", "name": "Frontend React"},
+      {"id": "devops", "name": "DevOps"}
+    ],
+    "expected": {"required": ["react"], "levels": {"react": "intermediate"}, "complexity": "low", "effortSize": "S"}
+  },
+  {
+    "id": "seed-tgs-0168",
+    "source": "frontend seed confirmed, provisional",
+    "title": "Layar simulasi pinjaman di aplikasi mobile",
+    "description": "Anggota koperasi bisa mencoba besaran pinjaman dan tenor lalu melihat angsuran per bulan sebelum mengajukan. Dibuat di aplikasi Flutter dengan tampilan yang mudah dibaca petani.",
+    "skills": [
+      {"id": "flutter", "name": "Flutter"},
+      {"id": "uiux", "name": "UI/UX"}
+    ],
+    "expected": {"required": ["flutter", "uiux"], "levels": {"flutter": "intermediate", "uiux": "beginner"}, "complexity": "medium", "effortSize": "L"}
+  },
+  {
+    "id": "seed-tgs-0170",
+    "source": "frontend seed confirmed, provisional",
+    "title": "Dokumentasi API pembayaran untuk tim toko",
+    "description": "Tulis panduan alur pembayaran Midtrans, status transaksi, dan cara menangani pembayaran gagal untuk admin toko.",
+    "skills": [
+      {"id": "technical-writing", "name": "Technical writing"},
+      {"id": "backend-api", "name": "Backend API"}
+    ],
+    "expected": {"required": ["technical-writing", "backend-api"], "levels": {"technical-writing": "intermediate", "backend-api": "beginner"}, "complexity": "low", "effortSize": "S"}
+  },
+  {
+    "id": "synthetic-004", "source": "synthetic fixture, not Manager label",
+    "title": "Tambah endpoint daftar produk",
+    "description": "Buat endpoint Backend API untuk mengambil daftar produk dengan pagination dan filter kategori. Sertakan validasi parameter.",
+    "skills": [{"id": "backend-api", "name": "Backend API"}, {"id": "sql", "name": "SQL & PostgreSQL"}, {"id": "qa", "name": "QA testing"}],
+    "expected": {"required": ["backend-api", "sql"], "levels": {"backend-api": "intermediate", "sql": "beginner"}, "complexity": "medium", "effortSize": "M"}
+  },
+  {
+    "id": "synthetic-005", "source": "synthetic fixture, not Manager label",
+    "title": "Perbaiki token sesi kedaluwarsa",
+    "description": "Perbaiki validasi OAuth2 agar token kedaluwarsa ditolak dan pengguna diarahkan masuk kembali. Tambahkan pesan error yang jelas.",
+    "skills": [{"id": "oauth2", "name": "OAuth2 & autentikasi"}, {"id": "backend-api", "name": "Backend API"}],
+    "expected": {"required": ["oauth2", "backend-api"], "levels": {"oauth2": "intermediate", "backend-api": "beginner"}, "complexity": "medium", "effortSize": "S"}
+  },
+  {
+    "id": "synthetic-006", "source": "synthetic fixture, not Manager label",
+    "title": "Tambah indeks laporan transaksi",
+    "description": "Analisis query laporan transaksi yang lambat, tambahkan indeks PostgreSQL yang aman, lalu verifikasi rencana query sebelum dan sesudah perubahan.",
+    "skills": [{"id": "sql", "name": "SQL & PostgreSQL"}, {"id": "arsitektur-data", "name": "Arsitektur data"}],
+    "expected": {"required": ["sql", "arsitektur-data"], "levels": {"sql": "advanced", "arsitektur-data": "intermediate"}, "complexity": "medium", "effortSize": "M"}
+  },
+  {
+    "id": "synthetic-007", "source": "synthetic fixture, not Manager label",
+    "title": "Buat komponen kartu profil",
+    "description": "Buat komponen React untuk menampilkan nama, jabatan, foto, dan status anggota. Gunakan Tailwind CSS yang sudah dipakai di aplikasi.",
+    "skills": [{"id": "react", "name": "Frontend React"}, {"id": "tailwind", "name": "Tailwind CSS"}],
+    "expected": {"required": ["react", "tailwind"], "levels": {"react": "beginner", "tailwind": "beginner"}, "complexity": "low", "effortSize": "S"}
+  },
+  {
+    "id": "synthetic-008", "source": "synthetic fixture, not Manager label",
+    "title": "Perbaiki fokus keyboard modal",
+    "description": "Pastikan modal penugasan memindahkan fokus saat dibuka, menutup dengan Escape, dan mengembalikan fokus ke tombol pemicu.",
+    "skills": [{"id": "aksesibilitas", "name": "Aksesibilitas (WCAG)"}, {"id": "react", "name": "Frontend React"}],
+    "expected": {"required": ["aksesibilitas", "react"], "levels": {"aksesibilitas": "intermediate", "react": "intermediate"}, "complexity": "medium", "effortSize": "S"}
+  },
+  {
+    "id": "synthetic-009", "source": "synthetic fixture, not Manager label",
+    "title": "Susun ulang navigasi checkout",
+    "description": "Ubah alur checkout menjadi tiga langkah, buat hierarki informasi lebih jelas, dan siapkan rancangan tampilan untuk desktop serta ponsel.",
+    "skills": [{"id": "uiux", "name": "UI/UX"}, {"id": "design-system", "name": "Design system"}],
+    "expected": {"required": ["uiux"], "levels": {"uiux": "intermediate"}, "complexity": "medium", "effortSize": "M"}
+  },
+  {
+    "id": "synthetic-010", "source": "synthetic fixture, not Manager label",
+    "title": "Uji validasi formulir pendaftaran",
+    "description": "Buat checklist QA untuk validasi formulir pendaftaran, termasuk input kosong, format email salah, dan pesan error yang tampil.",
+    "skills": [{"id": "qa", "name": "QA testing"}],
+    "expected": {"required": ["qa"], "levels": {"qa": "intermediate"}, "complexity": "low", "effortSize": "S"}
+  },
+  {
+    "id": "synthetic-011", "source": "synthetic fixture, not Manager label",
+    "title": "Uji E2E alur reset sandi",
+    "description": "Tulis pengujian end-to-end dari permintaan reset sandi, membuka tautan, mengisi sandi baru, sampai berhasil masuk.",
+    "skills": [{"id": "e2e", "name": "Pengujian E2E"}, {"id": "qa", "name": "QA testing"}],
+    "expected": {"required": ["e2e", "qa"], "levels": {"e2e": "intermediate", "qa": "intermediate"}, "complexity": "medium", "effortSize": "M"}
+  },
+  {
+    "id": "synthetic-012", "source": "synthetic fixture, not Manager label",
+    "title": "Atur pipeline deployment staging",
+    "description": "Konfigurasikan pipeline DevOps untuk menjalankan test dan deploy otomatis ke staging setelah perubahan masuk ke branch utama.",
+    "skills": [{"id": "devops", "name": "DevOps"}, {"id": "qa", "name": "QA testing"}],
+    "expected": {"required": ["devops"], "levels": {"devops": "intermediate"}, "complexity": "medium", "effortSize": "M"}
+  },
+  {
+    "id": "synthetic-013", "source": "synthetic fixture, not Manager label",
+    "title": "Pindahkan file ke object storage",
+    "description": "Migrasikan penyimpanan lampiran dari disk aplikasi ke object storage, termasuk konfigurasi akses, pemindahan data lama, dan rencana rollback.",
+    "skills": [{"id": "devops", "name": "DevOps"}, {"id": "backend-api", "name": "Backend API"}],
+    "expected": {"required": ["devops", "backend-api"], "levels": {"devops": "advanced", "backend-api": "intermediate"}, "complexity": "high", "effortSize": "L"}
+  },
+  {
+    "id": "synthetic-014", "source": "synthetic fixture, not Manager label",
+    "title": "Tampilkan daftar tugas di Flutter",
+    "description": "Buat layar Flutter yang mengambil daftar tugas dari API, menampilkan status, dan mendukung kondisi loading serta error.",
+    "skills": [{"id": "flutter", "name": "Flutter"}, {"id": "integrasi-api", "name": "Integrasi API"}],
+    "expected": {"required": ["flutter", "integrasi-api"], "levels": {"flutter": "intermediate", "integrasi-api": "beginner"}, "complexity": "medium", "effortSize": "M"}
+  },
+  {
+    "id": "synthetic-015", "source": "synthetic fixture, not Manager label",
+    "title": "Perbaiki rumus angsuran mobile",
+    "description": "Perbaiki perhitungan dan tampilan angsuran pada simulasi pinjaman Flutter. Tambahkan kasus tenor pendek dan panjang.",
+    "skills": [{"id": "flutter", "name": "Flutter"}, {"id": "qa", "name": "QA testing"}],
+    "expected": {"required": ["flutter", "qa"], "levels": {"flutter": "intermediate", "qa": "beginner"}, "complexity": "medium", "effortSize": "S"}
+  },
+  {
+    "id": "synthetic-016", "source": "synthetic fixture, not Manager label",
+    "title": "Dokumentasikan endpoint anggota",
+    "description": "Tulis dokumentasi API untuk endpoint daftar anggota, detail respons JSON, parameter filter, dan contoh error untuk tim frontend.",
+    "skills": [{"id": "technical-writing", "name": "Technical writing"}, {"id": "backend-api", "name": "Backend API"}],
+    "expected": {"required": ["technical-writing", "backend-api"], "levels": {"technical-writing": "intermediate", "backend-api": "beginner"}, "complexity": "low", "effortSize": "S"}
+  },
+  {
+    "id": "synthetic-017", "source": "synthetic fixture, not Manager label",
+    "title": "Rancang skema histori status",
+    "description": "Rancang tabel histori status tugas dan relasinya dengan tugas utama. Pastikan perubahan status dapat ditelusuri tanpa menghapus catatan lama.",
+    "skills": [{"id": "arsitektur-data", "name": "Arsitektur data"}, {"id": "sql", "name": "SQL & PostgreSQL"}],
+    "expected": {"required": ["arsitektur-data", "sql"], "levels": {"arsitektur-data": "advanced", "sql": "intermediate"}, "complexity": "high", "effortSize": "L"}
+  },
+  {
+    "id": "synthetic-018", "source": "synthetic fixture, not Manager label",
+    "title": "Tambahkan autentikasi Google",
+    "description": "Integrasikan login Google ke aplikasi, validasi callback, simpan sesi dengan aman, dan pertahankan login email yang sudah ada.",
+    "skills": [{"id": "oauth2", "name": "OAuth2 & autentikasi"}, {"id": "backend-api", "name": "Backend API"}],
+    "expected": {"required": ["oauth2", "backend-api"], "levels": {"oauth2": "advanced", "backend-api": "intermediate"}, "complexity": "high", "effortSize": "M"}
+  },
+  {
+    "id": "synthetic-019", "source": "synthetic fixture, not Manager label",
+    "title": "Rapikan warna tombol",
+    "description": "Samakan warna tombol utama dan sekunder dengan design system tanpa mengubah alur atau perilaku halaman.",
+    "skills": [{"id": "design-system", "name": "Design system"}],
+    "expected": {"required": ["design-system"], "levels": {"design-system": "beginner"}, "complexity": "low", "effortSize": "S"}
+  },
+  {
+    "id": "synthetic-020", "source": "synthetic fixture, not Manager label",
+    "title": "Audit aksesibilitas halaman tugas",
+    "description": "Periksa halaman tugas terhadap label form, urutan heading, kontras, fokus keyboard, dan nama aksesibel kontrol.",
+    "skills": [{"id": "aksesibilitas", "name": "Aksesibilitas (WCAG)"}, {"id": "qa", "name": "QA testing"}],
+    "expected": {"required": ["aksesibilitas", "qa"], "levels": {"aksesibilitas": "advanced", "qa": "intermediate"}, "complexity": "medium", "effortSize": "M"}
+  },
+  {
+    "id": "synthetic-021", "source": "synthetic fixture, not Manager label",
+    "title": "Buat webhook pembayaran",
+    "description": "Buat endpoint webhook untuk menerima status pembayaran, memverifikasi tanda tangan layanan, dan menyimpan perubahan secara idempotent.",
+    "skills": [{"id": "backend-api", "name": "Backend API"}, {"id": "integrasi-api", "name": "Integrasi API"}],
+    "expected": {"required": ["backend-api", "integrasi-api"], "levels": {"backend-api": "advanced", "integrasi-api": "intermediate"}, "complexity": "high", "effortSize": "M"}
+  },
+  {
+    "id": "synthetic-022", "source": "synthetic fixture, not Manager label",
+    "title": "Buat query rekap bulanan",
+    "description": "Buat query SQL untuk rekap jumlah tugas selesai per bulan dan per tim. Hasil dipakai oleh halaman laporan internal.",
+    "skills": [{"id": "sql", "name": "SQL & PostgreSQL"}],
+    "expected": {"required": ["sql"], "levels": {"sql": "intermediate"}, "complexity": "low", "effortSize": "S"}
+  },
+  {
+    "id": "synthetic-023", "source": "synthetic fixture, not Manager label",
+    "title": "Uji migrasi data pengguna",
+    "description": "Siapkan skenario QA untuk migrasi data pengguna, cocokkan jumlah record, field wajib, duplikasi, dan hasil rollback.",
+    "skills": [{"id": "qa", "name": "QA testing"}, {"id": "sql", "name": "SQL & PostgreSQL"}],
+    "expected": {"required": ["qa", "sql"], "levels": {"qa": "advanced", "sql": "intermediate"}, "complexity": "high", "effortSize": "M"}
+  },
+  {
+    "id": "synthetic-024", "source": "synthetic fixture, not Manager label",
+    "title": "Perbarui dokumentasi onboarding",
+    "description": "Perbarui panduan onboarding anggota dengan langkah masuk, mengisi profil, dan melihat tugas pertama. Tidak ada perubahan kode.",
+    "skills": [{"id": "technical-writing", "name": "Technical writing"}],
+    "expected": {"required": ["technical-writing"], "levels": {"technical-writing": "beginner"}, "complexity": "low", "effortSize": "S"}
+  },
+  {
+    "id": "synthetic-025", "source": "synthetic fixture, not Manager label",
+    "title": "Optimasi gambar katalog",
+    "description": "Kompres gambar katalog, atur ukuran responsif, dan terapkan lazy loading pada komponen React tanpa mengubah data produk.",
+    "skills": [{"id": "react", "name": "Frontend React"}, {"id": "devops", "name": "DevOps"}],
+    "expected": {"required": ["react"], "levels": {"react": "intermediate"}, "complexity": "low", "effortSize": "S"}
+  },
+  {
+    "id": "synthetic-026", "source": "synthetic fixture, not Manager label",
+    "title": "Susun komponen tabel responsif",
+    "description": "Buat tabel React yang tetap terbaca pada layar ponsel, dengan kolom yang dapat digeser dan state kosong yang jelas.",
+    "skills": [{"id": "react", "name": "Frontend React"}, {"id": "aksesibilitas", "name": "Aksesibilitas (WCAG)"}],
+    "expected": {"required": ["react", "aksesibilitas"], "levels": {"react": "intermediate", "aksesibilitas": "intermediate"}, "complexity": "medium", "effortSize": "M"}
+  },
+  {
+    "id": "synthetic-027", "source": "synthetic fixture, not Manager label",
+    "title": "Konfigurasi backup database",
+    "description": "Atur backup database terjadwal, retensi, dan uji pemulihan pada lingkungan staging sebelum dipakai di produksi.",
+    "skills": [{"id": "devops", "name": "DevOps"}, {"id": "sql", "name": "SQL & PostgreSQL"}],
+    "expected": {"required": ["devops", "sql"], "levels": {"devops": "advanced", "sql": "intermediate"}, "complexity": "high", "effortSize": "M"}
+  },
+  {
+    "id": "synthetic-028", "source": "synthetic fixture, not Manager label",
+    "title": "Buat filter tugas Flutter",
+    "description": "Tambahkan filter status dan pencarian pada daftar tugas di aplikasi Flutter. State hasil kosong harus tetap informatif.",
+    "skills": [{"id": "flutter", "name": "Flutter"}],
+    "expected": {"required": ["flutter"], "levels": {"flutter": "intermediate"}, "complexity": "low", "effortSize": "S"}
+  },
+  {
+    "id": "synthetic-029", "source": "synthetic fixture, not Manager label",
+    "title": "Rancang halaman pengaturan profil",
+    "description": "Rancang wireframe halaman pengaturan profil dengan kelompok informasi, validasi field, dan alur simpan yang mudah dipahami.",
+    "skills": [{"id": "uiux", "name": "UI/UX"}],
+    "expected": {"required": ["uiux"], "levels": {"uiux": "intermediate"}, "complexity": "medium", "effortSize": "M"}
+  },
+  {
+    "id": "synthetic-030", "source": "synthetic fixture, not Manager label",
+    "title": "Buat checklist rilis",
+    "description": "Susun checklist QA sebelum rilis yang mencakup smoke test login, tugas, kandidat, simulasi, dan penetapan.",
+    "skills": [{"id": "qa", "name": "QA testing"}],
+    "expected": {"required": ["qa"], "levels": {"qa": "intermediate"}, "complexity": "medium", "effortSize": "S"}
+  },
+  {
+    "id": "synthetic-031", "source": "synthetic fixture, not Manager label",
+    "title": "Pisahkan modul API internal",
+    "description": "Refactor modul Backend API agar klien HTTP, validasi respons, dan pemetaan error terpisah tanpa mengubah kontrak endpoint.",
+    "skills": [{"id": "backend-api", "name": "Backend API"}],
+    "expected": {"required": ["backend-api"], "levels": {"backend-api": "advanced"}, "complexity": "medium", "effortSize": "M"}
+  },
+  {
+    "id": "synthetic-032", "source": "synthetic fixture, not Manager label",
+    "title": "Validasi respons API sekolah",
+    "description": "Tambahkan validasi Integrasi API saat layanan sekolah mengembalikan field wajib yang hilang atau format status yang tidak dikenal.",
+    "skills": [{"id": "integrasi-api", "name": "Integrasi API"}, {"id": "qa", "name": "QA testing"}],
+    "expected": {"required": ["integrasi-api", "qa"], "levels": {"integrasi-api": "intermediate", "qa": "beginner"}, "complexity": "medium", "effortSize": "S"}
+  },
+  {
+    "id": "synthetic-033", "source": "synthetic fixture, not Manager label",
+    "title": "Dokumentasikan proses rilis",
+    "description": "Tulis panduan proses rilis dari branch utama ke staging dan produksi, termasuk pemeriksaan rollback dan kontak penanggung jawab.",
+    "skills": [{"id": "technical-writing", "name": "Technical writing"}, {"id": "devops", "name": "DevOps"}],
+    "expected": {"required": ["technical-writing", "devops"], "levels": {"technical-writing": "intermediate", "devops": "beginner"}, "complexity": "medium", "effortSize": "S"}
+  },
+  {
+    "id": "synthetic-034", "source": "synthetic fixture, not Manager label",
+    "title": "Buat layar ringkasan pinjaman",
+    "description": "Buat layar Flutter yang merangkum nominal pinjaman, tenor, bunga, dan angsuran sebelum pengguna mengajukan.",
+    "skills": [{"id": "flutter", "name": "Flutter"}, {"id": "uiux", "name": "UI/UX"}],
+    "expected": {"required": ["flutter", "uiux"], "levels": {"flutter": "beginner", "uiux": "beginner"}, "complexity": "low", "effortSize": "S"}
+  }
+]

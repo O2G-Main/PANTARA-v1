@@ -1,29 +1,34 @@
 from django.contrib import admin
-from django.urls import path, include
 from django.http import JsonResponse
-from rest_framework.routers import DefaultRouter
+from django.urls import include, path
 from drf_spectacular.views import (
     SpectacularAPIView,
     SpectacularRedocView,
     SpectacularSwaggerView,
 )
+from rest_framework.routers import DefaultRouter
 
+from adaptive.views import (
+    AdaptiveAnalysisViewSet,
+    EmployeeSkillViewSet,
+    SkillEvidenceViewSet,
+    SkillViewSet,
+    TaskSkillRequirementViewSet,
+)
 from core.views import (
-    WorkspaceViewSet,
-    TeamViewSet,
-    MemberViewSet,
-    WorkProfileViewSet,
     CapacitySignalViewSet,
+    MemberViewSet,
+    TeamViewSet,
+    WorkProfileViewSet,
+    WorkspaceViewSet,
 )
 from work.views import (
-    ProjectViewSet,
-    TaskViewSet,
     AssignmentViewSet,
     BlockerViewSet,
     CompletionEvidenceViewSet,
+    ProjectViewSet,
+    TaskViewSet,
 )
-from adaptive.views import (AdaptiveAnalysisViewSet, EmployeeSkillViewSet, SkillViewSet,
-                            SkillEvidenceViewSet, TaskSkillRequirementViewSet)
 
 
 def health(request):
@@ -47,8 +52,13 @@ router.register(r'employee-skills', EmployeeSkillViewSet)
 router.register(r'task-skill-requirements', TaskSkillRequirementViewSet)
 router.register(r'skill-evidence', SkillEvidenceViewSet)
 
+task_analyze_dna = TaskViewSet.as_view({'post': 'analyze_dna'})
+task_confirm_dna = TaskViewSet.as_view({'put': 'confirm_dna'})
+
 urlpatterns = [
     path("api/v1/", include("work.resolution_api")),
+    path('api/v1/tasks/<uuid:pk>/analyze-dna', task_analyze_dna, name='task-analyze-dna'),
+    path('api/v1/tasks/<uuid:pk>/confirm-dna', task_confirm_dna, name='task-confirm-dna'),
     path("api/v1/", include("work.resolution_tasks")),
     path('api/health/', health, name='health'),
     path('admin/', admin.site.urls),

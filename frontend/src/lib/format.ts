@@ -5,14 +5,20 @@ const DATE = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", 
 const SHORT = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", timeZone: "Asia/Jakarta" });
 const TIME = new Intl.DateTimeFormat("id-ID", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
 
+// Data API boleh berisi tanggal kosong; Intl.format melempar RangeError untuk Invalid Date.
+const safe = (fmt: Intl.DateTimeFormat, iso: string) => {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? "belum diisi" : fmt.format(d);
+};
+
 /** "2 Okt 2026" */
-export const date = (iso: string) => DATE.format(new Date(iso)).replace(/\./g, "");
+export const date = (iso: string) => safe(DATE, iso).replace(/\./g, "");
 /** "2 Okt" */
-export const shortDate = (iso: string) => SHORT.format(new Date(iso)).replace(/\./g, "");
+export const shortDate = (iso: string) => safe(SHORT, iso).replace(/\./g, "");
 /** "Kam, 2 Okt" */
-export const dayDate = (iso: string) => DAY.format(new Date(iso)).replace(/\./g, "");
+export const dayDate = (iso: string) => safe(DAY, iso).replace(/\./g, "");
 /** "09.15" */
-export const time = (iso: string) => TIME.format(new Date(iso)).replace(":", ".");
+export const time = (iso: string) => safe(TIME, iso).replace(":", ".");
 /** "8 jam" */
 export const hours = (value: number) => `${number(value)} jam`;
 export const number = (value: number, digits = 0) =>

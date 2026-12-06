@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { use, useEffect, useRef, useState } from "react";
+import { use, useEffect, useState } from "react";
 import { ArrowRight, Check, CircleAlert, CircleCheck, Info, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { EmptyState, FlowSteps, PageHeading, SectionTitle } from "@/components/app/parts";
 import { LEVEL_LABEL } from "@/lib/engine/score";
 import { Badge, Icon } from "@/components/ui";
-import { api, ApiError, DATA_MODE } from "@/lib/api";
+import { DATA_MODE } from "@/lib/api";
+import { ApiDnaEditor } from "./api-dna-editor";
 import { mockDna } from "@/lib/demo/mock-dna";
 import { useDemo } from "@/lib/demo/store";
 import type { EffortSize, Level, Requirement, Task, TaskDna as Dna } from "@/lib/demo/types";
@@ -35,13 +36,13 @@ export function TaskDnaPage({ params }: { params: Promise<{ id: string }> }) {
       />
     );
   }
-  return <DnaEditor key={task.id} task={task} />;
+  return DATA_MODE === "api" ? <ApiDnaEditor key={task.id} task={task} /> : <DnaEditor key={task.id} task={task} />;
 }
 
 function DnaEditor({ task }: { task: Task }) {
   const { competencies, names, taskById, dispatch } = useDemo();
   const router = useRouter();
-  const [analyzing, setAnalyzing] = useState(DATA_MODE === "api" ? !task.dna : !task.dna?.confirmed);
+  const [analyzing, setAnalyzing] = useState(!task.dna?.confirmed);
   const [dnaOverride, setDnaOverride] = useState<Dna | null>(null);
   const dna = dnaOverride ?? task.dna ?? mockDna(task.title, task.description, task.priority);
   const setDna = (updater: Dna | ((prev: Dna) => Dna)) => {
@@ -53,40 +54,12 @@ function DnaEditor({ task }: { task: Task }) {
   const [checked, setChecked] = useState<string[]>([]);
   const [warning, setWarning] = useState("");
   const [adding, setAdding] = useState("");
-  const [saving, setSaving] = useState(false);
-  const startedRef = useRef(false);
 
   useEffect(() => {
     dispatch({ type: "startFlow", id: task.id, at: Date.now() });
-    if (DATA_MODE === "api" && !startedRef.current) {
-      startedRef.current = true;
-      void api.tasks.flowStart(task.id).catch(() => undefined);
-    }
   }, [dispatch, task.id]);
 
   useEffect(() => {
-    if (DATA_MODE === "api") {
-      if (task.dna) return;
-      let active = true;
-      api.tasks
-        .analyzeDna(task.id)
-        .then((res) => {
-          if (!active) return;
-          if (res.task.dna) setDnaOverride(res.task.dna);
-          dispatch({ type: "upsertTask", task: res.task });
-        })
-        .catch((err) => {
-          if (!active) return;
-          setWarning(err instanceof ApiError ? err.message : "Gagal menganalisis kebutuhan tugas.");
-        })
-        .finally(() => {
-          if (active) setAnalyzing(false);
-        });
-      return () => {
-        active = false;
-      };
-    }
-
     if (!analyzing) return;
     const timer = setTimeout(() => setAnalyzing(false), 700);
     return () => clearTimeout(timer);
@@ -95,19 +68,6 @@ function DnaEditor({ task }: { task: Task }) {
   const reanalyze = async () => {
     setChecked([]);
     setWarning("");
-    if (DATA_MODE === "api") {
-      setAnalyzing(true);
-      try {
-        const res = await api.tasks.analyzeDna(task.id);
-        if (res.task.dna) setDna(res.task.dna);
-        dispatch({ type: "upsertTask", task: res.task });
-      } catch (err) {
-        setWarning(err instanceof ApiError ? err.message : "Gagal menganalisis ulang kebutuhan.");
-      } finally {
-        setAnalyzing(false);
-      }
-      return;
-    }
     setDna(mockDna(task.title, task.description, task.priority));
     setAnalyzing(true);
   };
@@ -131,7 +91,7 @@ function DnaEditor({ task }: { task: Task }) {
   };
 
   async function confirm() {
-    if (saving || analyzing) return;
+    if (analyzing) return;
     if (pending.length) {
       setWarning(`${pending.length} isian bertanda "Perlu dicek" belum kamu tinjau.`);
       return;
@@ -142,19 +102,6 @@ function DnaEditor({ task }: { task: Task }) {
     }
 
     const payload: Dna = { ...dna, confirmed: true };
-    if (DATA_MODE === "api") {
-      setSaving(true);
-      try {
-        const res = await api.tasks.confirmDna(task.id, payload);
-        dispatch({ type: "upsertTask", task: res.task });
-        router.push(`/tugas/${task.id}/kandidat`);
-      } catch (err) {
-        setSaving(false);
-        setWarning(err instanceof ApiError ? err.message : "Gagal menyimpan konfirmasi kebutuhan.");
-      }
-      return;
-    }
-
     dispatch({ type: "updateDna", id: task.id, dna: payload });
     if (task.status === "draf") dispatch({ type: "updateTask", id: task.id, patch: { status: "belum" } });
     router.push(`/tugas/${task.id}/kandidat`);
@@ -178,12 +125,12 @@ function DnaEditor({ task }: { task: Task }) {
         subtitle={`${task.title} · tenggat ${shortDate(task.dueDate)}`}
         actions={
           <>
-            <button className="button secondary" disabled={analyzing || saving} onClick={() => void reanalyze()}>
+            <button className="button secondary" disabled={analyzing} onClick={() => void reanalyze()}>
               <Icon icon={RotateCcw} size={16} />
               Analisis ulang
             </button>
-            <button className="button primary" disabled={analyzing || saving} onClick={() => void confirm()} aria-describedby="confirm-warning">
-              {saving ? "Menyimpan..." : "Lanjut: pilih penerima"}
+            <button className="button primary" disabled={analyzing} onClick={() => void confirm()} aria-describedby="confirm-warning">
+              Lanjut: pilih penerima
               <Icon icon={ArrowRight} size={16} />
             </button>
           </>

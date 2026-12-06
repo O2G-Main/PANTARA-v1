@@ -16,7 +16,6 @@ import type {
   Priority,
   Project,
   Task,
-  TaskDna,
   TaskStatus,
 } from "@/lib/demo/types";
 import type { BatchPair } from "@/lib/engine/batch";
@@ -29,8 +28,11 @@ import type { Department } from "@/lib/demo/departments";
 import type { Announcement } from "@/lib/demo/hub";
 import type { WorkStage } from "@/lib/demo/workflow";
 import type { ContractDraft, ContractProfile, DevelopmentDraft, HrFollowUps } from "@/lib/hr/follow-up";
+import { parseTaskDna, type ConfirmTaskDnaPayload } from "./task-dna-contract";
+export type { ApiTaskDna } from "./task-dna-contract";
 
 export const DATA_MODE: "api" | "mock" = process.env.NEXT_PUBLIC_DATA_MODE === "mock" ? "mock" : "api";
+
 
 export interface NotifyPrefs {
   assigned: boolean;
@@ -200,11 +202,14 @@ export class ApiError extends Error {
 }
 
 interface RawErrorPayload {
-  error?: {
-    code?: string;
-    message?: string;
-    fields?: Record<string, string>;
-  };
+  error?: { code?: string; message?: string | string[]; fields?: Record<string, string> } | string | string[];
+  detail?: string | string[];
+}
+
+function safeErrorMessage(value: unknown): string | undefined {
+  if (typeof value === "string") return value;
+  if (Array.isArray(value) && value.every((item) => typeof item === "string")) return value.join(" ");
+  return undefined;
 }
 
 let inflightRefresh: Promise<boolean> | null = null;
@@ -266,12 +271,14 @@ export async function request<T>(path: string, init: RequestInit = {}, allowRefr
   }
 
   if (!res.ok) {
-    const errBody = (parsed as RawErrorPayload | null)?.error;
+    const payload = parsed as RawErrorPayload | null;
+    const errBody = payload?.error;
+    const structured = typeof errBody === "object" && errBody !== null && !Array.isArray(errBody) ? errBody : undefined;
     throw new ApiError(
       res.status,
-      errBody?.code || `http_${res.status}`,
-      errBody?.message || `Permintaan gagal (${res.status}).`,
-      errBody?.fields,
+      structured?.code || `http_${res.status}`,
+      safeErrorMessage(structured?.message) || safeErrorMessage(errBody) || safeErrorMessage(payload?.detail) || `Permintaan gagal (${res.status}).`,
+      structured?.fields,
     );
   }
   return parsed as T;
@@ -450,9 +457,8 @@ export const api = {
       }),
     delete: (id: string) => request<{ ok: boolean }>(`/tasks/${encodeURIComponent(id)}`, { method: "DELETE" }),
     flowStart: (id: string) => request<{ ok: boolean }>(`/tasks/${encodeURIComponent(id)}/flow-start`, { method: "POST" }),
-    analyzeDna: (id: string) => request<{ task: Task }>(`/tasks/${encodeURIComponent(id)}/analyze-dna`, { method: "POST" }),
-    confirmDna: (id: string, dna: TaskDna) =>
-      request<{ task: Task }>(`/tasks/${encodeURIComponent(id)}/confirm-dna`, { method: "PUT", body: JSON.stringify(dna) }),
+    analyzeDna: async (id: string) => parseTaskDna(await request<unknown>(`/tasks/${encodeURIComponent(id)}/analyze-dna`, { method: "POST" })),
+    confirmDna: async (id: string, body: ConfirmTaskDnaPayload) => parseTaskDna(await request<unknown>(`/tasks/${encodeURIComponent(id)}/confirm-dna`, { method: "PUT", body: JSON.stringify(body) })),
     candidates: async (id: string, preset?: PresetId, signal?: AbortSignal) => {
       const payload = await request<unknown>(`/tasks/${encodeURIComponent(id)}/candidates${preset ? `?preset=${encodeURIComponent(preset)}` : ""}`, { signal });
       try { return parseCandidatesPayload(payload, id, preset); }

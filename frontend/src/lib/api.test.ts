@@ -42,6 +42,23 @@ describe("api client", () => {
     });
   });
 
+  it.each([
+    [{ error: ["Versi Task DNA sudah kedaluwarsa."] }, "Versi Task DNA sudah kedaluwarsa."],
+    [{ error: "Task DNA sudah dikonfirmasi." }, "Task DNA sudah dikonfirmasi."],
+    [{ detail: ["Dependensi tugas membentuk siklus."] }, "Dependensi tugas membentuk siklus."],
+  ])("mempertahankan pesan aman DRF", async (body, message) => {
+    globalThis.fetch = vi.fn().mockResolvedValue(new Response(JSON.stringify(body), { status: 400 }));
+    await expect(api.tasks.analyzeDna("task-1")).rejects.toMatchObject({ message });
+  });
+
+  it("mengirim payload konfirmasi Task DNA persis", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ version: 1, status: "confirmed", model: null, prompt: "task-dna-v1", requirements: [], complexity: 1, effortSize: "S", effortHours: 3, dependencies: [], reviewRequired: false, confirmed: true }), { status: 200 }));
+    globalThis.fetch = fetchMock;
+    const body = { version: 1, requirements: [], complexity: 1 as const, effortSize: "S" as const, dependencies: [] };
+    await api.tasks.confirmDna("task/1", body);
+    expect(fetchMock).toHaveBeenCalledWith("/api/v1/tasks/task%2F1/confirm-dna", expect.objectContaining({ method: "PUT", body: JSON.stringify(body) }));
+  });
+
   it("melakukan single-flight refresh sekali saat beberapa request bersamaan mendapat 401", async () => {
     let refreshCount = 0;
     let tasksCall = 0;

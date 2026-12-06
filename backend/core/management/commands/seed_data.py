@@ -1,29 +1,53 @@
+import os
+
+from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand
-from core.models import Workspace, Team, Member, MemberRole, WorkProfile, CapacitySignal, CapacityLevel
-from work.models import Project, Task, TaskComplexity, TaskStatus, Assignment
-from adaptive.services import AdaptiveEngine
-from adaptive.models import AdaptiveAnalysis
+
 from adaptive.evidence import sync_profile_skills, sync_task_requirements
+from adaptive.models import AdaptiveAnalysis
+from adaptive.services import AdaptiveEngine
+from core.models import CapacityLevel, CapacitySignal, Member, MemberRole, Team, WorkProfile, Workspace
+from work.models import Assignment, Project, Task, TaskComplexity, TaskStatus
 
 
 class Command(BaseCommand):
     help = 'Seeds database with initial data for Pantara-MindCraft demo'
 
     def handle(self, *args, **options):
+        demo_password = os.environ.get('PANTARA_DEMO_PASSWORD')
+
         self.stdout.write(self.style.WARNING('Clearing old data...'))
         Workspace.objects.all().delete()
+
+        User = get_user_model()
 
         self.stdout.write(self.style.SUCCESS('Creating Workspace & Team...'))
         workspace = Workspace.objects.create(name="Pantara Workspace")
         team = Team.objects.create(workspace=workspace, name="Engineering Team")
 
+        def create_user_for_member(email, role):
+            username = email.split('@')[0]
+            user, _ = User.objects.update_or_create(username=username, defaults={"email": email})
+            if demo_password:
+                user.set_password(demo_password)
+            else:
+                user.set_unusable_password()
+            user.is_staff = role == MemberRole.TEAM_LEAD
+            user.is_superuser = role == MemberRole.TEAM_LEAD
+            user.save()
+            return user
+
         # Create Members
+        u_lead = create_user_for_member("hadi@pantara.io", MemberRole.TEAM_LEAD)
         lead = Member.objects.create(
             team=team,
             name="Hadi Akram (Lead)",
             email="hadi@pantara.io",
-            role=MemberRole.TEAM_LEAD
+            role=MemberRole.TEAM_LEAD,
+            user=u_lead
         )
+        team.manager = lead
+        team.save()
         WorkProfile.objects.create(
             member=lead,
             skills=["Python", "Django", "System Design", "Architecture"],
@@ -32,11 +56,13 @@ class Command(BaseCommand):
         )
         CapacitySignal.objects.create(member=lead, level=CapacityLevel.BALANCED, context=["Managing team"])
 
+        u_dev1 = create_user_for_member("budi@pantara.io", MemberRole.EMPLOYEE)
         dev1 = Member.objects.create(
             team=team,
             name="Budi Pratama (Backend Engine)",
             email="budi@pantara.io",
-            role=MemberRole.EMPLOYEE
+            role=MemberRole.EMPLOYEE,
+            user=u_dev1
         )
         WorkProfile.objects.create(
             member=dev1,
@@ -46,11 +72,13 @@ class Command(BaseCommand):
         )
         CapacitySignal.objects.create(member=dev1, level=CapacityLevel.AVAILABLE, context=["Ready for core engine work"])
 
+        u_dev2 = create_user_for_member("siti@pantara.io", MemberRole.EMPLOYEE)
         dev2 = Member.objects.create(
             team=team,
             name="Siti Rahma (Frontend Lead)",
             email="siti@pantara.io",
-            role=MemberRole.EMPLOYEE
+            role=MemberRole.EMPLOYEE,
+            user=u_dev2
         )
         WorkProfile.objects.create(
             member=dev2,
@@ -60,11 +88,13 @@ class Command(BaseCommand):
         )
         CapacitySignal.objects.create(member=dev2, level=CapacityLevel.BALANCED, context=["Working on design system"])
 
+        u_dev3 = create_user_for_member("dewi@pantara.io", MemberRole.EMPLOYEE)
         dev3 = Member.objects.create(
             team=team,
             name="Dewi Sartika (Fullstack)",
             email="dewi@pantara.io",
-            role=MemberRole.EMPLOYEE
+            role=MemberRole.EMPLOYEE,
+            user=u_dev3
         )
         WorkProfile.objects.create(
             member=dev3,
@@ -110,7 +140,7 @@ class Command(BaseCommand):
             status=TaskStatus.PENDING
         )
 
-        task2 = Task.objects.create(
+        Task.objects.create(
             project=project,
             title="Design Accessible Team Workload View",
             description="Build responsive & WCAG compliant dashboard UI",
