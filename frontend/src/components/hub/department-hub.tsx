@@ -11,12 +11,12 @@ import { useDemo } from "@/lib/demo/store";
 import { hubEmail, isDivisionMember, participates } from "@/lib/demo/departments";
 import { hubActivity } from "@/lib/demo/hub";
 import { Choice } from "@/components/hr/filter-combobox";
-import { PageHeading } from "@/components/app/parts";
 import { Modal } from "@/components/ui";
 import { HubActivity } from "./hub-activity";
 import { Announcements } from "./announcements";
 import { HubBoard } from "./hub-board";
 import { updateQuery } from "@/lib/hr/query";
+import { PageHeading } from "@/components/app/parts";
 
 export function DepartmentHub({ account }: { account: Account }) {
   const { departments = [], hubDirectory = [], members, decisions, tasks, now, dispatch } = useDemo();
@@ -70,7 +70,7 @@ export function DepartmentHub({ account }: { account: Account }) {
     </section>
     <div className={styles.content} key={`${selected?.id ?? "none"}-${activeTab}`}>
     {activeTab === "news" && <Announcements account={account} />}
-    {activeTab === "board" && selected && <HubBoard tasks={scoped} members={members} now={now} account={account} departmentId={selected.id}/>}
+    {activeTab === "board" && selected && <section className={styles.boardPanel} aria-label="Tugas divisi"><HubBoard tasks={scoped} members={members} now={now} account={account} departmentId={selected.id} fill/></section>}
     {showActivity && <Modal title="Aktivitas terakhir" onClose={() => updateQuery({activity:"", tab:activeTab})}><HubActivity key={`${selected?.id ?? "none"}-${kind}`} events={events} tasks={scoped} kind={kind} onKindChange={kind => updateQuery({kind})} /></Modal>}
     </div>
     {editing && canManage && <Modal title="Kelola peserta Hub" onClose={() => { setManage(""); setGuestError(""); }}><Choice label="Divisi" choices={Object.fromEntries(departments.map(h => [h.id,h.name]))} value={manage} onChange={setManage}/>

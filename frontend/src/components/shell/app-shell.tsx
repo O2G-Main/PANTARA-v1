@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useId, useRef, useState, type ReactNode, type PointerEvent, type KeyboardEvent } from "react";
-import { ArrowUpRight, Bell, CalendarDays, ChevronDown, ChevronLeft, CircleHelp, Menu, X } from "lucide-react";
+import { ArrowUpRight, Bell, CalendarDays, ChevronDown, CircleHelp, Menu, X } from "lucide-react";
 import { lockScroll } from "@/lib/scroll-lock";
-import { navigationForRole, PAGES, SUBNAV, activeNav, activeSub, canAccess, hrSectionOf, trailOf, type PageRoute } from "@/lib/nav";
+import { navigationForRole, PAGES, activeNav, activeSub, canAccess, hrSectionOf, subnavFor, trailOf, type PageRoute, type SubnavItem } from "@/lib/nav";
 import { Badge, Icon, Modal } from "@/components/ui";
 import { validCalendarMonth } from "@/lib/task-calendar";
 import { PERIOD } from "@/lib/demo/seed";
@@ -101,8 +101,8 @@ function Shell({ account, children }: { account: Account; children: ReactNode })
         </Link>
         {mobile && <button className="icon-button" aria-label="Tutup menu" onClick={closeDrawer}><Icon icon={X} /></button>}
       </div>
-      <Suspense fallback={<NavLinks navigation={navigation} pathname="" onNavigate={closeDrawer} />}>
-        <CurrentNavLinks navigation={navigation} onNavigate={closeDrawer} />
+      <Suspense fallback={<NavLinks navigation={navigation} role={account.role} pathname="" onNavigate={closeDrawer} />}>
+        <CurrentNavLinks navigation={navigation} role={account.role} onNavigate={closeDrawer} />
       </Suspense>
       <div className="sidebar-bottom">
         <button className="nav-item" onClick={() => openPanel("help")} aria-label="Panduan">
@@ -140,7 +140,7 @@ function Shell({ account, children }: { account: Account; children: ReactNode })
         </div>
       </header>
       <main id="main-content" tabIndex={-1}>
-        <Suspense fallback={null}><BackLink /></Suspense>
+
         {children}
       </main>
       <footer className="workspace-footer">
@@ -214,13 +214,13 @@ function useHrNavigationMonth(pathname: string) {
   return (pathname === "/hr/riwayat" ? period?.start || PERIOD.start : today).slice(0, 7);
 }
 
-function CurrentNavLinks({ navigation, onNavigate }: { navigation: Navigation; onNavigate: () => void }) {
+function CurrentNavLinks({ navigation, role, onNavigate }: { navigation: Navigation; role: Account["role"]; onNavigate: () => void }) {
   const pathname = usePathname();
   const month = useHrNavigationMonth(pathname);
-  return <NavLinks navigation={navigation} month={month} pathname={pathname} onNavigate={onNavigate} />;
+  return <NavLinks navigation={navigation} role={role} month={month} pathname={pathname} onNavigate={onNavigate} />;
 }
 
-function NavLinks({ navigation, pathname, month, onNavigate }: { navigation: Navigation; pathname: string; month?: string; onNavigate: () => void }) {
+function NavLinks({ navigation, role, pathname, month, onNavigate }: { navigation: Navigation; role: Account["role"]; pathname: string; month?: string; onNavigate: () => void }) {
   const current = activeNav(pathname, navigation);
   return <nav aria-label="Navigasi utama">
     {navigation.map(({ group, routes }) => {
@@ -228,10 +228,11 @@ function NavLinks({ navigation, pathname, month, onNavigate }: { navigation: Nav
         const item = PAGES[href];
         const hrSection = hrSectionOf(href);
         const section = hrSection?.routes[0] === href ? hrSection : undefined;
-        const { label, icon } = section ?? item;
+        const label = section?.label ?? item.navLabel ?? item.label;
+        const icon = section?.icon ?? item.icon;
         const active = current === href;
-        const sub = SUBNAV[href];
-        if (sub) return <NavParent key={href} group={group} label={label} icon={icon} month={href === "/hr/riwayat" ? month : undefined} items={sub} active={active} pathname={pathname} onNavigate={onNavigate} />;
+        const sub = subnavFor(role, href);
+        if (sub?.length) return <NavParent key={href} group={group} label={label} icon={icon} month={href === "/hr/riwayat" ? month : undefined} items={sub} active={active} pathname={pathname} onNavigate={onNavigate} />;
         return <Link key={href} href={href} className={`nav-item ${active ? "active" : ""}`} title={`${label} · ${group}`} aria-label={`${label}, grup ${group}`} aria-current={active ? "page" : undefined} onClick={onNavigate}>
           <span className="nav-icon"><Icon icon={icon} size={19} /></span>
           <span className="nav-label">{label}</span>
@@ -243,7 +244,7 @@ function NavLinks({ navigation, pathname, month, onNavigate }: { navigation: Nav
 }
 
 function NavParent({ group, label, icon, month, items, active, pathname, onNavigate }: {
-  group: string; label: string; icon: (typeof PAGES)[PageRoute]["icon"]; month?: string; items: NonNullable<(typeof SUBNAV)[PageRoute]>;
+  group: string; label: string; icon: (typeof PAGES)[PageRoute]["icon"]; month?: string; items: SubnavItem[];
   active: boolean; pathname: string; onNavigate: () => void;
 }) {
   const id = useId();
@@ -269,7 +270,7 @@ const reachPath = (k: number) => `M ${TRUNK} 0 V ${rowY(k) - R} A ${R} ${R} 0 0 
 const reachLength = (k: number) => rowY(k) - R + (Math.PI * R) / 2 + (END - TRUNK - R);
 
 /** Sub-menu bercabang (pola React Bits "BranchedMenu", disesuaikan ke token & lucide; 03-ARCHITECTURE Q21). */
-function NavBranch({ id, month, items, open, current, onNavigate }: { id: string; month?: string; items: NonNullable<(typeof SUBNAV)[PageRoute]>; open: boolean; current?: string; onNavigate: () => void }) {
+function NavBranch({ id, month, items, open, current, onNavigate }: { id: string; month?: string; items: SubnavItem[]; open: boolean; current?: string; onNavigate: () => void }) {
   const height = PAD * 2 + items.length * ROW;
   return <div id={id} className="nav-branch" data-open={open || undefined} inert={!open}>
     <div className="nav-branch-fold"><div className="nav-branch-tree" style={{ height }}>
@@ -299,16 +300,4 @@ function Breadcrumb({ role }: { role: Account["role"] }) {
     {i > 0 && <span aria-hidden="true">/</span>}
     {i === trail.length - 1 ? <strong aria-current="page">{label(c)}</strong> : c.href ? <Link href={month && c.href === "/hr/riwayat" ? { pathname: c.href, query: { month } } : c.href}>{c.entity ? c.label : label(c)}</Link> : <span>{c.label}</span>}
   </li>)}</ol></nav>;
-}
-
-/** Tombol kembali ke halaman induk (tidak tampil di halaman tingkat atas dan tab sub-menu). */
-function BackLink() {
-  const returnTo = useSearchParams().get("returnTo");
-  const { back } = trailOf(usePathname());
-  if (returnTo?.startsWith("/hub?")) return <Link href={returnTo} className="back-link"><Icon icon={ChevronLeft} size={16} />Kembali ke Hub</Link>;
-  if (returnTo?.startsWith("/tugas?")) return <Link href={returnTo} className="back-link"><Icon icon={ChevronLeft} size={16} />Kembali ke Tugas</Link>;
-  if (returnTo?.startsWith("/saya?")) return <Link href={returnTo} className="back-link"><Icon icon={ChevronLeft} size={16} />Kembali ke Kerja saya</Link>;
-  if (returnTo && /^\/proyek\/[a-zA-Z0-9_-]+\?/.test(returnTo)) return <Link href={returnTo} className="back-link"><Icon icon={ChevronLeft} size={16} />Kembali ke Pekerjaan</Link>;
-  if (!back?.href) return null;
-  return <Link href={back.href} className="back-link"><Icon icon={ChevronLeft} size={16} />Kembali ke {back.label}</Link>;
 }

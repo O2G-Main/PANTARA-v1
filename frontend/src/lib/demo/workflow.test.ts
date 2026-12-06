@@ -54,7 +54,7 @@ describe("completion and workday policy regressions", () => {
     expect(canRequestExtraTime(task, "2026-09-30T14:00:00+07:00", employee)).toBe(false);
     expect(canRequestExtraTime(task, "2026-09-30T18:00:00+07:00", employee)).toBe(false);
     expect(canRequestExtraTime(task, "2026-10-03T16:00:00+07:00", employee)).toBe(false);
-    expect(canRequestExtraTime(task, "2026-09-30T16:00:00+07:00", { ...employee, employmentType: "freelancer" })).toBe(false);
+    expect(canRequestExtraTime(task, "2026-09-30T16:00:00+07:00", { ...employee, employmentType: "freelancer" })).toBe(true);
     expect(canRequestExtraTime(task, "2026-09-30T16:00:00+07:00", { ...employee, leaveDates: ["2026-09-30"] })).toBe(false);
   });
 });

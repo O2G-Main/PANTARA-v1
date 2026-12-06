@@ -133,6 +133,12 @@ describe("tambahan waktu", () => {
     expect(canRequestExtraTime(pending, "2026-10-02T14:00:00+07:00")).toBe(false);
   });
 
+  it("freelance boleh mengajukan tambahan jam seperti karyawan", () => {
+    const freelance = member({ id: "m", employmentType: "freelancer", availableHours: 20, weeklyLimit: 20 });
+    expect(canRequestExtraTime(due, "2026-10-02T15:30:00+07:00", freelance)).toBe(true);
+    expect(canRequestExtraTime(due, "2026-10-02T15:30:00+07:00", member({ id: "lain" }))).toBe(false);
+  });
+
   it("disetujui menambah sisa jam dan jam penugasan peminta, tenggat tetap", () => {
     const pending = task({ assignments: [{ memberId: "m", hours: 8 }, { memberId: "x", hours: 4 }], extraTime: { memberId: "m", hours: 3, reason: "x", requestedAt: "", status: "menunggu" } });
     const ok = decideExtraTime(pending, true);

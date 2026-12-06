@@ -7,6 +7,7 @@ import { useSession } from "@/lib/session";
 import { deadlineAt, replanRisks } from "@/lib/engine/capacity";
 import { capacityBreakdown } from "@/lib/engine/work-capacity";
 import { allocatedHours } from "@/lib/engine/score";
+import { shortDate } from "@/lib/format";
 
 export function DailyWork() {
   const { tasks, members, now, today, settings } = useDemo();
@@ -23,11 +24,10 @@ export function DailyWork() {
     : [{ label: "Belum ada penanggung jawab", items: active.filter(task => !task.assignments.length) }, { label: "Terhambat", items: active.filter(task => task.workStage === "blocked") }, { label: "Tambahan jam menunggu", items: active.filter(task => task.extraTime?.status === "menunggu") }, { label: "Risiko kapasitas", items: [...new Map(risks.map(risk => [risk.task.id, risk.task])).values()] }];
   const member = members.find(member => member.id === mine);
   const visibleGroups = groups.filter(group => group.items.length > 0);
-  const emptyGroups = groups.filter(group => group.items.length === 0);
   const capacity = member && capacityBreakdown(member, allocatedHours(member.id, tasks), settings.reserveRatio);
-  return <section className="card spaced"><h2>{mine ? "Prioritas hari ini" : "Perlu keputusan"}</h2>
-    {capacity && (member?.availableHours === null ? <p className="muted">Jam tersedia belum diisi. Hubungi HR untuk melengkapi ketersediaanmu.</p> : <p className="muted">{capacity.available} jam tersedia · {capacity.reserve} jam cadangan · {capacity.allocated} jam teralokasi · {capacity.ordinary} jam tersisa untuk tugas biasa.{capacity.allocated + capacity.reserve > capacity.available && <> {capacity.allocated + capacity.reserve - capacity.available} jam di atas kapasitas biasa.</>}</p>)}
-    {!visibleGroups.length && <p className="muted spaced">Tidak ada tugas aktif yang perlu ditindaklanjuti.</p>}
+  return <section className="card spaced"><h2>{mine ? "Tenggat tugas saya" : "Perlu keputusan"}</h2>
+    {capacity && (member?.availableHours === null ? <p className="muted">Jam tersedia belum diisi. Hubungi HR untuk melengkapi ketersediaanmu.</p> : <p className="muted">Sisa untuk tugas biasa: <strong>{capacity.ordinary} jam</strong> · {capacity.allocated} dari {capacity.available} jam teralokasi · {capacity.reserve} jam cadangan.{capacity.allocated + capacity.reserve > capacity.available && <> Beban melebihi kapasitas biasa sebesar {capacity.allocated + capacity.reserve - capacity.available} jam.</>}</p>)}
+    {!visibleGroups.length && <p className="muted spaced">Belum ada tugas aktif. Penugasan baru akan muncul di bawah.</p>}
     {visibleGroups.length > 0 && <div className="daily-decision-grid">{visibleGroups.map(group => {
       const isExpanded = expanded.includes(group.label);
       return <section key={group.label} className="daily-decision-card">
@@ -38,7 +38,7 @@ export function DailyWork() {
         </header>
         <ul className="daily-decision-list">{group.items.slice(0, isExpanded ? undefined : 3).map(task => <li key={task.id}>
           <Link href={(mine ? "/saya/tugas/" : "/tugas/") + task.id} className="daily-decision-task">
-            <span><strong>{task.title}</strong>{task.proposal && <small>Tawaran menunggu jawaban</small>}</span>
+            <span><strong>{task.title}</strong>{mine ? <small>Tenggat {shortDate(task.dueDate)}{task.dueTime ? `, ${task.dueTime} WIB` : ""}</small> : task.proposal && <small>Tawaran menunggu jawaban</small>}</span>
             <ArrowUpRight size={16} aria-hidden="true" />
           </Link>
         </li>)}</ul>
@@ -48,6 +48,5 @@ export function DailyWork() {
         </button>}
       </section>;
     })}</div>}
-    {visibleGroups.length > 0 && emptyGroups.length > 0 && <p className="small muted spaced">Tidak ada tugas pada kategori {emptyGroups.map(group => group.label.toLowerCase()).join(" dan ")}.</p>}
   </section>;
 }
