@@ -56,6 +56,8 @@ Contoh respons tinjauan sebelum validasi untuk target dua anggota.
 
 Pisahkan pembacaan bahasa dari perhitungan. Tim AI dapat meletakkan adaptor Jev dan skrip Python untuk penyaringan di layanan yang mereka kelola. Demo TypeScript memakai pencocokan nama kompetensi katalog secara lokal. Pemilihan model dan bahasa implementasi layanan tetap terbuka.
 
+Tahap Baca kebutuhan tersedia sebagai fungsi `read_hr_need(request_id, revision, need, competencies)` di `backend/work/jev_hr.py`. Satu pertanyaan ya/tidak per kompetensi katalog; satu kandidat di atas `JEV_RELEVANCE_THRESHOLD` tanpa pesaing menghasilkan `matched`, kandidat ragu atau lebih dari satu kandidat menghasilkan `clarify` dengan satu pertanyaan dari template tetap, dan tanpa kandidat, key kosong, atau kegagalan Jev menghasilkan `unavailable`. Endpoint HTTP serta penyimpanan hasil belum dibuat dan menjadi bagian backend Pengembangan.
+
 | Tahap | Kontrak usulan | Pemilik |
 | --- | --- | --- |
 | Baca kebutuhan | Masukan requestId, revision, teks kebutuhan, daftar ID dan nama kompetensi yang diizinkan. Keluaran `matched` dengan satu ID valid, `clarify` dengan satu pertanyaan, atau `unavailable` | Jev atau adaptor model |

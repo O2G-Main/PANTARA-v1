@@ -74,8 +74,17 @@ def analyze_task_dna(title, description, skills, open_tasks=None, *, fallback=Fa
                          'intermediate': 'Can complete ordinary work independently',
                          'advanced': 'Can handle unfamiliar or difficult work independently'},
         }
-    body = json.dumps({'model': settings.TYPESAFE_MODEL, 'state': {'title': title, 'description': description},
-                       'questions': questions}).encode('utf-8')
+    try:
+        return _parse_response(post({'title': title, 'description': description}, questions), skills, open_tasks)
+    except JevDnaError:
+        if fallback:
+            return manual_task_dna()
+        raise
+
+
+def post(state, questions):
+    """Call Jev once; raise JevDnaError for network, size, or shape failures."""
+    body = json.dumps({'model': settings.TYPESAFE_MODEL, 'state': state, 'questions': questions}).encode('utf-8')
     request = urllib.request.Request(JEV_URL, data=body, method='POST', headers={
         'Authorization': f'Bearer {settings.TYPESAFE_API_KEY}', 'Content-Type': 'application/json'})
     try:
@@ -85,19 +94,10 @@ def analyze_task_dna(title, description, skills, open_tasks=None, *, fallback=Fa
             raise JevDnaError('Jev response too large.')
         result = json.loads(raw)
     except (urllib.error.URLError, TimeoutError, ValueError) as exc:
-        if fallback:
-            return manual_task_dna()
-        raise JevDnaError('Analisis Jev tidak tersedia; tinjau kebutuhan secara manual.') from exc
+        raise JevDnaError('Analisis Jev tidak tersedia; tinjau secara manual.') from exc
     if not isinstance(result, dict) or not isinstance(result.get('answers'), dict):
-        if fallback:
-            return manual_task_dna()
         raise JevDnaError('Invalid Jev response.')
-    try:
-        return _parse_response(result, skills, open_tasks)
-    except JevDnaError:
-        if fallback:
-            return manual_task_dna()
-        raise
+    return result
 
 
 def _parse_response(result, skills, open_tasks):
