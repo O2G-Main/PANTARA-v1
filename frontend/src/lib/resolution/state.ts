@@ -25,7 +25,7 @@ export function changeResolution(state: DemoState, operation: ResolutionOperatio
    const input = operation.kind === "save" ? operation.input : previous?.input;
    const task = state.tasks.find(task=>task.id===input?.taskId);
    const ids = input ? [...input.changes.flatMap(change=>change.memberId ? [change.memberId] : []), ...(input.parts ?? []).flatMap(part=>part.memberId ? [part.memberId] : []), ...(input.support ? [input.support.memberId] : [])] : [];
-   if (!task || !managesTask(account,task,state.members,state.managementScopes) || !canAssignMembers(account,task,ids,state.members,state.managementScopes)) throw new Error("Rencana atau penerima berada di luar tim yang Anda kelola.");
+   if (!task || !managesTask(account,task,state.members,state.managementScopes) || !canAssignMembers(account,task,ids,state.members,state.managementScopes)) throw new Error("Rencana atau penerima berada di luar divisi Anda.");
  }
  if (operation.kind === "save" && previous && !["draft","stale","cancelled","ready"].includes(previous.status)) throw new Error("Batalkan permintaan lama sebelum mengubah rencana.");
  let plan = operation.kind === "save" ? makeResolution(context,operation.input,account,operation.id,operation.at) : previous;

@@ -1,0 +1,9 @@
+.dock { display: flex; align-items: center; gap: 4px; max-inline-size: 100%; overflow-x: auto; padding: 6px; border: 1px solid var(--color-border); border-radius: 18px; background: var(--color-surface); box-shadow: 0 10px 32px -14px #14372a50, 0 2px 8px #14372a0c; scrollbar-width: thin; }
+.dock button { display: grid; justify-items: center; gap: 2px; flex: 0 0 50px; min-block-size: 54px; padding: 4px; border-radius: 12px; color: var(--color-on-surface-muted); font-size: .6875rem; }
+.dock button[aria-pressed="true"] { background: var(--color-accent-soft); color: var(--color-primary); box-shadow: inset 0 0 0 1px var(--color-primary); }
+.dock button[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
+.icon { display: grid; place-items: center; block-size: 26px; inline-size: 28px; }
+.icon svg { inline-size: 20px; block-size: 20px; }
+@media (max-width: 600px) { .dock { gap: 2px; padding: 4px; border-radius: 15px; } .dock button { flex-basis: 44px; min-block-size: 50px; font-size: .625rem; } }
+@media (prefers-reduced-motion: no-preference) { .dock button { transition: background-color 160ms ease, box-shadow 160ms ease; } }
+@media (prefers-reduced-motion: reduce) { .icon { transform: none !important; } }

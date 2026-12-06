@@ -27,7 +27,7 @@ import {
 } from "@/lib/api";
 import { canExecuteTask, canPatchTask, canReviewTask } from "@/lib/task-permissions";
 import type { Account } from "@/lib/session";
-import { managesMember, managesTask, canAssignMembers, type TeamManagement } from "@/lib/management-scope";
+import { managedDivision, migrateManagement, managesMember, managesTask, canAssignMembers, type TeamManagement, type OrganizationTeam } from "@/lib/management-scope";
 import { emptyFollowUps, groupIdentity, type DevelopmentDraft, type HrFollowUps } from "@/lib/hr/follow-up";
 import { withWorkPolicy } from "@/lib/engine/work-capacity";
 import { completeHrDemoHistory } from "./hr-history";
@@ -50,6 +50,8 @@ import { hubEmail, inferDepartment, syncDepartments, type Department } from "./d
 
 export interface DemoState {
   managementScopes?: TeamManagement[];
+  divisionManagementVersion?: number;
+  teams?: OrganizationTeam[];
   resolutionPlans?: ResolutionPlan[];
   sessionReady?: boolean;
   generalWorkReady?: boolean;
@@ -78,7 +80,8 @@ export interface DemoState {
 }
 
 type Action =
-  | { type: "setTeamManager"; scope: TeamManagement }
+  | { type: "setDivisionManager"; scope: TeamManagement }
+  | { type: "saveTeam"; division: string; name: string; previous?: string }
   | { type: "resolution"; operation: ResolutionOperation }
   | { type: "resolutionRemote"; plan: ResolutionPlan }
   | { type: "authorized"; account: Account | null; action: Action }
@@ -154,10 +157,14 @@ function migrateHubs(state: DemoState): DemoState {
     ...Array.from(new Map(MEMBERS.filter(m=>m.division && m.team).map(m=>[`${m.division}/${m.team}`, {division:m.division!,team:m.team!,managerEmail:"manager@pantara.id"}])).values()),
     ...[{division:"Operasional",team:"Kegiatan"},{division:"Operasional",team:"Administrasi"},{division:"Pemasaran",team:"Konten"}].map(scope=>({...scope,managerEmail:"manager.ops@pantara.id"})),
   ] };
+  if (state.divisionManagementVersion !== 1) state = { ...state,
+    managementScopes: migrateManagement(state.managementScopes ?? []), divisionManagementVersion: 1,
+    teams: [...new Map([...(state.teams ?? []), ...state.members.filter(m => m.division && m.team).map(m => ({ division: m.division!, name: m.team! }))].map(t => [JSON.stringify([t.division,t.name]),t])).values()],
+  };
   if (DATA_MODE === "mock") state = completeGeneralWork(state);
   const departments = syncDepartments(state.departments ?? [], state.divisions ?? [], state.members)
     .map(hub => ({ ...hub, guests: [...new Set(hub.guests.map(hubEmail))] }));
-  state = { ...state, announcements: state.announcements?.map(post => ({ ...post, email: hubEmail(post.email) })) };
+  state = { ...state, tasks: state.tasks.map(task => ({...task, division: task.division ?? departments.find(h=>h.id===task.departmentId)?.name ?? (task.assignments.length ? state.members.find(m=>m.id===task.assignments[0].memberId)?.division : undefined) })), announcements: state.announcements?.map(post => ({ ...post, email: hubEmail(post.email) })) };
   if (state.departments) return { ...state, departments };
   return { ...state, departments, tasks: state.tasks.map(task => ({ ...task, departmentId: task.departmentId ?? inferDepartment(task, state.members, departments) })) };
 }
@@ -173,7 +180,11 @@ const mapTask = (s: DemoState, id: string, fn: (t: Task) => Task) => ({
 });
 
 function reducer(s: DemoState, a: Action): DemoState {
-  if (a.type === "setTeamManager") return { ...s, managementScopes: [...(s.managementScopes ?? []).filter(scope=>scope.team!==a.scope.team || scope.division!==a.scope.division), a.scope] };
+  if (a.type === "setDivisionManager") return { ...s, managementScopes: [...(s.managementScopes ?? []).filter(scope => scope.division !== a.scope.division), { division:a.scope.division, managerEmail:a.scope.managerEmail }] };
+  if (a.type === "saveTeam") return { ...s,
+    teams: [...(s.teams ?? []).filter(t => t.division !== a.division || t.name !== a.previous), { division:a.division, name:a.name }],
+    members: s.members.map(m => m.division === a.division && m.team === a.previous ? { ...m, team:a.name } : m),
+  };
   switch (a.type) {
     case "authorized": return s;
     case "resolution": return s;
@@ -260,6 +271,7 @@ function reducer(s: DemoState, a: Action): DemoState {
         ...s,
         divisions: [...divisions, a.name],
         managementScopes: s.managementScopes?.map(scope=>scope.division===a.previous ? {...scope,division:a.name} : scope),
+        teams: s.teams?.map(team => team.division===a.previous ? {...team,division:a.name} : team),
         departments: s.departments?.map(hub => hub.name === a.previous ? { ...hub, name: a.name } : hub),
         members: a.previous ? s.members.map((member) => member.division?.trim() === a.previous ? { ...member, division: a.name } : member) : s.members,
       };
@@ -396,7 +408,7 @@ function reducer(s: DemoState, a: Action): DemoState {
     case "setHrSettings":
       return { ...s, hrSettings: { weeklyHours: a.weeklyHours, reserveHours: a.reserveHours } };
     case "placeMembers":
-      return { ...s, members: s.members.map((member) => a.ids.includes(member.id) ? { ...member, division: a.division, team: a.team ?? member.team } : member) };
+      return { ...s, members: s.members.map((member) => a.ids.includes(member.id) ? { ...member, division: a.division, team: a.team ?? (member.division === a.division ? member.team : "") } : member) };
     case "upsertMember":
       return {
         ...s,
@@ -447,11 +459,38 @@ export function reduceWorkspace(state: DemoState, action: Action): DemoState {
   if (action.type === "authorized") {
     const { account, action: next } = action;
     if (next.type === "authorized") return state;
-    if (["setTeamManager", "saveDivision"].includes(next.type) && account?.role !== "hr") throw new Error("Susunan tim dan Manager hanya diatur HR.");
-    if (next.type === "placeMembers" && account?.role !== "hr") throw new Error("Penempatan dan perpindahan anggota hanya diatur HR.");
+    if (["setDivisionManager", "saveDivision"].includes(next.type) && account?.role !== "hr") throw new Error("Susunan tim dan Manager hanya diatur HR.");
+    if (next.type === "setDivisionManager") {
+      if (next.scope.managerEmail && state.managementScopes?.some(s => s.division !== next.scope.division && s.managerEmail.toLowerCase() === next.scope.managerEmail.toLowerCase())) throw new Error("Manager sudah memegang divisi lain. Lepaskan penugasan divisi sebelumnya terlebih dahulu.");
+    }
+    if (next.type === "saveTeam") {
+      if (account?.role !== "hr" && managedDivision(account,state.managementScopes) !== next.division) throw new Error("Tim harus berada dalam divisi Anda.");
+      const name=next.name.trim();
+      if (!name || name.length>100 || state.teams?.some(t=>t.division===next.division && t.name!==next.previous && t.name.toLowerCase()===name.toLowerCase())) throw new Error("Nama tim kosong atau sudah digunakan.");
+      if (next.previous && !state.teams?.some(t=>t.division===next.division && t.name===next.previous)) throw new Error("Tim tidak ditemukan.");
+      return reduceWorkspace(state,{...next,name});
+    }
+    if (next.type === "placeMembers" && account?.role !== "hr") {
+      const division=managedDivision(account,state.managementScopes);
+      if (!division || next.division!==division || !next.team || !state.teams?.some(t=>t.division===division && t.name===next.team) || !next.ids.length || next.ids.some(id=>!state.members.some(m=>m.id===id && m.access==="anggota" && managesMember(account,m,state.managementScopes)))) throw new Error("Anggota dan tim tujuan harus berada dalam divisi Anda.");
+    }
     if (next.type === "upsertMember" && account?.role === "manager") {
       const previous=state.members.find(member=>member.id===next.member.id);
       if (!previous || ["team","division","email","name","employmentType"].some(key=>previous[key as keyof Member]!==next.member[key as keyof Member])) throw new Error("Data kepegawaian hanya diatur HR.");
+    }
+    if (account?.role === "manager" && "memberId" in next && typeof next.memberId === "string" && !state.members.some(m=>m.id===next.memberId && managesMember(account,m,state.managementScopes))) throw new Error("Anggota berada di luar divisi Anda.");
+    if (next.type === "upsertMember" && account?.role === "manager" && !state.members.some(m=>m.id===next.member.id && managesMember(account,m,state.managementScopes))) throw new Error("Anggota berada di luar divisi Anda.");
+    if (next.type === "decideWorkRequest" && account?.role === "manager") {
+      const request=state.workRequests?.find(r=>r.id===next.id);
+      if (!request || request.requesterEmail!==account.email && !state.members.some(m=>m.email===request.requesterEmail && managesMember(account,m,state.managementScopes))) throw new Error("Permintaan berada di luar divisi Anda.");
+      const result=reduceWorkspace(state,next);
+      return {...result,tasks:result.tasks.map(t=>state.tasks.some(old=>old.id===t.id) ? t : {...t,division:managedDivision(account,state.managementScopes),managerEmail:account.email})};
+    }
+    if ((next.type === "addProject" || next.type === "upsertProject") && account?.role === "manager") {
+      const division=managedDivision(account,state.managementScopes);
+      const previous=state.projects.find(p=>p.id===next.project.id);
+      if (!division || next.project.division && next.project.division!==division || previous && previous.division!==division && !state.tasks.some(t=>t.projectId===previous.id && managesTask(account,t,state.members,state.managementScopes))) throw new Error("Pekerjaan harus berada dalam divisi Anda.");
+      return reduceWorkspace(state,{...next,project:{...next.project,division}});
     }
     if (next.type === "resolution") return changeResolution(state,next.operation,account);
     if (next.type === "postHrMessage") {
@@ -462,16 +501,18 @@ export function reduceWorkspace(state: DemoState, action: Action): DemoState {
     if ((next.type === "saveDevelopmentGoal" || next.type === "saveHrOnboarding" || next.type === "linkHrDevelopment" || next.type === "advanceHrDevelopment") && account?.role !== "hr") return state;
     if ((next.type === "handleHrRequest" || next.type === "readHrRequest") && account?.role !== "hr") return state;
     const task = "id" in next ? state.tasks.find(task => task.id === next.id) : undefined;
-    if (account?.role === "manager" && task && ["assign","updateDna","removeTask","updateTask","reviewWork","setStatus"].includes(next.type) && !managesTask(account,task,state.members,state.managementScopes)) throw new Error("Tugas berada di luar tim yang Anda kelola.");
-    if (next.type === "assign" && (!task || !canAssignMembers(account,task,next.assignments.map(a=>a.memberId),state.members,state.managementScopes))) throw new Error("Penerima harus berasal dari tim yang Anda kelola.");
+    if (account?.role === "manager" && task && ["assign","updateDna","removeTask","updateTask","reviewWork","setStatus","comment"].includes(next.type) && !managesTask(account,task,state.members,state.managementScopes)) throw new Error("Tugas berada di luar divisi Anda.");
+    if (next.type === "assign" && (!task || !canAssignMembers(account,task,next.assignments.map(a=>a.memberId),state.members,state.managementScopes))) throw new Error("Penerima harus berasal dari divisi Anda.");
     if (next.type === "assign") {
       const result=reduceWorkspace(state,next);
       return {...result,tasks:result.tasks.map(item=>item.id===next.id ? {...item,managerEmail:account!.email} : item)};
     }
     if (next.type === "updateTask" && (next.patch.managerEmail !== undefined || next.patch.assignments && (!task || !canAssignMembers(account,task,next.patch.assignments.map(a=>a.memberId),state.members,state.managementScopes)))) throw new Error("Perubahan penerima atau pemilik tugas tidak diizinkan.");
     if (next.type === "createTask") {
-      if (!canAssignMembers(account,next.task,next.task.assignments.map(a=>a.memberId),state.members,state.managementScopes)) throw new Error("HR belum menetapkan tim Anda, atau penerima di luar tim.");
-      return reduceWorkspace(state,{...next,task:{...next.task,managerEmail:account!.email}});
+      const created={...next.task, division:managedDivision(account,state.managementScopes),managerEmail:account?.email};
+      if (next.task.division && next.task.division!==created.division) throw new Error("Tugas berada di luar divisi Anda.");
+      if (!canAssignMembers(account,created,created.assignments.map(a=>a.memberId),state.members,state.managementScopes)) throw new Error("HR belum menetapkan divisi Anda, atau penerima di luar divisi.");
+      return reduceWorkspace(state,{...next,task:created});
     }
     if (next.type === "setStatus") {
       if (!task || !account || account.role === "hr" || next.status === "selesai") return state;
@@ -574,6 +615,8 @@ export function DemoProvider({ children }: { children: ReactNode }) {
             resolutionPlans,
             members: boot.members ?? [],
             managementScopes: boot.managementScopes ?? [],
+            divisionManagementVersion: 1,
+            teams: boot.teams ?? [],
             divisions: boot.divisions ?? [],
             departments: boot.departments,
             announcements: boot.announcements ?? [],
@@ -758,11 +801,22 @@ export function useDemo() {
   if (!ctx) throw new Error("useDemo harus dipakai di dalam DemoProvider");
   const { state, dispatch, meta } = ctx;
   const names = useMemo(() => Object.fromEntries(state.competencies.map((c) => [c.id, c.name])), [state.competencies]);
-  const members = useMemo(() => state.members.map(member => withWorkPolicy(member, state.hrSettings)), [state.members, state.hrSettings]);
+  const division = managedDivision(account,state.managementScopes);
+  const visibleMembers = account?.role === "manager" ? state.members.filter(m => division && m.division === division) : state.members;
+  const visibleTasks = account?.role === "manager" ? state.tasks.filter(t => managesTask(account,t,state.members,state.managementScopes) && (!t.departmentId || state.departments?.some(h=>h.id===t.departmentId && h.name===division))) : state.tasks;
+  const members = useMemo(() => visibleMembers.map(member => withWorkPolicy(member, state.hrSettings)), [visibleMembers, state.hrSettings]);
   const assignableMembers = useMemo(() => members.filter(member=>member.access==="anggota" && managesMember(account,member,state.managementScopes)), [members,account,state.managementScopes]);
   const canManageTask = useCallback((task: Task) => managesTask(account,task,members,state.managementScopes), [account,members,state.managementScopes]);
   const memberById = useCallback((id: string) => members.find((m) => m.id === id), [members]);
-  const taskById = useCallback((id: string) => state.tasks.find((t) => t.id === id), [state.tasks]);
-  const projectById = useCallback((id: string) => state.projects.find((p) => p.id === id), [state.projects]);
-  return { ...state, tasks: state.tasks.filter(task => !task.isContainer), taskContainers: state.tasks.filter(task => task.isContainer), members, assignableMembers, canManageTask, ...meta, dispatch, names, memberById, taskById, projectById };
+  const taskById = useCallback((id: string) => visibleTasks.find((t) => t.id === id), [visibleTasks]);
+  const projectById = (id: string) => projects.find(p=>p.id===id);
+  const projects = account?.role === "manager" ? state.projects.filter(p => p.division === division || visibleTasks.some(t => t.projectId === p.id)) : state.projects;
+  return { ...state, division, projects, managementScopes: account?.role === "manager" ? state.managementScopes?.filter(s=>s.division===division) : state.managementScopes,
+    decisions: account?.role === "manager" ? state.decisions.filter(d=>visibleTasks.some(t=>t.id===d.taskId)) : state.decisions,
+    resolutionPlans: account?.role === "manager" ? state.resolutionPlans?.filter(p=>visibleTasks.some(t=>t.id===p.input.taskId)) : state.resolutionPlans,
+    workRequests: account?.role === "manager" ? state.workRequests?.filter(r=>r.requesterEmail===account.email || members.some(m=>m.email===r.requesterEmail)) : state.workRequests,
+    departments: account?.role === "manager" ? state.departments?.filter(h=>h.name===division) : state.departments,
+    teams: account?.role === "manager" ? state.teams?.filter(t=>t.division===division) : state.teams,
+    divisions: account?.role === "manager" ? (division ? [division] : []) : state.divisions,
+    tasks: visibleTasks.filter(task => !task.isContainer), taskContainers: visibleTasks.filter(task => task.isContainer), members, assignableMembers, canManageTask, ...meta, dispatch, names, memberById, taskById, projectById };
 }

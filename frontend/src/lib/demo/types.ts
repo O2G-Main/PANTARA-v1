@@ -76,6 +76,7 @@ interface ExtraTimeRequest {
 }
 
 export interface Project {
+  division?: string;
   kind?: "project" | "activity" | "operations";
   id: string;
   name: string;
@@ -112,6 +113,7 @@ export interface Assignment {
 }
 
 export interface Task {
+  division?: string;
   /** Manager responsible for this task; never taken from an AI recommendation. */
   managerEmail?: string;
   originalChecklist?: { id: string; text: string; done: boolean }[];

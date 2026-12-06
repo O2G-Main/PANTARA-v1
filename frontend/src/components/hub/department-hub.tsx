@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Activity, Building2, ChevronRight, Columns3, Megaphone, UsersRound } from "lucide-react";
+import { Activity, Building2, ChevronRight, Columns3, Megaphone, Plus, UsersRound } from "lucide-react";
 import styles from "./department-hub.module.css";
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -11,6 +11,7 @@ import { useDemo } from "@/lib/demo/store";
 import { hubEmail, isDivisionMember, participates } from "@/lib/demo/departments";
 import { hubActivity } from "@/lib/demo/hub";
 import { Choice } from "@/components/hr/filter-combobox";
+import { PageHeading } from "@/components/app/parts";
 import { Modal } from "@/components/ui";
 import { HubActivity } from "./hub-activity";
 import { Announcements } from "./announcements";
@@ -24,7 +25,7 @@ export function DepartmentHub({ account }: { account: Account }) {
   const [participantSearch, setParticipantSearch] = useState("");
   const [guestBusy, setGuestBusy] = useState(false);
   const [guestError, setGuestError] = useState("");
-  const hubs = departments.filter(h => participates(account, h, members));
+  const hubs = departments.filter(h => account.role === "manager" || participates(account, h, members));
   const selected = hubs.find(h => h.id === params.get("dept")) ?? hubs[0];
   const editing = departments.find(h => h.id === manage);
   const manager = account.role === "manager";
@@ -46,23 +47,25 @@ export function DepartmentHub({ account }: { account: Account }) {
   directory.set(hubEmail(account.email), account.name);
   const participants = [...directory].filter(([email]) => selected && (selected.guests.includes(email) || isDivisionMember(email, selected.name, members)));
   return <div className="page-enter workspace-tasks">
-    <section className={`card ${styles.header}`} aria-label="Departemen dan tampilan Hub">
-      <h1>Collaboration Hub</h1>
+    <PageHeading title="Collaboration Hub" subtitle="Koordinasi tugas per divisi dan pengumuman organisasi." />
+    <section className={`card ${styles.header}`} aria-label="Divisi dan tampilan Hub">
       <div className={styles.context}>
-        {hubs.length > 1 ? <div className={styles.department}><Choice label="Departemen" value={selected!.id} choices={Object.fromEntries(hubs.map(h => [h.id,h.name]))} onChange={dept => { updateQuery({ dept, q:"", pic:"", priority:"", quick:"", stage:"", card:"" }); }} /></div>
-          : selected ? <div className={styles.currentDepartment}><Building2 size={20} aria-hidden="true" /><div><span>Departemen</span><strong>{selected.name}</strong></div></div>
-          : <p className={styles.empty}>Kamu belum bergabung di Hub departemen.</p>}
-        {selected && (canManage ? <button type="button" className={styles.participants} data-primary onClick={() => { setParticipantSearch(""); setGuestError(""); setManage(selected.id); }} aria-label={`Kelola peserta ${selected.name}, ${participants.length} peserta`}>
-          <UsersRound size={20} aria-hidden="true" /><span><strong>{participants.length} peserta</strong><span>Kelola peserta</span></span><ChevronRight size={16} aria-hidden="true" />
-        </button> : <div className={styles.participantCount}><UsersRound size={18} aria-hidden="true" /><span>{participants.length} peserta</span></div>)}
-        {manager && <Link className={`button primary ${selected ? styles.createTask : ""}`} href={"/tugas/baru" + (selected ? "?dept=" + encodeURIComponent(selected.id) : "")}>Buat tugas</Link>}
-        {!selected && canManage && departments.length > 0 && <button type="button" className="button secondary" onClick={() => setManage(departments[0].id)}>Kelola peserta</button>}
-        {account.role === "hr" && !departments.length && <Link className="button secondary" href="/hr/tim">Tambah divisi</Link>}
+        {hubs.length > 1 ? <div className={styles.department}><Choice label="Divisi" value={selected!.id} choices={Object.fromEntries(hubs.map(h => [h.id,h.name]))} onChange={dept => { updateQuery({ dept, q:"", pic:"", priority:"", quick:"", stage:"", card:"" }); }} /></div>
+          : selected ? <div className={styles.currentDepartment}><Building2 size={20} aria-hidden="true" /><div><span>Divisi</span><strong>{selected.name}</strong></div></div>
+          : <p className={styles.empty}>Kamu belum bergabung di Hub divisi.</p>}
+        <div className={styles.actions}>
+          {selected && (canManage ? <button type="button" className={`button secondary ${styles.participants}`} onClick={() => { setParticipantSearch(""); setGuestError(""); setManage(selected.id); }} aria-haspopup="dialog" aria-label={`Kelola peserta ${selected.name}, ${participants.length} peserta`}>
+            <UsersRound size={18} aria-hidden="true" /><span>{participants.length} peserta</span><ChevronRight size={16} aria-hidden="true" />
+          </button> : <div className={styles.participantCount}><UsersRound size={18} aria-hidden="true" /><span>{participants.length} peserta</span></div>)}
+          {manager && <Link className="button primary" href={"/tugas/baru" + (selected ? "?dept=" + encodeURIComponent(selected.id) : "")}><Plus size={18} aria-hidden="true" />Buat tugas</Link>}
+          {!selected && canManage && departments.length > 0 && <button type="button" className="button secondary" onClick={() => setManage(departments[0].id)}>Kelola peserta</button>}
+          {account.role === "hr" && !departments.length && <Link className="button secondary" href="/hr/tim">Tambah divisi</Link>}
+        </div>
       </div>
       {selected && <div className={styles.tabRow}><div className="toggle" role="group" aria-label="Tampilan Hub">{[
-        { key: "board", label: "Papan", icon: Columns3 }, { key: "news", label: "Pengumuman organisasi", icon: Megaphone },
+        { key: "board", label: "Papan tugas", icon: Columns3 }, { key: "news", label: "Pengumuman", icon: Megaphone },
       ].map(({ key, label, icon: TabIcon }) => <button type="button" key={key} aria-pressed={key === activeTab} className={key === activeTab ? "selected" : ""} onClick={() => updateQuery({tab:key})}><TabIcon size={16} aria-hidden="true" />{label}</button>)}</div>
-        {account.role !== "hr" && <button className="button secondary" aria-haspopup="dialog" onClick={() => updateQuery({activity:"1"})}><Activity size={16}/>Aktivitas terakhir</button>}
+        {account.role !== "hr" && <button className="button secondary" aria-haspopup="dialog" onClick={() => updateQuery({activity:"1"})}><Activity size={16} aria-hidden="true"/>Aktivitas terakhir</button>}
       </div>}
     </section>
     <div className={styles.content} key={`${selected?.id ?? "none"}-${activeTab}`}>
@@ -70,7 +73,7 @@ export function DepartmentHub({ account }: { account: Account }) {
     {activeTab === "board" && selected && <HubBoard tasks={scoped} members={members} now={now} account={account} departmentId={selected.id}/>}
     {showActivity && <Modal title="Aktivitas terakhir" onClose={() => updateQuery({activity:"", tab:activeTab})}><HubActivity key={`${selected?.id ?? "none"}-${kind}`} events={events} tasks={scoped} kind={kind} onKindChange={kind => updateQuery({kind})} /></Modal>}
     </div>
-    {editing && canManage && <Modal title="Kelola peserta Hub" onClose={() => { setManage(""); setGuestError(""); }}><Choice label="Departemen" choices={Object.fromEntries(departments.map(h => [h.id,h.name]))} value={manage} onChange={setManage}/>
+    {editing && canManage && <Modal title="Kelola peserta Hub" onClose={() => { setManage(""); setGuestError(""); }}><Choice label="Divisi" choices={Object.fromEntries(departments.map(h => [h.id,h.name]))} value={manage} onChange={setManage}/>
       <label className="field spaced"><span className="field-label">Cari peserta</span><input className="input" value={participantSearch} onChange={e => setParticipantSearch(e.target.value)} placeholder="Nama atau email" /></label>
       {guestError && <p className="field-error" role="alert">{guestError}</p>}
       <div className="hub-participant-list">{["Anggota divisi", "Tamu", "Undang peserta"].map(group => {

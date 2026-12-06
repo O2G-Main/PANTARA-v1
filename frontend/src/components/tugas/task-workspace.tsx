@@ -1,5 +1,6 @@
 "use client";
 
+import { CanvasProjectLink } from "@/components/canvas/project-link";
 import { FileText } from "lucide-react";
 import { canExecuteTask } from "@/lib/task-permissions";
 import { TaskDiscussion } from "./task-discussion";
@@ -96,6 +97,7 @@ export function TaskWorkspace({ task, showContext = true }: { task: Task; showCo
       dispatch({ type: "updateTask", id: task.id, patch: { extraTime: { memberId: account.memberId, hours, reason: reasonText, requestedAt: now, status: "menunggu" } } });
       setExtra(false); setFeedback("Permintaan tambahan jam dikirim.");
     }} />}
+    {task.projectId && <CanvasProjectLink projectId={task.projectId}/>}
     <WorkExecution task={task} />
     <TaskDiscussion task={task}/>
     {feedback && <p role="status" className={styles.feedback}>{feedback}</p>}

@@ -4,6 +4,7 @@ import { updateQuery } from "@/lib/hr/query";
 import { Paged } from "@/components/ui/pager";
 import { DatePicker } from "@/components/ui/date-picker";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import { use, useState } from "react";
 import { ArrowRight, CircleAlert, FolderPlus, Pencil, Trash2 } from "lucide-react";
@@ -18,6 +19,8 @@ import { WorkGraph } from "./work-graph";
 import { ProjectStatus } from "./project-status";
 import { WORK_KINDS } from "@/lib/demo/work-management";
 import { TaskViews } from "@/components/tugas/task-views";
+
+const ProjectCanvas = dynamic(()=>import("@/components/canvas/project-canvas").then(module=>module.ProjectCanvas),{loading:()=> <p className="card spaced" role="status">Membuka kanvas…</p>});
 
 export function Projects({ initialCreate = false }: { initialCreate?: boolean }) {
   const router = useRouter();
@@ -202,7 +205,7 @@ export function ProjectDetail({ params }: { params: Promise<{ id: string }> }) {
   const [busy, setBusy] = useState(false);
   const search = useSearchParams();
   const requestedView = search.get("view") ?? "board";
-  const view = ["board", "list", "calendar", "people", "graph"].includes(requestedView) ? requestedView : "board";
+  const view = ["board", "list", "calendar", "people", "graph", "canvas"].includes(requestedView) ? requestedView : "board";
 
   const project = projectById(id);
   if (loading && !project) {
@@ -293,13 +296,13 @@ export function ProjectDetail({ params }: { params: Promise<{ id: string }> }) {
           </span>
         </div>
       )}
-      <section className="card spaced" aria-labelledby="project-overview-title">
+      {view!=="canvas" && <section className="card spaced" aria-labelledby="project-overview-title">
         <h2 id="project-overview-title">Progres pekerjaan</h2>
         <ProjectStatus tasks={own} today={today} />
         {own.length > 0 && <Link className="text-link" href={`/tugas?proyek=${encodeURIComponent(id)}`}>Buka semua tugas pekerjaan<Icon icon={ArrowRight} size={14} /></Link>}
-      </section>
-      <div className="toggle spaced" aria-label="Tampilan pekerjaan">{[["board", "Papan"], ["list", "Daftar"], ["calendar", "Kalender"], ["people", "Anggota"], ["graph", "Peta hubungan"]].map(([key, label]) => <button type="button" key={key} aria-pressed={view === key} className={view === key ? "selected" : ""} onClick={() => updateQuery({ view: key })}>{label}</button>)}</div>
-      {view === "graph" ? <WorkGraph project={project} /> : view === "people" ? <section className="card spaced"><SectionTitle title="Anggota yang terlibat" /><div className="work-people">{Array.from(new Set(own.flatMap(task => task.assignments.map(assignment => assignment.memberId)))).map(memberId => { const member = memberById(memberId); return member ? <Link className="work-person" key={memberId} href={`/tim/${memberId}`}><Person member={member} /><span className="muted small">{own.filter(task => task.assignments.some(assignment => assignment.memberId === memberId) && task.status !== "selesai").length} tugas aktif</span></Link> : null; })}{!own.some(task => task.assignments.length) && <p className="muted">Anggota akan muncul setelah tugas dibagikan.</p>}</div></section> : (view === "calendar" || view !== "list" && own.length > 0) ? <TaskViews tasks={own} view={view} /> : <section className="card spaced">
+      </section>}
+      <div className="toggle spaced" aria-label="Tampilan pekerjaan">{[["board", "Papan"], ["list", "Daftar"], ["calendar", "Kalender"], ["people", "Anggota"], ["graph", "Peta hubungan"], ["canvas", "Kanvas"]].map(([key, label]) => <button type="button" key={key} aria-pressed={view === key} className={view === key ? "selected" : ""} onClick={() => updateQuery({ view: key })}>{label}</button>)}</div>
+      {view === "canvas" ? <ProjectCanvas key={project.id} project={project}/> : view === "graph" ? <WorkGraph project={project} /> : view === "people" ? <section className="card spaced"><SectionTitle title="Anggota yang terlibat" /><div className="work-people">{Array.from(new Set(own.flatMap(task => task.assignments.map(assignment => assignment.memberId)))).map(memberId => { const member = memberById(memberId); return member ? <Link className="work-person" key={memberId} href={`/tim/${memberId}`}><Person member={member} /><span className="muted small">{own.filter(task => task.assignments.some(assignment => assignment.memberId === memberId) && task.status !== "selesai").length} tugas aktif</span></Link> : null; })}{!own.some(task => task.assignments.length) && <p className="muted">Anggota akan muncul setelah tugas dibagikan.</p>}</div></section> : (view === "calendar" || view !== "list" && own.length > 0) ? <TaskViews tasks={own} view={view} /> : <section className="card spaced">
         <SectionTitle title="Tugas pekerjaan" subtitle={`${own.length} tugas`} />
         {!own.length ? <EmptyState icon={FolderPlus} title="Tambahkan tugas pertama" text="Tulis tugas yang perlu diselesaikan, lalu pilih orang yang sesuai." action={<Link className="button secondary" href={`/tugas/baru?proyek=${encodeURIComponent(id)}`}>Tulis tugas pertama</Link>} /> : <Paged items={own} unit="tugas">
           {(paged) => (

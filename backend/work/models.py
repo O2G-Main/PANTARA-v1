@@ -115,3 +115,11 @@ class ResolutionPlan(models.Model):
 
     class Meta:
         ordering = ["-updated_at"]
+
+
+class ProjectCanvas(models.Model):
+    project = models.OneToOneField(Project, on_delete=models.CASCADE, primary_key=True, related_name='canvas')
+    elements = models.JSONField(default=list)
+    revision = models.PositiveIntegerField(default=0)
+    updated_by = models.ForeignKey(Member, null=True, on_delete=models.SET_NULL, related_name='canvas_edits')
+    updated_at = models.DateTimeField(auto_now=True)

@@ -31,7 +31,8 @@ class TeamViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         from work.resolution import actor
         member=actor(self.request.user)
-        return super().get_queryset().filter(workspace=member.team.workspace)
+        qs=super().get_queryset().filter(workspace=member.team.workspace)
+        return qs if member.role=="HR" else qs.filter(pk__in=managed_teams(member)) if member.role in {"ADMIN","TEAM_LEAD"} else qs.filter(pk=member.team_id)
 
     def check_hr(self):
         from work.resolution import actor

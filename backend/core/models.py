@@ -13,11 +13,24 @@ class Workspace(models.Model):
         return self.name
 
 
+class Division(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    workspace = models.ForeignKey(Workspace, on_delete=models.CASCADE, related_name='divisions')
+    name = models.CharField(max_length=255)
+    manager = models.OneToOneField('Member', null=True, blank=True, on_delete=models.SET_NULL, related_name='managed_division')
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['workspace', 'name'], name='unique_workspace_division')]
+
+    def __str__(self):
+        return self.name
+
+
 class Team(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     workspace = models.ForeignKey(Workspace, on_delete=models.CASCADE, related_name='teams')
     name = models.CharField(max_length=255)
-    manager = models.ForeignKey('Member', null=True, blank=True, on_delete=models.SET_NULL, related_name='managed_teams')
+    division = models.ForeignKey(Division, null=True, blank=True, on_delete=models.RESTRICT, related_name='teams')
     is_pool = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
 

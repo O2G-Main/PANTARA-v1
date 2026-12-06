@@ -85,6 +85,7 @@ export interface HubDirectoryEntry {
 
 export interface BootstrapPayload {
   managementScopes?: import("./management-scope").TeamManagement[];
+  teams?: import("./management-scope").OrganizationTeam[];
   resolutionPlans?: import("./resolution/types").ResolutionPlan[];
   organization: Organization;
   period: WorkPeriod;
@@ -519,8 +520,12 @@ export const api = {
         body: JSON.stringify(body),
       }),
   },
+  teams: {
+    save: (body: {division:string; name:string; previous?:string}) => request<{team: import("./management-scope").OrganizationTeam}>("/teams",{method:"POST",body:JSON.stringify(body)}),
+    placeMembers: (body: {ids:string[]; division:string; team:string}) => request<{members:Member[]}>("/teams/members",{method:"POST",body:JSON.stringify(body)}),
+  },
   hr: {
-    setTeamManager: (scope: import("./management-scope").TeamManagement) => request<{ scope: import("./management-scope").TeamManagement }>("/hr/team-managers", { method: "PUT", body: JSON.stringify(scope) }),
+    setDivisionManager: (scope: import("./management-scope").TeamManagement) => request<{ scope: import("./management-scope").TeamManagement }>("/hr/division-managers", { method: "PUT", body: JSON.stringify(scope) }),
     listDivisions: () => request<{ divisions: string[] }>("/hr/divisions"),
     createDivision: (name: string) =>
       request<{ division: string }>("/hr/divisions", { method: "POST", body: JSON.stringify({ name }) }),

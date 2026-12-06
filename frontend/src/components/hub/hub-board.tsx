@@ -58,7 +58,7 @@ export function HubBoard({ tasks, members, departmentId, account, now }: {
       <button key={item.key} aria-pressed={quick === item} onClick={() => updateQuery({quick: quick === item ? "" : item.key})}>{item.label} <strong>{base.filter(item.matches).length}</strong></button>
     )}</div>
     {cards.length ? <Kanban tasks={cards} departmentId={departmentId} compactHub hideEmptyStages={active.hide === "1"}/> :
-      <div className="card"><h2>{tasks.length ? "Tidak ada tugas yang cocok" : "Belum ada tugas di departemen ini"}</h2>
+      <div className="card"><h2>{tasks.length ? "Tidak ada tugas yang cocok" : "Belum ada tugas di divisi ini"}</h2>
       {tasks.length ? <button className="button secondary" onClick={reset}>Hapus filter</button> : account.role === "manager" && <Link className="button primary" href={"/tugas/baru?dept=" + encodeURIComponent(departmentId)}>Buat tugas</Link>}</div>}
 
     {/* Filter popover Origin UI dan bottom sheet Wensity (21st.dev), memakai token PANTARA. */}

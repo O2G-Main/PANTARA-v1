@@ -6,7 +6,7 @@ import { useState } from "react";
 import { Building2, ChevronDown, Pencil, Plus, Users } from "lucide-react";
 import { EmptyState, PageHeading, Person } from "@/components/app/parts";
 import { AddDivisionMembers } from "@/components/hr/add-members";
-import { TeamManager } from "@/components/hr/team-manager";
+import { DivisionManager } from "@/components/hr/division-manager";
 import { HrSectionNav } from "@/components/hr/section-nav";
 import { AvatarGroup } from "@/components/ui/avatar";
 import { Icon, Modal } from "@/components/ui";
@@ -14,7 +14,7 @@ import { api, ApiError, DATA_MODE } from "@/lib/api";
 import { useDemo } from "@/lib/demo/store";
 
 export default function HrTeams() {
-  const { members, divisions: savedDivisions, dispatch, loading, error: loadError } = useDemo();
+  const { members, teams: savedTeams, divisions: savedDivisions, dispatch, loading, error: loadError } = useDemo();
   const divisionFilter = useSearchParams().get("division");
   const [memberDivision, setMemberDivision] = useState<string | null>(null);
   const [divisionAction, setDivisionAction] = useState<"members" | "edit" | null>(null);
@@ -109,6 +109,7 @@ export default function HrTeams() {
         <div className="hr-divisions">
           {shown.map(([division, people]) => {
             const teams = new Map<string, typeof members>();
+            for (const team of savedTeams ?? []) if (team.division===division) teams.set(team.name, []);
             for (const person of people) {
               const team = person.team?.trim() || "Tim belum diisi";
               teams.set(team, [...(teams.get(team) ?? []), person]);
@@ -122,11 +123,11 @@ export default function HrTeams() {
                   <Icon icon={ChevronDown} size={18} className="hr-building-chevron" />
                 </summary>
                 <div className="hr-building-content">
+                  {division && <DivisionManager division={division} />}
                   {!people.length && <p className="muted hr-team">Belum ada anggota. Tambahkan divisi pada profil anggota untuk menempatkannya di sini.</p>}
                   {[...teams].map(([team, teamMembers]) => (
                     <section className="hr-team" key={team}>
                       <div className="hr-team-heading"><span><Icon icon={Users} size={16} /> <strong>{team}</strong></span><span className="muted">{teamMembers.length} anggota</span></div>
-                      {division && team!=="Tim belum diisi" && <TeamManager division={division} team={team} />}
                       {teamMembers.map((person) => <div className="hr-team-member" key={person.id}><Person member={person} /><span className="muted">{person.availableHours === null ? "Ketersediaan belum diisi" : `${person.availableHours} jam tersedia`}</span></div>)}
                     </section>
                   ))}

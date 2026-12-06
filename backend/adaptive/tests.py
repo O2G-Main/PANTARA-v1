@@ -10,7 +10,7 @@ from adaptive.services import AdaptiveEngine, task_load
 from adaptive.policy import evaluate_candidate, select_candidate
 from adaptive.evidence import evaluate_evidence, resolve_skill, sync_profile_skills, sync_task_requirements
 from adaptive.models import EmployeeSkill, SkillEvidence
-from core.models import CapacitySignal, Member, Team, WorkProfile, Workspace
+from core.models import CapacitySignal, Division, Member, Team, WorkProfile, Workspace
 from work.models import Assignment, CompletionEvidence, Project, Task, TaskStatus
 
 
@@ -27,7 +27,7 @@ class EngineFixture:
         self.unskilled = Member.objects.create(team=self.team, name='Unskilled', email='unskilled@example.com')
         manager_user=get_user_model().objects.create_user(username='scope-manager',email='manager@example.com')
         self.manager=Member.objects.create(team=self.team,user=manager_user,role='TEAM_LEAD',name='Manager',email=manager_user.email)
-        self.team.manager=self.manager;self.team.save(update_fields=['manager'])
+        self.team.division=Division.objects.create(workspace=self.workspace,name=self.team.name,manager=self.manager);self.team.save(update_fields=['division'])
         self.manager_client=APIClient();self.manager_client.force_authenticate(user=manager_user)
         WorkProfile.objects.create(member=self.strong, skills=['React', 'TypeScript'])
         WorkProfile.objects.create(member=self.available, skills=['React'])

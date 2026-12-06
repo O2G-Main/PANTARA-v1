@@ -49,7 +49,7 @@ function useResolutionActions() {
  return { workspace, account, plans: workspace.resolutionPlans ?? [], run, error: workspace.error };
 }
 function Field({ title, children, full = false }: { title: string; children: ReactNode; full?: boolean }) { return <label className={`field ${full ? styles.full : ""}`}><span className="field-label">{title}</span>{children}</label>; }
-function MemberChoice({ title, value, onChange, members }: { title: string; value: string; onChange: (id: string) => void; members: Member[] }) { const {assignableMembers}=useDemo(); return <Field title={title}><select className="select" name={title} required value={value} onChange={e => onChange(e.target.value)}><option value="">Pilih anggota tim Anda</option>{members.filter(m => assignableMembers.some(member=>member.id===m.id)).map(m => <option key={m.id} value={m.id}>{m.name} · {m.team ?? m.role}</option>)}</select></Field>; }
+function MemberChoice({ title, value, onChange, members }: { title: string; value: string; onChange: (id: string) => void; members: Member[] }) { const {assignableMembers}=useDemo(); return <Field title={title}><select className="select" name={title} required value={value} onChange={e => onChange(e.target.value)}><option value="">Pilih anggota divisi Anda</option>{members.filter(m => assignableMembers.some(member=>member.id===m.id)).map(m => <option key={m.id} value={m.id}>{m.name} · {m.team ?? m.role}</option>)}</select></Field>; }
 
 function Requirements({value,onChange,label}:{value:Requirement[];onChange:(value:Requirement[])=>void;label:string}) {
  const {competencies,names}=useDemo();

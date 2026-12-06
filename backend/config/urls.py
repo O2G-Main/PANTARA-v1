@@ -50,6 +50,7 @@ router.register(r'skill-evidence', SkillEvidenceViewSet)
 urlpatterns = [
     path("api/v1/", include("work.resolution_api")),
     path("api/v1/", include("work.resolution_tasks")),
+    path("api/v1/", include("work.canvas_api")),
     path('api/health/', health, name='health'),
     path('admin/', admin.site.urls),
     path('api/', include(router.urls)),

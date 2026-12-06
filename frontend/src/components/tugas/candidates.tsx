@@ -74,7 +74,7 @@ export function Candidates({ params }: { params: Promise<{ id: string }> }) {
     }
   }, [dispatch, id]);
 
-  if (task && !canManageTask(task)) return <EmptyState icon={CircleAlert} title="Tugas di luar tim Anda" text="Anda hanya dapat menetapkan penerima untuk tugas dalam tim yang ditetapkan HR." action={<Link className="button secondary" href="/tim">Lihat tim Anda</Link>} />;
+  if (task && !canManageTask(task)) return <EmptyState icon={CircleAlert} title="Tugas di luar divisi Anda" text="Anda hanya dapat menetapkan penerima untuk tugas dalam divisi yang ditetapkan HR." action={<Link className="button secondary" href="/tim">Lihat tim Anda</Link>} />;
   if (loading && !task) {
     return (
       <section className="card">

@@ -1,5 +1,6 @@
 "use client";
 
+import { TeamControls } from "./team-controls";
 import { Paged } from "@/components/ui/pager";
 import Link from "next/link";
 import { useState } from "react";
@@ -12,7 +13,7 @@ import { allocatedHours, clashingDeadline } from "@/lib/engine/score";
 import { shortDate } from "@/lib/format";
 
 export function Team() {
-  const { assignableMembers: members, tasks, names, period } = useDemo();
+  const { division, assignableMembers: members, tasks, names, period } = useDemo();
   const [query, setQuery] = useState("");
   const [role, setRole] = useState("semua");
   const [data, setData] = useState<"semua" | "lengkap" | "belum">("semua");
@@ -31,7 +32,8 @@ export function Team() {
     <div className="page-enter">
       <PageHeading
         title="Tim"
-        subtitle="Anggota dari tim yang ditetapkan HR untuk Anda. Penugasan lintas tim tidak tersedia."
+        subtitle={division ? `Divisi ${division} · Kelola tim dan penugasan anggota.` : "HR belum menetapkan divisi Anda."}
+        actions={<TeamControls />}
 
       />
       <div className="metrics-grid three">
@@ -97,7 +99,7 @@ export function Team() {
                   <thead>
                     <tr>
                       <th>Anggota & keahlian</th>
-                      <th>Jabatan</th>
+                      <th>Tim & jabatan</th>
                       <th>Alokasi kapasitas ({periodLabel})</th>
                       <th>Tugas aktif</th>
                       <th>Status data</th>
@@ -115,7 +117,7 @@ export function Team() {
                               <Person member={m} sub={m.competencies.slice(0, 3).map((c) => names[c.id] ?? c.id).join(", ")} />
                             </Link>
                           </td>
-                          <td data-label="Jabatan">{m.role}{m.employmentType === "freelancer" && <span className="table-sub">Freelancer</span>}</td>
+                          <td data-label="Tim & jabatan"><strong>{m.team || "Belum masuk tim"}</strong><span className="table-sub">{m.role}</span>{m.employmentType === "freelancer" && <span className="table-sub">Freelancer</span>}</td>
                           <td data-label="Kapasitas">
                             <CapacityBar allocated={allocatedHours(m.id, tasks)} available={m.availableHours} />
                           </td>

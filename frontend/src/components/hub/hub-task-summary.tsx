@@ -1,3 +1,4 @@
+import { CanvasProjectLink } from "@/components/canvas/project-link";
 import { CalendarDays, ClipboardCheck, UserRound } from "lucide-react";
 import { PriorityBadge } from "@/components/app/parts";
 import { useDemo } from "@/lib/demo/store";
@@ -26,5 +27,6 @@ export function HubTaskSummary({ task, detailed }: { task: Task; detailed: boole
     {steps.length > 0 && <div><label><ClipboardCheck size={16}/> Checklist · {done} dari {steps.length} selesai
       <progress max={steps.length} value={done}/></label>
       {detailed && <details><summary>Lihat checklist</summary><ul>{steps.map(step => <li key={step.id}>{step.done ? "Selesai" : "Terbuka"} · {step.text}</li>)}</ul></details>}</div>}
+    {task.projectId && <CanvasProjectLink projectId={task.projectId}/>}
   </section>;
 }

@@ -1,6 +1,6 @@
 """HR-owned team responsibility. Missing responsibility never grants access."""
 from rest_framework.exceptions import PermissionDenied
-from core.models import Team, Member
+from core.models import Team, Member, Division
 from core.models import Workspace
 from django.db import transaction
 from contextlib import contextmanager
@@ -14,7 +14,7 @@ def scope_lock(member):
 def managed_teams(manager):
     if manager.role not in {'ADMIN', 'TEAM_LEAD'}:
         return Team.objects.none()
-    return Team.objects.filter(workspace_id=manager.team.workspace_id, manager=manager, is_pool=False)
+    return Team.objects.filter(workspace_id=manager.team.workspace_id, division__manager=manager)
 
 def require_team(manager, team):
     if not managed_teams(manager).filter(pk=team.pk).exists():
@@ -24,7 +24,11 @@ def require_assignment(manager, task, ids):
     require_team(manager, task.project.team)
     allowed = Member.objects.filter(team__in=managed_teams(manager), role__in=['EMPLOYEE', 'FREELANCE']).exclude(user__is_active=False)
     if any(not allowed.filter(pk=member_id).exists() for member_id in ids):
-        raise PermissionDenied('Penerima atau pendamping berada di luar tim yang Anda kelola.')
+        raise PermissionDenied('Penerima atau pendamping berada di luar divisi Anda.')
 
 def scope_rows(workspace):
-    return [{'division': team.name, 'team': team.name, 'managerEmail': team.manager.email if team.manager_id else ''} for team in Team.objects.filter(workspace=workspace).select_related('manager')]
+    return [{'division': d.name, 'managerEmail': d.manager.email if d.manager_id else ''} for d in Division.objects.filter(workspace=workspace).select_related('manager')]
+
+
+def team_rows(workspace):
+    return [{'division': t.division.name, 'name': t.name} for t in Team.objects.filter(workspace=workspace, division__isnull=False, is_pool=False).select_related('division')]

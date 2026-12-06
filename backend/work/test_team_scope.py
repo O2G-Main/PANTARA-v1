@@ -4,7 +4,7 @@ from datetime import date
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from rest_framework.test import APIClient
-from core.models import Workspace, Team, Member, WorkProfile
+from core.models import Workspace, Team, Division, Member, WorkProfile
 from work.models import Project, Task, Assignment
 from work import resolution as service
 
@@ -20,8 +20,8 @@ class TeamScopeTests(TestCase):
             member=Member.objects.create(user=user,team=team,role=role,name=key,email=user.email)
             WorkProfile.objects.create(member=member,available_hours=40,weekly_limit=40)
             cls.people[key]=member
-        cls.a.manager=cls.people['a'];cls.a.save()
-        cls.b.manager=cls.people['b'];cls.b.save()
+        cls.da=Division.objects.create(workspace=cls.workspace,name='Backend',manager=cls.people['a']);cls.a.division=cls.da;cls.a.save()
+        cls.db=Division.objects.create(workspace=cls.workspace,name='Frontend',manager=cls.people['b']);cls.b.division=cls.db;cls.b.save()
         cls.project=Project.objects.create(workspace=cls.workspace,team=cls.a,name='Owned')
         cls.other=Project.objects.create(workspace=cls.workspace,team=cls.b,name='Other')
         cls.task=Task.objects.create(project=cls.project,title='Owned task',description='Work',estimated_effort=3,deadline=date(2026,10,2))
@@ -54,12 +54,12 @@ class TeamScopeTests(TestCase):
 
     def test_hr_owns_responsibility_and_team_move(self):
         body={'division':'Backend','team':'Backend','managerEmail':self.people['b'].email}
-        self.assertEqual(self.client.put('/api/v1/hr/team-managers',body,format='json').status_code,403)
+        self.assertEqual(self.client.put('/api/v1/hr/division-managers',body,format='json').status_code,403)
         response=self.client.patch('/api/members/'+str(self.people['wa'].id)+'/',{'team':str(self.b.id)},format='json')
         self.assertEqual(response.status_code,403)
-        self.login('hr');response=self.client.put('/api/v1/hr/team-managers',body,format='json')
+        self.login('hr');Division.objects.filter(pk=self.db.pk).update(manager=None);response=self.client.put('/api/v1/hr/division-managers',body,format='json')
         self.assertEqual(response.status_code,200,response.data)
-        self.a.refresh_from_db();self.assertEqual(self.a.manager_id,self.people['b'].id)
+        self.da.refresh_from_db();self.assertEqual(self.da.manager_id,self.people['b'].id)
         self.login('a');self.assertEqual(self.client.get('/api/tasks/'+str(self.task.id)+'/').status_code,404)
 
     def test_revocation_blocks_existing_ready_plan(self):
@@ -68,7 +68,7 @@ class TeamScopeTests(TestCase):
         self.assertEqual(response.status_code,200,response.data);pid=response.data['plan']['id']
         response=self.client.post('/api/v1/resolutions/'+pid+'/request',{},format='json')
         self.assertEqual(response.status_code,200,response.data)
-        self.login('hr');self.client.put('/api/v1/hr/team-managers',{'division':'Backend','team':'Backend','managerEmail':''},format='json')
+        self.login('hr');self.client.put('/api/v1/hr/division-managers',{'division':'Backend','team':'Backend','managerEmail':''},format='json')
         self.login('a');before=self.task.deadline
         response=self.client.post('/api/v1/resolutions/'+pid+'/apply',{'key':'commit'},format='json')
         self.assertEqual(response.status_code,403,response.data);self.task.refresh_from_db();self.assertEqual(self.task.deadline,before)
@@ -77,7 +77,7 @@ class TeamScopeTests(TestCase):
         response=self.client.get('/api/v1/workspace/bootstrap');self.assertEqual(response.status_code,200,response.data)
         self.assertNotIn(str(self.people['wb'].id),[m['id'] for m in response.data['members']])
         self.assertNotIn(str(self.foreign.id),[t['id'] for t in response.data['tasks']])
-        Team.objects.filter(pk=self.a.pk).update(manager=None)
+        Division.objects.filter(pk=self.da.pk).update(manager=None)
         response=self.client.get('/api/v1/workspace/bootstrap');self.assertEqual(response.data['members'],[]);self.assertEqual(response.data['tasks'],[])
 
     def test_manager_cannot_rehome_project_to_bypass_scope(self):
@@ -90,7 +90,7 @@ class TeamScopeTests(TestCase):
         person=Member.objects.create(team=pool,name='Registered',email='pool@scope.test',role='EMPLOYEE')
         before=Member.objects.count()
         body={'ids':[str(person.id)],'division':'Backend','team':'Backend'}
-        self.assertEqual(self.client.post('/api/v1/teams/members',body,format='json').status_code,404)
+        self.assertEqual(self.client.post('/api/v1/teams/members',body,format='json').status_code,403)
         for key in ['a','b','wa']:
             self.login(key)
             self.assertEqual(self.client.post('/api/v1/hr/members/place',body,format='json').status_code,403)
@@ -118,3 +118,55 @@ class TeamScopeTests(TestCase):
         response=self.client.post('/api/v1/hr/members/place',{'ids':[str(self.people['wa'].id)],'division':'Frontend','team':'Frontend'},format='json')
         self.assertEqual(response.status_code,200,response.data)
         self.people['wa'].refresh_from_db();self.assertEqual(self.people['wa'].team_id,self.b.id)
+
+    def test_manager_names_teams_and_moves_existing_people_within_own_division(self):
+        response=self.client.post('/api/v1/teams',{'division':'Backend','name':'API'},format='json')
+        self.assertEqual(response.status_code,200,response.data)
+        target=Team.objects.get(division=self.da,name='API')
+        original=self.people['wa'].id
+        response=self.client.post('/api/v1/teams/members',{'division':'Backend','team':'API','ids':[str(original)]},format='json')
+        self.assertEqual(response.status_code,200,response.data)
+        self.people['wa'].refresh_from_db();self.assertEqual(self.people['wa'].team_id,target.id)
+        self.assertEqual(self.people['wa'].id,original)
+        response=self.client.post('/api/v1/teams',{'division':'Backend','previous':'API','name':'Platform'},format='json')
+        self.assertEqual(response.status_code,200,response.data)
+        target.refresh_from_db();self.assertEqual(target.name,'Platform')
+        self.assertEqual(self.client.post('/api/v1/teams',{'division':'Backend','name':'platform'},format='json').status_code,400)
+
+    def test_manager_cannot_create_or_place_across_divisions_even_using_hr_route(self):
+        self.assertEqual(self.client.post('/api/v1/teams',{'division':'Frontend','name':'Forged'},format='json').status_code,403)
+        for route in ['/api/v1/teams/members','/api/v1/hr/members/place']:
+            response=self.client.post(route,{'division':'Backend','team':'Backend','ids':[str(self.people['wa'].id),str(self.people['wb'].id)]},format='json')
+            self.assertEqual(response.status_code,403,response.data)
+        self.people['wb'].refresh_from_db();self.assertEqual(self.people['wb'].team_id,self.b.id)
+        self.login('wa')
+        self.assertEqual(self.client.post('/api/v1/teams',{'division':'Backend','name':'Forbidden'},format='json').status_code,403)
+
+    def test_hr_cannot_give_one_manager_two_divisions(self):
+        self.login('hr')
+        response=self.client.put('/api/v1/hr/division-managers',{'division':'Frontend','managerEmail':self.people['a'].email},format='json')
+        self.assertEqual(response.status_code,400,response.data)
+        self.db.refresh_from_db();self.assertEqual(self.db.manager_id,self.people['b'].id)
+
+    def test_manager_sees_unplaced_team_members_only_in_own_division(self):
+        pool=Team.objects.create(workspace=self.workspace,division=self.da,name='Unplaced',is_pool=True)
+        worker=Member.objects.create(team=pool,name='Existing',email='existing@scope.test',role='EMPLOYEE')
+        response=self.client.get('/api/v1/workspace/bootstrap')
+        self.assertIn(str(worker.id),[p['id'] for p in response.data['members']])
+        self.assertEqual(response.data['divisions'],['Backend'])
+        self.assertEqual([s['division'] for s in response.data['managementScopes']],['Backend'])
+        self.assertNotIn(str(self.other.id),[p['id'] for p in response.data['projects']])
+        response=self.client.post('/api/v1/teams/members',{'division':'Backend','team':'Backend','ids':[str(worker.id)]},format='json')
+        self.assertEqual(response.status_code,200,response.data)
+
+    def test_hr_owns_division_names_and_rename_preserves_team_and_manager(self):
+        self.assertEqual(self.client.post('/api/v1/hr/divisions',{'name':'New division'},format='json').status_code,403)
+        self.login('hr')
+        self.assertEqual(self.client.post('/api/v1/hr/divisions',{'name':'New division'},format='json').status_code,200)
+        self.assertEqual(self.client.post('/api/v1/hr/divisions',{'name':'new DIVISION'},format='json').status_code,400)
+        response=self.client.patch('/api/v1/hr/divisions/Backend',{'name':'Engineering'},format='json')
+        self.assertEqual(response.status_code,200,response.data)
+        self.a.refresh_from_db();self.da.refresh_from_db()
+        self.assertEqual(self.a.division_id,self.da.id)
+        self.assertEqual(self.da.manager_id,self.people['a'].id)
+        self.assertEqual(self.da.name,'Engineering')

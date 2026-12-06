@@ -32,3 +32,13 @@ it("matches division members consistently across hub email aliases", () => {
   expect(isDivisionMember("manager@pantara.id", "Teknis", members)).toBe(true);
   expect(isDivisionMember("manager@pantara.id", "Desain", members)).toBe(false);
 });
+
+it("groups different teams under their shared division rather than creating team hubs", () => {
+  const members = [
+    { ...MEMBERS[0], id: "backend", division: "Teknis", team: "Backend" },
+    { ...MEMBERS[1], id: "frontend", division: "Teknis", team: "Frontend" },
+  ];
+  const hubs = syncDepartments([], [], members);
+  expect(hubs.map(hub => hub.name)).toEqual(["Teknis"]);
+  expect(inferDepartment({ ...TASKS[0], assignments: members.map(member => ({ memberId: member.id, hours: 2 })) }, members, hubs)).toBe(hubs[0].id);
+});

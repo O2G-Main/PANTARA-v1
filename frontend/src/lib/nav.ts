@@ -47,6 +47,7 @@ export interface PageInfo {
 }
 
 const PAGE_MAP = {
+  "/kanvas/[id]": { id: "CAN1", label: "Kanvas pekerjaan", group: "Ruang kerja", icon: FolderKanban, description: "Menyusun konsep visual dan menghubungkannya dengan tugas pekerjaan." },
   "/hub": { id: "HUB", label: "Collaboration Hub", group: "Ruang kerja", icon: Network, description: "Pengumuman dan aktivitas tugas." },
   "/mulai": { id: "P9", label: "Siapkan ruang kerja", group: "Ruang kerja", icon: Rocket, description: "Periksa periode penugasan dan direktori anggota yang dikelola HR." },
   "/hr/inbox": { id: "HRI", label: "Inbox", group: "HR", icon: Inbox, description: "Lihat pengajuan untuk HR." },
@@ -123,7 +124,7 @@ export function navigationForRole(role: AccessRole): { group: string; routes: Pa
   return NAVIGATION;
 }
 
-const SHARED_ROUTES = ["/hub", "/permintaan", "/akun", "/notifikasi", "/bantuan", "/403"];
+const SHARED_ROUTES = ["/kanvas", "/hub", "/permintaan", "/akun", "/notifikasi", "/bantuan", "/403"];
 /** Karyawan/Freelance hanya /saya; HR administrasi; Manager operasi dan pengaturan. */
 export function canAccess(role: AccessRole, pathname: string): boolean {
   if (SHARED_ROUTES.some(href => isActive(pathname, href))) return true;

@@ -1,4 +1,4 @@
-from core.team_scope import scope_rows, managed_teams
+from core.team_scope import scope_rows, team_rows, managed_teams
 """Authenticated v1 adapter for the frontend resolution flow; legacy APIs remain separate."""
 import json
 import os
@@ -76,7 +76,7 @@ def bootstrap(request):
     current=date.fromisoformat(context["today"]);start=current-timedelta(days=current.weekday());end=start+timedelta(days=4)
     period={"id":start.isoformat(),"code":start.isoformat(),"label":f"{start.isoformat()} – {end.isoformat()}","start":start.isoformat(),"end":end.isoformat(),"isActive":True}
     plans=[service.safe_plan(p,member) for p in ResolutionPlan.objects.filter(workspace=workspace) if service.visible(p,member)]
-    return Response({"managementScopes":scope_rows(workspace),"hubDirectory":[{"email":m.email,"name":m.name,"role":service.role(m)} for m in Member.objects.filter(team__workspace=workspace,role__in=["ADMIN","TEAM_LEAD"])],"organization":{"id":str(workspace.id),"slug":str(workspace.id),"name":workspace.name,"timezone":"Asia/Jakarta","periodType":"mingguan","hoursPerWeek":40,"workDays":["sen","sel","rab","kam","jum"],"holidays":[],"baselineMinutes":0,"subscriptionPlan":"internal","onboardingDone":True},"period":period,"periods":[period],"today":context["today"],"now":service.stamp(),"settings":service.SETTINGS,"members":members,"tasks":tasks,"competencies":[{"id":str(s.id),"name":s.canonical_name,"category":s.category} for s in Skill.objects.all()],"projects":[{"id":str(p.id),"name":p.name,"client":"","dueDate":p.deadline.isoformat() if p.deadline else ""} for p in workspace.projects.all()],"decisions":[{"id":p["id"]+":"+t["id"],"taskId":t["id"],"memberIds":[a["memberId"] for a in t["assignments"]],"rank":None,"preset":"seimbang","reasonCode":"info","note":p["input"]["reason"],"decidedAt":p["updatedAt"],"decisionMs":0,"conflictsSeen":len(p.get("audit",{}).get("warnings",[]))} for p in plans if p["status"]=="applied" for t in p.get("audit",{}).get("after",[]) if not t.get("isContainer")],"resolutionPlans":plans})
+    return Response({"managementScopes":[d for d in scope_rows(workspace) if service.role(member)=="hr" or d["managerEmail"]==member.email],"teams":[t for t in team_rows(workspace) if service.role(member)!="manager" or t["division"] in [d["division"] for d in scope_rows(workspace) if d["managerEmail"]==member.email]],"divisions":[d["division"] for d in scope_rows(workspace) if service.role(member)!="manager" or d["managerEmail"]==member.email],"hubDirectory":[{"email":m.email,"name":m.name,"role":service.role(m)} for m in Member.objects.filter(team__workspace=workspace,role__in=["ADMIN","TEAM_LEAD"])],"organization":{"id":str(workspace.id),"slug":str(workspace.id),"name":workspace.name,"timezone":"Asia/Jakarta","periodType":"mingguan","hoursPerWeek":40,"workDays":["sen","sel","rab","kam","jum"],"holidays":[],"baselineMinutes":0,"subscriptionPlan":"internal","onboardingDone":True},"period":period,"periods":[period],"today":context["today"],"now":service.stamp(),"settings":service.SETTINGS,"members":members,"tasks":tasks,"competencies":[{"id":str(s.id),"name":s.canonical_name,"category":s.category} for s in Skill.objects.all()],"projects":[{"id":str(p.id),"name":p.name,"client":"","dueDate":p.deadline.isoformat() if p.deadline else ""} for p in workspace.projects.all() if service.role(member)!="manager" or managed_teams(member).filter(pk=p.team_id).exists()],"decisions":[{"id":p["id"]+":"+t["id"],"taskId":t["id"],"memberIds":[a["memberId"] for a in t["assignments"]],"rank":None,"preset":"seimbang","reasonCode":"info","note":p["input"]["reason"],"decidedAt":p["updatedAt"],"decisionMs":0,"conflictsSeen":len(p.get("audit",{}).get("warnings",[]))} for p in plans if p["status"]=="applied" for t in p.get("audit",{}).get("after",[]) if not t.get("isContainer")],"resolutionPlans":plans})
 
 @api_view(["GET","POST"])
 @permission_classes([IsAuthenticated])
@@ -174,52 +174,117 @@ def read_notice(request,notice_id=None):
         request.session["resolution_read_notices"]=list(dict.fromkeys([*read,notice_id]))[-1000:]
     return Response({"ok":True})
 
-@api_view(["PUT"])
+@api_view(["GET","POST"])
 @permission_classes([IsAuthenticated])
-def team_manager(request):
+def divisions(request):
     member=service.actor(request.user)
-    if service.role(member)!="hr":
-        raise PermissionDenied("Hanya HR mengatur Manager tim.")
-    from core.models import Team
+    if service.role(member)!="hr":raise PermissionDenied("Divisi hanya dikelola HR.")
+    from core.models import Division
+    if request.method=="GET":return Response({"divisions":list(Division.objects.filter(workspace=member.team.workspace).values_list('name',flat=True))})
     with transaction.atomic():
         Workspace.objects.select_for_update().get(pk=member.team.workspace_id)
-        name=request.data.get("team")
-        if not isinstance(name,str) or request.data.get("division")!=name:
-            service.fail("Identitas tim/divisi tidak valid.")
-        choices=Team.objects.select_for_update().filter(workspace=member.team.workspace,name=name)
-        if choices.count()!=1:
-            service.fail("Tim tidak ditemukan atau namanya ambigu.")
-        team=choices.get()
-        if team.is_pool:service.fail("Kelompok belum ditempatkan tidak memiliki Manager.")
+        name=request.data.get('name')
+        if not isinstance(name,str) or not name.strip() or len(name.strip())>100:service.fail("Isi nama divisi, maksimal 100 karakter.")
+        name=name.strip()
+        if Division.objects.filter(workspace=member.team.workspace,name__iexact=name).exists():service.fail("Nama divisi sudah digunakan.")
+        Division.objects.create(workspace=member.team.workspace,name=name)
+        return Response({"division":name})
+
+
+@api_view(["PATCH"])
+@permission_classes([IsAuthenticated])
+def rename_division(request, old_name):
+    member=service.actor(request.user)
+    if service.role(member)!="hr":raise PermissionDenied("Divisi hanya dikelola HR.")
+    from core.models import Division
+    with transaction.atomic():
+        Workspace.objects.select_for_update().get(pk=member.team.workspace_id)
+        division=Division.objects.filter(workspace=member.team.workspace,name=old_name).first()
+        if not division:service.fail("Divisi tidak ditemukan.")
+        name=request.data.get('name')
+        if not isinstance(name,str) or not name.strip() or len(name.strip())>100:service.fail("Isi nama divisi, maksimal 100 karakter.")
+        name=name.strip()
+        if Division.objects.filter(workspace=member.team.workspace,name__iexact=name).exclude(pk=division.pk).exists():service.fail("Nama divisi sudah digunakan.")
+        division.name=name;division.save(update_fields=['name'])
+        return Response({"division":name})
+
+
+@api_view(["PUT"])
+@permission_classes([IsAuthenticated])
+def division_manager(request):
+    member=service.actor(request.user)
+    if service.role(member)!="hr":raise PermissionDenied("Hanya HR mengatur Manager divisi.")
+    from core.models import Division
+    with transaction.atomic():
+        Workspace.objects.select_for_update().get(pk=member.team.workspace_id)
+        division=Division.objects.filter(workspace=member.team.workspace,name=request.data.get("division")).first()
+        if not division:service.fail("Divisi tidak ditemukan.")
         email=request.data.get("managerEmail","")
         manager=None
         if email:
             manager=Member.objects.filter(team__workspace=member.team.workspace,email__iexact=email,role__in=["ADMIN","TEAM_LEAD"]).exclude(user__is_active=False).first()
             if not manager:service.fail("Pilih Manager aktif dalam ruang kerja yang sama.")
-        team.manager=manager;team.save(update_fields=["manager"])
-        return Response({"scope":{"division":team.name,"team":team.name,"managerEmail":manager.email if manager else ""}})
+            if Division.objects.filter(manager=manager).exclude(pk=division.pk).exists():service.fail("Manager sudah memegang divisi lain. Lepaskan divisi sebelumnya terlebih dahulu.")
+        division.manager=manager;division.save(update_fields=['manager'])
+        return Response({"scope":{"division":division.name,"managerEmail":manager.email if manager else ""}})
+
+
+def target_division(member, name):
+    from core.models import Division
+    if not isinstance(name,str) or not name.strip():service.fail("Pilih divisi yang valid.")
+    division=Division.objects.filter(workspace=member.team.workspace,name=name).first()
+    if not division:service.fail("Divisi tidak ditemukan.")
+    if service.role(member)!="hr" and (service.role(member)!="manager" or division.manager_id!=member.id):raise PermissionDenied("Divisi ini bukan tanggung jawab Anda.")
+    return division
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def save_team(request):
+    member=service.actor(request.user)
+    from core.models import Team
+    with transaction.atomic():
+        Workspace.objects.select_for_update().get(pk=member.team.workspace_id)
+        division=target_division(member,request.data.get("division"))
+        name=request.data.get("name");previous=request.data.get("previous")
+        if not isinstance(name,str) or not name.strip() or len(name.strip())>100:service.fail("Isi nama tim, maksimal 100 karakter.")
+        name=name.strip()
+        teams=Team.objects.filter(workspace=member.team.workspace,division=division,is_pool=False)
+        if previous and teams.filter(name=previous).count()>1:service.fail("Nama tim lama ambigu; HR perlu memeriksa susunannya.")
+        current=teams.filter(name=previous).first() if previous else None
+        if previous and not current:service.fail("Tim tidak ditemukan.")
+        if teams.filter(name__iexact=name).exclude(pk=current.pk if current else None).exists():service.fail("Nama tim sudah digunakan dalam divisi ini.")
+        if current:current.name=name;current.save(update_fields=['name'])
+        else:Team.objects.create(workspace=member.team.workspace,division=division,name=name)
+        return Response({"team":{"division":division.name,"name":name}})
+
 
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
 def place_members(request):
     member=service.actor(request.user)
-    if service.role(member)!="hr":raise PermissionDenied("Penempatan dan perpindahan anggota hanya diatur HR.")
     from core.models import Team
     from adaptive.services import AdaptiveEngine
     with transaction.atomic():
         Workspace.objects.select_for_update().get(pk=member.team.workspace_id)
-        team_name=request.data.get("team") or request.data.get("division")
-        if not isinstance(team_name,str) or request.data.get("division")!=team_name:service.fail("Identitas tim tujuan tidak valid.")
-        choices=Team.objects.select_for_update().filter(workspace=member.team.workspace,name=team_name)
-        if choices.count()!=1:service.fail("Tim tidak ditemukan atau namanya ambigu.")
-        team=choices.get();ids=request.data.get("ids")
+        division=target_division(member,request.data.get("division"))
+        team_name=request.data.get("team")
+        if not team_name and service.role(member)=="hr":
+            team,_=Team.objects.get_or_create(workspace=member.team.workspace,division=division,is_pool=True,defaults={"name":"Belum masuk tim"})
+        else:
+            choices=Team.objects.filter(workspace=member.team.workspace,division=division,name=team_name,is_pool=False)
+            if choices.count()!=1:service.fail("Tim tujuan tidak ditemukan atau ambigu.")
+            team=choices.get()
+        ids=request.data.get("ids")
         if not isinstance(ids,list) or not ids or len(ids)>100 or len(set(map(str,ids)))!=len(ids):service.fail("Pilih anggota terdaftar yang valid.")
         ids=[service.identifier(value) for value in ids]
-        people=list(Member.objects.select_for_update().filter(pk__in=ids,team__workspace=member.team.workspace).exclude(user__is_active=False).select_related('team'))
-        if len(people)!=len(ids):raise PermissionDenied("Anggota tidak tersedia dalam direktori HR.")
-        previous={person.team_id:person.team for person in people}
+        people=list(Member.objects.select_for_update().filter(pk__in=ids,team__workspace=member.team.workspace,role__in=['EMPLOYEE','FREELANCE']).exclude(user__is_active=False).select_related('team'))
+        if len(people)!=len(ids):raise PermissionDenied("Anggota tidak tersedia.")
+        if service.role(member)!="hr" and any(p.team.division_id!=division.id for p in people):raise PermissionDenied("Perpindahan antar divisi hanya diatur HR.")
+        previous={p.team_id:p.team for p in people}
         for person in people:person.team=team;person.save(update_fields=['team'])
         for source in [*previous.values(),team]:AdaptiveEngine.refresh_team(source,'team_changed')
-        return Response({"members":[service.member_dto(person) for person in people]})
+        return Response({"members":[service.member_dto(p) for p in people]})
 
-urlpatterns=[path("hr/members/place",place_members),path("hr/team-managers",team_manager),path("notifications",notifications),path("notifications/<str:notice_id>/read",read_notice),path("auth/csrf",csrf),path("auth/login",sign_in),path("auth/me",me),path("auth/logout",sign_out),path("workspace/bootstrap",bootstrap),path("resolutions",plans),path("resolutions/preview",preview),path("resolutions/<uuid:plan_id>/explanation",explain),path("resolutions/<uuid:plan_id>/<str:kind>",operation),path("tasks/<uuid:task_id>/support-complete",support_done)]
+
+urlpatterns=[path("hr/divisions",divisions),path("hr/divisions/<str:old_name>",rename_division),path("teams",save_team),path("teams/members",place_members),path("hr/members/place",place_members),path("hr/division-managers",division_manager),path("notifications",notifications),path("notifications/<str:notice_id>/read",read_notice),path("auth/csrf",csrf),path("auth/login",sign_in),path("auth/me",me),path("auth/logout",sign_out),path("workspace/bootstrap",bootstrap),path("resolutions",plans),path("resolutions/preview",preview),path("resolutions/<uuid:plan_id>/explanation",explain),path("resolutions/<uuid:plan_id>/<str:kind>",operation),path("tasks/<uuid:task_id>/support-complete",support_done)]
