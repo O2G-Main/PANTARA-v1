@@ -1,4 +1,5 @@
 from pathlib import Path
+
 try:
     from decouple import config
 except ImportError:
@@ -12,6 +13,12 @@ except ImportError:
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = config('SECRET_KEY', default='django-insecure-pantara-mindcraft-dev-key-change-in-prod')
+TYPESAFE_API_KEY = config('TYPESAFE_API_KEY', default='')
+TYPESAFE_MODEL = config('TYPESAFE_MODEL', default='jev-latest')
+JEV_RELEVANCE_THRESHOLD = config('JEV_RELEVANCE_THRESHOLD', default=0.8, cast=float)
+JEV_RELEVANCE_REVIEW_THRESHOLD = config('JEV_RELEVANCE_REVIEW_THRESHOLD', default=0.6, cast=float)
+JEV_DEPENDENCY_THRESHOLD = config('JEV_DEPENDENCY_THRESHOLD', default=0.8, cast=float)
+JEV_DEPENDENCY_REVIEW_THRESHOLD = config('JEV_DEPENDENCY_REVIEW_THRESHOLD', default=0.5, cast=float)
 
 DEBUG = config('DEBUG', default=True, cast=bool)
 

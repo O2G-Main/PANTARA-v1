@@ -1,25 +1,34 @@
-from rest_framework import viewsets, status
-from rest_framework.permissions import IsAuthenticated
-from core.team_scope import require_assignment, require_team, managed_teams, scope_lock
-from work.resolution import actor
-from rest_framework.decorators import action
-from rest_framework.response import Response
-from rest_framework.exceptions import ValidationError, PermissionDenied
+from typing import ClassVar
+
 from django.db import transaction
-from work.models import Project, Task, Assignment, Blocker, CompletionEvidence
-from work.serializers import (
-    ProjectSerializer, TaskSerializer, AssignmentSerializer,
-    BlockerSerializer, CompletionEvidenceSerializer
-)
-from adaptive.services import AdaptiveEngine
+from rest_framework import status, viewsets
+from rest_framework.decorators import action
+from rest_framework.exceptions import PermissionDenied, ValidationError
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+
 from adaptive.evidence import propose_task_evidence, sync_task_requirements
 from adaptive.serializers import AdaptiveAnalysisSerializer
+from adaptive.services import AdaptiveEngine
+from core.team_scope import managed_teams, require_assignment, require_team, scope_lock
+from work.models import Assignment, Blocker, CompletionEvidence, Project, Task
+from work.resolution import actor
+from work.serializers import (
+    AssignmentSerializer,
+    BlockerSerializer,
+    CompletionEvidenceSerializer,
+    ProjectSerializer,
+    TaskSerializer,
+)
+from work.task_dna import analyze as analyze_task_dna
+from work.task_dna import confirm as confirm_task_dna
+from work.task_dna import serialize as serialize_task_dna
 
 
 class ProjectViewSet(viewsets.ModelViewSet):
     queryset = Project.objects.all()
     serializer_class = ProjectSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes: ClassVar = [IsAuthenticated]
 
     def get_queryset(self):
         return super().get_queryset().filter(team__in=managed_teams(actor(self.request.user)))
@@ -40,7 +49,7 @@ class ProjectViewSet(viewsets.ModelViewSet):
 class TaskViewSet(viewsets.ModelViewSet):
     queryset = Task.objects.all()
     serializer_class = TaskSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes: ClassVar = [IsAuthenticated]
 
     def get_queryset(self):
         return super().get_queryset().filter(project__team__in=managed_teams(actor(self.request.user)))
@@ -64,6 +73,34 @@ class TaskViewSet(viewsets.ModelViewSet):
         team = instance.project.team
         instance.delete()
         AdaptiveEngine.refresh_team(team, 'task_deleted')
+
+    @action(detail=True, methods=['post'], url_path='analyze-dna')
+    def analyze_dna(self, request, pk=None):
+        task = self.get_object()
+        manager = actor(request.user)
+        try:
+            with scope_lock(manager):
+                require_team(manager, task.project.team)
+                dna = analyze_task_dna(task)
+        except ValueError as exc:
+            raise ValidationError({'error': str(exc)}) from exc
+        return Response(serialize_task_dna(dna), status=status.HTTP_201_CREATED)
+
+    @action(detail=True, methods=['put'], url_path='confirm-dna')
+    def confirm_dna(self, request, pk=None):
+        task = self.get_object()
+        manager = actor(request.user)
+        require_team(manager, task.project.team)
+        dna = task.dna_versions.first()
+        if not dna:
+            raise ValidationError({'error': 'Analisis Task DNA belum tersedia.'})
+        try:
+            with scope_lock(manager):
+                require_team(manager, task.project.team)
+                dna = confirm_task_dna(dna, request.data, manager)
+        except ValueError as exc:
+            raise ValidationError({'error': str(exc)}) from exc
+        return Response(serialize_task_dna(dna))
 
     @action(detail=True, methods=['post'])
     def analyze(self, request, pk=None):
@@ -120,7 +157,7 @@ class TaskViewSet(viewsets.ModelViewSet):
 class AssignmentViewSet(viewsets.ModelViewSet):
     queryset = Assignment.objects.all()
     serializer_class = AssignmentSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes: ClassVar = [IsAuthenticated]
 
     def get_queryset(self):
         return super().get_queryset().filter(task__project__team__in=managed_teams(actor(self.request.user)))

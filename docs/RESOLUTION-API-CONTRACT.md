@@ -12,6 +12,36 @@ Implementasi 4 Desember 2026. Mendukung Manager, HR, Karyawan dan Freelance. Pem
 
 Frontend mock menggunakan store dan fungsi murni `frontend/src/lib/resolution/`. Mode API memakai `frontend/src/lib/resolution/client.ts`, proxy Next `/api/v1`, dan adapter Django `backend/work/resolution*.py`. Server membaca database sendiri; tidak menerima snapshot tugas, kapasitas, role, persetujuan atau hasil AI dari browser sebagai otoritas.
 
+## Task DNA
+
+`POST /api/v1/tasks/{id}/analyze-dna` membuat proposal berversi. `PUT /api/v1/tasks/{id}/confirm-dna` menerima token `version` terbaru dan koreksi Manager. Konfirmasi stale, sumber tugas berubah, atau konfirmasi ulang ditolak. Backend menyimpan `proposal`, `final`, `model`, `prompt`, serta snapshot sumber.
+
+Backend belum FE-compatible penuh: `quote` dan `spread` dikembalikan `null`, tanpa confidence atau kutipan buatan. Jev dipanggil hanya backend; fallback menghasilkan DNA manual kosong.
+
+### Aktivasi dan handoff Task DNA
+
+1. Atur `TYPESAFE_API_KEY` hanya di environment backend. Jangan memakai nama `NEXT_PUBLIC_*` atau menyimpan nilainya di repository.
+2. Jalankan `uv sync`, `uv run python manage.py migrate`, lalu `uv run python manage.py check` dari `backend/`.
+3. Pastikan Django User aktif terhubung ke Member berperan `TEAM_LEAD` dan menjadi `Team.manager`.
+4. Uji `POST /api/v1/tasks/{id}/analyze-dna`. Tanpa key atau saat penyedia gagal, respons valid berstatus `manual_required` dengan kebutuhan kosong.
+5. Manager memeriksa dan mengoreksi proposal, lalu mengirim `PUT /api/v1/tasks/{id}/confirm-dna` dengan `version`, `requirements`, `complexity`, `effortSize`, dan `dependencies`.
+
+Contoh konfirmasi:
+
+```json
+{
+  "version": 1,
+  "requirements": [{ "competencyId": "<uuid-katalog>", "level": 3 }],
+  "complexity": 3,
+  "effortSize": "L",
+  "dependencies": [{ "taskId": "<uuid-tugas>" }]
+}
+```
+
+`complexity` menerima 1–4. `effortSize` menerima `S`, `M`, `L`, atau `XL`; backend memetakan ukuran tersebut secara deterministik ke 3, 6, 12, atau 20 jam. ID harus berasal dari katalog dan proyek yang sama. Proposal stale, sumber tugas berubah, dependensi siklik, atau konfirmasi ulang ditolak dengan HTTP 400.
+
+Jev hanya mengusulkan Task DNA. Ranking kandidat, simulasi, hitungan kapasitas, dan penetapan penerima tetap dilakukan engine deterministik serta Manager.
+
 ## Endpoint
 
 Semua endpoint di bawah `/api/v1` tanpa trailing slash. Cookie session Django dan CSRF berlaku; caller tidak boleh mengirim role/identitas pemberi keputusan.
