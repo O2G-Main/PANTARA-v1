@@ -749,6 +749,8 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     es.addEventListener("period_updated", scheduleSync);
     es.addEventListener("workspace_updated", scheduleSync);
     es.addEventListener("member_updated", scheduleSync);
+    es.addEventListener("resolution_updated", scheduleSync);
+    es.addEventListener("canvas_updated", scheduleSync);
     es.addEventListener("message", scheduleSync);
     return () => {
       closed = true;

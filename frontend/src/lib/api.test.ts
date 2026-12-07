@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { api, ApiError } from "./api";
+import { api, ApiError, request } from "./api";
 
 describe("api client", () => {
   const originalFetch = globalThis.fetch;
@@ -147,6 +147,51 @@ describe("api client", () => {
       "PUT /api/v1/hr/settings",
       "POST /api/v1/hr/leave-requests/CUTI-fikri-1/decision",
       "POST /api/v1/manager/performance-reviews",
+    ]);
+  });
+
+  it("memanggil endpoint csrf auth, tim, scope divisi, dna, dan penjelasan kandidat sesuai kontrak", async () => {
+    const calls: { url: string; method?: string }[] = [];
+    globalThis.fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = typeof input === "string" ? input : input.toString();
+      calls.push({ url, method: init?.method });
+      const payload = url.includes("/auth/csrf")
+        ? { csrfToken: "" }
+        : url.includes("/explanations")
+          ? { taskId: "T1", recommendationId: "rec-1", explanations: { status: "unavailable", items: [] } }
+          : { ok: true, user: { id: "u1", email: "manajer@pantara.id", name: "Raka", role: "manajer", notifyPrefs: { assigned: true, rejected: true, reminder: true } }, scope: {}, team: {}, members: [], task: {}, plan: {}, tasks: [] };
+      return new Response(JSON.stringify(payload), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    });
+
+    await api.auth.login({ email: "manajer@pantara.id", password: "secret", rememberMe: true });
+    await api.hr.setDivisionManager({ division: "Teknis", managerEmail: "manajer@pantara.id" });
+    await api.teams.save({ division: "Teknis", name: "Platform" });
+    await api.teams.placeMembers({ ids: ["bima"], division: "Teknis", team: "Platform" });
+    await request("/tasks/T1/execution-data", { method: "PATCH", body: JSON.stringify({ resultNote: "Catatan hasil" }) });
+    await request("/tasks/T1/review-work", { method: "POST", body: JSON.stringify({ approve: true, note: "Disetujui" }) });
+    await api.tasks.candidateExplanations({
+      schemaVersion: 1,
+      recommendationId: "rec-1",
+      preset: "seimbang",
+      task: { id: "T1" } as never,
+      candidates: [],
+      filtered: [],
+      weights: {} as never,
+      overrun: {} as never,
+    });
+
+    expect(calls.map((c) => `${c.method ?? "GET"} ${c.url}`)).toEqual([
+      "GET /api/v1/auth/csrf",
+      "POST /api/v1/auth/login",
+      "PUT /api/v1/hr/division-managers",
+      "POST /api/v1/teams",
+      "POST /api/v1/teams/members",
+      "PATCH /api/v1/tasks/T1/execution-data",
+      "POST /api/v1/tasks/T1/review-work",
+      "GET /api/v1/tasks/T1/candidates/explanations?recommendationId=rec-1",
     ]);
   });
 });

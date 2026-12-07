@@ -15,7 +15,7 @@ const LEVELS = ["Dasar", "Mandiri", "Mahir"] as const;
 const COMPLEXITIES = ["Rendah", "Sedang", "Tinggi"] as const;
 
 export function ApiDnaEditor({ task }: { task: Task }) {
-  const { competencies, tasks } = useDemo();
+  const { competencies, tasks, reload } = useDemo();
   const [proposal, setProposal] = useState<ApiTaskDna | null>(null);
   const [requirements, setRequirements] = useState<ApiTaskDna["requirements"]>([]);
   const [dependencies, setDependencies] = useState<ApiTaskDna["dependencies"]>([]);
@@ -52,6 +52,7 @@ export function ApiDnaEditor({ task }: { task: Task }) {
     try {
       await api.tasks.confirmDna(task.id, buildConfirmTaskDnaPayload(proposal, requirements, complexity, effortSize, dependencies));
       setSaved(true);
+      await reload?.();
     } catch (error) { setWarning(error instanceof ApiError ? error.message : error instanceof Error ? error.message : "Konfirmasi kebutuhan gagal."); }
     finally { requestInFlight.current = false; setSaving(false); }
   }
