@@ -1,0 +1,12 @@
+{
+  "name": "pantara-demo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "latihan": "node demo.mjs",
+    "tampil": "node demo.mjs --tampil"
+  },
+  "dependencies": {
+    "playwright-core": "^1.66.0"
+  }
+}
